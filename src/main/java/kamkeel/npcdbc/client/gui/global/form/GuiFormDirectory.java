@@ -56,8 +56,8 @@ public class GuiFormDirectory extends GuiDirectoryCategorized implements IFormMa
         this.npc.height = 1.62f;
         this.npc.width = 0.43f;
         visualDisplay = ((INPCDisplay) this.npc.display).getDBCDisplay();
-        visualDisplay.auraID = -1;
-        visualDisplay.outlineID = -1;
+        visualDisplay.aura.clear();
+        visualDisplay.outline.clear();
         visualDisplay.arcoState = 0;
         visualDisplay.setDefaultColors();
         visualDisplay.setRacialExtras();
@@ -134,7 +134,7 @@ public class GuiFormDirectory extends GuiDirectoryCategorized implements IFormMa
         setPrevItemName(form.name);
 
         if (form.id != oldID && form.id != -1) {
-            FormController.getInstance().customForms.replace(form.id, form);
+            FormController.getInstance().replace(form);
             display = form.display;
             visualDisplay.formID = form.id;
             if (form.race() != -1)

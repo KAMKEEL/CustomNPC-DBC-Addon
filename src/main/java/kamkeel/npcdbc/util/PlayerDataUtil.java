@@ -12,6 +12,7 @@ import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.data.npc.DBCStats;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import kamkeel.npcdbc.mixins.late.INPCStats;
 import kamkeel.npcdbc.mixins.late.IPlayerDBCInfo;
@@ -88,8 +89,8 @@ public class PlayerDataUtil {
         PlayerDBCInfo data = ((IPlayerDBCInfo) PlayerDataController.Instance.getPlayerData(player)).getPlayerDBCInfo();
 
         Map<String, Integer> map = new HashMap<String, Integer>();
-        for (int auraID : data.unlockedAuras) {
-            Aura aura = (Aura) AuraController.getInstance().get(auraID);
+        for (ResourceKey key : data.unlockedAuras) {
+            Aura aura = AuraController.getInstance().get(key);
             if (aura != null) {
                 map.put(aura.name, aura.id);
             }

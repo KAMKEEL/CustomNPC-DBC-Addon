@@ -50,7 +50,7 @@ public class DBCEars extends ModelDBCPartInterface {
         if (!display.enabled)
             return;
 
-        if (!ClientConstants.renderingOutline && display.outlineID != -1)
+        if (!ClientConstants.renderingOutline && display.outline.isSet())
             RenderEventHandler.enableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256);
 
         GL11.glPushMatrix();
@@ -83,7 +83,7 @@ public class DBCEars extends ModelDBCPartInterface {
             super.render(par1);
         }
         GL11.glPopMatrix();
-        if (!ClientConstants.renderingOutline && display.outlineID != -1)
+        if (!ClientConstants.renderingOutline && display.outline.isSet())
             RenderEventHandler.enableStencilWriting(entity.getEntityId() % 256);
 
         if (ClientConstants.renderingOutline) {

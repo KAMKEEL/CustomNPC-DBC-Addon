@@ -99,12 +99,12 @@ public class DBCAPI extends AbstractDBCAPI {
 
     @Override
     public IForm createForm(String name) {
-        return FormController.getInstance().createForm(name);
+        return FormController.getInstance().create(name);
     }
 
     @Override
     public IForm getOrCreateForm(String name) {
-        return FormController.getInstance().createForm(name);
+        return FormController.getInstance().create(name);
     }
 
     @Override
@@ -114,7 +114,7 @@ public class DBCAPI extends AbstractDBCAPI {
 
     @Override
     public IAura createAura(String name) {
-        return AuraController.getInstance().createAura(name);
+        return AuraController.getInstance().create(name);
     }
 
     @Override

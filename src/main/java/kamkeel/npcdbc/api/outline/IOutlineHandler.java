@@ -27,4 +27,10 @@ public interface IOutlineHandler {
     IOutline[] getOutlines();
 
     IOutline getOutlineFromName(String outlineName);
+
+    /**
+     * @param key "namespace/name" key, as returned by getKey()
+     * @return the custom or built-in outline with this key, or null
+     */
+    IOutline getFromKey(String key);
 }

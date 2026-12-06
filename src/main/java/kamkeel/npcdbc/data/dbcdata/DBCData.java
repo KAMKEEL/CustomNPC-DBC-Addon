@@ -29,6 +29,7 @@ import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.data.overlay.OverlayChain;
 import kamkeel.npcdbc.data.overlay.OverlayManager;
+import kamkeel.npcdbc.data.registry.KeyedRef;
 import kamkeel.npcdbc.data.skill.CustomSkillContainer;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.network.DBCPacketHandler;
@@ -102,7 +103,9 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     public String Skills = "", RacialSkills = "", StatusEffects = "", Settings = "", FormMasteryRacial = "", FormMasteryNR = "", DNS = "", DNSHair = "", MajinAbsorptionData = "", Fusion = "";
 
     // Custom Form / Custom Aura
-    public int addonFormID = -1, auraID = -1, outlineID = -1;
+    public int addonFormID = -1;
+    public final KeyedRef<Aura> aura = new KeyedRef<>(AuraController.Instance);
+    public final KeyedRef<Outline> outline = new KeyedRef<>(OutlineController.Instance);
     public float addonFormLevel = 0, addonCurrentHeat = 0;
 
     /** Sets addon heat and writes directly to NBT so DBC picks it up immediately. */
@@ -220,8 +223,8 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         comp.setString("jrmcFuzion", Fusion);
         // DBC Addon
         comp.setInteger("addonFormID", addonFormID);
-        comp.setInteger("auraID", auraID);
-        comp.setInteger("outlineID", outlineID);
+        writeAura(comp);
+        writeOutline(comp);
 
         comp.setFloat("addonFormLevel", addonFormLevel);
         comp.setFloat("addonCurrentHeat", addonCurrentHeat);
@@ -292,13 +295,8 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         addonFormLevel = c.getFloat("addonFormLevel");
         addonCurrentHeat = c.getFloat("addonCurrentHeat");
 
-        if (!c.hasKey("auraID"))
-            c.setInteger("auraID", auraID);
-        auraID = c.getInteger("auraID");
-
-        if (!c.hasKey("outlineID"))
-            c.setInteger("outlineID", outlineID);
-        outlineID = c.getInteger("outlineID");
+        aura.readFromNBT(c, "auraKey", "auraID");
+        outline.readFromNBT(c, "outlineKey", "outlineID");
 
         if (!c.hasKey("DBCBaseFlightSpeed"))
             c.setFloat("DBCBaseFlightSpeed", baseFlightSpeed);
@@ -399,11 +397,11 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
         addonFormID = formData.currentForm;
         addonFormLevel = formData.getCurrentLevel();
-        auraID = formData.currentAura;
+        aura.copy(formData.currentAura);
         nbt.setInteger("addonFormID", addonFormID);
         nbt.setFloat("addonFormLevel", addonFormLevel);
-        nbt.setInteger("auraID", auraID);
-        nbt.setInteger("outlineID", outlineID);
+        writeAura(nbt);
+        writeOutline(nbt);
 
         this.player.getEntityData().setTag(DBCPersisted, nbt);
 
@@ -418,7 +416,8 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         // Save the DBC Addon tags to PlayerPersisted before loading it to fields
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
         dbc.setInteger("addonFormID", formData.currentForm);
-        dbc.setInteger("auraID", formData.currentAura);
+        aura.copy(formData.currentAura);
+        writeAura(dbc);
         dbc.setFloat("addonFormLevel", formData.getCurrentLevel());
         loadFromNBT(dbc);
         if (syncALL)
@@ -908,21 +907,12 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
     public Aura getAura() {
         Form form = getForm();
-        Aura aura = null;
-
-
-        if (form != null && form.display.hasAura())
-            aura = form.display.getAur();
-        else if (aura == null)
-            aura = (Aura) AuraController.Instance.get(auraID);
-
-        if (aura != null) {
-            if (!aura.display.overrideDBCAura && (!isForm(DBCForm.Base) && !(isForm(DBCForm.Kaioken) && aura.display.hasKaiokenAura && State == 0)))
-                return null;
-            else
-                return aura;
-        }
-        return null;
+        Aura current = form != null && form.display.hasAura() ? form.display.getAura() : aura.get();
+        if (current == null)
+            return null;
+        if (!current.display.overrideDBCAura && (!isForm(DBCForm.Base) && !(isForm(DBCForm.Kaioken) && current.display.hasKaiokenAura && State == 0)))
+            return null;
+        return current;
     }
 
     public Form getForm() {
@@ -962,41 +952,22 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
      * @return The outline object a player is using
      */
     public Outline getOutline() {
-        OutlineController OC = OutlineController.getInstance();
-
-        Aura aura = getToggledAura();
-
-        if (aura != null && OC.has(aura.display.outlineID))
-            return (Outline) OC.get(aura.display.outlineID);
-
-        Form form = getForm();
-        if (form != null && OC.has(form.display.outlineID))
-            return (Outline) OC.get(form.display.outlineID);
-
-        IAura formAura = form != null ? form.display.getAura() : null;
-
-        if (formAura != null) {
-            aura = (Aura) formAura;
-            if (aura.display.outlineAlwaysOn && OC.has(aura.display.outlineID)) {
-                return (Outline) OC.get(aura.display.outlineID);
-            }
-        }
-
-        aura = (Aura) AuraController.Instance.get(auraID);
-        if (aura != null && aura.display.outlineAlwaysOn && OC.has(aura.display.outlineID)) {
-            return (Outline) OC.get(aura.display.outlineID);
-        }
-
-        return (Outline) OC.get(outlineID);
+        return OutlineController.Instance.resolve(getToggledAura(), getForm(), aura.get(), outline);
     }
 
     public void setOutline(IOutline outline) {
-        int id = outline != null ? outline.getID() : -1;
-        setOutline(id);
+        this.outline.setKey(outline != null ? outline.getKey() : null);
+        writeOutline(getRawCompound());
     }
 
-    public void setOutline(int outlineID) {
-        getRawCompound().setInteger("outlineID", outlineID);
+    private void writeAura(NBTTagCompound compound) {
+        aura.writeToNBT(compound, "auraKey");
+        compound.removeTag("auraID");
+    }
+
+    private void writeOutline(NBTTagCompound compound) {
+        outline.writeToNBT(compound, "outlineKey");
+        compound.removeTag("outlineID");
     }
 
     public void setFlight(boolean flightOn) {

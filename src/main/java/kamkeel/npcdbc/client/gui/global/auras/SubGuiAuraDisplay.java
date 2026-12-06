@@ -9,6 +9,7 @@ import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.aura.AuraDisplay;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
+import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.entity.EntityAura;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
@@ -160,22 +161,24 @@ public class SubGuiAuraDisplay extends GuiNPCInterface implements ISubGuiListene
         scrollWindow.addLabel(new GuiNpcLabel(1206, "display.secondaryAura", 3, y + 5));
         scrollWindow.getLabel(1206).color = 0xffffff;
         scrollWindow.addButton(new GuiNpcButton(1306, guiX + 100 + rightOffset, y, 100, 20, "display.selectAura"));
-        if (aura.secondaryAuraID != -1 && AuraController.getInstance().has(aura.secondaryAuraID))
-            scrollWindow.getButton(1306).setDisplayText(AuraController.getInstance().get(aura.secondaryAuraID).getName());
+        Aura secondary = aura.getSecondaryAura();
+        if (secondary != null)
+            scrollWindow.getButton(1306).setDisplayText(secondary.getName());
 
         scrollWindow.addButton(new GuiNpcButton(1406, guiX + 200 + rightOffset, y, 20, 20, "X"));
-        scrollWindow.getButton(1406).enabled = aura.secondaryAuraID != -1;
+        scrollWindow.getButton(1406).enabled = aura.secondaryAura.isSet();
 
         maxScroll += 23;
         y += 23;
         scrollWindow.addLabel(new GuiNpcLabel(2206, "display.outline", 3, y + 5));
         scrollWindow.getLabel(2206).color = 0xffffff;
         scrollWindow.addButton(new GuiNpcButton(2306, guiX + 100 + rightOffset, y, 100, 20, "display.selectOutline"));
-        boolean hasOutline = display.outlineID != -1 && OutlineController.getInstance().has(display.outlineID);
+        Outline outline = display.outline.get();
+        boolean hasOutline = outline != null;
         if (hasOutline)
-            scrollWindow.getButton(2306).setDisplayText(OutlineController.getInstance().get(display.outlineID).getName());
+            scrollWindow.getButton(2306).setDisplayText(outline.getName());
         scrollWindow.addButton(new GuiNpcButton(2406, guiX + 200 + rightOffset, y, 20, 20, "X"));
-        scrollWindow.getButton(2406).enabled = display.outlineID != -1;
+        scrollWindow.getButton(2406).enabled = display.outline.isSet();
 
         if (hasOutline) {
             maxScroll += 23;
@@ -590,7 +593,7 @@ public class SubGuiAuraDisplay extends GuiNPCInterface implements ISubGuiListene
         } else if (button.id == 1306) {
             this.setSubGui(new SubGuiSelectAura());
         } else if (button.id == 1406) {
-            aura.secondaryAuraID = -1;
+            aura.secondaryAura.clear();
             parent.stopSound(parent.getSecondarySound(), false);
             parent.stopSound(parent.getSecondaryKettleSound(), false);
             initGui();
@@ -600,8 +603,8 @@ public class SubGuiAuraDisplay extends GuiNPCInterface implements ISubGuiListene
             display.outlineAlwaysOn = !display.outlineAlwaysOn;
             initGui();
         } else if (button.id == 2406) {
-            display.outlineID = -1;
-            visualDisplay.outlineID = -1;
+            display.outline.clear();
+            visualDisplay.outline.clear();
             initGui();
         } else if (button.id == 1) {
             setNormalSound = true;
@@ -723,9 +726,10 @@ public class SubGuiAuraDisplay extends GuiNPCInterface implements ISubGuiListene
             if (aura != null) {
                 SubGuiSelectAura guiSelectForm = ((SubGuiSelectAura) subgui);
                 if (guiSelectForm.confirmed) {
-                    if (guiSelectForm.selectedAuraID == aura.secondaryAuraID)
+                    Aura selected = AuraController.getInstance().get(guiSelectForm.selectedAuraID);
+                    if (aura.secondaryAura.is(selected))
                         return;
-                    aura.setSecondaryAura(guiSelectForm.selectedAuraID);
+                    aura.setSecondaryAura(selected);
                     parent.playSound(false);
                     initGui();
                 }
@@ -734,10 +738,8 @@ public class SubGuiAuraDisplay extends GuiNPCInterface implements ISubGuiListene
             if (aura != null) {
                 SubGuiSelectOutline selectOutline = ((SubGuiSelectOutline) subgui);
                 if (selectOutline.confirmed) {
-                    if (selectOutline.selectedOutlineID == display.outlineID)
-                        return;
-                    display.outlineID = selectOutline.selectedOutlineID;
-                    visualDisplay.outlineID = display.outlineID;
+                    display.outline.setID(selectOutline.selectedOutlineID);
+                    visualDisplay.outline.copy(display.outline);
                     initGui();
                 }
             }
@@ -833,7 +835,7 @@ public class SubGuiAuraDisplay extends GuiNPCInterface implements ISubGuiListene
                 } else {
                     spawnAura(npc, aura);
                     if (aura.hasSecondaryAura())
-                        spawnAura(npc, aura.getSecondaryAur());
+                        spawnAura(npc, aura.getSecondaryAura());
                     if (kaioken)
                         spawnKaiokenAura(aura, visualDisplay);
                 }
@@ -842,7 +844,7 @@ public class SubGuiAuraDisplay extends GuiNPCInterface implements ISubGuiListene
             renderAura = false;
         }
 
-        //display.outlineID = -1;
+        //display.outline.clear();
         GL11.glColor4f(1, 1, 1, 1);
         EntityLivingBase entity = this.npc; // DBCData.getClient().player;//
 
@@ -925,7 +927,7 @@ public class SubGuiAuraDisplay extends GuiNPCInterface implements ISubGuiListene
         if (visualDisplay.auraEntity != null)
             visualDisplay.auraEntity.despawn();
 
-        parent.getAuraVisualDisplay().auraID = aura.id;
+        parent.getAuraVisualDisplay().aura.set(aura);
 
         parent.getAuraVisualDisplay().isKaioken = false;
         parent.stopSound(parent.getKaiokenSound(), false);

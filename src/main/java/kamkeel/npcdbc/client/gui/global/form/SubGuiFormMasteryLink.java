@@ -61,9 +61,8 @@ public class SubGuiFormMasteryLink extends SubGuiInterface implements ICustomScr
 //        customFormList = ((List<String>) (Object) Arrays.asList(((GuiNPCManageForms) parent.getParent()).data.keySet().toArray()));
 
         customFormList = new ArrayList<>();
-        for (Map.Entry<Integer, Form> entry : FormController.getInstance().customForms.entrySet()) {
-            customFormList.add(entry.getValue().name);
-        }
+        for (Form form : FormController.getInstance().getCustom())
+            customFormList.add(form.name);
 
 //        List<String> test = Arrays.asList("Test", "TestForm2");
         for (int i = 0; i < JRMCoreH.Races.length; i++) {

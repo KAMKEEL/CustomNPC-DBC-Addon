@@ -102,7 +102,7 @@ public class DBCSaveForm extends AbstractPacket {
 
         FormController.getInstance().saveForm(form);
         if (!prevName.isEmpty() && !prevName.equals(form.name)) {
-            FormController.getInstance().deleteFormFile(prevName);
+            FormController.getInstance().deleteFile(prevName);
         }
 
         NetworkUtility.sendCustomFormDataAll((EntityPlayerMP) player);

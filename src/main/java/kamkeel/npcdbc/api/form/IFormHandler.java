@@ -14,4 +14,10 @@ public interface IFormHandler {
     IForm get(int var1);
 
     IForm[] getForms();
+
+    /**
+     * @param key "namespace/name" key, as returned by getKey()
+     * @return the custom or built-in form with this key, or null
+     */
+    IForm getFromKey(String key);
 }

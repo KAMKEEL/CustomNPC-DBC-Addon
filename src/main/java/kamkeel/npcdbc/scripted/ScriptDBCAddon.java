@@ -715,7 +715,7 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
     // Form stuff
     @Override
     public boolean hasCustomForm(String formName) {
-        Form form = FormController.getInstance().getFormFromName(formName);
+        Form form = FormController.getInstance().get(formName);
         if (form == null)
             throw new CustomNPCsException("No form found!");
 
@@ -1009,19 +1009,16 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
     // Aura stuff
     @Override
     public boolean hasAura(String auraName) {
-        Aura aura = AuraController.getInstance().getAuraFromName(auraName);
+        Aura aura = AuraController.getInstance().get(auraName);
         if (aura == null)
             throw new CustomNPCsException("No aura found!");
 
-        PlayerDBCInfo dbcInfo = PlayerDataUtil.getDBCInfo(player);
-        int auraID = aura.getID();
-        return dbcInfo.hasAuraUnlocked(auraID);
+        return PlayerDataUtil.getDBCInfo(player).hasAura(aura);
     }
 
     @Override
     public boolean hasAura(int auraId) {
-        PlayerDBCInfo dbcInfo = PlayerDataUtil.getDBCInfo(player);
-        return dbcInfo.hasAuraUnlocked(auraId);
+        return PlayerDataUtil.getDBCInfo(player).hasAura(AuraController.getInstance().get(auraId));
     }
 
     @Override
@@ -1091,9 +1088,10 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
 
     @Override
     public void setAura(IAura aura) {
-        setAura(aura != null ? aura.getID() : -1);
+        setAuraKey(aura != null ? aura.getKey() : null);
     }
 
+    @Deprecated
     @Override
     public void setAura(int auraID) {
         if (auraID == -1) {
@@ -1101,27 +1099,40 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
             return;
         }
 
-        PlayerDBCInfo c = PlayerDataUtil.getDBCInfo(player);
-        if (AuraController.getInstance().has(auraID)) {
-            c.currentAura = auraID;
-            c.updateClient();
-        } else {
+        IAura aura = AuraController.getInstance().get(auraID);
+        if (aura == null)
             throw new CustomNPCsException(String.format("There is no aura with given ID (ID: %d)", auraID));
+        setAura(aura);
+    }
+
+    @Override
+    public void setAuraKey(String key) {
+        if (key == null) {
+            removeAuraSelection();
+            return;
         }
+
+        Aura aura = AuraController.getInstance().getFromKey(key);
+        if (aura == null)
+            throw new CustomNPCsException(String.format("There is no aura with given key (key: \"%s\")", key));
+
+        PlayerDBCInfo c = PlayerDataUtil.getDBCInfo(player);
+        c.currentAura.set(aura);
+        c.updateClient();
     }
 
     @Override
     public void removeAuraSelection() {
         PlayerDBCInfo AuraData = PlayerDataUtil.getDBCInfo(player);
-        AuraData.selectedAura = -1;
+        AuraData.selectedAura.clear();
         AuraData.updateClient();
     }
 
     @Override
     public void removeCurrentAura() {
         PlayerDBCInfo AuraData = PlayerDataUtil.getDBCInfo(player);
-        AuraData.currentAura = -1;
-        AuraData.selectedAura = -1;
+        AuraData.currentAura.clear();
+        AuraData.selectedAura.clear();
         AuraData.updateClient();
     }
 
@@ -1150,14 +1161,12 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
             return;
         }
 
-        final int auraID = aura.getID();
         PlayerDBCInfo c = PlayerDataUtil.getDBCInfo(player);
-
-        if (c.hasAuraUnlocked(auraID)) {
-            c.selectedAura = auraID;
+        if (c.hasAura((Aura) aura)) {
+            c.selectedAura.set((Aura) aura);
             c.updateClient();
         } else {
-            throw new CustomNPCsException(String.format("Player \"%s\" doesn't have aura \"%s\" (ID: %d) unlocked.", player.getCommandSenderName(), aura.getName(), auraID));
+            throw new CustomNPCsException(String.format("Player \"%s\" doesn't have aura \"%s\" (key: %s) unlocked.", player.getCommandSenderName(), aura.getName(), aura.getKey()));
         }
     }
 
@@ -1194,9 +1203,15 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
         return dbcData.simplifiedDBCData.isInAura(auraName);
     }
 
+    @Deprecated
     @Override
     public boolean isInAura(int auraID) {
         return dbcData.simplifiedDBCData.isInAura(auraID);
+    }
+
+    @Override
+    public boolean isInAuraKey(String key) {
+        return dbcData.simplifiedDBCData.isInAuraKey(key);
     }
 
     /// ///////////////////////////////////////////
@@ -1225,6 +1240,7 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
             throw new CustomNPCsException(String.format("There is no outline with given name (name: \"%s\")", outlineName));
     }
 
+    @Deprecated
     @Override
     public void setOutline(int outlineID) {
         if (outlineID == -1) {
@@ -1236,7 +1252,21 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
         if (outline != null)
             setOutline(outline);
         else
-            throw new CustomNPCsException(String.format("There is no outline with given ID (ID: \"%s\")", outline));
+            throw new CustomNPCsException(String.format("There is no outline with given ID (ID: \"%s\")", outlineID));
+    }
+
+    @Override
+    public void setOutlineKey(String key) {
+        if (key == null) {
+            dbcData.setOutline(null);
+            return;
+        }
+
+        IOutline outline = OutlineController.getInstance().getFromKey(key);
+        if (outline != null)
+            setOutline(outline);
+        else
+            throw new CustomNPCsException(String.format("There is no outline with given key (key: \"%s\")", key));
     }
 
     @Override

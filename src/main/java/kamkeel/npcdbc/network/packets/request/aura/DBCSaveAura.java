@@ -63,7 +63,7 @@ public class DBCSaveAura extends AbstractPacket {
         AuraController.getInstance().saveAura(aura);
 
         if (!prevName.isEmpty() && !prevName.equals(aura.name)) {
-            AuraController.getInstance().deleteAuraFile(prevName);
+            AuraController.getInstance().deleteFile(prevName);
         }
 
         NetworkUtility.sendCustomAuraDataAll((EntityPlayerMP) player);

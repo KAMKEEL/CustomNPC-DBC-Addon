@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import noppes.npcs.controllers.data.Category;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.data.outline.Outline;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.get.outline.DBCGetOutline;
@@ -48,8 +49,8 @@ public class GuiOutlineDirectory extends GuiDirectoryCategorized implements IOut
         this.npc.height = 1.62f;
         this.npc.width = 0.43f;
         visualDisplay = ((INPCDisplay) this.npc.display).getDBCDisplay();
-        visualDisplay.auraID = -1;
-        visualDisplay.outlineID = -1;
+        visualDisplay.aura.clear();
+        visualDisplay.outline.clear();
         visualDisplay.setDefaultColors();
         visualDisplay.setRacialExtras();
         visualDisplay.setDefaultHair();
@@ -97,7 +98,7 @@ public class GuiOutlineDirectory extends GuiDirectoryCategorized implements IOut
     protected void onRemoveItem(int itemId) {
         DBCPacketHandler.Instance.sendToServer(new DBCRemoveOutline(itemId));
         outline = new Outline();
-        visualDisplay.outlineID = -1;
+        visualDisplay.outline.clear();
     }
 
     @Override
@@ -120,8 +121,8 @@ public class GuiOutlineDirectory extends GuiDirectoryCategorized implements IOut
         outline.readFromNBT(compound);
         setPrevItemName(outline.name);
         if (outline.id != -1) {
-            OutlineController.getInstance().customOutlines.replace(outline.id, outline);
-            visualDisplay.outlineID = outline.id;
+            OutlineController.getInstance().replace(outline);
+            visualDisplay.outline.key = outline.key;
         }
     }
 
@@ -189,8 +190,8 @@ public class GuiOutlineDirectory extends GuiDirectoryCategorized implements IOut
     protected void drawItemPreview(int centerX, int centerY, int mouseX, int mouseY, float partialTicks) {
         if (outline.id == -1) return;
 
-        int savedOutlineID = visualDisplay.outlineID;
-        visualDisplay.outlineID = outline.id;
+        ResourceKey savedOutline = visualDisplay.outline.key;
+        visualDisplay.outline.key = outline.key;
         int hideName = npc.display.showName;
         int size = npc.display.modelSize;
         npc.display.showName = 1;
@@ -248,6 +249,6 @@ public class GuiOutlineDirectory extends GuiDirectoryCategorized implements IOut
 
         npc.display.showName = hideName;
         npc.display.modelSize = size;
-        visualDisplay.outlineID = savedOutlineID;
+        visualDisplay.outline.key = savedOutline;
     }
 }

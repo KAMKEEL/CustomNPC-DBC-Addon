@@ -155,7 +155,7 @@ public class DBCFemaleBody extends ModelDBCPartInterface {
 // -----------------------------
 // Outline / stencil setup
 // -----------------------------
-        if (!tintPass && !ClientConstants.renderingOutline && display.outlineID != -1)
+        if (!tintPass && !ClientConstants.renderingOutline && display.outline.isSet())
             RenderEventHandler.enableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256);
 
         GL11.glPushMatrix();  // Pushing matrix to start transformations
@@ -313,7 +313,7 @@ public class DBCFemaleBody extends ModelDBCPartInterface {
 // ------------------------------------------------
 // Outline cleanup
 // ------------------------------------------------
-        if (!tintPass && !ClientConstants.renderingOutline && display.outlineID != -1)
+        if (!tintPass && !ClientConstants.renderingOutline && display.outline.isSet())
             RenderEventHandler.enableStencilWriting(entity.getEntityId() % 256);
 
         if (!tintPass && ClientConstants.renderingOutline) {

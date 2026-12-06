@@ -18,6 +18,11 @@ public interface IAura {
      */
     void setMenuName(String name);
 
+    /**
+     * @return Fixed "namespace/name" key of this aura. Unlike the ID it never changes, so it is what references should store. Null until the aura is saved
+     */
+    String getKey();
+
     int getID();
 
     /**
@@ -44,13 +49,31 @@ public interface IAura {
 
     IAuraDisplay getDisplay();
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #getSecondaryAuraKey()}
+     */
+    @Deprecated
     int getSecondaryAuraID();
 
     IAura getSecondaryAura();
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #setSecondaryAuraKey(String)}
+     */
+    @Deprecated
     void setSecondaryAura(int id);
 
     void setSecondaryAura(IAura aura);
+
+    /**
+     * @return "namespace/name" key of the secondary aura, or null if none is set
+     */
+    String getSecondaryAuraKey();
+
+    /**
+     * @param key "namespace/name" key of the secondary aura, as returned by {@link #getKey()}. Null removes it
+     */
+    void setSecondaryAuraKey(String key);
 
     /**
      * @return clones this IAura object and returns a new IAura with the same exact properties

@@ -32,6 +32,11 @@ public interface IOutline {
      */
     void setMenuName(String name);
 
+    /**
+     * @return Fixed "namespace/name" key of this outline. Unlike the ID it never changes, so it is what references should store. Null until the outline is saved
+     */
+    String getKey();
+
     int getID();
 
     /**

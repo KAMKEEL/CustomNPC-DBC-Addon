@@ -83,6 +83,11 @@ public interface IForm {
      */
     void setDescendSound(String directory);
 
+    /**
+     * @return Fixed "namespace/name" key of this form. Unlike the ID it never changes, so it is what references should store. Null until the form is saved
+     */
+    String getKey();
+
     int getID();
 
     /**

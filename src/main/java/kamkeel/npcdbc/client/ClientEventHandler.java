@@ -303,7 +303,7 @@ public class ClientEventHandler {
                         data.setActiveAuraColor(aur.getCol());
 
                         if (aura.hasSecondaryAura())
-                            spawnAura(event.entity, aura.getSecondaryAur());
+                            spawnAura(event.entity, aura.getSecondaryAura());
                         if (isInKaioken)
                             spawnKaiokenAura(aura, dbcData);
                     }

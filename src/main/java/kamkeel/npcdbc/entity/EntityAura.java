@@ -131,7 +131,7 @@ public class EntityAura extends Entity {
         }
 
         if (isRoot && this.aura.hasSecondaryAura()) {
-            Aura secondaryAura = this.aura.getSecondaryAur();
+            Aura secondaryAura = this.aura.getSecondaryAura();
             EntityAura root = auraData.getAuraEntity();
             if (!children.containsKey("Secondary") && root != null && root.aura.id != secondaryAura.id)
                 new EntityAura(entity, secondaryAura).setParent(this, "Secondary").load(true).spawn();

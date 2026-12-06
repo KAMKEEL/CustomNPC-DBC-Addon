@@ -61,12 +61,7 @@ public class DBCDataUniversal {
         if (dbcData == null)//(dbcData.Release <= 0 || dbcData.Ki <= 0)
             return null;
 
-        int form = dbcData.auraID;
-        if (form == -1)
-            return null;
-
-
-        return (Aura) AuraController.getInstance().get(form);
+        return dbcData.aura.get();
     }
 
     public static Form getForm(EntityPlayer p) {

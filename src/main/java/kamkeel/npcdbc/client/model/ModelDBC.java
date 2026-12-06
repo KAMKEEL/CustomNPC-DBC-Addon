@@ -16,9 +16,7 @@ import kamkeel.npcdbc.client.model.part.hair.DBCHair;
 import kamkeel.npcdbc.client.render.OverlayModelRenderer;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.constants.DBCRace;
-import kamkeel.npcdbc.controllers.AuraController;
 import kamkeel.npcdbc.data.aura.Aura;
-import kamkeel.npcdbc.data.aura.AuraDisplay;
 import kamkeel.npcdbc.data.form.FacePartData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormDisplay;
@@ -833,19 +831,17 @@ public class ModelDBC extends ModelBase {
         if (fakeForm != null) {
             if (fakeForm.display.auraColor > -1) {
                 return fakeForm.display.auraColor;
-            } else if (fakeForm.display.auraID != -1) {
-                Aura aura = (Aura) AuraController.getInstance().get(fakeForm.display.auraID);
-                AuraDisplay auraDisplay = (aura != null ? aura.display : null);
-                return KiWeaponData.getColorByAuraType(auraDisplay);
+            } else if (fakeForm.display.aura.isSet()) {
+                return getKiWeaponColor(fakeForm.display.aura.get());
             }
         }
-        if (display.auraID != -1) {
-            Aura aura = (Aura) AuraController.getInstance().get(display.auraID);
-            AuraDisplay auraDisplay = (aura != null ? aura.display : null);
-            return KiWeaponData.getColorByAuraType(auraDisplay);
-        } else {
-            return KiWeaponData.getColorByAuraTypeName("");
-        }
+        if (display.aura.isSet())
+            return getKiWeaponColor(display.aura.get());
+        return KiWeaponData.getColorByAuraTypeName("");
+    }
+
+    private int getKiWeaponColor(Aura aura) {
+        return KiWeaponData.getColorByAuraType(aura != null ? aura.display : null);
     }
 
     public void renderFemaleBodySkin(DBCDisplay display, ModelRenderer bipedBody, boolean isArmor, ModelScalePart config, float v) {

@@ -27,7 +27,7 @@ public class NetworkUtility {
 
     public static void sendCustomFormDataAll(EntityPlayerMP player) {
         Map<String, Integer> map = new HashMap<String, Integer>();
-        for (Form customForm : FormController.getInstance().customForms.values()) {
+        for (Form customForm : FormController.getInstance().getCustom()) {
             map.put(customForm.name, customForm.id);
         }
         ScrollDataPacket.sendScrollData(player, map, EnumScrollData.OPTIONAL);
@@ -35,7 +35,7 @@ public class NetworkUtility {
 
     public static void sendCustomAuraDataAll(EntityPlayerMP player) {
         Map<String, Integer> map = new HashMap<String, Integer>();
-        for (Aura customAura : AuraController.getInstance().customAuras.values()) {
+        for (Aura customAura : AuraController.getInstance().getCustom()) {
             map.put(customAura.name, customAura.id);
         }
         ScrollDataPacket.sendScrollData(player, map, EnumScrollData.OPTIONAL);
@@ -43,7 +43,7 @@ public class NetworkUtility {
 
     public static void sendCustomOutlineDataAll(EntityPlayerMP player) {
         Map<String, Integer> map = new HashMap<String, Integer>();
-        for (Outline outline : OutlineController.getInstance().customOutlines.values()) {
+        for (Outline outline : OutlineController.getInstance().getCustom()) {
             map.put(outline.name, outline.id);
         }
         ScrollDataPacket.sendScrollData(player, map, EnumScrollData.OPTIONAL);
@@ -80,11 +80,9 @@ public class NetworkUtility {
         PlayerDataUtil.sendAuraDBCInfo((EntityPlayerMP) player);
         PlayerDBCInfo data = ((IPlayerDBCInfo) PlayerDataController.Instance.getPlayerData(player)).getPlayerDBCInfo();
         NBTTagCompound compound = new NBTTagCompound();
-        if (data != null && data.selectedAura != -1) {
-            Aura customAura = (Aura) AuraController.getInstance().get(data.selectedAura);
-            if (customAura != null)
-                compound = customAura.writeToNBT();
-        }
+        Aura selected = data != null ? data.getSelectedAura() : null;
+        if (selected != null)
+            compound = selected.writeToNBT();
         GuiDataPacket.sendGuiData((EntityPlayerMP) player, compound);
     }
 

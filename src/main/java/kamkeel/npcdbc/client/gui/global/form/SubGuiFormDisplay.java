@@ -6,7 +6,6 @@ import kamkeel.npcdbc.client.gui.component.SubGuiOverlays;
 import kamkeel.npcdbc.client.gui.component.SubGuiSelectAura;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.constants.DBCRace;
-import kamkeel.npcdbc.controllers.AuraController;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
@@ -124,7 +123,7 @@ public class SubGuiFormDisplay extends SubGuiInterface implements ISubGuiListene
         width = width - 7;
         addScrollableGui(1000, window);
 
-        IAura aura = AuraController.getInstance().get(display.auraID);
+        IAura aura = display.aura.get();
 
         y = 10;
         int x = 7;
@@ -422,7 +421,7 @@ public class SubGuiFormDisplay extends SubGuiInterface implements ISubGuiListene
             this.setSubGui(new SubGuiSelectAura());
         }
         if (button.id == 1406) {
-            display.auraID = -1;
+            display.aura.clear();
             updateButtons();
         }
         // Hud Color
@@ -649,12 +648,8 @@ public class SubGuiFormDisplay extends SubGuiInterface implements ISubGuiListene
         if (subgui instanceof SubGuiSelectAura) {
             if (form != null) {
                 SubGuiSelectAura guiSelectForm = ((SubGuiSelectAura) subgui);
-                if (guiSelectForm.confirmed) {
-                    if (guiSelectForm.selectedAuraID == display.auraID)
-                        return;
-
-                    display.auraID = guiSelectForm.selectedAuraID;
-                }
+                if (guiSelectForm.confirmed)
+                    display.aura.setID(guiSelectForm.selectedAuraID);
             }
 
             updateButtons();

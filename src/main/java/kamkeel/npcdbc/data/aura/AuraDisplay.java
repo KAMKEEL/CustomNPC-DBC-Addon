@@ -6,6 +6,8 @@ import kamkeel.npcdbc.api.outline.IOutline;
 import kamkeel.npcdbc.constants.enums.EnumAuraTypes2D;
 import kamkeel.npcdbc.constants.enums.EnumAuraTypes3D;
 import kamkeel.npcdbc.controllers.OutlineController;
+import kamkeel.npcdbc.data.outline.Outline;
+import kamkeel.npcdbc.data.registry.KeyedRef;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.scripted.CustomNPCsException;
 import noppes.npcs.util.ValueUtil;
@@ -34,7 +36,7 @@ public class AuraDisplay implements IAuraDisplay {
 
     public String auraSound = "jinryuudragonbc:DBC.aura", kaiokenSound = "";
 
-    public int outlineID = -1;
+    public final KeyedRef<Outline> outline = new KeyedRef<>(OutlineController.Instance);
     public boolean outlineAlwaysOn;
 
     public AuraDisplay(Aura parent) {
@@ -88,7 +90,7 @@ public class AuraDisplay implements IAuraDisplay {
         auraSound = rendering.hasKey("auraSound") ? rendering.getString("auraSound") : "jinryuudragonbc:DBC.aura";
         kaiokenSound = rendering.hasKey("kaiokenSound") ? rendering.getString("kaiokenSound") : "";
 
-        outlineID = rendering.hasKey("outlineID") ? rendering.getInteger("outlineID") : -1;
+        outline.readFromNBT(rendering, "outlineKey", "outlineID");
         outlineAlwaysOn = rendering.getBoolean("outlineAlwaysOn");
     }
 
@@ -129,7 +131,7 @@ public class AuraDisplay implements IAuraDisplay {
         rendering.setString("auraSound", auraSound);
         rendering.setString("kaiokenSound", kaiokenSound);
 
-        rendering.setInteger("outlineID", outlineID);
+        outline.writeToNBT(rendering, "outlineKey");
         rendering.setBoolean("outlineAlwaysOn", outlineAlwaysOn);
 
         compound.setTag("rendering", rendering);
@@ -473,18 +475,25 @@ public class AuraDisplay implements IAuraDisplay {
         this.outlineAlwaysOn = alwaysOn;
     }
 
+    @Deprecated
     @Override
     public void setOutline(int id) {
-        if (OutlineController.Instance.has(id))
-            this.outlineID = id;
-        else
-            outlineID = -1;
+        outline.setID(id);
     }
 
     @Override
     public void setOutline(IOutline outline) {
-        int id = outline != null ? outline.getID() : -1;
-        setOutline(id);
+        setOutlineKey(outline != null ? outline.getKey() : null);
+    }
+
+    @Override
+    public String getOutlineKey() {
+        return outline.getKey();
+    }
+
+    @Override
+    public void setOutlineKey(String key) {
+        outline.setKey(key);
     }
 
     @Override

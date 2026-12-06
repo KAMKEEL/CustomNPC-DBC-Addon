@@ -13,8 +13,10 @@ import kamkeel.npcdbc.controllers.AuraController;
 import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
+import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.data.overlay.Overlay;
 import kamkeel.npcdbc.data.overlay.OverlayChain;
+import kamkeel.npcdbc.data.registry.KeyedRef;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.Constants;
 import noppes.npcs.scripted.CustomNPCsException;
@@ -55,7 +57,8 @@ public class FormDisplay implements IFormDisplay {
 
     public FacePartData faceData = new FacePartData();
 
-    public int auraID = -1, outlineID = -1;
+    public final KeyedRef<Aura> aura = new KeyedRef<>(AuraController.Instance);
+    public final KeyedRef<Outline> outline = new KeyedRef<>(OutlineController.Instance);
 
     public FormDisplay(Form parent) {
         this.parent = parent;
@@ -92,8 +95,8 @@ public class FormDisplay implements IFormDisplay {
             formWidth = rendering.getFloat("formWidth");
         keepOriginalSize = rendering.getBoolean("keepOriginalSize");
 
-        auraID = rendering.hasKey("auraID") ? rendering.getInteger("auraID") : -1;
-        outlineID = rendering.hasKey("outlineID") ? rendering.getInteger("outlineID") : -1;
+        aura.readFromNBT(rendering, "auraKey", "auraID");
+        outline.readFromNBT(rendering, "outlineKey", "outlineID");
 
         isCustomizable = rendering.getBoolean("isCustomizable");
 
@@ -134,8 +137,8 @@ public class FormDisplay implements IFormDisplay {
         rendering.setFloat("formWidth", formWidth);
         rendering.setBoolean("keepOriginalSize", keepOriginalSize);
 
-        rendering.setInteger("auraID", auraID);
-        rendering.setInteger("outlineID", outlineID);
+        aura.writeToNBT(rendering, "auraKey");
+        outline.writeToNBT(rendering, "outlineKey");
 
         rendering.setBoolean("isCustomizable", isCustomizable);
 
@@ -400,44 +403,54 @@ public class FormDisplay implements IFormDisplay {
 
     @Override
     public boolean hasAura() {
-        boolean has = AuraController.getInstance().has(auraID);
-        if (!has && auraID > -1)
-            auraID = -1;
-        return has;
+        return aura.exists();
     }
 
     @Override
-    public IAura getAura() {
-        return AuraController.getInstance().get(auraID);
+    public Aura getAura() {
+        return aura.get();
     }
 
     @Override
     public void setAura(IAura aura) {
-        this.auraID = aura.getID();
+        setAuraKey(aura != null ? aura.getKey() : null);
     }
 
+    @Deprecated
     @Override
     public void setAura(int auraID) {
-        this.auraID = auraID;
-    }
-
-    //internal usage
-    public Aura getAur() {
-        return (Aura) AuraController.getInstance().get(auraID);
+        aura.setID(auraID);
     }
 
     @Override
+    public String getAuraKey() {
+        return aura.getKey();
+    }
+
+    @Override
+    public void setAuraKey(String key) {
+        aura.setKey(key);
+    }
+
+    @Deprecated
+    @Override
     public void setOutline(int id) {
-        if (OutlineController.Instance.has(id))
-            this.outlineID = id;
-        else
-            outlineID = -1;
+        outline.setID(id);
     }
 
     @Override
     public void setOutline(IOutline outline) {
-        int id = outline != null ? outline.getID() : -1;
-        setOutline(id);
+        setOutlineKey(outline != null ? outline.getKey() : null);
+    }
+
+    @Override
+    public String getOutlineKey() {
+        return outline.getKey();
+    }
+
+    @Override
+    public void setOutlineKey(String key) {
+        outline.setKey(key);
     }
 
     public FacePartData getFaceData() {

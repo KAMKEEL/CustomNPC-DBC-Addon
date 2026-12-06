@@ -62,9 +62,9 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
         this.npc.height = 1.62f;
         this.npc.width = 0.43f;
         visualDisplay = ((INPCDisplay) this.npc.display).getDBCDisplay();
-        visualDisplay.auraID = -1;
+        visualDisplay.aura.clear();
         visualDisplay.formID = -1;
-        visualDisplay.outlineID = -1;
+        visualDisplay.outline.clear();
         display = aura.display;
         zoomed = 50;
     }
@@ -111,8 +111,8 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
         DBCPacketHandler.Instance.sendToServer(new DBCRemoveAura(itemId));
         aura = new Aura();
         visualDisplay.auraOn = false;
-        visualDisplay.auraID = -1;
-        visualDisplay.outlineID = -1;
+        visualDisplay.aura.clear();
+        visualDisplay.outline.clear();
         stopAllSounds();
     }
 
@@ -138,10 +138,10 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
         setPrevItemName(aura.name);
 
         if (aura.id != -1) {
-            AuraController.getInstance().customAuras.replace(aura.id, aura);
+            AuraController.getInstance().replace(aura);
             display = aura.display;
-            visualDisplay.auraID = aura.id;
-            visualDisplay.outlineID = display.outlineID;
+            visualDisplay.aura.set(aura);
+            visualDisplay.outline.copy(display.outline);
             visualDisplay.auraOn = true;
 
             if (aura.id != oldID) {
@@ -174,7 +174,7 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
         if (auraTicks != ticks) renderAura = true;
 
         SubGuiAuraDisplay.useGUIAura = true;
-        if (ticks % 5 == 0 && renderAura && visualDisplay.auraID != -1) {
+        if (ticks % 5 == 0 && renderAura && visualDisplay.aura.isSet()) {
             EntityAura enhancedAura = visualDisplay.auraEntity;
             boolean kaioken = visualDisplay.isKaioken;
             if (revampedAura == 1) {
@@ -195,7 +195,7 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
                     spawnKaiokenAura(aura, visualDisplay);
                 } else {
                     spawnAura(npc, aura);
-                    if (aura.hasSecondaryAura()) spawnAura(npc, aura.getSecondaryAur());
+                    if (aura.hasSecondaryAura()) spawnAura(npc, aura.getSecondaryAura());
                     if (kaioken) spawnKaiokenAura(aura, visualDisplay);
                 }
             }
@@ -326,7 +326,7 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
         String kaiokenLoc = visualDisplay.isKaioken ? display.getKaiokenSound() : null;
         String kettleLoc = display.kettleModeEnabled ? "jinryuudragonbc:DBC5.majin_cattle" : null;
 
-        Aura secondary = aura.getSecondaryAur();
+        Aura secondary = aura.getSecondaryAura();
         String secondLoc = secondary != null ? secondary.display.getFinalSound(secondary.display.type) : null;
         String secondaryKettleLoc = secondary != null && secondary.display.kettleModeEnabled ? "jinryuudragonbc:DBC5.majin_cattle" : null;
 

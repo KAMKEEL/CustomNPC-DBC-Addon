@@ -50,7 +50,7 @@ public class DBCCloneAura extends AbstractPacket {
             return;
 
         int auraId = in.readInt();
-        Aura clone = AuraController.getInstance().cloneAura(auraId);
+        Aura clone = AuraController.getInstance().clone(auraId);
         if (clone != null) {
             NetworkUtility.sendCustomAuraDataAll((EntityPlayerMP) player);
             GuiDataPacket.sendGuiData((EntityPlayerMP) player, clone.writeToNBT());

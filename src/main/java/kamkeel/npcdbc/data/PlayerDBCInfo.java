@@ -17,6 +17,8 @@ import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.data.form.FormMastery;
 import kamkeel.npcdbc.data.form.FormMasteryLinkData;
 import kamkeel.npcdbc.data.overlay.OverlayManager;
+import kamkeel.npcdbc.data.registry.KeyedRef;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.mixins.late.IPlayerDBCInfo;
 import kamkeel.npcdbc.util.NBTHelper;
 import kamkeel.npcdbc.util.PlayerDataUtil;
@@ -45,9 +47,9 @@ public class PlayerDBCInfo {
     public int selectedForm = -1, selectedDBCForm = -1, tempSelectedDBCForm = -1;
     public int lastFormBeforeStack = -1;
 
-    public int currentAura = -1;
-    public int selectedAura = -1;
-    public HashSet<Integer> unlockedAuras = new HashSet<Integer>();
+    public final KeyedRef<Aura> currentAura = new KeyedRef<>(AuraController.Instance);
+    public final KeyedRef<Aura> selectedAura = new KeyedRef<>(AuraController.Instance);
+    public HashSet<ResourceKey> unlockedAuras = new HashSet<>();
 
     public HashSet<Integer> unlockedForms = new HashSet<Integer>();
     public HashMap<Integer, Float> formLevels = new HashMap<Integer, Float>();
@@ -201,7 +203,7 @@ public class PlayerDBCInfo {
     }
 
     public void updateFormMastery(int formID, String gainType) {
-        Form f = FormController.getInstance().customForms.get(formID);
+        Form f = FormController.getInstance().get(formID);
         if (f == null || !isInCustomForm() || parent.player == null)
             return;
 
@@ -222,7 +224,7 @@ public class PlayerDBCInfo {
     }
 
     public void addFormLevel(int formID, float amount) {
-        Form form = FormController.getInstance().customForms.get(formID);
+        Form form = FormController.getInstance().get(formID);
         if (form != null) {
             float current = formLevels.get(formID);
             float updated = ValueUtil.clamp(current + amount, 0, ((FormMastery) form.getMastery()).maxLevel);
@@ -236,7 +238,7 @@ public class PlayerDBCInfo {
     }
 
     public void setFormLevel(int formID, float amount, boolean updateClient) {
-        Form form = FormController.getInstance().customForms.get(formID);
+        Form form = FormController.getInstance().get(formID);
         if (form != null) {
             float updated = ValueUtil.clamp(amount, 0, ((FormMastery) form.getMastery()).maxLevel);
             formLevels.put(formID, updated);
@@ -246,7 +248,7 @@ public class PlayerDBCInfo {
     }
 
     public void removeFormMastery(int formID) {
-        Form form = FormController.getInstance().customForms.get(formID);
+        Form form = FormController.getInstance().get(formID);
         if (form != null) {
             formLevels.remove(formID);
             updateClient();
@@ -324,44 +326,20 @@ public class PlayerDBCInfo {
     /// ////////////////////////////////////////
     // Aura stuff
     public void addAura(Aura aura) {
-        if (aura == null)
-            return;
-        unlockedAuras.add(aura.id);
-    }
-
-    public boolean hasAuraUnlocked(int id) {
-        return unlockedAuras.contains(id);
+        if (aura != null && aura.key != null)
+            unlockedAuras.add(aura.key);
     }
 
     public boolean removeAura(Aura aura) {
-        if (aura == null)
-            return false;
-        return unlockedAuras.remove(aura.id);
-    }
-
-    public boolean removeAura(int id) {
-        return unlockedAuras.remove(id);
-    }
-
-    public Aura getAura(int id) {
-        if (unlockedAuras.contains(id))
-            return (Aura) AuraController.getInstance().get(id);
-
-        return null;
-    }
-
-    public boolean hasSelectedAura() {
-        return selectedAura > -1 && getSelectedAura() != null;
+        return aura != null && unlockedAuras.remove(aura.key);
     }
 
     public boolean hasAura(Aura aura) {
-        if (aura == null)
-            return false;
-        return unlockedAuras.contains(aura.id);
+        return aura != null && unlockedAuras.contains(aura.key);
     }
 
     public boolean isInCustomAura() {
-        return currentAura > -1 && getCurrentAura() != null;
+        return currentAura.isSet() && getCurrentAura() != null;
     }
 
     public boolean isInAura(String AuraName) {
@@ -373,29 +351,19 @@ public class PlayerDBCInfo {
 
     public Aura getCurrentAura() {
         Form form = getCurrentForm();
-
         if (form != null && form.display.hasAura())
-            return form.display.getAur();
-        else if (currentAura > -1)
-            return (Aura) AuraController.Instance.get(currentAura);
-
-        return null;
-    }
-
-    public Aura getUnlockedAura(int id) {
-        if (unlockedAuras.contains(id))
-            return (Aura) AuraController.Instance.get(id);
-        return null;
+            return form.display.getAura();
+        return currentAura.get();
     }
 
     public Aura getSelectedAura() {
-        return (Aura) AuraController.Instance.get(selectedAura);
+        return selectedAura.get();
     }
 
     public void clearAllAuras() {
         unlockedAuras.clear();
-        currentAura = -1;
-        selectedAura = -1;
+        currentAura.clear();
+        selectedAura.clear();
     }
 
     /// ////////////////////////////////////////
@@ -442,9 +410,9 @@ public class PlayerDBCInfo {
             formWheel[i].writeToNBT(dbcCompound);
 
 
-        dbcCompound.setInteger("CurrentAura", currentAura);
-        dbcCompound.setInteger("SelectedAura", selectedAura);
-        dbcCompound.setTag("UnlockedAuras", NBTTags.nbtIntegerSet(unlockedAuras));
+        currentAura.writeToNBT(dbcCompound, "CurrentAuraKey");
+        selectedAura.writeToNBT(dbcCompound, "SelectedAuraKey");
+        ResourceKey.writeSet(dbcCompound, "UnlockedAuras", unlockedAuras);
         saveBonuses(dbcCompound);
 
         dbcCompound.setTag("OverlayManager", overlayManager.writeToNBT());
@@ -466,9 +434,9 @@ public class PlayerDBCInfo {
             formWheel[i].readFromNBT(dbcCompound.getCompoundTag("FormWheel" + i));
 
 
-        currentAura = dbcCompound.getInteger("CurrentAura");
-        selectedAura = dbcCompound.getInteger("SelectedAura");
-        unlockedAuras = NBTTags.getIntegerSet(dbcCompound.getTagList("UnlockedAuras", 10));
+        currentAura.readFromNBT(dbcCompound, "CurrentAuraKey", "CurrentAura");
+        selectedAura.readFromNBT(dbcCompound, "SelectedAuraKey", "SelectedAura");
+        unlockedAuras = AuraController.Instance.readKeySet(dbcCompound, "UnlockedAuras");
 
         if (dbcCompound.hasKey("ConfigurableFormColors"))
             configuredFormColors = NBTHelper.javaIntegerObjectMap(

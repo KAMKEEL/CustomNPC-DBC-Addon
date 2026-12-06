@@ -3,6 +3,7 @@ package kamkeel.npcdbc.client.gui.global.outline;
 import kamkeel.npcdbc.client.gui.component.SubGuiSelectOutline;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.data.outline.Outline;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -400,8 +401,8 @@ public class SubGuiOutlineDisplay extends GuiNPCInterface implements ISubGuiList
             return;
 
 
-        int outlineID = visualDisplay.outlineID;
-        visualDisplay.outlineID = outline.id;
+        ResourceKey savedOutline = visualDisplay.outline.key;
+        visualDisplay.outline.key = outline.key;
 
         int hideName = npc.display.showName;
         int size = npc.display.modelSize;
@@ -459,7 +460,7 @@ public class SubGuiOutlineDisplay extends GuiNPCInterface implements ISubGuiList
         GL11.glPopMatrix();
         npc.display.showName = hideName;
         npc.display.modelSize = size;
-        visualDisplay.outlineID = outlineID;
+        visualDisplay.outline.key = savedOutline;
     }
 
     /**

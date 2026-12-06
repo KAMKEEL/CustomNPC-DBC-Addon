@@ -14,4 +14,10 @@ public interface IAuraHandler {
     IAura get(int var1);
 
     IAura[] getAuras();
+
+    /**
+     * @param key "namespace/name" key, as returned by getKey()
+     * @return the custom or built-in aura with this key, or null
+     */
+    IAura getFromKey(String key);
 }

@@ -100,7 +100,7 @@ public class AuraSound extends ClientSound {
 
 
         String sound = aura.display.getFinalSound(aura.display.type);
-        String secondSound = aura.hasSecondaryAura() ? aura.getSecondaryAur().display.getFinalSound(aura.getSecondaryAur().display.type.Base) : null;
+        String secondSound = aura.hasSecondaryAura() ? aura.getSecondaryAura().display.getFinalSound(aura.getSecondaryAura().display.type.Base) : null;
 
         if (!SoundHandler.isPlayingSound(entity, sound)) {
             AuraSound auraSound = new AuraSound(aura, new SoundSource(sound, entity));

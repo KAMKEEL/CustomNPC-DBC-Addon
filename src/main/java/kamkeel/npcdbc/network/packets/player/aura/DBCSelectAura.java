@@ -52,13 +52,13 @@ public final class DBCSelectAura extends AbstractPacket {
         PlayerData playerData = PlayerDataController.Instance.getPlayerData(player);
         PlayerDBCInfo dbcInfo = PlayerDataUtil.getDBCInfo(playerData);
         if (auraID == -1)
-            dbcInfo.currentAura = -1;
-        dbcInfo.selectedAura = -1;
+            dbcInfo.currentAura.clear();
+        dbcInfo.selectedAura.clear();
         NBTTagCompound compound = new NBTTagCompound();
-        if (auraID != -1 && AuraController.getInstance().has(auraID)) {
-            if (dbcInfo.hasAuraUnlocked(auraID)) {
-                Aura aura = (Aura) AuraController.getInstance().get(auraID);
-                dbcInfo.selectedAura = auraID;
+        Aura aura = AuraController.getInstance().get(auraID);
+        if (aura != null) {
+            if (dbcInfo.hasAura(aura)) {
+                dbcInfo.selectedAura.set(aura);
                 NetworkUtility.sendServerMessage(player, "§b", "npcdbc.auraSelect", " ", aura.getMenuName());
                 compound = aura.writeToNBT();
             }

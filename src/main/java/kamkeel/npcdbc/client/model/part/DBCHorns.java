@@ -171,7 +171,7 @@ public class DBCHorns extends ModelDBCPartInterface {
         if (!display.enabled)
             return;
 
-        if (!ClientConstants.renderingOutline && display.outlineID != -1) {
+        if (!ClientConstants.renderingOutline && display.outline.isSet()) {
             int id = !ThirdFormBigHead.isHidden ? 0 : RenderEventHandler.TAIL_STENCIL_ID;
             RenderEventHandler.enableStencilWriting((entity.getEntityId() + id) % 256);
         }
@@ -258,7 +258,7 @@ public class DBCHorns extends ModelDBCPartInterface {
                 super.render(par1);
 
             }
-            if (!ClientConstants.renderingOutline && display.outlineID != -1)
+            if (!ClientConstants.renderingOutline && display.outline.isSet())
                 RenderEventHandler.enableStencilWriting(entity.getEntityId() % 256);
 
             if (ClientConstants.renderingOutline) {

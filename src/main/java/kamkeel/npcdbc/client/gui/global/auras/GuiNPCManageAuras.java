@@ -80,9 +80,9 @@ public class GuiNPCManageAuras extends GuiNPCInterface2 implements ICustomScroll
         this.npc.width = 0.43f;
         visualDisplay = ((INPCDisplay) this.npc.display).getDBCDisplay();
 
-        visualDisplay.auraID = -1;
+        visualDisplay.aura.clear();
         visualDisplay.formID = -1;
-        visualDisplay.outlineID = -1;
+        visualDisplay.outline.clear();
 
         this.display = aura.display;
 
@@ -157,7 +157,7 @@ public class GuiNPCManageAuras extends GuiNPCInterface2 implements ICustomScroll
         String kaiokenLoc = visualDisplay.isKaioken ? display.getKaiokenSound() : null;
         String kettleLoc = display.kettleModeEnabled ? "jinryuudragonbc:DBC5.majin_cattle" : null;
 
-        Aura secondary = aura.getSecondaryAur();
+        Aura secondary = aura.getSecondaryAura();
         String secondLoc = secondary != null ? secondary.display.getFinalSound(secondary.display.type) : null;
         String secondaryKettleLoc = secondary != null && secondary.display.kettleModeEnabled ? "jinryuudragonbc:DBC5.majin_cattle" : null;
 
@@ -259,10 +259,10 @@ public class GuiNPCManageAuras extends GuiNPCInterface2 implements ICustomScroll
         setSelected(aura.name);
 
         if (aura.id != -1) {
-            AuraController.getInstance().customAuras.replace(aura.id, aura);
+            AuraController.getInstance().replace(aura);
             display = aura.display;
-            visualDisplay.auraID = aura.id;
-            visualDisplay.outlineID = display.outlineID;
+            visualDisplay.aura.set(aura);
+            visualDisplay.outline.copy(display.outline);
             visualDisplay.auraOn = true;
 
 
@@ -307,7 +307,7 @@ public class GuiNPCManageAuras extends GuiNPCInterface2 implements ICustomScroll
         }
 
         SubGuiAuraDisplay.useGUIAura = true;
-        if (ticks % 5 == 0 && renderAura && visualDisplay.auraID != -1) {
+        if (ticks % 5 == 0 && renderAura && visualDisplay.aura.isSet()) {
             EntityAura enhancedAura = visualDisplay.auraEntity;
             boolean kaioken = visualDisplay.isKaioken;
             if (revampedAura == 1) {
@@ -334,7 +334,7 @@ public class GuiNPCManageAuras extends GuiNPCInterface2 implements ICustomScroll
                 } else {
                     spawnAura(npc, aura);
                     if (aura.hasSecondaryAura())
-                        spawnAura(npc, aura.getSecondaryAur());
+                        spawnAura(npc, aura.getSecondaryAura());
                     if (kaioken)
                         spawnKaiokenAura(aura, visualDisplay);
                 }
@@ -573,8 +573,8 @@ public class GuiNPCManageAuras extends GuiNPCInterface2 implements ICustomScroll
                 aura = new Aura();
 
                 visualDisplay.auraOn = false;
-                visualDisplay.auraID = -1;
-                visualDisplay.outlineID = -1;
+                visualDisplay.aura.clear();
+                visualDisplay.outline.clear();
                 stopSound(auraSound, false);
                 stopSound(kaiokenSound, false);
                 stopSound(secondarySound, false);

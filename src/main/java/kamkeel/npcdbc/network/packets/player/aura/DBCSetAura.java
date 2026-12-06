@@ -3,6 +3,7 @@ package kamkeel.npcdbc.network.packets.player.aura;
 import io.netty.buffer.ByteBuf;
 import kamkeel.npcdbc.controllers.AuraController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
+import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.network.AbstractPacket;
 import kamkeel.npcdbc.network.DBCPacketHandler;
@@ -46,12 +47,11 @@ public final class DBCSetAura extends AbstractPacket {
         int auraID = in.readInt();
         PlayerData playerData = PlayerDataController.Instance.getPlayerData(player);
         PlayerDBCInfo dbcInfo = PlayerDataUtil.getDBCInfo(playerData);
-        dbcInfo.currentAura = -1;
-        if (auraID != -1 && AuraController.getInstance().has(auraID)) {
-            if (dbcInfo.hasAuraUnlocked(auraID)) {
-                dbcInfo.currentAura = auraID;
-            }
-        }
+        Aura aura = AuraController.getInstance().get(auraID);
+        if (dbcInfo.hasAura(aura))
+            dbcInfo.currentAura.set(aura);
+        else
+            dbcInfo.currentAura.clear();
         dbcInfo.updateClient();
         DBCData.get(player).saveNBTData(true);
     }

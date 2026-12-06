@@ -11,25 +11,17 @@ import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
+import kamkeel.npcdbc.data.registry.KeyedData;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.NBTTags;
 import noppes.npcs.api.entity.IPlayer;
-import noppes.npcs.controllers.AnimationController;
-import noppes.npcs.controllers.TagController;
 import noppes.npcs.scripted.NpcAPI;
 
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.UUID;
 
-public class Form implements IForm {
-
-    public int id = -1; // Only for internal usage
-    public String name = "";
-
-    public String menuName = "§aNEW";
+public class Form extends KeyedData implements IForm {
     private int race = DBCRace.ALL;
     public int timer = -1;
 
@@ -60,8 +52,6 @@ public class Form implements IForm {
 
     public String ascendSound = "jinryuudragonbc:1610.sss", descendSound = CustomNpcPlusDBC.ID + ":transformationSounds.GodDescend";
 
-    public HashSet<UUID> tagUUIDs = new HashSet<>();
-
     public Form() {
     }
 
@@ -70,14 +60,9 @@ public class Form implements IForm {
         this.name = name;
     }
 
+    @Override
     public void readFromNBT(NBTTagCompound compound) {
-        if (compound.hasKey("ID"))
-            id = compound.getInteger("ID");
-        else if (AnimationController.Instance != null)
-            id = FormController.Instance.getUnusedId();
-
-        name = compound.getString("name");
-        menuName = compound.getString("menuName");
+        readBaseNBT(compound);
         race = compound.getInteger("race");
         timer = compound.getInteger("timer");
         childID = compound.getInteger("childID");
@@ -95,8 +80,6 @@ public class Form implements IForm {
         ascendSound = sounds.getString("ascendSound");
         descendSound = sounds.getString("descendSound");
 
-        tagUUIDs = TagController.readTagUUIDs(compound, "TagUUIDs");
-
         mastery.readFromNBT(compound);
         display.readFromNBT(compound);
         stackable.readFromNBT(compound);
@@ -106,11 +89,10 @@ public class Form implements IForm {
         magicData.readFromNBT(compound);
     }
 
+    @Override
     public NBTTagCompound writeToNBT() {
         NBTTagCompound compound = new NBTTagCompound();
-        compound.setInteger("ID", id);
-        compound.setString("name", name);
-        compound.setString("menuName", menuName);
+        writeBaseNBT(compound);
         compound.setInteger("race", race);
         compound.setInteger("timer", timer);
         compound.setInteger("childID", childID);
@@ -129,8 +111,6 @@ public class Form implements IForm {
         sounds.setString("ascendSound", ascendSound);
         sounds.setString("descendSound", descendSound);
         compound.setTag("sounds", sounds);
-
-        TagController.writeTagUUIDs(compound, "TagUUIDs", tagUUIDs);
 
         mastery.writeToNBT(compound);
         display.writeToNBT(compound);
@@ -151,29 +131,6 @@ public class Form implements IForm {
         this.strengthMulti = allMulti;
         this.dexMulti = allMulti;
         this.willMulti = allMulti;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    @Override
-    public String getMenuName() {
-        return menuName;
-    }
-
-    @Override
-    public void setMenuName(String name) {
-        if (name.contains("&"))
-            name = name.replace("&", "§");
-
-        this.menuName = name;
     }
 
     //internal usage
@@ -297,16 +254,6 @@ public class Form implements IForm {
     @Override
     public void setDescendSound(String directory) {
         descendSound = directory;
-    }
-
-    @Override
-    public int getID() {
-        return id;
-    }
-
-    @Override
-    public void setID(int newID) {
-        id = newID;
     }
 
     @Override
@@ -488,6 +435,7 @@ public class Form implements IForm {
         Form form = new Form();
         form.readFromNBT(writeToNBT());
         form.id = FormController.Instance.getUnusedId();
+        form.key = null;
         return form;
     }
 

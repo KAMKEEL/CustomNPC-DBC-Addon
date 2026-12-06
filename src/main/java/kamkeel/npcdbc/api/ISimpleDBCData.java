@@ -106,7 +106,16 @@ public interface ISimpleDBCData {
 
     boolean isInAura(String auraName);
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #isInAuraKey(String)}
+     */
+    @Deprecated
     boolean isInAura(int auraID);
+
+    /**
+     * @param key "namespace/name" key of the aura, as returned by {@link IAura#getKey()}
+     */
+    boolean isInAuraKey(String key);
 
     IOutline getOutline();
 

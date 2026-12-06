@@ -84,7 +84,21 @@ public interface IDBCDisplay {
 
     void setAura(IAura aura);
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #setAuraKey(String)}
+     */
+    @Deprecated
     void setAura(int auraID);
+
+    /**
+     * @return "namespace/name" key of the aura, or null if none is set
+     */
+    String getAuraKey();
+
+    /**
+     * @param key "namespace/name" key of the aura, as returned by {@link IAura#getKey()}. Null removes it
+     */
+    void setAuraKey(String key);
 
     boolean isAuraToggled();
 
@@ -94,9 +108,23 @@ public interface IDBCDisplay {
 
     IOutline getOutline();
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #setOutlineKey(String)}
+     */
+    @Deprecated
     void setOutline(int id);
 
     void setOutline(IOutline outline);
+
+    /**
+     * @return "namespace/name" key of the outline, or null if none is set
+     */
+    String getOutlineKey();
+
+    /**
+     * @param key "namespace/name" key of the outline, as returned by {@link IOutline#getKey()}. Null removes it
+     */
+    void setOutlineKey(String key);
 
     /**
      * @param id Transforms to the form with this ID

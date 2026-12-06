@@ -167,9 +167,23 @@ public interface IAuraDisplay {
 
     void setOutlineAlwaysOn(boolean alwaysOn);
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #setOutlineKey(String)}
+     */
+    @Deprecated
     void setOutline(int id);
 
     void setOutline(IOutline outline);
+
+    /**
+     * @return "namespace/name" key of the outline, or null if none is set
+     */
+    String getOutlineKey();
+
+    /**
+     * @param key "namespace/name" key of the outline, as returned by {@link IOutline#getKey()}. Null removes it
+     */
+    void setOutlineKey(String key);
 
     IAuraDisplay save();
 

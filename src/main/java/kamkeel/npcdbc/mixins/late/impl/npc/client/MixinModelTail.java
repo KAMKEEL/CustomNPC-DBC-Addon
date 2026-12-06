@@ -70,7 +70,7 @@ public abstract class MixinModelTail extends ModelScaleRenderer {
             if (ModelDBC.isTintPass)
                 return;
 
-            if (!ClientConstants.renderingOutline && display.outlineID != -1)
+            if (!ClientConstants.renderingOutline && display.outline.isSet())
                 RenderEventHandler.enableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256);
 
             if (ClientConstants.renderingOutline) {
@@ -185,7 +185,7 @@ public abstract class MixinModelTail extends ModelScaleRenderer {
 
         DBCDisplay display = ((INPCDisplay) entity.display).getDBCDisplay();
 
-        if (!ClientConstants.renderingOutline && display.outlineID != -1)
+        if (!ClientConstants.renderingOutline && display.outline.isSet())
             RenderEventHandler.enableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256);
 
         if (ClientConstants.renderingOutline)

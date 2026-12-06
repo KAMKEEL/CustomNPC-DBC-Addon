@@ -50,7 +50,7 @@ public class DBCCloneOutline extends AbstractPacket {
             return;
 
         int outlineId = in.readInt();
-        Outline clone = OutlineController.getInstance().cloneOutline(outlineId);
+        Outline clone = OutlineController.getInstance().clone(outlineId);
         if (clone != null) {
             NetworkUtility.sendCustomOutlineDataAll((EntityPlayerMP) player);
             GuiDataPacket.sendGuiData((EntityPlayerMP) player, clone.writeToNBT());

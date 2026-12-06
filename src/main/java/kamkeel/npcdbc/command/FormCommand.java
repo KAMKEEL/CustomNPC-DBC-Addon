@@ -252,7 +252,7 @@ public class FormCommand extends CommandKamkeelBase {
     @SubCommand(desc = "Lists all existing forms")
     public void infoall(ICommandSender sender, String args[]) throws CommandException {
         sendResult(sender, "--------------------");
-        for (Form form : FormController.getInstance().customForms.values())
+        for (Form form : FormController.getInstance().getCustom())
             sendResult(sender, String.format("\u00a7b%s \u00a77(ID: %d)", form.getName(), form.id));
         sendResult(sender, "--------------------");
 
@@ -274,7 +274,7 @@ public class FormCommand extends CommandKamkeelBase {
             return;
         }
         String formName = String.join(" ", args).toLowerCase();
-        Collection<Form> forms = FormController.getInstance().customForms.values();
+        Collection<Form> forms = FormController.getInstance().getCustom();
         int count = 0;
         for (Form form : forms) {
             if (form.getName().toLowerCase().contains(formName)) {

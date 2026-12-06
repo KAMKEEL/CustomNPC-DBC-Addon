@@ -4,6 +4,7 @@ import kamkeel.npcdbc.client.gui.component.SubGuiSelectOutline;
 import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.data.outline.Outline;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.get.outline.DBCGetOutline;
@@ -168,7 +169,7 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
         setSelected(outline.name);
 
         if (outline.id != -1) {
-            OutlineController.getInstance().customOutlines.replace(outline.id, outline);
+            OutlineController.getInstance().replace(outline);
         }
         initGui();
     }
@@ -203,8 +204,8 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
         if (hasSubGui())
             return;
 
-        int outlineID = visualDisplay.outlineID;
-        visualDisplay.outlineID = outline.id;
+        ResourceKey savedOutline = visualDisplay.outline.key;
+        visualDisplay.outline.key = outline.key;
         int hideName = npc.display.showName;
         int size = npc.display.modelSize;
         npc.display.showName = 1;
@@ -259,7 +260,7 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
         GL11.glPopMatrix();
         npc.display.showName = hideName;
         npc.display.modelSize = size;
-        visualDisplay.outlineID = outlineID;
+        visualDisplay.outline.key = savedOutline;
     }
 
     @Override
@@ -383,7 +384,7 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
                 scrollOutlines.clear();
                 outline = new Outline();
 
-                visualDisplay.outlineID = -1;
+                visualDisplay.outline.clear();
                 initGui();
             }
         }

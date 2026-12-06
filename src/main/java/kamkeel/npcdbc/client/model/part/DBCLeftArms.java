@@ -55,7 +55,7 @@ public class DBCLeftArms extends ModelDBCPartInterface {
         if (!display.enabled)
             return;
 
-        if (!ClientConstants.renderingOutline && display.outlineID != -1) {
+        if (!ClientConstants.renderingOutline && display.outline.isSet()) {
             int id = !ArcoLeftShoulder.isHidden ? 0 : RenderEventHandler.TAIL_STENCIL_ID;
             RenderEventHandler.enableStencilWriting((entity.getEntityId() + id) % 256);
         }
@@ -103,7 +103,7 @@ public class DBCLeftArms extends ModelDBCPartInterface {
             super.render(par1);
         }
         GL11.glPopMatrix();
-        if (!ClientConstants.renderingOutline && display.outlineID != -1)
+        if (!ClientConstants.renderingOutline && display.outline.isSet())
             RenderEventHandler.enableStencilWriting(entity.getEntityId() % 256);
 
         if (ClientConstants.renderingOutline) {

@@ -10,6 +10,7 @@ import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.AuraController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
+import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.scripted.DBCAPI;
@@ -288,9 +289,16 @@ public class SimplifiedDBCData implements ISimpleDBCData {
         return isInAura(AuraController.getInstance().get(auraName));
     }
 
+    @Deprecated
     @Override
     public boolean isInAura(int auraID) {
-        return auraID == dbcData.auraID;
+        Aura aura = dbcData.aura.get();
+        return aura != null ? aura.id == auraID : auraID == -1;
+    }
+
+    @Override
+    public boolean isInAuraKey(String key) {
+        return key != null && key.equals(dbcData.aura.getKey());
     }
 
     @Override

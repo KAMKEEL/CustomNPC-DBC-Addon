@@ -74,9 +74,10 @@ public class GuiDBC extends GuiCNPCInventory implements IGuiData, ICustomScrollL
 
         this.dbcInfo = PlayerDataUtil.getClientDBCInfo();
         if (dbcInfo != null) {
-            showingAura = dbcInfo.currentAura != -1 ? 0 : 1;
-            currentAura = dbcInfo.currentAura;
-            prevAura = dbcInfo.currentAura;
+            Aura current = dbcInfo.currentAura.get();
+            currentAura = current != null ? current.id : -1;
+            prevAura = currentAura;
+            showingAura = currentAura != -1 ? 0 : 1;
         }
     }
 

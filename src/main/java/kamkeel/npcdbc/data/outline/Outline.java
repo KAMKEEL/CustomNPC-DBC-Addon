@@ -3,21 +3,13 @@ package kamkeel.npcdbc.data.outline;
 import kamkeel.npcdbc.api.Color;
 import kamkeel.npcdbc.api.outline.IOutline;
 import kamkeel.npcdbc.controllers.OutlineController;
+import kamkeel.npcdbc.data.registry.KeyedData;
 import net.minecraft.nbt.NBTTagCompound;
-import noppes.npcs.controllers.TagController;
 import noppes.npcs.util.ValueUtil;
 
-import java.util.HashSet;
-import java.util.UUID;
-
-public class Outline implements IOutline {
-    public int id = -1;
-    public String name = "", menuName = "§aNEW";
-
+public class Outline extends KeyedData implements IOutline {
     public Color innerColor = new Color(0x00ffff, 1), outerColor = new Color(0xffffff, 1);
     public float size = 1f, speed = 1f, noiseSize = 1f, colorSmoothness = 0.2f, colorInterpolation = 0.55f, pulsingSpeed = 0;
-
-    public HashSet<UUID> tagUUIDs = new HashSet<>();
 
     public Outline() {
     }
@@ -27,11 +19,10 @@ public class Outline implements IOutline {
         this.name = name;
     }
 
+    @Override
     public NBTTagCompound writeToNBT() {
         NBTTagCompound compound = new NBTTagCompound();
-        compound.setInteger("ID", id);
-        compound.setString("name", name);
-        compound.setString("menuName", name);
+        writeBaseNBT(compound);
         compound.setFloat("size", size);
         compound.setFloat("speed", speed);
         compound.setFloat("noiseSize", noiseSize);
@@ -41,18 +32,12 @@ public class Outline implements IOutline {
 
         innerColor.writeToNBT(compound, "inner");
         outerColor.writeToNBT(compound, "outer");
-
-        TagController.writeTagUUIDs(compound, "TagUUIDs", tagUUIDs);
         return compound;
     }
 
+    @Override
     public void readFromNBT(NBTTagCompound compound) {
-        if (compound.hasKey("ID"))
-            id = compound.getInteger("ID");
-        else
-            id = OutlineController.Instance.getUnusedId();
-        name = compound.getString("name");
-        menuName = compound.getString("menuName");
+        readBaseNBT(compound);
         size = compound.getFloat("size");
         speed = compound.getFloat("speed");
         noiseSize = compound.getFloat("noiseSize");
@@ -62,8 +47,6 @@ public class Outline implements IOutline {
 
         innerColor.readFromNBT(compound, "inner");
         outerColor.readFromNBT(compound, "outer");
-
-        tagUUIDs = TagController.readTagUUIDs(compound, "TagUUIDs");
     }
 
     @Override
@@ -113,43 +96,11 @@ public class Outline implements IOutline {
     }
 
     @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    @Override
-    public String getMenuName() {
-        return menuName;
-    }
-
-    @Override
-    public void setMenuName(String name) {
-        if (name.contains("&"))
-            name = name.replace("&", "§");
-
-        this.menuName = name;
-    }
-
-    @Override
-    public int getID() {
-        return id;
-    }
-
-    @Override
-    public void setID(int newID) {
-        id = newID;
-    }
-
-    @Override
     public IOutline clone() {
         Outline outline = new Outline();
         outline.readFromNBT(writeToNBT());
         outline.id = OutlineController.Instance.getUnusedId();
+        outline.key = null;
         return outline;
     }
 

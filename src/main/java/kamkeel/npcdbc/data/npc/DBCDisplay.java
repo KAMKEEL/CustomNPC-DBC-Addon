@@ -26,6 +26,7 @@ import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.data.overlay.OverlayChain;
 import kamkeel.npcdbc.data.overlay.OverlayManager;
+import kamkeel.npcdbc.data.registry.KeyedRef;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import kamkeel.npcdbc.mixins.late.INPCStats;
@@ -71,7 +72,7 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
     public int noseType = 0, mouthType = 0, eyeType = 0, arcoState;
     // Aura Display //
     public boolean auraOn = false;
-    public int auraID = -1;
+    public final KeyedRef<Aura> aura = new KeyedRef<>(AuraController.Instance);
     // Form Display //
     public int formID = -1, selectedForm = -1, rage;
     public float formLevel = 0;
@@ -98,8 +99,7 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
         this.isFemale = isFemale;
     }
 
-    // Outline
-    public int outlineID;
+    public final KeyedRef<Outline> outline = new KeyedRef<>(OutlineController.Instance);
 
     // Server Side Usage
     public float rageValue;
@@ -167,10 +167,10 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
             dbcDisplay.setFloat("DBCFormLevel", formLevel);
             dbcDisplay.setInteger("DBCSelectedForm", selectedForm);
 
-            dbcDisplay.setInteger("DBCAuraID", auraID);
+            aura.writeToNBT(dbcDisplay, "DBCAuraKey");
             dbcDisplay.setBoolean("DBCAuraOn", auraOn);
 
-            dbcDisplay.setInteger("DBCOutlineID", outlineID);
+            outline.writeToNBT(dbcDisplay, "DBCOutlineKey");
 
             dbcDisplay.setInteger("DBCFemaleBreastSize", breastSize);
 
@@ -196,7 +196,6 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
             isFemale = dbcDisplay.getBoolean("DBCFemale");
 
             race = dbcDisplay.getByte("DBCRace");
-            auraID = dbcDisplay.getInteger("DBCAuraID");
             auraOn = dbcDisplay.getBoolean("DBCAuraOn");
 
             useSkin = dbcDisplay.getBoolean("DBCUseSkin");
@@ -224,9 +223,9 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
             hasEyebrows = !dbcDisplay.hasKey("DBCHasEyebrows") || dbcDisplay.getBoolean("DBCHasEyebrows");
             hasPupils = dbcDisplay.getBoolean("DBCHasPupils");
 
-            auraID = dbcDisplay.getInteger("DBCAuraID");
+            aura.readFromNBT(dbcDisplay, "DBCAuraKey", "DBCAuraID");
 
-            outlineID = dbcDisplay.getInteger("DBCOutlineID");
+            outline.readFromNBT(dbcDisplay, "DBCOutlineKey", "DBCOutlineID");
 
             rage = dbcDisplay.getInteger("DBCRage");
             isTransforming = dbcDisplay.getBoolean("DBCIsTransforming");
@@ -501,31 +500,33 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
     // Auras
     @Override
     public boolean hasAura() {
-        boolean has = AuraController.getInstance().has(auraID);
-        if (!has && auraID > -1)
-            auraID = -1;
-        return has;
+        return aura.exists();
     }
 
     @Override
-    public IAura getAura() {
-        return AuraController.getInstance().get(auraID);
+    public Aura getAura() {
+        return aura.get();
     }
 
     @Override
     public void setAura(IAura aura) {
-        if (aura == null)
-            this.auraID = -1;
-        else
-            setAura(aura.getID());
+        setAuraKey(aura != null ? aura.getKey() : null);
+    }
+
+    @Deprecated
+    @Override
+    public void setAura(int auraID) {
+        aura.setID(auraID);
     }
 
     @Override
-    public void setAura(int auraID) {
-        if (AuraController.Instance.has(auraID))
-            this.auraID = auraID;
-        else
-            this.auraID = -1;
+    public String getAuraKey() {
+        return aura.getKey();
+    }
+
+    @Override
+    public void setAuraKey(String key) {
+        aura.setKey(key);
     }
 
     @Override
@@ -540,7 +541,7 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
 
     @Override
     public boolean isInAura(IAura aura) {
-        return aura.getID() == auraID;
+        return aura != null && aura.getKey() != null && aura.getKey().equals(this.aura.getKey());
     }
 
     public boolean isAuraOn() {
@@ -577,10 +578,10 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
         if (isInForm()) {
             Form form = getForm();
             if (form.display.hasAura())
-                return form.display.getAur();
+                return form.display.getAura();
         }
 
-        return (Aura) AuraController.getInstance().get(auraID);
+        return aura.get();
     }
 
     /// //////////////////////////////////////////
@@ -618,47 +619,28 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
 
     @Override
     public IOutline getOutline() {
-        Aura aura = getToggledAura();
-        OutlineController OC = OutlineController.getInstance();
-
-        if (aura != null && OC.has(aura.display.outlineID))
-            return (Outline) OC.get(aura.display.outlineID);
-
-        Form form = getForm();
-
-        if (form != null && OC.has(form.display.outlineID))
-            return (Outline) OC.get(form.display.outlineID);
-
-        IAura formAura = form != null ? form.display.getAura() : null;
-
-        if (formAura != null) {
-            aura = (Aura) formAura;
-            if (aura.display.outlineAlwaysOn && OC.has(aura.display.outlineID)) {
-                return (Outline) OC.get(aura.display.outlineID);
-            }
-        }
-
-        aura = (Aura) AuraController.Instance.get(auraID);
-        if (aura != null && aura.display.outlineAlwaysOn && OC.has(aura.display.outlineID)) {
-            return (Outline) OC.get(aura.display.outlineID);
-        }
-
-
-        return OutlineController.getInstance().get(outlineID);
+        return OutlineController.Instance.resolve(getToggledAura(), getForm(), aura.get(), outline);
     }
 
+    @Deprecated
     @Override
     public void setOutline(int id) {
-        if (OutlineController.Instance.has(id))
-            this.outlineID = id;
-        else
-            outlineID = -1;
+        outline.setID(id);
     }
 
     @Override
     public void setOutline(IOutline outline) {
-        int id = outline != null ? outline.getID() : -1;
-        setOutline(id);
+        setOutlineKey(outline != null ? outline.getKey() : null);
+    }
+
+    @Override
+    public String getOutlineKey() {
+        return outline.getKey();
+    }
+
+    @Override
+    public void setOutlineKey(String key) {
+        outline.setKey(key);
     }
 
     public Form getForm() {

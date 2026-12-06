@@ -53,7 +53,7 @@ public class OutlineCommand extends CommandKamkeelBase {
         for (PlayerData playerdata : data) {
             EntityPlayer player = playerdata.player;
             DBCData dbc = DBCData.get(player);
-            if (dbc.outlineID != outline.id) {
+            if (dbc.outline.get() != outline) {
                 dbc.setOutline(outline);
                 sendResult(sender, String.format("%s §ais now active to §7'§b%s§7'", outline.getName(), playerdata.playername));
                 if (sender != playerdata.player)
@@ -87,7 +87,7 @@ public class OutlineCommand extends CommandKamkeelBase {
         for (PlayerData playerdata : data) {
             EntityPlayer player = playerdata.player;
             DBCData dbc = DBCData.get(player);
-            if (dbc.outlineID != outline.id) {
+            if (dbc.outline.get() != outline) {
                 dbc.setOutline(outline);
                 sendResult(sender, String.format("%s §ais now active to §7'§b%s§7'", outline.getName(), playerdata.playername));
                 if (sender != playerdata.player)
@@ -113,8 +113,8 @@ public class OutlineCommand extends CommandKamkeelBase {
         for (PlayerData playerdata : data) {
             EntityPlayer player = playerdata.player;
             DBCData dbc = DBCData.get(player);
-            if (dbc.outlineID != -1) {
-                Outline outline = dbc.getOutline();
+            Outline outline = dbc.outline.get();
+            if (outline != null) {
                 dbc.setOutline(null);
                 sendResult(sender, String.format("%s §cremoved from §7'§b%s§7'", outline.getName(), playerdata.playername));
                 if (sender != playerdata.player)
@@ -140,12 +140,12 @@ public class OutlineCommand extends CommandKamkeelBase {
         for (PlayerData playerdata : data) {
             EntityPlayer player = playerdata.player;
             DBCData dbc = DBCData.get(player);
-            if (dbc.outlineID == -1)
+            Outline outline = dbc.outline.get();
+            if (outline == null)
                 sendResult(sender, String.format("No Outline active for §7'§b%s§7'", playerdata.playername));
             else {
-                Outline outline = (Outline) OutlineController.Instance.get(dbc.outlineID);
                 sendResult(sender, "--------------------");
-                sendResult(sender, String.format("%s", outline.getName()));
+                sendResult(sender, String.format("%s §7(%s)", outline.getName(), outline.getKey()));
                 sendResult(sender, "--------------------");
             }
 
@@ -156,7 +156,7 @@ public class OutlineCommand extends CommandKamkeelBase {
     @SubCommand(desc = "Lists all existing outlines")
     public void infoall(ICommandSender sender, String args[]) throws CommandException {
         sendResult(sender, "--------------------");
-        for (Outline outline : OutlineController.getInstance().customOutlines.values())
+        for (Outline outline : OutlineController.getInstance().getCustom())
             sendResult(sender, String.format("%s", outline.getName()));
         sendResult(sender, "--------------------");
 
@@ -178,7 +178,7 @@ public class OutlineCommand extends CommandKamkeelBase {
             return;
         }
         String outlineName = String.join(" ", args).toLowerCase();
-        Collection<Outline> outlines = OutlineController.getInstance().customOutlines.values();
+        Collection<Outline> outlines = OutlineController.getInstance().getCustom();
         int count = 0;
         for (Outline outline : outlines) {
             if (outline.getName().toLowerCase().contains(outlineName)) {

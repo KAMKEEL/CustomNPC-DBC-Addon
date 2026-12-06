@@ -5,11 +5,12 @@ import kamkeel.npcdbc.client.gui.component.SubGuiSelectAura;
 import kamkeel.npcdbc.client.gui.component.SubGuiSelectForm;
 import kamkeel.npcdbc.client.gui.component.SubGuiSelectOutline;
 import kamkeel.npcdbc.constants.DBCRace;
-import kamkeel.npcdbc.controllers.AuraController;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.controllers.OutlineController;
+import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.data.npc.KiWeaponData;
+import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -123,19 +124,21 @@ public class GuiModelDBC extends GuiModelInterface implements ClipboardOwner, IS
             cosmeticsScrollWindow.addLabel(new GuiNpcLabel(1206, "display.aura", guiLeft, y + 5));
             cosmeticsScrollWindow.getLabel(1206).color = 0xffffff;
             cosmeticsScrollWindow.addButton(new GuiNpcButton(1306, guiLeft + 40, y, 91, 20, "display.selectAura"));
-            if (display.auraID != -1 && AuraController.getInstance().has(display.auraID))
-                cosmeticsScrollWindow.getButton(1306).setDisplayText(AuraController.getInstance().get(display.auraID).getName());
+            Aura aura = display.aura.get();
+            if (aura != null)
+                cosmeticsScrollWindow.getButton(1306).setDisplayText(aura.getName());
             cosmeticsScrollWindow.addButton(new GuiNpcButton(1406, guiLeft + 131, y, 20, 20, "X"));
-            cosmeticsScrollWindow.getButton(1406).enabled = display.auraID != -1;
+            cosmeticsScrollWindow.getButton(1406).enabled = display.aura.isSet();
 
             y += 23;
             cosmeticsScrollWindow.addLabel(new GuiNpcLabel(2206, "display.outline", guiLeft, y + 5));
             cosmeticsScrollWindow.getLabel(2206).color = 0xffffff;
             cosmeticsScrollWindow.addButton(new GuiNpcButton(2306, guiLeft + 40, y, 91, 20, "display.selectOutline"));
-            if (display.outlineID != -1 && OutlineController.getInstance().has(display.outlineID))
-                cosmeticsScrollWindow.getButton(2306).setDisplayText(OutlineController.getInstance().get(display.outlineID).getName());
+            Outline outline = display.outline.get();
+            if (outline != null)
+                cosmeticsScrollWindow.getButton(2306).setDisplayText(outline.getName());
             cosmeticsScrollWindow.addButton(new GuiNpcButton(2406, guiLeft + 131, y, 20, 20, "X"));
-            cosmeticsScrollWindow.getButton(2406).enabled = display.outlineID != -1;
+            cosmeticsScrollWindow.getButton(2406).enabled = display.outline.isSet();
 
             y += 11;
             cosmeticsScrollWindow.addButton(new GuiNpcButton(101, guiLeft + 40, y += 22, 60, 20, "gui.paste"));
@@ -519,12 +522,12 @@ public class GuiModelDBC extends GuiModelInterface implements ClipboardOwner, IS
         } else if (button.id == 1306) {
             this.setSubGui(new SubGuiSelectAura());
         } else if (button.id == 1406) {
-            display.auraID = -1;
+            display.aura.clear();
             initGui();
         } else if (button.id == 2306) {
             this.setSubGui(new SubGuiSelectOutline());
         } else if (button.id == 2406) {
-            display.outlineID = -1;
+            display.outline.clear();
             initGui();
         } else if (button.id == 13061) {
             display.auraOn = !display.auraOn;
@@ -544,17 +547,13 @@ public class GuiModelDBC extends GuiModelInterface implements ClipboardOwner, IS
         } else if (subgui instanceof SubGuiSelectAura) {
             SubGuiSelectAura selectAura = ((SubGuiSelectAura) subgui);
             if (selectAura.confirmed) {
-                if (selectAura.selectedAuraID == display.auraID)
-                    return;
-                display.auraID = selectAura.selectedAuraID;
+                display.aura.setID(selectAura.selectedAuraID);
                 initGui();
             }
         } else if (subgui instanceof SubGuiSelectOutline) {
             SubGuiSelectOutline selectOutline = ((SubGuiSelectOutline) subgui);
             if (selectOutline.confirmed) {
-                if (selectOutline.selectedOutlineID == display.outlineID)
-                    return;
-                display.outlineID = selectOutline.selectedOutlineID;
+                display.outline.setID(selectOutline.selectedOutlineID);
                 initGui();
 
             }

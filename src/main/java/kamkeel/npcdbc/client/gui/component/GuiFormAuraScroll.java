@@ -24,10 +24,10 @@ public class GuiFormAuraScroll extends GuiCustomScroll {
         super(parent, id);
         visible = true;
         multipleSelection = false;
-        for (Form allForms : FormController.getInstance().customForms.values()) {
+        for (Form allForms : FormController.getInstance().getCustom()) {
             formDisplays.put(allForms.getName(), allForms.getMenuName());
         }
-        for (Aura allAuras : AuraController.getInstance().customAuras.values()) {
+        for (Aura allAuras : AuraController.getInstance().getCustom()) {
             auraDisplays.put(allAuras.getName(), allAuras.getMenuName());
         }
     }

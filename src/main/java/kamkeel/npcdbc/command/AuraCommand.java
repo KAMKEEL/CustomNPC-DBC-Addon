@@ -4,6 +4,7 @@ import kamkeel.npcdbc.api.aura.IAura;
 import kamkeel.npcdbc.controllers.AuraController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.aura.Aura;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.scripted.DBCAPI;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcs.command.CommandKamkeelBase;
@@ -45,7 +46,7 @@ public class AuraCommand extends CommandKamkeelBase {
 
         for (PlayerData playerdata : data) {
             PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(playerdata);
-            if (!info.hasAuraUnlocked(aura.id)) {
+            if (!info.hasAura(aura)) {
                 info.addAura(aura);
                 info.updateClient();
                 sendResult(sender, String.format("%s §agiven to §7'§b%s§7'", aura.getName(), playerdata.playername));
@@ -77,7 +78,7 @@ public class AuraCommand extends CommandKamkeelBase {
 
         for (PlayerData playerdata : data) {
             PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(playerdata);
-            if (!info.hasAuraUnlocked(aura.id)) {
+            if (!info.hasAura(aura)) {
                 info.addAura(aura);
                 info.updateClient();
                 sendResult(sender, String.format("%s §agiven to §7'§b%s§7'", aura.getName(), playerdata.playername));
@@ -113,10 +114,10 @@ public class AuraCommand extends CommandKamkeelBase {
             PlayerDBCInfo playerDBCInfo = PlayerDataUtil.getDBCInfo(playerdata);
             if (playerDBCInfo.hasAura(aura)) {
                 playerDBCInfo.removeAura(aura);
-                if (playerDBCInfo.selectedAura == aura.id)
-                    playerDBCInfo.selectedAura = -1;
-                if (playerDBCInfo.currentAura == aura.id)
-                    playerDBCInfo.currentAura = -1;
+                if (playerDBCInfo.selectedAura.is(aura))
+                    playerDBCInfo.selectedAura.clear();
+                if (playerDBCInfo.currentAura.is(aura))
+                    playerDBCInfo.currentAura.clear();
                 playerDBCInfo.updateClient();
                 sendResult(sender, String.format("%s §cremoved from §7'§b%s§7'", aura.getName(), playerdata.playername));
                 if (sender != playerdata.player)
@@ -150,10 +151,10 @@ public class AuraCommand extends CommandKamkeelBase {
             PlayerDBCInfo playerDBCInfo = PlayerDataUtil.getDBCInfo(playerdata);
             if (playerDBCInfo.hasAura(aura)) {
                 playerDBCInfo.removeAura(aura);
-                if (playerDBCInfo.selectedAura == aura.id)
-                    playerDBCInfo.selectedAura = -1;
-                if (playerDBCInfo.currentAura == aura.id)
-                    playerDBCInfo.currentAura = -1;
+                if (playerDBCInfo.selectedAura.is(aura))
+                    playerDBCInfo.selectedAura.clear();
+                if (playerDBCInfo.currentAura.is(aura))
+                    playerDBCInfo.currentAura.clear();
                 playerDBCInfo.updateClient();
                 sendResult(sender, String.format("%s §cremoved from §7'§b%s§7'", aura.getName(), playerdata.playername));
                 if (sender != playerdata.player)
@@ -179,9 +180,7 @@ public class AuraCommand extends CommandKamkeelBase {
         }
         for (PlayerData playerdata : data) {
             PlayerDBCInfo playerDBCInfo = PlayerDataUtil.getDBCInfo(playerdata);
-            playerDBCInfo.unlockedAuras.clear();
-            playerDBCInfo.currentAura = -1;
-            playerDBCInfo.selectedAura = -1;
+            playerDBCInfo.clearAllAuras();
             playerDBCInfo.updateClient();
             sendResult(sender, String.format("Removed all auras from §7'§b%s§7'", playerdata.playername));
             if (sender != playerdata.player)
@@ -208,8 +207,8 @@ public class AuraCommand extends CommandKamkeelBase {
             if (playerDBCInfo.unlockedAuras.isEmpty()) {
                 sendResult(sender, String.format("No Auras found for §7'§b%s§7'", playerdata.playername));
             } else {
-                for (int formID : playerDBCInfo.unlockedAuras) {
-                    IAura aura = AuraController.getInstance().get(formID);
+                for (ResourceKey key : playerDBCInfo.unlockedAuras) {
+                    IAura aura = AuraController.getInstance().get(key);
                     if (aura != null) {
                         sendResult(sender, String.format("%s", aura.getName()));
                     }
@@ -223,8 +222,8 @@ public class AuraCommand extends CommandKamkeelBase {
     @SubCommand(desc = "Lists all existing auras")
     public void infoall(ICommandSender sender, String args[]) throws CommandException {
         sendResult(sender, "--------------------");
-        for (Aura aura : AuraController.getInstance().customAuras.values())
-            sendResult(sender, String.format("\u00a7b%s \u00a77(ID: %d)", aura.getName(), aura.id));
+        for (Aura aura : AuraController.getInstance().getCustom())
+            sendResult(sender, String.format("\u00a7b%s \u00a77(ID: %d, key: %s)", aura.getName(), aura.id, aura.getKey()));
         sendResult(sender, "--------------------");
 
     }
@@ -245,7 +244,7 @@ public class AuraCommand extends CommandKamkeelBase {
             return;
         }
         String auraName = String.join(" ", args).toLowerCase();
-        Collection<Aura> auras = AuraController.getInstance().customAuras.values();
+        Collection<Aura> auras = AuraController.getInstance().getCustom();
         int count = 0;
         for (Aura aura : auras) {
             if (aura.getName().toLowerCase().contains(auraName)) {

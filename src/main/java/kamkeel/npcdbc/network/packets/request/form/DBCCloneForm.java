@@ -50,7 +50,7 @@ public class DBCCloneForm extends AbstractPacket {
             return;
 
         int formId = in.readInt();
-        Form clone = FormController.getInstance().cloneForm(formId);
+        Form clone = FormController.getInstance().clone(formId);
         if (clone != null) {
             NetworkUtility.sendCustomFormDataAll((EntityPlayerMP) player);
             GuiDataPacket.sendGuiData((EntityPlayerMP) player, clone.writeToNBT());

@@ -115,11 +115,12 @@ public class CustomNpcPlusDBC {
 
     @Mod.EventHandler
     public void setAboutToStart(FMLServerAboutToStartEvent event) {
-        FormController.getInstance().load();
+        // Order matters: entries saved by older versions reference outlines and auras by int ID
+        OutlineController.getInstance().load();
         AuraController.getInstance().load();
+        FormController.getInstance().load();
         CapsuleController.getInstance().load();
         BonusController.getInstance().load();
-        OutlineController.getInstance().load();
         SkillController.Instance.load();
     }
 

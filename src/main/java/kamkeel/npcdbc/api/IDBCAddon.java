@@ -526,8 +526,18 @@ public interface IDBCAddon extends IDBCPlayer {
      * <h2>THE PLAYER DOESN'T NEED TO HAVE THIS AURA UNLOCKED</h2>
      *
      * @param auraID ID of the aura.
+     * @deprecated IDs are not stable between worlds, use {@link #setAuraKey(String)}
      */
+    @Deprecated
     void setAura(int auraID);
+
+    /**
+     * Sets the custom aura for the player <br>
+     * <h2>THE PLAYER DOESN'T NEED TO HAVE THIS AURA UNLOCKED</h2>
+     *
+     * @param key "namespace/name" key of the aura, as returned by {@link IAura#getKey()}
+     */
+    void setAuraKey(String key);
 
     /**
      * Removes a custom aura selection and current aura running for the player.
@@ -680,7 +690,16 @@ public interface IDBCAddon extends IDBCPlayer {
 
     boolean isInAura(String auraName);
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #isInAuraKey(String)}
+     */
+    @Deprecated
     boolean isInAura(int auraID);
+
+    /**
+     * @param key "namespace/name" key of the aura, as returned by {@link IAura#getKey()}
+     */
+    boolean isInAuraKey(String key);
 
     void removeOutline();
 
@@ -688,7 +707,16 @@ public interface IDBCAddon extends IDBCPlayer {
 
     void setOutline(String outlineName);
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #setOutlineKey(String)}
+     */
+    @Deprecated
     void setOutline(int outlineID);
+
+    /**
+     * @param key "namespace/name" key of the outline, as returned by {@link IOutline#getKey()}. Null removes it
+     */
+    void setOutlineKey(String key);
 
     IOutline getOutline();
 
