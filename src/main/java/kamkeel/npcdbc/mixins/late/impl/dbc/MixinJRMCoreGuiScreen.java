@@ -123,7 +123,7 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
     @Inject(method = "drawScreen", at = @At(value = "FIELD", target = "LJinRyuu/JRMCore/JRMCoreGuiScreen;scrollMouseJump:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.BEFORE, remap = false, ordinal = 3), remap = true)
     private void modifySkillCountForScrollSize(int x, int y, float f, CallbackInfo ci, @Local(index = 36) LocalIntRef sw) {
         DBCData data = DBCData.getClient();
-        sw.set(sw.get() + data.customSkills.size());
+        sw.set(sw.get() + data.getKnownCustomSkills().size());
         skillsDrawnAlready = 0;
     }
 
@@ -182,7 +182,7 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
             customNPC_DBC_Addon$drawSliderIfNoSkills();
 
         DBCData data = DBCData.getClient();
-        CustomSkillContainer[] customSkills = data.customSkills.values().toArray(new CustomSkillContainer[0]);
+        CustomSkillContainer[] customSkills = data.getKnownCustomSkills().toArray(new CustomSkillContainer[0]);
 
         final int maximumSpaceForCustomSkills = 10 - skillsDrawnAlready;
 
@@ -265,7 +265,7 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
      * <br> <br>
      * <h3>If this method ever breaks, all hell breaks loose.</h3>
      * This had to be extracted from drawScreen... deeply nested inside a shit-ton of <code>if</code> branches. <br>
-     * The <span style="font-size: 1.1em; color: orange;"><b>ONLY</b></span> change is <code>int sw = DBCData.getClient().customSkills.size();</code>. <br>
+     * The <span style="font-size: 1.1em; color: orange;"><b>ONLY</b></span> change is <code>int sw = DBCData.getClient().getKnownCustomSkills().size();</code>. <br>
      * <br>
      * There is a big possibility that if scrollbar rendering ever breaks, you have to fix both
      * <span style="font-size: 1.1em; color: orange;"><b>this</b></span> function and the DBC implementation as well...
@@ -275,7 +275,7 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
      */
     @Unique
     private void customNPC_DBC_Addon$drawSliderIfNoSkills() {
-        int sw = DBCData.getClient().customSkills.size();
+        int sw = DBCData.getClient().getKnownCustomSkills().size();
         float cool = 5.0F;
         int wpy = 10;
         this.scrollMouseJump = 1;

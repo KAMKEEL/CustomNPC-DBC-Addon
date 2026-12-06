@@ -4,15 +4,18 @@ import cpw.mods.fml.relauncher.Side;
 import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.controllers.SkillController;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
+import kamkeel.npcdbc.data.registry.KeyedData;
 import kamkeel.npcdbc.scripted.DBCEventHooks;
 import kamkeel.npcdbc.scripted.DBCPlayerEvent;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.api.entity.IPlayer;
 
-public class CustomSkill implements ICustomSkill {
-    public int id;
-    public String stringLiteralId, displayName, description;
+/**
+ * {@link #name} is the string ID and {@link #menuName} the display name.
+ */
+public class CustomSkill extends KeyedData implements ICustomSkill {
+    public String description;
 
     private int maxLevel;
 
@@ -20,12 +23,12 @@ public class CustomSkill implements ICustomSkill {
     private int[] mindCosts;
 
     public CustomSkill() {
-
+        menuName = "";
     }
 
-    public CustomSkill(int ID, String stringID, int maxLevel, int[] tpCosts, int[] mindCosts) {
-        this.id = ID;
-        this.stringLiteralId = stringID;
+    public CustomSkill(String stringID, int maxLevel, int[] tpCosts, int[] mindCosts) {
+        this();
+        this.name = stringID;
         this.maxLevel = Math.min(Math.max(maxLevel, 1), 10);
 
         this.tpCosts = tpCosts;
@@ -63,19 +66,17 @@ public class CustomSkill implements ICustomSkill {
 
     @Override
     public String getStringId() {
-        return this.stringLiteralId;
+        return name;
     }
 
     @Override
     public String getDisplayName() {
-        if (displayName == null)
-            return stringLiteralId;
-        return displayName;
+        return menuName.isEmpty() ? name : menuName;
     }
 
     @Override
     public void setDisplayName(String name) {
-        this.displayName = name;
+        menuName = name != null ? name : "";
     }
 
     @Override
@@ -138,7 +139,7 @@ public class CustomSkill implements ICustomSkill {
     @Override
     public boolean doesPlayerHaveSkill(IPlayer player, int level) {
         DBCData data = dataForIPlayer(player);
-        CustomSkillContainer container = data.customSkills.get(id);
+        CustomSkillContainer container = data.customSkills.get(key);
         if (container == null)
             return false;
 
@@ -158,7 +159,7 @@ public class CustomSkill implements ICustomSkill {
     @Override
     public void teachPlayerSkill(IPlayer player, int level, boolean postEvent) {
         DBCData data = dataForIPlayer(player);
-        CustomSkillContainer container = data.customSkills.get(id);
+        CustomSkillContainer container = data.customSkills.get(key);
 
         if (container == null) {
             if (postEvent && DBCEventHooks.onSkillEvent(
@@ -167,7 +168,7 @@ public class CustomSkill implements ICustomSkill {
             }
 
             container = new CustomSkillContainer(data, this, level);
-            data.customSkills.put(id, container);
+            data.customSkills.put(key, container);
             if (data.side == Side.SERVER)
                 data.saveNBTData(false);
         } else {
@@ -183,7 +184,7 @@ public class CustomSkill implements ICustomSkill {
     @Override
     public void unlearnSkill(IPlayer player, boolean postEvent) {
         DBCData data = dataForIPlayer(player);
-        CustomSkillContainer container = data.customSkills.get(id);
+        CustomSkillContainer container = data.customSkills.get(key);
 
         if (container != null) {
             container.unlearnSkill(postEvent);
@@ -193,18 +194,15 @@ public class CustomSkill implements ICustomSkill {
     @Override
     public boolean tryToProgressLevel(IPlayer player, boolean postEvent) {
         DBCData data = dataForIPlayer(player);
-        CustomSkillContainer container = data.customSkills.get(id);
+        CustomSkillContainer container = data.customSkills.get(key);
 
-        if (container != null) {
-            container.unlearnSkill(postEvent);
-        }
-        return false;
+        return container != null && container.tryToProgressLevel(postEvent);
     }
 
     @Override
     public int getLevel(IPlayer player) {
         DBCData data = dataForIPlayer(player);
-        CustomSkillContainer container = data.customSkills.get(id);
+        CustomSkillContainer container = data.customSkills.get(key);
 
         if (container != null) {
             return container.getLevel();
@@ -216,7 +214,7 @@ public class CustomSkill implements ICustomSkill {
     @Override
     public void setLevel(IPlayer player, int level) {
         DBCData data = dataForIPlayer(player);
-        CustomSkillContainer container = data.customSkills.get(id);
+        CustomSkillContainer container = data.customSkills.get(key);
 
         if (container != null) {
             container.setLevel(level);
@@ -245,12 +243,13 @@ public class CustomSkill implements ICustomSkill {
     }
 
     public void readFromNBT(NBTTagCompound tag) {
-        id = tag.getInteger("id");
-        stringLiteralId = tag.getString("s_id");
-        if (tag.hasKey("name"))
-            displayName = tag.getString("name");
-        if (tag.hasKey("description"))
-            description = tag.getString("description");
+        readBaseNBT(tag);
+        if (tag.hasKey("s_id")) {
+            id = tag.getInteger("id");
+            name = tag.getString("s_id");
+            menuName = tag.getString("name");
+        }
+        description = tag.hasKey("description") ? tag.getString("description") : null;
         maxLevel = tag.getInteger("maxLevel");
         tpCosts = tag.getIntArray("tpCosts");
         mindCosts = tag.getIntArray("mindCosts");
@@ -258,16 +257,12 @@ public class CustomSkill implements ICustomSkill {
 
     public NBTTagCompound writeToNBT() {
         NBTTagCompound comp = new NBTTagCompound();
-        comp.setInteger("id", id);
-        comp.setString("s_id", stringLiteralId);
-        if (displayName != null)
-            comp.setString("name", displayName);
+        writeBaseNBT(comp);
         if (description != null)
             comp.setString("description", description);
         comp.setInteger("maxLevel", maxLevel);
         comp.setIntArray("tpCosts", tpCosts);
         comp.setIntArray("mindCosts", mindCosts);
-
         return comp;
     }
 }

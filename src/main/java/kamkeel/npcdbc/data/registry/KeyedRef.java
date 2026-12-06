@@ -4,24 +4,28 @@ import kamkeel.npcdbc.controllers.KeyedController;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * Saved reference to a form, aura or outline. The key is kept even while its target is missing,
- * so content registered later or reloaded is picked up again.
+ * Saved reference to a form, aura, outline or skill. The key is kept even while its target is missing,
+ * so content registered later or reloaded is picked up again. A legacy ID read before its controller loaded
+ * is resolved on first use, and saved back unchanged until then.
  */
 public class KeyedRef<T extends KeyedData> {
     private final KeyedController<T> controller;
     public ResourceKey key;
     private int legacyID = -1;
+    private String legacyIdTag;
 
     public KeyedRef(KeyedController<T> controller) {
         this.controller = controller;
     }
 
     public T get() {
+        resolvePending();
         return controller.get(key);
     }
 
     public boolean isSet() {
-        return key != null;
+        resolvePending();
+        return key != null || legacyID != -1;
     }
 
     public boolean exists() {
@@ -37,15 +41,19 @@ public class KeyedRef<T extends KeyedData> {
     }
 
     public boolean is(T entry) {
+        resolvePending();
         return entry != null && key != null && key.equals(entry.key);
     }
 
     public boolean sameAs(KeyedRef<T> other) {
+        resolvePending();
+        other.resolvePending();
         return key != null && key.equals(other.key);
     }
 
     public void set(T entry) {
         key = entry != null ? entry.key : null;
+        legacyID = -1;
     }
 
     public void setKey(String key) {
@@ -58,19 +66,33 @@ public class KeyedRef<T extends KeyedData> {
 
     public void copy(KeyedRef<T> other) {
         key = other.key;
+        legacyID = other.legacyID;
+        legacyIdTag = other.legacyIdTag;
     }
 
     public void clear() {
         key = null;
+        legacyID = -1;
     }
 
     public String getKey() {
+        resolvePending();
         return ResourceKey.toString(key);
     }
 
     public void readFromNBT(NBTTagCompound compound, String tag, String legacyIdTag) {
         key = controller.readKey(compound, tag, legacyIdTag);
-        legacyID = !compound.hasKey(tag) && compound.hasKey(legacyIdTag) ? compound.getInteger(legacyIdTag) : -1;
+        boolean pending = key == null && !controller.isLoaded() && !compound.hasKey(tag) && compound.hasKey(legacyIdTag);
+        legacyID = pending ? compound.getInteger(legacyIdTag) : -1;
+        this.legacyIdTag = legacyIdTag;
+    }
+
+    private void resolvePending() {
+        if (key != null || legacyID == -1 || !controller.isLoaded())
+            return;
+        T entry = controller.get(legacyID);
+        key = entry != null ? entry.key : null;
+        legacyID = -1;
     }
 
     /**
@@ -82,11 +104,13 @@ public class KeyedRef<T extends KeyedData> {
         if (legacyID == -1)
             return false;
         setID(legacyID);
-        legacyID = -1;
         return true;
     }
 
     public void writeToNBT(NBTTagCompound compound, String tag) {
+        resolvePending();
         ResourceKey.write(compound, tag, key);
+        if (key == null && legacyID != -1)
+            compound.setInteger(legacyIdTag, legacyID);
     }
 }

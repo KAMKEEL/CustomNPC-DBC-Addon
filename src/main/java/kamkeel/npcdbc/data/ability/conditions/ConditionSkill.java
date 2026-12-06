@@ -2,12 +2,13 @@ package kamkeel.npcdbc.data.ability.conditions;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.client.gui.component.SubGuiSelectSkill;
 import kamkeel.npcdbc.constants.DBCSkills;
 import kamkeel.npcdbc.controllers.SkillController;
 import kamkeel.npcdbc.data.ability.DBCAbilityFieldProvider;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
+import kamkeel.npcdbc.data.registry.KeyedRef;
+import kamkeel.npcdbc.data.skill.CustomSkill;
 import kamkeel.npcs.controllers.data.ability.conditions.ConditionCompare;
 import kamkeel.npcs.controllers.data.ability.enums.UserType;
 import net.minecraft.entity.EntityLivingBase;
@@ -19,7 +20,8 @@ import noppes.npcs.client.gui.builder.FieldDef;
 import java.util.List;
 
 public class ConditionSkill extends ConditionCompare {
-    private int skillId = -1;
+    private int dbcSkill = -1;
+    private final KeyedRef<CustomSkill> customSkill = new KeyedRef<>(SkillController.Instance);
     private int skillLevel = 0;
     private boolean isCustom = false;
 
@@ -31,14 +33,8 @@ public class ConditionSkill extends ConditionCompare {
 
     @Override
     protected float getEntityValue(EntityLivingBase entity) {
-        EntityPlayer player = (EntityPlayer) entity;
-        DBCData data = DBCData.get(player);
-
-        if (isCustom()) {
-            return data.getCustomSkillLevel(getSkillId());
-        } else {
-            return data.getSkillLevel(getSkillId());
-        }
+        DBCData data = DBCData.get((EntityPlayer) entity);
+        return isCustom ? data.getCustomSkillLevel(customSkill.get()) : data.getSkillLevel(dbcSkill);
     }
 
     @Override
@@ -48,40 +44,26 @@ public class ConditionSkill extends ConditionCompare {
 
     @Override
     protected boolean checkEntity(EntityLivingBase entity) {
-        if (!(entity instanceof EntityPlayer)) return false;
-        if (!isSkillValid(getSkillId())) return false;
+        if (!(entity instanceof EntityPlayer) || !isSkillValid()) return false;
 
-        EntityPlayer player = (EntityPlayer) entity;
-        DBCData data = DBCData.get(player);
-
-        if (isCustom()) {
-            if (!data.hasCustomSkill(getSkillId())) return false;
-        } else {
-            if (!data.hasSkill(getSkillId())) return false;
-        }
-
-        return getSkillLevel() == 0 || super.checkEntity(entity);
+        DBCData data = DBCData.get((EntityPlayer) entity);
+        boolean hasSkill = isCustom ? data.hasCustomSkill(customSkill.get()) : data.hasSkill(dbcSkill);
+        return hasSkill && (getSkillLevel() == 0 || super.checkEntity(entity));
     }
 
-    private boolean isSkillValid(int id) {
-        if (id <= 0) return false;
-
-        if (isCustom()) {
-            return SkillController.Instance != null && SkillController.Instance.getSkill(id) != null;
-        } else {
-            return id < DBCSkills.values().length;
-        }
+    private boolean isSkillValid() {
+        return isCustom ? customSkill.exists() : dbcSkill > 0 && dbcSkill < DBCSkills.values().length;
     }
 
     @Override
     protected void getExtraDefinitions(List<FieldDef> defs) {
         defs.add(DBCAbilityFieldProvider.skillSubGui("condition.skill_id", this::getSkillId, this::setSkillId,
-            () -> isCustom() ? SubGuiSelectSkill.MODE_CUSTOM : SubGuiSelectSkill.MODE_DBC,
-            mode -> setCustom(mode == SubGuiSelectSkill.MODE_CUSTOM)));
+            () -> isCustom ? SubGuiSelectSkill.MODE_CUSTOM : SubGuiSelectSkill.MODE_DBC,
+            mode -> isCustom = mode == SubGuiSelectSkill.MODE_CUSTOM));
 
         defs.add(FieldDef.intField("condition.skill_level", this::getSkillLevel, this::setSkillLevel).range(0, 10));
 
-        defs.add(FieldDef.labelField("condition.is_custom", () -> "\u00A7e" + (isCustom() ? "Yes" : "No")));
+        defs.add(FieldDef.labelField("condition.is_custom", () -> "§e" + (isCustom ? "Yes" : "No")));
     }
 
     @SideOnly(Side.CLIENT)
@@ -89,42 +71,59 @@ public class ConditionSkill extends ConditionCompare {
     public String getConditionSummary() {
         String filterLabel = StatCollector.translateToLocal(getFilter().toString());
         String skillName = "None";
-        if (skillId > 0) {
-            if (isCustom()) {
-                ICustomSkill skill = SkillController.Instance.getSkill(skillId);
-                skillName = skill != null ? skill.getStringId() : "ID:" + skillId;
-            } else {
-                skillName = "DBC Skill " + skillId;
+        if (isCustom) {
+            if (customSkill.isSet()) {
+                CustomSkill skill = customSkill.get();
+                skillName = skill != null ? skill.getStringId() : customSkill.getKey();
             }
+        } else if (dbcSkill > 0) {
+            skillName = "DBC Skill " + dbcSkill;
         }
         return "[" + filterLabel + "] Skill: " + skillName;
     }
 
     @Override
     protected void writeExtraNBT(NBTTagCompound nbt) {
-        nbt.setInteger("skillId", skillId);
+        if (isCustom)
+            customSkill.writeToNBT(nbt, "skillKey");
+        else
+            nbt.setInteger("skillId", dbcSkill);
         nbt.setInteger("skillLevel", skillLevel);
         nbt.setBoolean("isCustom", isCustom);
     }
 
     @Override
     protected void readExtraNBT(NBTTagCompound nbt) {
-        skillId = nbt.getInteger("skillId");
-        skillLevel = nbt.getInteger("skillLevel");
         isCustom = nbt.getBoolean("isCustom");
-    }
-
-    public int getSkillId() {
-        return skillId;
-    }
-
-    public void setSkillId(int skillId) {
-        if (skillId < 0) {
-            this.skillId = -1;
-            return;
+        if (isCustom) {
+            dbcSkill = -1;
+            customSkill.readFromNBT(nbt, "skillKey", "skillId");
+        } else {
+            dbcSkill = nbt.getInteger("skillId");
+            customSkill.clear();
         }
-        if (!isSkillValid(skillId)) return;
-        this.skillId = skillId;
+        skillLevel = nbt.getInteger("skillLevel");
+    }
+
+    /**
+     * @return the DBC skill ID, or the session ID of the custom skill
+     */
+    public int getSkillId() {
+        return isCustom ? customSkill.getID() : dbcSkill;
+    }
+
+    /**
+     * Interprets the ID by the current mode, so set the mode first.
+     */
+    public void setSkillId(int skillId) {
+        dbcSkill = -1;
+        customSkill.clear();
+        if (skillId < 0)
+            return;
+        if (isCustom)
+            customSkill.setID(skillId);
+        else if (skillId < DBCSkills.values().length)
+            dbcSkill = skillId;
     }
 
     public int getSkillLevel() {
@@ -133,13 +132,5 @@ public class ConditionSkill extends ConditionCompare {
 
     public void setSkillLevel(int skillLevel) {
         this.skillLevel = Math.max(0, Math.min(10, skillLevel));
-    }
-
-    private boolean isCustom() {
-        return isCustom;
-    }
-
-    private void setCustom(boolean custom) {
-        isCustom = custom;
     }
 }

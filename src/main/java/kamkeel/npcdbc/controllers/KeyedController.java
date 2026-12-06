@@ -44,6 +44,7 @@ public abstract class KeyedController<T extends KeyedData> {
     private final HashMap<Integer, T> builtInByID = new HashMap<>();
     private final HashMap<Integer, String> bootOrder = new HashMap<>();
     private int lastUsedID = 0;
+    private boolean loaded;
 
     public CategoryManager categoryManager = new CategoryManager();
 
@@ -71,6 +72,7 @@ public abstract class KeyedController<T extends KeyedData> {
     }
 
     public void load() {
+        loaded = false;
         custom = new HashMap<>();
         customByKey.clear();
         bootOrder.clear();
@@ -110,6 +112,7 @@ public abstract class KeyedController<T extends KeyedData> {
         for (T entry : dirty)
             writeFile(entry);
         saveMap();
+        loaded = true;
         LogWriter.info("Done loading " + folderName() + ".");
     }
 
@@ -192,7 +195,7 @@ public abstract class KeyedController<T extends KeyedData> {
 
         T existing = entry.id < 0 ? null : custom.get(entry.id);
         if (entry.id < 0)
-            entry.id = getUnusedId();
+            entry.id = resolveId(getUnusedId(), entry.name);
         if (existing == null || !existing.name.equals(entry.name)) {
             while (hasName(entry.name))
                 entry.name += "_";
@@ -460,7 +463,15 @@ public abstract class KeyedController<T extends KeyedData> {
         DBCPacketHandler.Instance.sendToPlayer(new DBCInfoSyncPacket(syncType(), EnumSyncAction.RELOAD, -1, compound), player);
     }
 
+    /**
+     * @return true once the entries are loaded on the server, or received on the client
+     */
+    public boolean isLoaded() {
+        return loaded;
+    }
+
     public void clientReload(NBTTagCompound compound) {
+        loaded = true;
         custom = new HashMap<>();
         customByKey.clear();
         NBTTagList list = compound.getTagList("Data", 10);

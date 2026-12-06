@@ -3,9 +3,9 @@ package kamkeel.npcdbc.network.packets.player.skill;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
-import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.controllers.SkillController;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
+import kamkeel.npcdbc.data.skill.CustomSkill;
 import kamkeel.npcdbc.data.skill.CustomSkillContainer;
 import kamkeel.npcdbc.network.AbstractPacket;
 import kamkeel.npcdbc.network.DBCPacketHandler;
@@ -61,7 +61,7 @@ public final class CustomSkillPacket extends AbstractPacket {
         if (FMLCommonHandler.instance().getEffectiveSide() == Side.CLIENT)
             return;
 
-        ICustomSkill skill = SkillController.Instance.getSkill(skillID);
+        CustomSkill skill = SkillController.Instance.get(skillID);
         if (skill == null)
             return;
 
@@ -76,11 +76,11 @@ public final class CustomSkillPacket extends AbstractPacket {
                 DBCPlayerEvent.SkillEvent.Unlearn unlearnEvent = new DBCPlayerEvent.SkillEvent.Unlearn(iplayer, 2, skillID);
                 if (DBCEventHooks.onSkillEvent(unlearnEvent))
                     return;
-                data.customSkills.remove(skillID);
+                data.customSkills.remove(skill.key);
 
                 break;
             case UPGRADE:
-                CustomSkillContainer container = data.customSkills.get(skillID);
+                CustomSkillContainer container = data.customSkills.get(skill.key);
                 if (container == null)
                     return;
                 if (container.getLevel() >= skill.getMaxLevel())

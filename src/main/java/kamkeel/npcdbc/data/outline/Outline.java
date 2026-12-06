@@ -73,7 +73,7 @@ public class Outline extends KeyedData implements IOutline {
 
     @Override
     public IOutline setSpeed(float speed) {
-        this.speed = ValueUtil.clamp(size, 0, 50);
+        this.speed = ValueUtil.clamp(speed, 0, 50);
         return this;
     }
 

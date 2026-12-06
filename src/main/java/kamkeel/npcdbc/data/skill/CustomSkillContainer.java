@@ -1,46 +1,37 @@
 package kamkeel.npcdbc.data.skill;
 
 import cpw.mods.fml.relauncher.Side;
-import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.api.skill.ICustomSkillContainer;
 import kamkeel.npcdbc.controllers.SkillController;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
+import kamkeel.npcdbc.data.registry.KeyedRef;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.scripted.DBCEventHooks;
 import kamkeel.npcdbc.scripted.DBCPlayerEvent;
 import kamkeel.npcdbc.util.PlayerDataUtil;
-import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.api.entity.IPlayer;
 
 public class CustomSkillContainer implements ICustomSkillContainer {
 
     private final DBCData data;
-    private ICustomSkill skill;
+    private final KeyedRef<CustomSkill> skill = new KeyedRef<>(SkillController.Instance);
     private int level;
     private boolean finishedSettingUp;
 
-    public CustomSkillContainer(DBCData data, ICustomSkill skill, int level) {
-        this(data);
-        this.skill = skill;
+    public CustomSkillContainer(DBCData data, CustomSkill skill, int level) {
+        this.data = data;
+        this.skill.set(skill);
         setLevel(level);
     }
 
-    private CustomSkillContainer(DBCData data) {
-        this.data = data;
-    }
-
-    public static CustomSkillContainer fromNBT(DBCData data, NBTTagCompound comp) {
-        CustomSkillContainer container = new CustomSkillContainer(data);
-        container.skill = SkillController.Instance.getSkill(comp.getInteger("id"));
-        container.setLevel(comp.getInteger("lvl"));
+    /**
+     * For a saved skill, whose definition may be missing until it is created again.
+     */
+    public static CustomSkillContainer load(DBCData data, ResourceKey key, int level) {
+        CustomSkillContainer container = new CustomSkillContainer(data, null, level);
+        container.skill.key = key;
         container.finishedSettingUp = true;
         return container;
-    }
-
-    public NBTTagCompound writeToNBT(NBTTagCompound nbtTagCompound) {
-        nbtTagCompound.setInteger("lvl", getLevel());
-        nbtTagCompound.setInteger("id", getSkillID());
-
-        return nbtTagCompound;
     }
 
     @Override
@@ -50,17 +41,24 @@ public class CustomSkillContainer implements ICustomSkillContainer {
 
     @Override
     public int getSkillID() {
-        return skill.getId();
+        return skill.getID();
+    }
+
+    public ResourceKey getSkillKey() {
+        return skill.key;
     }
 
     @Override
-    public ICustomSkill getSkill() {
-        return skill;
+    public CustomSkill getSkill() {
+        return skill.get();
     }
 
     @Override
     public void setLevel(int level) {
-        level = Math.min(Math.max(level, 1), skill.getMaxLevel());
+        CustomSkill definition = getSkill();
+        level = Math.max(level, 1);
+        if (definition != null)
+            level = Math.min(level, definition.getMaxLevel());
         this.level = level;
         if (finishedSettingUp && data.side == Side.SERVER)
             data.saveNBTData(false);
@@ -78,14 +76,18 @@ public class CustomSkillContainer implements ICustomSkillContainer {
 
     @Override
     public boolean tryToProgressLevel(boolean postEvent) {
+        CustomSkill definition = getSkill();
+        if (definition == null)
+            return false;
+
         int currentLevel = getLevel();
-        int newLevel = Math.min(skill.getMaxLevel(), getLevel() + 1);
+        int newLevel = Math.min(definition.getMaxLevel(), getLevel() + 1);
 
         if (newLevel == currentLevel)
             return false;
 
-        int tpCost = getSkill().getTPCost(newLevel);
-        int mindCost = getSkill().getMindCost(newLevel);
+        int tpCost = definition.getTPCost(newLevel);
+        int mindCost = definition.getMindCost(newLevel);
 
         if (data.getAvailableMind() < mindCost)
             return false;
@@ -117,7 +119,7 @@ public class CustomSkillContainer implements ICustomSkillContainer {
         if (postEvent && DBCEventHooks.onSkillEvent(event))
             return;
 
-        data.customSkills.remove(getSkillID());
+        data.customSkills.remove(skill.key);
         if (finishedSettingUp && data.side == Side.SERVER)
             data.saveNBTData(false);
     }

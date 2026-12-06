@@ -30,6 +30,7 @@ import kamkeel.npcdbc.data.overlay.OverlayChain;
 import kamkeel.npcdbc.data.overlay.OverlayManager;
 import kamkeel.npcdbc.data.registry.KeyedRef;
 import kamkeel.npcdbc.data.registry.ResourceKey;
+import kamkeel.npcdbc.data.skill.CustomSkill;
 import kamkeel.npcdbc.data.skill.CustomSkillContainer;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.network.DBCPacketHandler;
@@ -162,7 +163,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     // Some servers tend to repeat one tick multiple times (up to 3-4 times in under a second)
     public int lastTicked = -1;
 
-    public Map<Integer, CustomSkillContainer> customSkills = new HashMap<>();
+    public final Map<ResourceKey, CustomSkillContainer> customSkills = new HashMap<>();
 
     public final SimplifiedDBCData simplifiedDBCData = new SimplifiedDBCData(this);
 
@@ -239,8 +240,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
         comp.setBoolean("DBCIsFnPressed", isFnPressed);
 
-        NBTTagList skillList = NBTHelper.nbtIntegerObjectMap(this.customSkills, skill -> skill.writeToNBT(new NBTTagCompound()), (i, skill) -> SkillController.Instance.getSkill(i) != null);
-        comp.setTag("customSkills", skillList);
+        ResourceKey.writeMap(comp, "customSkills", customSkills, (tag, skill) -> tag.setInteger("lvl", skill.getLevel()));
         return comp;
     }
 
@@ -324,8 +324,11 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             c.setBoolean("DBCIsFnPressed", isFnPressed);
         isFnPressed = c.getBoolean("DBCIsFnPressed");
 
-        if (c.hasKey("customSkills"))
-            this.customSkills = NBTHelper.javaIntegerObjectMap(c.getTagList("customSkills", Constants.NBT.TAG_COMPOUND), tag -> CustomSkillContainer.fromNBT(this, tag));
+        if (c.hasKey("customSkills")) {
+            customSkills.clear();
+            Map<ResourceKey, Integer> levels = SkillController.Instance.readKeyMap(c, "customSkills", tag -> tag.getInteger("lvl"), list -> NBTHelper.javaIntegerObjectMap(list, tag -> tag.getInteger("lvl")));
+            levels.forEach((key, level) -> customSkills.put(key, CustomSkillContainer.load(this, key, level)));
+        }
     }
 
     /**
@@ -797,15 +800,25 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         saveNBTData(true);
     }
 
-    public boolean hasCustomSkill(int id) {
-        return customSkills.containsKey(id);
+    public boolean hasCustomSkill(CustomSkill skill) {
+        return skill != null && customSkills.containsKey(skill.key);
     }
 
-    public int getCustomSkillLevel(int id) {
-        if (!hasCustomSkill(id)) return 0;
+    /**
+     * @return learned custom skills whose definition exists
+     */
+    public List<CustomSkillContainer> getKnownCustomSkills() {
+        List<CustomSkillContainer> known = new ArrayList<>();
+        for (CustomSkillContainer container : customSkills.values()) {
+            if (container.getSkill() != null)
+                known.add(container);
+        }
+        return known;
+    }
 
-        CustomSkillContainer container = customSkills.get(id);
-        return container.getLevel();
+    public int getCustomSkillLevel(CustomSkill skill) {
+        CustomSkillContainer container = skill != null ? customSkills.get(skill.key) : null;
+        return container != null ? container.getLevel() : 0;
     }
 
     public boolean settingOn(int id) {
@@ -1230,7 +1243,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         }
 
         for (CustomSkillContainer container : customSkills.values()) {
-            ICustomSkill skill = SkillController.Instance.getSkill(container.getSkillID());
+            ICustomSkill skill = container.getSkill();
             if (skill != null)
                 mindBonus -= skill.getTotalMindCost(container.getLevel());
         }

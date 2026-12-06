@@ -108,13 +108,8 @@ public class SubGuiSelectSkill extends SubGuiInterface implements ICustomScrollL
         allDisplayNameToId.clear();
 
         if (viewMode == MODE_CUSTOM) {
-            for (Map.Entry<Integer, CustomSkill> entry : SkillController.Instance.customSkills.entrySet()) {
-                CustomSkill skill = entry.getValue();
-                String displayName = (skill.stringLiteralId != null && !skill.stringLiteralId.isEmpty())
-                    ? skill.stringLiteralId
-                    : "Skill " + skill.id;
-                allDisplayNameToId.put(displayName, skill.id);
-            }
+            for (CustomSkill skill : SkillController.Instance.getCustom())
+                allDisplayNameToId.put(skill.name.isEmpty() ? "Skill " + skill.id : skill.name, skill.id);
         } else {
             for (DBCSkills skill : DBCSkills.values()) {
                 // Use the enum name as the display label, ordinal as id
@@ -168,8 +163,8 @@ public class SubGuiSelectSkill extends SubGuiInterface implements ICustomScrollL
         selectedMode = viewMode;
 
         if (viewMode == MODE_CUSTOM) {
-            CustomSkill skill = SkillController.Instance.customSkills.get(id);
-            selectedStringId = skill != null ? skill.stringLiteralId : name;
+            CustomSkill skill = SkillController.Instance.get(id);
+            selectedStringId = skill != null ? skill.name : name;
         } else {
             DBCSkills dbc = DBCSkills.values()[id];
             selectedStringId = dbc.name();

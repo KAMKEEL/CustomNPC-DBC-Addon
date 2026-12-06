@@ -384,9 +384,9 @@ public class DBCAbilityFieldProvider implements IAbilityFieldProvider {
             }, gui -> {
                 SubGuiSelectSkill sel = (SubGuiSelectSkill) gui;
                 if (sel.getSelectedMode() >= 0) {
-                    idSetter.accept(sel.getSelectedSkillId());
                     if (modeSetter != null)
                         modeSetter.accept(sel.getSelectedMode());
+                    idSetter.accept(sel.getSelectedSkillId());
                 }
             })
             .buttonLabel(() -> {
@@ -398,18 +398,17 @@ public class DBCAbilityFieldProvider implements IAbilityFieldProvider {
                         String name = skill != null ? skill.name() : "";
                         return !name.isEmpty() ? "[DBC] (ID: " + id + ") " + name : "[DBC] ID: " + id;
                     } else {
-                        CustomSkill skill = SkillController.Instance != null
-                            ? SkillController.Instance.customSkills.get(id) : null;
-                        String name = skill != null ? skill.stringLiteralId : "";
+                        CustomSkill skill = SkillController.Instance.get(id);
+                        String name = skill != null ? skill.name : "";
                         return !name.isEmpty() ? "[Custom] (ID: " + id + ") " + name : "[Custom] ID: " + id;
                     }
                 }
                 return "gui.none";
             })
             .clearable(() -> {
-                idSetter.accept(-1);
                 if (modeSetter != null)
                     modeSetter.accept(SubGuiSelectSkill.MODE_DBC);
+                idSetter.accept(-1);
             });
     }
 

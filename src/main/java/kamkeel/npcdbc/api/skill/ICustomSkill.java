@@ -3,6 +3,11 @@ package kamkeel.npcdbc.api.skill;
 public interface ICustomSkill extends ISkill {
 
     /**
+     * @return Fixed "namespace/name" key of this skill. Unlike the ID it never changes, so it is what references should store. Null until the skill is saved
+     */
+    String getKey();
+
+    /**
      * @return Name of the skill as it appears in the menu.
      */
     String getDisplayName();

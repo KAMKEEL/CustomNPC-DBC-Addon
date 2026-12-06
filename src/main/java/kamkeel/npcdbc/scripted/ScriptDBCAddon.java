@@ -24,6 +24,7 @@ import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.data.skill.CustomSkill;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.player.DBCSetAllowFlight;
 import kamkeel.npcdbc.util.DBCSettingsUtil;
@@ -1461,7 +1462,7 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
     public ICustomSkillContainer getCustomSkillData(ICustomSkill skill) {
         if (skill == null)
             return null;
-        return dbcData.customSkills.get(skill.getId());
+        return dbcData.customSkills.get(((CustomSkill) skill).key);
     }
 
     @Override

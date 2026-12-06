@@ -69,9 +69,17 @@ Moves forms, auras and outlines from int IDs to fixed `namespace/name` keys, fol
 - `DBCAuras.FRUIT_OF_MIGHT` (key `npcdbc/fruit_of_might`) moved out of the `FruitOfMight` effect and is registered from `CustomNpcPlusDBC.init`.
 - `SubGuiSelectAura`/`SubGuiSelectOutline` list built-ins under their key. The management GUIs stay custom only.
 
+### Phase 5: custom skills (done)
+- `CustomSkill` extends `KeyedData`: `name` is the string ID and `menuName` the display name. `SkillController` extends `KeyedController` (same `customskills` folder and map file). Legacy skill files (`s_id`, `id`, display name in `name`) are read and rewritten with a key. Sync goes through `KeyedController`.
+- `DBCData.customSkills` is keyed by `ResourceKey` and saved with `ResourceKey.writeMap` (entries `key` + `lvl`). The legacy `{Slot, Content}` list is migrated. A learned skill whose definition is missing keeps its key and is hidden from the DBC skill GUI (`getKnownCustomSkills`).
+- `CustomSkillContainer` holds a `KeyedRef<CustomSkill>`.
+- `ConditionSkill`: custom skills are saved as `skillKey` (legacy `skillId`), DBC skills keep `skillId`.
+- API: added `ICustomSkill.getKey()` and `ISkillHandler.getSkillFromKey(String)`.
+- Fixed: `CustomSkill.tryToProgressLevel` unlearned the skill. The skill field in ability GUIs set the id before the mode.
+- `KeyedRef`: a legacy ID read while its controller has not loaded yet (CNPC+ loads abilities before this addon's controllers) stays pending, resolves on first use, and is saved back unchanged until then. `KeyedController.isLoaded()` tells whether it can resolve. This also fixes legacy `ConditionForm` data.
+
 ### Later / out of scope
 - Show the key in the form, aura and outline GUIs.
-- `SkillController` is another copy of the old controller and could move onto `KeyedController`.
 - Pre-existing bug: `Outline.setSpeed` clamps `size` instead of `speed`.
 - Merging `race` later: its `FormKey` (key derived from the name) has to be reconciled with `ResourceKey` (fixed key).
 

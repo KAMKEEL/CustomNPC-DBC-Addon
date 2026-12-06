@@ -6,6 +6,11 @@ public interface ISkillHandler {
 
     ICustomSkill getSkill(String stringLiteralId);
 
+    /**
+     * @param key "namespace/name" key of the skill, as returned by {@link ICustomSkill#getKey()}
+     */
+    ICustomSkill getSkillFromKey(String key);
+
     void delete(int id);
 
     void delete(ICustomSkill skill);
