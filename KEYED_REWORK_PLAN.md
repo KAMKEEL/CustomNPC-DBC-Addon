@@ -4,10 +4,10 @@ Moves forms, auras and outlines from int IDs to fixed `namespace/name` keys, fol
 
 ## Decisions
 
-- **Keys are fixed.** A key is assigned once, at creation, and renaming only changes the display name. Custom entries get `npcdbc:custom/<name at creation>` (lowercase), with a `_` suffix on collision. This is the same format the `race` branch uses.
+- **Keys are fixed.** A key is assigned once, at creation, and renaming only changes the display name. Custom entries get `npcdbc:custom/<name at creation>` (lowercase), with a `_` suffix on collision.
 - **Int IDs stay as session handles.** GUIs, categories, sync packets and the id map file keep using them. Anything that is *saved* as a reference uses the key.
 - **Old saves migrate on load.** A legacy int ID is resolved to the key of the entry it points to. Controllers load in the order Outline → Aura → Form so references can resolve.
-- **Branch:** work happens on `ressurrection`. Only the form-key ideas are taken from `race`, not its race code.
+- **Branch:** work happens on `ressurrection`. The `race` branch will not be merged. Only the races themselves may be ported later, once what they depend on is available; its `FormKey` is superseded by `ResourceKey`.
 
 ## Code rules
 
@@ -80,8 +80,6 @@ Moves forms, auras and outlines from int IDs to fixed `namespace/name` keys, fol
 
 ### Later / out of scope
 - Show the key in the form, aura and outline GUIs.
-- Pre-existing bug: `Outline.setSpeed` clamps `size` instead of `speed`.
-- Merging `race` later: its `FormKey` (key derived from the name) has to be reconciled with `ResourceKey` (fixed key).
 
 ## Testing each phase
 1. Back up a world from before the change, with the relevant references set on forms, auras, NPCs and players.
