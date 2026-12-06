@@ -187,18 +187,10 @@ public class SubGuiFormMasteryLink extends SubGuiInterface implements ICustomScr
         if (guiCustomScroll.id == 1 && selectedRace >= 0) {
 //            mc.thePlayer.addChatComponentMessage(new ChatComponentText(""+guiCustomScroll.selected));
             this.selectedFormString = guiCustomScroll.getSelected();
-            int formID = -1;
-            if (checkCustomForms) {
-                Form form = (Form) FormController.getInstance().get(guiCustomScroll.getSelected());
-                if (form != null)
-                    formID = form.id;
-            } else {
-                formID = raceFormIDLookUp.get(selectedRace).getOrDefault(guiCustomScroll.getSelected(), -1);
-            }
-            if (formID >= 0)
-                formMastery.masteryLink.setMasteryLink(formID, selectedRace, checkCustomForms);
+            if (checkCustomForms)
+                formMastery.masteryLink.setCustomFormLink(FormController.getInstance().get(guiCustomScroll.getSelected()), selectedRace);
             else
-                formMastery.masteryLink.removeLinkData(selectedRace);
+                formMastery.masteryLink.setDBCFormLink(raceFormIDLookUp.get(selectedRace).getOrDefault(guiCustomScroll.getSelected(), -1), selectedRace);
         }
 
         this.initGui();
@@ -213,13 +205,13 @@ public class SubGuiFormMasteryLink extends SubGuiInterface implements ICustomScr
 
         FormMasteryLinkData.LinkData linkData = formMastery.masteryLink.masteryLinks.get(this.selectedRace);
         if (linkData.isCustomLink) {
-            IForm form = FormController.Instance.get(linkData.formID);
+            IForm form = linkData.customForm.get();
             if (form != null)
                 return form.getName();
             else
                 return null;
         } else {
-            int formID = DBCForm.getJRMCFormID(linkData.formID, this.selectedRace);
+            int formID = DBCForm.getJRMCFormID(linkData.dbcForm, this.selectedRace);
             if (formID < 0)
                 return null;
             if (formID < JRMCoreH.trans[this.selectedRace].length) {

@@ -4,7 +4,6 @@ import kamkeel.npcdbc.client.gui.hud.WheelSegment;
 import kamkeel.npcdbc.client.gui.hud.formWheel.icon.FormIcon;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.constants.DBCForm;
-import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.data.FormWheelData;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
@@ -38,24 +37,23 @@ class FormWheelSegment extends WheelSegment {
     }
 
     public void selectForm() {
-        DBCPacketHandler.Instance.sendToServer(new DBCSelectForm(data.formID, data.isDBC));
+        DBCPacketHandler.Instance.sendToServer(new DBCSelectForm(data.getFormID(), data.isDBC));
     }
 
     public void setForm(int formID, boolean isDBC, boolean updateServer) {
-        data.formID = formID;
-        data.isDBC = isDBC;
-        form = !data.isDBC ? (Form) FormController.getInstance().get(data.formID) : null;
+        data.setForm(formID, isDBC);
+        form = !data.isDBC ? data.customForm.get() : null;
         if (updateServer)
             DBCPacketHandler.Instance.sendToServer(new DBCSaveFormWheel(index, data));
-        icon = form != null ? new FormIcon(parent, form) : new FormIcon(parent, data.formID);
+        icon = form != null ? new FormIcon(parent, form) : new FormIcon(parent, data.getFormID());
     }
 
     public void setForm(FormWheelData data, boolean updateServer) {
         this.data = data;
-        form = !data.isDBC ? (Form) FormController.getInstance().get(data.formID) : null;
+        form = !data.isDBC ? data.customForm.get() : null;
         if (updateServer)
             DBCPacketHandler.Instance.sendToServer(new DBCSaveFormWheel(index, data));
-        icon = form != null ? new FormIcon(parent, form) : new FormIcon(parent, data.formID);
+        icon = form != null ? new FormIcon(parent, form) : new FormIcon(parent, data.getFormID());
     }
 
     public void removeForm() {
@@ -72,7 +70,7 @@ class FormWheelSegment extends WheelSegment {
 
     @Override
     protected void drawWheelItem(FontRenderer fontRenderer) {
-        if (data.formID != -1) {
+        if (data.getFormID() != -1) {
             if (index == 1 || index == 5) {
                 glTranslatef(0, 10, 0);
             } else if (index == 2 || index == 4) {
@@ -101,10 +99,10 @@ class FormWheelSegment extends WheelSegment {
                 }
             }
             if (data.isDBC) {
-                if (!parent.dbcForms.containsKey(data.formID))
+                if (!parent.dbcForms.containsKey(data.getFormID()))
                     removeForm();
             } else {
-                if (!parent.dbcInfo.hasFormUnlocked(data.formID))
+                if (!parent.dbcInfo.hasForm(form))
                     removeForm();
             }
             if (icon != null) {
@@ -122,7 +120,7 @@ class FormWheelSegment extends WheelSegment {
         if (!data.isDBC)
             return form != null ? getFormVariant(form, dbcData).menuName : "";
 
-        return DBCForm.getMenuName(dbcData.Race, data.formID, dbcData.isForm(DBCForm.Divine));
+        return DBCForm.getMenuName(dbcData.Race, data.getFormID(), dbcData.isForm(DBCForm.Divine));
     }
 
     private Form getFormVariant(Form form, DBCData dbcData) {
@@ -133,19 +131,17 @@ class FormWheelSegment extends WheelSegment {
 
         FormStackable stackable = form.stackable;
 
-        FormController formController = FormController.Instance;
-
-        if (formController.has(stackable.fusionID) && isFused) {
-            form = (Form) formController.get(stackable.fusionID);
+        if (stackable.fusionForm.exists() && isFused) {
+            form = stackable.fusionForm.get();
             stackable = form.stackable;
         }
 
-        if (formController.has(stackable.divineID) && isDivine) {
-            form = (Form) formController.get(stackable.divineID);
-        } else if (formController.has(stackable.legendaryID) && isLegendary) {
-            form = (Form) formController.get(stackable.legendaryID);
-        } else if (formController.has(stackable.majinID) && isMajin) {
-            form = (Form) formController.get(stackable.majinID);
+        if (stackable.divineForm.exists() && isDivine) {
+            form = stackable.divineForm.get();
+        } else if (stackable.legendaryForm.exists() && isLegendary) {
+            form = stackable.legendaryForm.get();
+        } else if (stackable.majinForm.exists() && isMajin) {
+            form = stackable.majinForm.get();
         }
 
         return form;

@@ -536,7 +536,7 @@ public class DBCHair extends ModelHairRenderer {
         int rage = display.rage;
 
 
-        if (display.rage > 0 && display.selectedForm == display.formID)
+        if (display.rage > 0 && display.selectedForm.sameAs(display.currentForm))
             rage = 0;
 
         if (display.hairType.equals("raditz"))

@@ -59,7 +59,7 @@ public class TransformController {
         if (dbcData == null || JRMCoreH.curRelease <= 0 || JRMCoreH.curEnergy <= 0)
             return;
 
-        float formLevel = PlayerDataUtil.getClientDBCInfo().getFormLevel(form.id);
+        float formLevel = PlayerDataUtil.getClientDBCInfo().getFormLevel(form);
         time++;
         releaseTime++;
         TransformController.setAscending(true);
@@ -159,12 +159,9 @@ public class TransformController {
         FormCustomStackable stackable = current.customStackable;
         if (!stackable.customStackable)
             return null;
-        int selectedId = selected.id;
-
         for (FormStack stack : stackable.formStacks.values()) {
-            if (stack.fromForm.id == selectedId) {
-                return stack.toForm;
-            }
+            if (stack.fromForm.is(selected))
+                return stack.toForm.get();
         }
 
         return null;
@@ -176,7 +173,7 @@ public class TransformController {
     public static void npcAscend(EntityNPCInterface npc, Form form) {
         DBCDisplay display = ((INPCDisplay) npc.display).getDBCDisplay();
 
-        if (form.id == display.formID || !display.isTransforming)
+        if (display.currentForm.is(form) || !display.isTransforming)
             return;
 
         if (display.rageValue <= 0)
@@ -185,7 +182,7 @@ public class TransformController {
         display.rage += display.rageValue;
 
         if (display.rage >= 100) {
-            display.formID = form.id;
+            display.currentForm.set(form);
             PlaySound.play(npc, form.getAscendSound());
         }
         npc.updateClient();
@@ -200,25 +197,21 @@ public class TransformController {
 
         if (display.rage == 0) {
             display.rageValue = 0;
-            display.selectedForm = -1;
+            display.selectedForm.clear();
         } else if (display.rage <= 50 && display.isTransforming) {
             display.isTransforming = false;
         }
         npc.updateClient();
     }
 
-    public static void npcDescend(EntityNPCInterface npc, int id) {
+    public static void npcDescend(EntityNPCInterface npc, Form target) {
         DBCDisplay display = ((INPCDisplay) npc.display).getDBCDisplay();
         Form current = display.getForm();
         if (current == null)
             return;
 
-        if (FormController.Instance.has(id))
-            display.formID = id;
-        else
-            display.formID = -1;
-
-        display.selectedForm = -1;
+        display.currentForm.set(target);
+        display.selectedForm.clear();
         display.isTransforming = false;
         PlaySound.play(npc, current.getDescendSound());
         npc.updateClient();
@@ -236,7 +229,7 @@ public class TransformController {
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
         DBCData data = DBCData.getData(player);
 
-        int originalForm = formData.currentForm;
+        Form originalForm = formData.getCurrentForm();
         if (!formData.hasForm(form)) {
             LogWriter.error(String.format("Potential exploiting: %s tried to transform into a form they don't have unlocked (\"%s\" - ID: %d)",
                 player.getCommandSenderName(), form.getName(), formID));
@@ -247,9 +240,9 @@ public class TransformController {
         if (stackedForm != null)
             form = stackedForm;
 
-        if (formData.currentForm != formID) {
+        if (!formData.currentForm.is(form)) {
             DBCData dbcData = DBCData.get(player);
-            boolean allowBypass = form.mastery.canInstantTransform(formData.getFormLevel(form.id)) && ConfigDBCGameplay.InstantTransform;
+            boolean allowBypass = form.mastery.canInstantTransform(formData.getFormLevel(form)) && ConfigDBCGameplay.InstantTransform;
             if (!allowBypass) {
                 // Check for in Required DBC Form before Transforming
                 if (form.requiredForm.containsKey((int) dbcData.Race)) {
@@ -257,7 +250,7 @@ public class TransformController {
                         return;
                 } else {
                     // Must be in Parent Form to Transform
-                    if (form.isFromParentOnly() && form.parentID != -1 && form.parentID != formData.currentForm)
+                    if (form.isFromParentOnly() && form.parentForm.isSet() && !form.parentForm.sameAs(formData.currentForm))
                         return;
                 }
             }
@@ -276,8 +269,9 @@ public class TransformController {
             }
             // If new form doesn't use heat, residual heat is kept and decays passively
 
-            int prevID = formData.currentForm != 1 ? formData.currentForm : dbcData.State;
-            if (DBCEventHooks.onFormChangeEvent(new DBCPlayerEvent.FormChangeEvent(PlayerDataUtil.getIPlayer(player), formData.currentForm != 1, prevID, true, form.id)))
+            int currentID = formData.currentForm.getID();
+            int prevID = currentID != 1 ? currentID : dbcData.State;
+            if (DBCEventHooks.onFormChangeEvent(new DBCPlayerEvent.FormChangeEvent(PlayerDataUtil.getIPlayer(player), currentID != 1, prevID, true, form.id)))
                 return;
 
             PlaySound.play(new SoundSource(form.getAscendSound(), player));
@@ -301,12 +295,12 @@ public class TransformController {
             if (!form.stackable.kaiokenStackable && dbcData.isForm(DBCForm.Kaioken))
                 dbcData.setForm(DBCForm.Kaioken, false);
 
-            formData.lastFormBeforeStack = stackedForm != null ? originalForm : -1;
+            formData.lastFormBeforeStack.set(stackedForm != null ? originalForm : null);
 
-            formData.currentForm = form.id;
+            formData.currentForm.set(form);
 
             if (form.hasTimer())
-                formData.addTimer(form.id, form.getTimer());
+                formData.addTimer(form, form.getTimer());
 
             formData.updateClient();
             NetworkUtility.sendInfoMessage(player, "§a", "npcdbc.transform", "§r ", form.getMenuName());
@@ -325,8 +319,8 @@ public class TransformController {
             Form form = formData.getCurrentForm();
             DBCData dbcData = DBCData.get(player);
 
-            Form parent = (Form) form.getParent();
-            boolean intoParent = parent != null && formData.hasFormUnlocked(form.getParentID());
+            Form parent = form.getParent();
+            boolean intoParent = parent != null && formData.hasForm(parent);
 
             if (!intoParent && !form.stackable.vanillaStackable) {
                 if (JRMCoreH.rSai(dbcData.Race) && (dbcData.State == 7 || dbcData.State == 8)) {
@@ -334,8 +328,9 @@ public class TransformController {
                 }
             }
 
-            int prevID = formData.currentForm != 1 ? formData.currentForm : dbcData.State;
-            if (DBCEventHooks.onFormChangeEvent(new DBCPlayerEvent.FormChangeEvent(PlayerDataUtil.getIPlayer(player), formData.currentForm != 1, prevID, true, intoParent ? form.getParentID() : -1)))
+            int currentID = formData.currentForm.getID();
+            int prevID = currentID != 1 ? currentID : dbcData.State;
+            if (DBCEventHooks.onFormChangeEvent(new DBCPlayerEvent.FormChangeEvent(PlayerDataUtil.getIPlayer(player), currentID != 1, prevID, true, intoParent ? parent.id : -1)))
                 return;
 
             PlaySound.play(new SoundSource(form.getDescendSound(), player));
@@ -355,29 +350,28 @@ public class TransformController {
                 dbcData.setAddonHeat(dbcData.addonCurrentHeat);
             }
             if (formID == FULL_DESCEND) {
-                formData.currentForm = -1;
-                formData.lastFormBeforeStack = -1;
+                formData.currentForm.clear();
+                formData.lastFormBeforeStack.clear();
             } else if (form.requiredForm.containsKey((int) dbcData.Race)) {
-                formData.currentForm = -1;
-                formData.lastFormBeforeStack = -1;
+                formData.currentForm.clear();
+                formData.lastFormBeforeStack.clear();
                 NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descend", "§r ", form.getMenuName());
                 dbcData.State = form.requiredForm.get((int) dbcData.Race);
             } else {
-                int realStackedFrom = formData.lastFormBeforeStack;
-                formData.lastFormBeforeStack = -1;
+                Form realStackedFrom = formData.lastFormBeforeStack.get();
+                formData.lastFormBeforeStack.clear();
 
-                if (realStackedFrom != -1 && FormController.Instance.has(realStackedFrom)) {
-                    Form previousForm = (Form) FormController.Instance.get(realStackedFrom);
-                    NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descend", "§r ", previousForm.getMenuName());
-                    formData.currentForm = realStackedFrom;
+                if (realStackedFrom != null) {
+                    NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descend", "§r ", realStackedFrom.getMenuName());
+                    formData.currentForm.set(realStackedFrom);
                 } else if (intoParent) {
-                    NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descend", "§r ", form.getParent().getMenuName());
-                    formData.currentForm = form.getParentID();
-                } else if (formData.getTimer(form.id) == 0) {
+                    NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descend", "§r ", parent.getMenuName());
+                    formData.currentForm.set(parent);
+                } else if (formData.getTimer(form) == 0) {
                     NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.timeExpired");
                 } else {
                     NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descendFrom", "§r ", form.getMenuName());
-                    formData.currentForm = -1;
+                    formData.currentForm.clear();
                 }
             }
 

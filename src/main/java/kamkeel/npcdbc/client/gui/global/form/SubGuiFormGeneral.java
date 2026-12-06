@@ -2,7 +2,6 @@ package kamkeel.npcdbc.client.gui.global.form;
 
 import kamkeel.npcdbc.client.gui.component.SubGuiSelectForm;
 import kamkeel.npcdbc.client.gui.component.SubGuiSetParents;
-import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.data.form.Form;
 import net.minecraft.client.gui.GuiButton;
 import noppes.npcs.client.gui.SubGuiTagSelect;
@@ -85,24 +84,22 @@ public class SubGuiFormGeneral extends SubGuiInterface implements ISubGuiListene
         y += 34;
 
         addButton(new GuiNpcButton(11, guiLeft + 88, y, 132, 20, "general.noForm"));
-        if (form.parentID != -1) {
-            if (FormController.getInstance().has(form.parentID))
-                getButton(11).setDisplayText(FormController.getInstance().get(form.parentID).getName());
-        }
+        Form parentForm = form.getParent();
+        if (parentForm != null)
+            getButton(11).setDisplayText(parentForm.getName());
 
         addButton(new GuiNpcButton(12, guiLeft + 220, y, 16, 20, "X"));
-        getButton(12).enabled = form.parentID != -1;
+        getButton(12).enabled = form.parentForm.isSet();
         addLabel(new GuiNpcLabel(12, "general.parentForm", guiLeft + 8, y + 5));
 
         y += 21;
 
         addButton(new GuiNpcButton(13, guiLeft + 88, y, 132, 20, "general.noForm"));
-        if (form.childID != -1) {
-            if (FormController.getInstance().has(form.childID))
-                getButton(13).setDisplayText(FormController.getInstance().get(form.childID).getName());
-        }
+        Form childForm = form.getChild();
+        if (childForm != null)
+            getButton(13).setDisplayText(childForm.getName());
         addButton(new GuiNpcButton(14, guiLeft + 220, y, 16, 20, "X"));
-        getButton(14).enabled = form.childID != -1;
+        getButton(14).enabled = form.childForm.isSet();
         addLabel(new GuiNpcLabel(14, "general.childForm", guiLeft + 8, y + 5));
 
         addButton(new GuiNpcButton(40, guiLeft + 240, y, 100, 20, "gui.tags"));
@@ -133,14 +130,14 @@ public class SubGuiFormGeneral extends SubGuiInterface implements ISubGuiListene
             this.setSubGui(new SubGuiSelectForm(11, false, false));
         }
         if (button.id == 12) {
-            form.parentID = -1;
+            form.parentForm.clear();
             initGui();
         }
         if (button.id == 13) {
             this.setSubGui(new SubGuiSelectForm(13, false, false));
         }
         if (button.id == 14) {
-            form.childID = -1;
+            form.childForm.clear();
             initGui();
         }
         if (button.id == 30) {
@@ -266,13 +263,13 @@ public class SubGuiFormGeneral extends SubGuiInterface implements ISubGuiListene
                     if (guiSelectForm.selectedFormID == form.id)
                         return;
                     if (guiSelectForm.buttonID == 13) {
-                        form.childID = guiSelectForm.selectedFormID;
-                        if (form.parentID == form.childID)
-                            form.parentID = -1;
+                        form.childForm.setID(guiSelectForm.selectedFormID);
+                        if (form.parentForm.is(form.getChild()))
+                            form.parentForm.clear();
                     } else if (guiSelectForm.buttonID == 11) {
-                        form.parentID = guiSelectForm.selectedFormID;
-                        if (form.parentID == form.childID)
-                            form.parentID = -1;
+                        form.parentForm.setID(guiSelectForm.selectedFormID);
+                        if (form.parentForm.is(form.getChild()))
+                            form.parentForm.clear();
                     }
                 }
             }

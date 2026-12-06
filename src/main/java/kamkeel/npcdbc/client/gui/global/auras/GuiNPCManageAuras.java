@@ -81,7 +81,7 @@ public class GuiNPCManageAuras extends GuiNPCInterface2 implements ICustomScroll
         visualDisplay = ((INPCDisplay) this.npc.display).getDBCDisplay();
 
         visualDisplay.aura.clear();
-        visualDisplay.formID = -1;
+        visualDisplay.currentForm.clear();
         visualDisplay.outline.clear();
 
         this.display = aura.display;

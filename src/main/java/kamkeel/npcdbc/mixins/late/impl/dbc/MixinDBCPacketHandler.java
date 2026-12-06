@@ -10,10 +10,10 @@ import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalByteRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import kamkeel.npcdbc.CommonProxy;
-import kamkeel.npcdbc.constants.DBCSettings;
 import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.DBCRace;
+import kamkeel.npcdbc.constants.DBCSettings;
 import kamkeel.npcdbc.constants.Effects;
 import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
@@ -329,7 +329,7 @@ public class MixinDBCPacketHandler {
         Form form = data.getForm();
         if (form != null) {
             if (!form.stackable.vanillaStackable && !isGoDAvailable.get() && !isMysticAvailable.get() && !isUIAvailable.get() && !isKaiokenAvailable.get()) {
-                dbc.currentForm = -1;
+                dbc.currentForm.clear();
                 update = true;
             }
         }

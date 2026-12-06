@@ -217,7 +217,7 @@ public abstract class MixinJRMCoreH {
         if (dbcData == null)
             return;
 
-        Form form = (Form) FormController.getInstance().get(dbcData.addonFormID);
+        Form form = dbcData.addonForm.get();
         if (form == null)
             return;
 
@@ -444,7 +444,7 @@ public abstract class MixinJRMCoreH {
             PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
             Form form = DBCData.getForm(player);
             if (form != null) {
-                formData.currentForm = -1;
+                formData.currentForm.clear();
                 formData.updateClient();
             }
         }
@@ -457,7 +457,7 @@ public abstract class MixinJRMCoreH {
             PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
             Form form = DBCData.getForm(player);
             if (form != null) {
-                formData.currentForm = -1;
+                formData.currentForm.clear();
                 formData.updateClient();
             }
         }

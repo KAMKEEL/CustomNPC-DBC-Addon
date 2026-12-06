@@ -38,17 +38,13 @@ public class FormController extends KeyedController<Form> implements IFormHandle
 
     @Override
     protected boolean onLoaded(Form form) {
-        if (!has(form.childID))
-            form.childID = -1;
-        if (!has(form.parentID))
-            form.parentID = -1;
-        return false;
+        return form.resolveLegacyRefs();
     }
 
     @Override
     protected void onCloned(Form clone) {
-        clone.parentID = -1;
-        clone.childID = -1;
+        clone.parentForm.clear();
+        clone.childForm.clear();
     }
 
     @Override

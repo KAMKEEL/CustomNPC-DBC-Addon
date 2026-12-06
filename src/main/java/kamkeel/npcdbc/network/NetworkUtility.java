@@ -53,11 +53,9 @@ public class NetworkUtility {
         PlayerDataUtil.sendFormDBCInfo((EntityPlayerMP) player, useMenuName);
         PlayerDBCInfo data = ((IPlayerDBCInfo) PlayerDataController.Instance.getPlayerData(player)).getPlayerDBCInfo();
         NBTTagCompound compound = new NBTTagCompound();
-        if (data != null && data.selectedForm != -1) {
-            Form customForm = (Form) FormController.getInstance().get(data.selectedForm);
-            if (customForm != null)
-                compound = customForm.writeToNBT();
-        }
+        Form selected = data != null ? data.getSelectedForm() : null;
+        if (selected != null)
+            compound = selected.writeToNBT();
         GuiDataPacket.sendGuiData((EntityPlayerMP) player, compound);
     }
 
@@ -68,8 +66,8 @@ public class NetworkUtility {
         if (data != null) {
             for (int i = 0; i < 6; i++) {
                 FormWheelData wheelData = data.formWheel[i];
-                if (wheelData.formID != -1 && !wheelData.isDBC && !FormController.getInstance().has(wheelData.formID))
-                    wheelData.formID = -1;
+                if (!wheelData.isDBC && !wheelData.customForm.exists())
+                    wheelData.customForm.clear();
                 wheelData.writeToNBT(compound);
             }
         }

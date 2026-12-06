@@ -1190,7 +1190,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
         PlayerDBCInfo dataClient = PlayerDataUtil.getClientDBCInfo();
         if (dataClient != null && dataClient.getCurrentForm() != null) {
             Form form = dataClient.getCurrentForm();
-            return form.mastery.calculateMulti("attribute", dataClient.formLevels.getOrDefault(form.id, 0f));
+            return form.mastery.calculateMulti("attribute", dataClient.formLevels.getOrDefault(form.key, 0f));
         }
         return getFormMasteryAttributeMulti(JRMCoreClient.mc.thePlayer, State, State2, Race, StusEfctsMe(5), StusEfctsMe(13), StusEfctsMe(19), StusEfctsMe(20));
     }

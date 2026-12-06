@@ -20,7 +20,16 @@ public interface IFormStackable {
 
     void setFusionForm(IForm form);
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #getFusionFormKey()}
+     */
+    @Deprecated
     int getFusionFormID();
+
+    /**
+     * @return "namespace/name" key of the form, or null if none is set
+     */
+    String getFusionFormKey();
 
     IForm getFusionForm();
 
@@ -29,7 +38,16 @@ public interface IFormStackable {
      */
     void setLegendaryForm(IForm form);
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #getLegendaryFormKey()}
+     */
+    @Deprecated
     int getLegendaryFormID();
+
+    /**
+     * @return "namespace/name" key of the form, or null if none is set
+     */
+    String getLegendaryFormKey();
 
     IForm getLegendaryForm();
 
@@ -39,7 +57,16 @@ public interface IFormStackable {
      */
     void setDivineForm(IForm form);
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #getDivineFormKey()}
+     */
+    @Deprecated
     int getDivineFormID();
+
+    /**
+     * @return "namespace/name" key of the form, or null if none is set
+     */
+    String getDivineFormKey();
 
     IForm getDivineForm();
 
@@ -49,7 +76,16 @@ public interface IFormStackable {
      */
     void setMajinForm(IForm form);
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #getMajinFormKey()}
+     */
+    @Deprecated
     int getMajinFormID();
+
+    /**
+     * @return "namespace/name" key of the form, or null if none is set
+     */
+    String getMajinFormKey();
 
     IForm getMajinForm();
 

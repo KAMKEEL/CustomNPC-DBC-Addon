@@ -65,7 +65,7 @@ public final class DBCSelectForm extends AbstractPacket {
         PlayerData playerData = PlayerDataController.Instance.getPlayerData(player);
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(playerData);
         NBTTagCompound compound = new NBTTagCompound();
-        if (formID == -1 && (isDBC ? formData.selectedDBCForm == -1 : formData.selectedForm == -1))
+        if (formID == -1 && (isDBC ? formData.selectedDBCForm == -1 : !formData.selectedForm.isSet()))
             return;
 
         if (isDBC && formID != -1) {
@@ -75,7 +75,7 @@ public final class DBCSelectForm extends AbstractPacket {
             DBCData dbc = DBCData.get(player);
             int selected = 0;
             formData.selectedDBCForm = formData.tempSelectedDBCForm = selected = formID;
-            formData.selectedForm = -1;
+            formData.selectedForm.clear();
             if (selected == Mystic) {
                 JRMCoreH.PlyrSettingsRem(player, DBCSettings.KAIOKEN_ENABLED);
                 JRMCoreH.PlyrSettingsRem(player, DBCSettings.ULTRA_INSTINCT);
@@ -105,18 +105,19 @@ public final class DBCSelectForm extends AbstractPacket {
             if (formID != -1)
                 NetworkUtility.sendServerMessage(player, "§a", "npcdbc.formSelect", " ", DBCForm.getMenuName(dbc.Race, formID, dbc.isForm(DBCForm.Divine)));
         } else if (formID != -1 && FormController.getInstance().has(formID)) {
-            if (formID == formData.selectedForm)
+            Form form = FormController.getInstance().get(formID);
+            if (formData.selectedForm.is(form))
                 return;
 
-            Form form = (Form) FormController.getInstance().get(formID);
-            if (form != null && formData.hasFormUnlocked(formID)) {
-                formData.selectedForm = formID;
+            if (formData.hasForm(form)) {
+                formData.selectedForm.set(form);
                 formData.selectedDBCForm = formData.tempSelectedDBCForm = -1;
                 NetworkUtility.sendServerMessage(player, "§a", "npcdbc.formSelect", " ", form.getMenuName());
                 compound = form.writeToNBT();
             }
         } else {
-            formData.selectedForm = formData.selectedDBCForm = formData.tempSelectedDBCForm = -1;
+            formData.selectedForm.clear();
+            formData.selectedDBCForm = formData.tempSelectedDBCForm = -1;
             NetworkUtility.sendServerMessage(player, "§9", "npcdbc.clearedSelection");
         }
 

@@ -43,18 +43,19 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PlayerDBCInfo {
     public PlayerData parent;
 
-    public int currentForm = -1;
-    public int selectedForm = -1, selectedDBCForm = -1, tempSelectedDBCForm = -1;
-    public int lastFormBeforeStack = -1;
+    public final KeyedRef<Form> currentForm = new KeyedRef<>(FormController.Instance);
+    public final KeyedRef<Form> selectedForm = new KeyedRef<>(FormController.Instance);
+    public int selectedDBCForm = -1, tempSelectedDBCForm = -1;
+    public final KeyedRef<Form> lastFormBeforeStack = new KeyedRef<>(FormController.Instance);
 
     public final KeyedRef<Aura> currentAura = new KeyedRef<>(AuraController.Instance);
     public final KeyedRef<Aura> selectedAura = new KeyedRef<>(AuraController.Instance);
     public HashSet<ResourceKey> unlockedAuras = new HashSet<>();
 
-    public HashSet<Integer> unlockedForms = new HashSet<Integer>();
-    public HashMap<Integer, Float> formLevels = new HashMap<Integer, Float>();
-    public HashMap<Integer, Integer> formTimers = new HashMap<>();
-    public HashMap<Integer, FormDisplay.BodyColor> configuredFormColors = new HashMap<>();
+    public HashSet<ResourceKey> unlockedForms = new HashSet<>();
+    public HashMap<ResourceKey, Float> formLevels = new HashMap<>();
+    public HashMap<ResourceKey, Integer> formTimers = new HashMap<>();
+    public HashMap<ResourceKey, FormDisplay.BodyColor> configuredFormColors = new HashMap<>();
     public FormWheelData[] formWheel = new FormWheelData[6];
 
     public OverlayManager overlayManager = new OverlayManager();
@@ -68,12 +69,11 @@ public class PlayerDBCInfo {
     }
 
     public void addForm(Form form) {
-        if (form == null)
+        if (form == null || form.key == null)
             return;
 
-        unlockedForms.add(form.id);
-        if (!formLevels.containsKey(form.id))
-            formLevels.put(form.id, 0f);
+        unlockedForms.add(form.key);
+        formLevels.putIfAbsent(form.key, 0f);
     }
 
     public void addFormWheel(int wheelSlot, FormWheelData data) {
@@ -82,30 +82,16 @@ public class PlayerDBCInfo {
         formWheel[wheelSlot].readFromNBT(data.writeToNBT(new NBTTagCompound()));
     }
 
-    public boolean hasFormUnlocked(int id) {
-        return unlockedForms.contains(id);
-    }
-
     public boolean removeForm(Form form) {
         return removeForm(form, ConfigDBCGeneral.FORM_MASTERIES_CLEAR_ON_REMOVE);
-    }
-
-    public boolean removeForm(int id) {
-        return removeForm(id, ConfigDBCGeneral.FORM_MASTERIES_CLEAR_ON_REMOVE);
     }
 
     public boolean removeForm(Form form, boolean removesMastery) {
         if (form == null)
             return false;
         if (removesMastery)
-            formLevels.remove(form.id);
-        return unlockedForms.remove(form.id);
-    }
-
-    public boolean removeForm(int id, boolean removesMastery) {
-        if (removesMastery)
-            formLevels.remove(id);
-        return unlockedForms.remove(id);
+            formLevels.remove(form.key);
+        return unlockedForms.remove(form.key);
     }
 
     public void removeFormWheel(int wheelSlot) {
@@ -115,26 +101,16 @@ public class PlayerDBCInfo {
 
 
 
-    public Form getForm(int id) {
-        if (unlockedForms.contains(id))
-            return (Form) FormController.getInstance().get(id);
-
-        return null;
-    }
-
-
     public boolean hasSelectedForm() {
-        return selectedForm > -1 && getSelectedForm() != null;
+        return selectedForm.exists();
     }
 
     public boolean hasForm(Form form) {
-        if (form == null)
-            return false;
-        return unlockedForms.contains(form.id);
+        return form != null && unlockedForms.contains(form.key);
     }
 
     public boolean isInCustomForm() {
-        return currentForm > -1 && getCurrentForm() != null;
+        return currentForm.exists();
     }
 
     public String getFormColorCode(Form f) {
@@ -159,24 +135,12 @@ public class PlayerDBCInfo {
         return form.getName().equals(formName);
     }
 
-    public boolean isInForm(int formID) {
-        return formID == currentForm;
-    }
-
     public Form getCurrentForm() {
-        if (currentForm > 0)
-            return (Form) FormController.Instance.get(currentForm);
-        return null;
-    }
-
-    public Form getUnlockedForm(int id) {
-        if (unlockedForms.contains(id))
-            return (Form) FormController.Instance.get(id);
-        return null;
+        return currentForm.get();
     }
 
     public Form getSelectedForm() {
-        return (Form) FormController.Instance.get(selectedForm);
+        return selectedForm.get();
     }
 
     public void clearAllForms() {
@@ -185,8 +149,8 @@ public class PlayerDBCInfo {
 
     public void resetFormData(boolean removeForms, boolean removeMasteries) {
         TransformController.handleFormDescend(parent.player, -10);
-        currentForm = -1;
-        selectedForm = -1;
+        currentForm.clear();
+        selectedForm.clear();
         if (removeForms)
             unlockedForms.clear();
         if (removeMasteries)
@@ -199,127 +163,100 @@ public class PlayerDBCInfo {
     /// /////////////////////////////////////////////
     // Form mastery stuff
     public void updateCurrentFormMastery(String gainType) {
-        updateFormMastery(currentForm, gainType);
+        updateFormMastery(getCurrentForm(), gainType);
     }
 
-    public void updateFormMastery(int formID, String gainType) {
-        Form f = FormController.getInstance().get(formID);
-        if (f == null || !isInCustomForm() || parent.player == null)
+    public void updateFormMastery(Form form, String gainType) {
+        if (form == null || !isInCustomForm() || parent.player == null)
             return;
 
         DBCData data = DBCData.get(parent.player);
         if (data == null)
             return;
 
-        FormMastery fm = (FormMastery) f.getMastery();
-        if (!formLevels.containsKey(f.id))
-            formLevels.put(f.id, 0f);
-
-        float playerLevel = formLevels.get(f.id);
+        FormMastery fm = form.mastery;
+        float playerLevel = formLevels.getOrDefault(form.key, 0f);
         float fullGain = fm.calculateFullGain(gainType, playerLevel, data.MND);
-
-        playerLevel = ValueUtil.clamp(playerLevel + fullGain, 0, fm.maxLevel); //updated level
-        formLevels.replace(f.id, playerLevel);
+        formLevels.put(form.key, ValueUtil.clamp(playerLevel + fullGain, 0, fm.maxLevel));
         updateClient();
     }
 
-    public void addFormLevel(int formID, float amount) {
-        Form form = FormController.getInstance().get(formID);
-        if (form != null) {
-            float current = formLevels.get(formID);
-            float updated = ValueUtil.clamp(current + amount, 0, ((FormMastery) form.getMastery()).maxLevel);
-            formLevels.put(formID, updated);
+    public void addFormLevel(Form form, float amount) {
+        if (form != null)
+            setFormLevel(form, formLevels.getOrDefault(form.key, 0f) + amount, true);
+    }
+
+    public void setFormLevel(Form form, float amount) {
+        setFormLevel(form, amount, true);
+    }
+
+    public void setFormLevel(Form form, float amount, boolean updateClient) {
+        if (form == null || form.key == null)
+            return;
+
+        formLevels.put(form.key, ValueUtil.clamp(amount, 0, form.mastery.maxLevel));
+        if (updateClient)
             updateClient();
-        }
     }
 
-    public void setFormLevel(int formID, float amount) {
-        this.setFormLevel(formID, amount, true);
-    }
-
-    public void setFormLevel(int formID, float amount, boolean updateClient) {
-        Form form = FormController.getInstance().get(formID);
-        if (form != null) {
-            float updated = ValueUtil.clamp(amount, 0, ((FormMastery) form.getMastery()).maxLevel);
-            formLevels.put(formID, updated);
-            if (updateClient)
-                updateClient();
-        }
-    }
-
-    public void removeFormMastery(int formID) {
-        Form form = FormController.getInstance().get(formID);
-        if (form != null) {
-            formLevels.remove(formID);
+    public void removeFormMastery(Form form) {
+        if (form != null && formLevels.remove(form.key) != null)
             updateClient();
-        }
     }
 
-    public float getFormLevel(int formID) {
-        return getFormLevel(formID, true);
+    public float getFormLevel(Form form) {
+        return getFormLevel(form, true);
     }
 
-    public float getFormLevel(int formID, boolean checkFusion) {
-        if (formID == -1)
+    public float getFormLevel(Form form, boolean checkFusion) {
+        if (form == null || form.key == null)
             return 0f;
 
-
-        float mastery = formLevels.getOrDefault(formID, 0f);
+        float mastery = formLevels.getOrDefault(form.key, 0f);
         if (!checkFusion || parent.player == null)
             return mastery;
 
         NBTTagCompound compound = parent.player.getEntityData().getCompoundTag("PlayerPersisted");
         if (isFused(compound)) {
             EntityPlayer fusedPlayer = getSpectatorEntity(compound);
-            if (fusedPlayer != null) {
-                float otherPlayerMastery = PlayerDataUtil.getDBCInfo(fusedPlayer).formLevels.getOrDefault(formID, 0f);
-
-                mastery = mastery + otherPlayerMastery;
-            }
+            if (fusedPlayer != null)
+                mastery += PlayerDataUtil.getDBCInfo(fusedPlayer).formLevels.getOrDefault(form.key, 0f);
         }
 
         return mastery;
     }
 
     public float getCurrentLevel() {
-        return getFormLevel(currentForm);
+        return getFormLevel(getCurrentForm());
     }
 
     /// /////////////////////////////////////////////
     /// /////////////////////////////////////////////
     // Form timer stuff
-    public void addTimer(int formid, int timeInTicks) {
-        if (!formTimers.containsKey(formid))
-            formTimers.put(formid, timeInTicks);
-
-        formTimers.replace(formid, timeInTicks);
-
+    public void addTimer(Form form, int timeInTicks) {
+        if (form != null && form.key != null)
+            formTimers.put(form.key, timeInTicks);
     }
 
-    public void decrementTimer(int formid) {
-        if (formTimers.containsKey(formid)) {
-            int currentTime = formTimers.get(formid);
-            if (currentTime > 0)
-                formTimers.replace(formid, currentTime - 1);
-            else if (currentTime == 0) {
-                TransformController.handleFormDescend(parent.player, 0);
-                formTimers.remove(formid);
-            }
+    public void decrementTimer(Form form) {
+        Integer currentTime = form != null ? formTimers.get(form.key) : null;
+        if (currentTime == null)
+            return;
+
+        if (currentTime > 0) {
+            formTimers.put(form.key, currentTime - 1);
+        } else if (currentTime == 0) {
+            TransformController.handleFormDescend(parent.player, 0);
+            formTimers.remove(form.key);
         }
     }
 
-    public int getTimer(int formid) {
-        if (formTimers.containsKey(formid))
-            return formTimers.get(formid);
-        return -1;
-
+    public int getTimer(Form form) {
+        return form != null ? formTimers.getOrDefault(form.key, -1) : -1;
     }
 
-    public boolean hasTimer(int formid) {
-        if (formTimers.containsKey(formid))
-            return formTimers.get(formid) > -1;
-        return false;
-
+    public boolean hasTimer(Form form) {
+        return getTimer(form) > -1;
     }
 
     /// ////////////////////////////////////////
@@ -392,19 +329,16 @@ public class PlayerDBCInfo {
 
     public void saveNBTData(NBTTagCompound compound) {
         NBTTagCompound dbcCompound = new NBTTagCompound();
-        dbcCompound.setInteger("CurrentForm", currentForm);
-        dbcCompound.setInteger("SelectedForm", selectedForm);
+        currentForm.writeToNBT(dbcCompound, "CurrentFormKey");
+        selectedForm.writeToNBT(dbcCompound, "SelectedFormKey");
         dbcCompound.setInteger("SelectedDBCForm", selectedDBCForm);
-        dbcCompound.setInteger("LastFormBeforeStack", lastFormBeforeStack);
-        dbcCompound.setTag("UnlockedForms", NBTTags.nbtIntegerSet(unlockedForms));
-        dbcCompound.setTag("FormMastery", NBTTags.nbtIntegerFloatMap(formLevels));
-        dbcCompound.setTag("FormTimers", NBTTags.nbtIntegerIntegerMap(formTimers));
-        dbcCompound.setTag("ConfigurableFormColors",
-            NBTHelper.nbtIntegerObjectMap(
-                configuredFormColors,
-                bodyColor -> bodyColor.writeToNBT(new NBTTagCompound()),
-                (ignored, colors) -> !colors.isEmpty()
-            ));
+        lastFormBeforeStack.writeToNBT(dbcCompound, "LastFormBeforeStackKey");
+        ResourceKey.writeSet(dbcCompound, "UnlockedForms", unlockedForms);
+        ResourceKey.writeMap(dbcCompound, "FormMastery", formLevels, (entry, level) -> entry.setFloat("value", level));
+        ResourceKey.writeMap(dbcCompound, "FormTimers", formTimers, (entry, timer) -> entry.setInteger("value", timer));
+        HashMap<ResourceKey, FormDisplay.BodyColor> colors = new HashMap<>(configuredFormColors);
+        colors.values().removeIf(FormDisplay.BodyColor::isEmpty);
+        ResourceKey.writeMap(dbcCompound, "ConfigurableFormColors", colors, (entry, color) -> entry.setTag("Content", color.writeToNBT(new NBTTagCompound())));
 
         for (int i = 0; i < formWheel.length; i++)
             formWheel[i].writeToNBT(dbcCompound);
@@ -422,13 +356,16 @@ public class PlayerDBCInfo {
     public void loadNBTData(NBTTagCompound compound) {
         NBTTagCompound dbcCompound = compound.getCompoundTag("DBCInfo");
 
-        currentForm = dbcCompound.getInteger("CurrentForm");
-        selectedForm = dbcCompound.hasKey("SelectedForm") ? dbcCompound.getInteger("SelectedForm") : -1;
+        FormController forms = FormController.Instance;
+        currentForm.readFromNBT(dbcCompound, "CurrentFormKey", "CurrentForm");
+        selectedForm.readFromNBT(dbcCompound, "SelectedFormKey", "SelectedForm");
         selectedDBCForm = dbcCompound.hasKey("SelectedDBCForm") ? dbcCompound.getInteger("SelectedDBCForm") : -1;
-        lastFormBeforeStack = dbcCompound.hasKey("LastFormBeforeStack") ? dbcCompound.getInteger("LastFormBeforeStack") : -1;
-        unlockedForms = NBTTags.getIntegerSet(dbcCompound.getTagList("UnlockedForms", 10));
-        formLevels = NBTTags.getIntegerFloatMap(dbcCompound.getTagList("FormMastery", 10));
-        formTimers = NBTTags.getIntegerIntegerMap(dbcCompound.getTagList("FormTimers", 10));
+        lastFormBeforeStack.readFromNBT(dbcCompound, "LastFormBeforeStackKey", "LastFormBeforeStack");
+        unlockedForms = forms.readKeySet(dbcCompound, "UnlockedForms");
+        formLevels = forms.readKeyMap(dbcCompound, "FormMastery", entry -> entry.getFloat("value"), NBTTags::getIntegerFloatMap);
+        formTimers = forms.readKeyMap(dbcCompound, "FormTimers", entry -> entry.getInteger("value"), NBTTags::getIntegerIntegerMap);
+        configuredFormColors = forms.readKeyMap(dbcCompound, "ConfigurableFormColors", entry -> readBodyColor(entry.getCompoundTag("Content")), list -> NBTHelper.javaIntegerObjectMap(list, PlayerDBCInfo::readBodyColor));
+        configuredFormColors.values().removeIf(FormDisplay.BodyColor::isEmpty);
 
         for (int i = 0; i < formWheel.length; i++)
             formWheel[i].readFromNBT(dbcCompound.getCompoundTag("FormWheel" + i));
@@ -437,19 +374,6 @@ public class PlayerDBCInfo {
         currentAura.readFromNBT(dbcCompound, "CurrentAuraKey", "CurrentAura");
         selectedAura.readFromNBT(dbcCompound, "SelectedAuraKey", "SelectedAura");
         unlockedAuras = AuraController.Instance.readKeySet(dbcCompound, "UnlockedAuras");
-
-        if (dbcCompound.hasKey("ConfigurableFormColors"))
-            configuredFormColors = NBTHelper.javaIntegerObjectMap(
-                dbcCompound.getTagList("ConfigurableFormColors", Constants.NBT.TAG_COMPOUND),
-
-                (colorCompound) -> {
-                    FormDisplay.BodyColor color = new FormDisplay.BodyColor();
-                    color.readFromNBT(colorCompound);
-                    return color;
-                },
-
-                (slot, color) -> FormController.getInstance().has(slot) && !color.isEmpty()
-            );
 
         loadBonuses(dbcCompound);
 
@@ -502,24 +426,19 @@ public class PlayerDBCInfo {
             return;
 
         FormMasteryLinkData.LinkData linkData = form.mastery.masteryLink.masteryLinks.get((int) data.Race);
-        if (linkData.isCustomLink) {
-            handleCustomLinking(data, form, linkData.formID);
-        } else {
-            handleDBCLinking(data, form, linkData.formID);
-        }
+        if (linkData.isCustomLink)
+            handleCustomLinking(form, linkData.customForm.get());
+        else
+            handleDBCLinking(data, form, linkData.dbcForm);
     }
 
-    private void handleCustomLinking(DBCData data, Form form, int formID) {
-        Form otherForm = (Form) FormController.getInstance().get(formID);
+    private void handleCustomLinking(Form form, Form otherForm) {
         if (otherForm == null)
             return;
 
-        float currentFormMastery = formLevels.getOrDefault(form.id, 0.0f);
-        float otherFormMastery = formLevels.getOrDefault(otherForm.id, 0.0f);
-
-        float highest = Math.max(currentFormMastery, otherFormMastery);
-        setFormLevel(form.id, highest, false);
-        setFormLevel(otherForm.id, highest, false);
+        float highest = Math.max(formLevels.getOrDefault(form.key, 0f), formLevels.getOrDefault(otherForm.key, 0f));
+        setFormLevel(form, highest, false);
+        setFormLevel(otherForm, highest, false);
     }
 
     private void handleDBCLinking(DBCData data, Form form, int dbcForm) {
@@ -529,11 +448,11 @@ public class PlayerDBCInfo {
             return;
 
         double currentDBCFormLevel = data.stats.getDBCMastery(jrmcFormID);
-        float currentCustomMastery = formLevels.getOrDefault(form.id, 0.0f);
+        float currentCustomMastery = formLevels.getOrDefault(form.key, 0f);
 
         double highest = Math.max(currentCustomMastery, currentDBCFormLevel);
         data.stats.setDBCMastery(jrmcFormID, highest);
-        setFormLevel(form.id, (float) highest, false);
+        setFormLevel(form, (float) highest, false);
     }
 
 
@@ -593,8 +512,14 @@ public class PlayerDBCInfo {
 
     public void setFormColorConfig(Form form, FormDisplay.BodyColor colors) {
         if (colors.isEmpty())
-            configuredFormColors.remove(form.id);
+            configuredFormColors.remove(form.key);
         else
-            configuredFormColors.put(form.id, colors);
+            configuredFormColors.put(form.key, colors);
+    }
+
+    private static FormDisplay.BodyColor readBodyColor(NBTTagCompound compound) {
+        FormDisplay.BodyColor color = new FormDisplay.BodyColor();
+        color.readFromNBT(compound);
+        return color;
     }
 }

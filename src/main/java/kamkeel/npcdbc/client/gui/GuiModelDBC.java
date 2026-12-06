@@ -5,9 +5,9 @@ import kamkeel.npcdbc.client.gui.component.SubGuiSelectAura;
 import kamkeel.npcdbc.client.gui.component.SubGuiSelectForm;
 import kamkeel.npcdbc.client.gui.component.SubGuiSelectOutline;
 import kamkeel.npcdbc.constants.DBCRace;
-import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.data.aura.Aura;
+import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.data.npc.KiWeaponData;
 import kamkeel.npcdbc.data.outline.Outline;
@@ -115,10 +115,11 @@ public class GuiModelDBC extends GuiModelInterface implements ClipboardOwner, IS
             cosmeticsScrollWindow.addLabel(new GuiNpcLabel(1106, "display.form", guiLeft, y + 5));
             cosmeticsScrollWindow.getLabel(1106).color = 0xffffff;
             cosmeticsScrollWindow.addButton(new GuiNpcButton(1106, guiLeft + 40, y, 91, 20, "general.noForm"));
-            if (display.formID != -1 && FormController.getInstance().has(display.formID))
-                cosmeticsScrollWindow.getButton(1106).setDisplayText(FormController.getInstance().get(display.formID).getName());
+            Form form = display.getForm();
+            if (form != null)
+                cosmeticsScrollWindow.getButton(1106).setDisplayText(form.getName());
             cosmeticsScrollWindow.addButton(new GuiNpcButton(1107, guiLeft + 131, y, 20, 20, "X"));
-            cosmeticsScrollWindow.getButton(1107).enabled = display.formID != -1;
+            cosmeticsScrollWindow.getButton(1107).enabled = display.currentForm.isSet();
 
             y += 23;
             cosmeticsScrollWindow.addLabel(new GuiNpcLabel(1206, "display.aura", guiLeft, y + 5));
@@ -517,7 +518,7 @@ public class GuiModelDBC extends GuiModelInterface implements ClipboardOwner, IS
         if (button.id == 1106) {
             this.setSubGui(new SubGuiSelectForm(button.id, false, false));
         } else if (button.id == 1107) {
-            display.formID = -1;
+            display.currentForm.clear();
             initGui();
         } else if (button.id == 1306) {
             this.setSubGui(new SubGuiSelectAura());
@@ -539,9 +540,7 @@ public class GuiModelDBC extends GuiModelInterface implements ClipboardOwner, IS
         if (subgui instanceof SubGuiSelectForm) {
             SubGuiSelectForm guiSelectForm = ((SubGuiSelectForm) subgui);
             if (guiSelectForm.confirmed) {
-                if (guiSelectForm.selectedFormID == display.formID)
-                    return;
-                display.formID = guiSelectForm.selectedFormID;
+                display.currentForm.setID(guiSelectForm.selectedFormID);
                 initGui();
             }
         } else if (subgui instanceof SubGuiSelectAura) {

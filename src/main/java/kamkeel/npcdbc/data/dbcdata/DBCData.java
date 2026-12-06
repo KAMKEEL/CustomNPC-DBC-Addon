@@ -9,7 +9,6 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.api.aura.IAura;
-import kamkeel.npcdbc.api.form.IForm;
 import kamkeel.npcdbc.api.outline.IOutline;
 import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.client.utils.SimplifiedDBCData;
@@ -30,6 +29,7 @@ import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.data.overlay.OverlayChain;
 import kamkeel.npcdbc.data.overlay.OverlayManager;
 import kamkeel.npcdbc.data.registry.KeyedRef;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.data.skill.CustomSkillContainer;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.network.DBCPacketHandler;
@@ -103,7 +103,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     public String Skills = "", RacialSkills = "", StatusEffects = "", Settings = "", FormMasteryRacial = "", FormMasteryNR = "", DNS = "", DNSHair = "", MajinAbsorptionData = "", Fusion = "";
 
     // Custom Form / Custom Aura
-    public int addonFormID = -1;
+    public final KeyedRef<Form> addonForm = new KeyedRef<>(FormController.Instance);
     public final KeyedRef<Aura> aura = new KeyedRef<>(AuraController.Instance);
     public final KeyedRef<Outline> outline = new KeyedRef<>(OutlineController.Instance);
     public float addonFormLevel = 0, addonCurrentHeat = 0;
@@ -222,7 +222,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         comp.setString("jrmcMajinAbsorptionData", MajinAbsorptionData);
         comp.setString("jrmcFuzion", Fusion);
         // DBC Addon
-        comp.setInteger("addonFormID", addonFormID);
+        writeAddonForm(comp);
         writeAura(comp);
         writeOutline(comp);
 
@@ -288,9 +288,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         isFlying = c.getBoolean("DBCisFlying");
 
         // DBC Addon
-        if (!c.hasKey("addonFormID"))
-            c.setInteger("addonFormID", addonFormID);
-        addonFormID = c.getInteger("addonFormID");
+        addonForm.readFromNBT(c, "addonFormKey", "addonFormID");
 
         addonFormLevel = c.getFloat("addonFormLevel");
         addonCurrentHeat = c.getFloat("addonCurrentHeat");
@@ -395,10 +393,10 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         NBTTagCompound nbt = this.saveFromNBT(this.player.getEntityData().getCompoundTag(DBCPersisted));
 
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
-        addonFormID = formData.currentForm;
+        addonForm.copy(formData.currentForm);
         addonFormLevel = formData.getCurrentLevel();
         aura.copy(formData.currentAura);
-        nbt.setInteger("addonFormID", addonFormID);
+        writeAddonForm(nbt);
         nbt.setFloat("addonFormLevel", addonFormLevel);
         writeAura(nbt);
         writeOutline(nbt);
@@ -415,7 +413,8 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
         // Save the DBC Addon tags to PlayerPersisted before loading it to fields
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
-        dbc.setInteger("addonFormID", formData.currentForm);
+        addonForm.copy(formData.currentForm);
+        writeAddonForm(dbc);
         aura.copy(formData.currentAura);
         writeAura(dbc);
         dbc.setFloat("addonFormLevel", formData.getCurrentLevel());
@@ -916,24 +915,24 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     }
 
     public Form getForm() {
-        Form form = (Form) FormController.getInstance().get(addonFormID);
+        Form form = addonForm.get();
         if (form != null) {
-            Form fusionForm = (Form) FormController.getInstance().get(form.stackable.fusionID);
+            Form fusionForm = form.stackable.fusionForm.get();
             if (fusionForm != null && stats.isFused())
                 form = fusionForm;
 
-            if (form.stackable.divineID != -1 && isForm(DBCForm.Divine)) {
-                Form divine = (Form) FormController.getInstance().get(form.stackable.divineID);
+            if (form.stackable.divineForm.isSet() && isForm(DBCForm.Divine)) {
+                Form divine = form.stackable.divineForm.get();
                 if (divine != null)
                     return divine;
             }
-            if (form.stackable.legendaryID != -1 && isForm(DBCForm.Legendary)) {
-                Form legendary = (Form) FormController.getInstance().get(form.stackable.legendaryID);
+            if (form.stackable.legendaryForm.isSet() && isForm(DBCForm.Legendary)) {
+                Form legendary = form.stackable.legendaryForm.get();
                 if (legendary != null)
                     return legendary;
             }
-            if (form.stackable.majinID != -1 && isForm(DBCForm.Majin)) {
-                Form majin = (Form) FormController.getInstance().get(form.stackable.majinID);
+            if (form.stackable.majinForm.isSet() && isForm(DBCForm.Majin)) {
+                Form majin = form.stackable.majinForm.get();
                 if (majin != null)
                     return majin;
             }
@@ -958,6 +957,11 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     public void setOutline(IOutline outline) {
         this.outline.setKey(outline != null ? outline.getKey() : null);
         writeOutline(getRawCompound());
+    }
+
+    private void writeAddonForm(NBTTagCompound compound) {
+        addonForm.writeToNBT(compound, "addonFormKey");
+        compound.removeTag("addonFormID");
     }
 
     private void writeAura(NBTTagCompound compound) {
@@ -1066,9 +1070,9 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
         Form form = controller.getForm();
         if (form != null) {
-            mastery = controller.getDBCInfo().getFormLevel(form.id);
-            if (spectator.getDBCInfo().hasFormUnlocked(form.id))
-                mastery = ValueUtil.clamp(mastery + spectator.getDBCInfo().getFormLevel(form.id), 0, form.mastery.getMaxLevel());
+            mastery = controller.getDBCInfo().getFormLevel(form);
+            if (spectator.getDBCInfo().hasForm(form))
+                mastery = ValueUtil.clamp(mastery + spectator.getDBCInfo().getFormLevel(form), 0, form.mastery.getMaxLevel());
         }
         return mastery;
     }
@@ -1104,7 +1108,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
     @Override
     public int getFormID() {
-        return addonFormID;
+        return addonForm.getID();
     }
 
     @Override
@@ -1219,9 +1223,8 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         //      I do not quite like the idea of using `PlayerBonus`es.
 
         PlayerDBCInfo formData = getDBCInfo();
-        FormController formController = FormController.getInstance();
-        for (int formID : formData.unlockedForms) {
-            IForm form = formController.get(formID);
+        for (ResourceKey key : formData.unlockedForms) {
+            Form form = FormController.getInstance().get(key);
             if (form != null)
                 mindBonus -= form.getMindRequirement();
         }
@@ -1248,7 +1251,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             return null;
 
         PlayerDBCInfo info = getDBCInfo();
-        return info.configuredFormColors.get(form.id);
+        return info.configuredFormColors.get(form.key);
     }
 
     public int getColor(String type) {

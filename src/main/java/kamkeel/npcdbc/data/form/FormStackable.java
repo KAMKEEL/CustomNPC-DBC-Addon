@@ -5,6 +5,7 @@ import kamkeel.npcdbc.api.form.IFormKaiokenStackables;
 import kamkeel.npcdbc.api.form.IFormStackable;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.controllers.FormController;
+import kamkeel.npcdbc.data.registry.KeyedRef;
 import net.minecraft.nbt.NBTTagCompound;
 
 public class FormStackable implements IFormStackable {
@@ -17,7 +18,10 @@ public class FormStackable implements IFormStackable {
     public float uiState2Factor = 1.0f;
 
     public boolean useLegendaryConfig, useDivineConfig, useMajinConfig;
-    public int legendaryID = -1, divineID = -1, majinID = -1, fusionID = -1;
+    public final KeyedRef<Form> legendaryForm = new KeyedRef<>(FormController.Instance);
+    public final KeyedRef<Form> divineForm = new KeyedRef<>(FormController.Instance);
+    public final KeyedRef<Form> majinForm = new KeyedRef<>(FormController.Instance);
+    public final KeyedRef<Form> fusionForm = new KeyedRef<>(FormController.Instance);
 
     public FormKaiokenStackableData kaiokenData;
 
@@ -46,10 +50,10 @@ public class FormStackable implements IFormStackable {
         useDivineConfig = !stack.hasKey("useDivineConfig") ? true : stack.getBoolean("useDivineConfig");
         useMajinConfig = !stack.hasKey("useMajinConfig") ? true : stack.getBoolean("useMajinConfig");
 
-        legendaryID = !stack.hasKey("legendaryID") ? -1 : stack.getInteger("legendaryID");
-        divineID = !stack.hasKey("divineID") ? -1 : stack.getInteger("divineID");
-        majinID = !stack.hasKey("majinID") ? -1 : stack.getInteger("majinID");
-        fusionID = !stack.hasKey("fusionID") ? -1 : stack.getInteger("fusionID");
+        legendaryForm.readFromNBT(stack, "legendaryKey", "legendaryID");
+        divineForm.readFromNBT(stack, "divineKey", "divineID");
+        majinForm.readFromNBT(stack, "majinKey", "majinID");
+        fusionForm.readFromNBT(stack, "fusionKey", "fusionID");
 
         kaiokenData.readFromNBT(stack);
 
@@ -75,10 +79,10 @@ public class FormStackable implements IFormStackable {
         stack.setBoolean("useDivineConfig", useDivineConfig);
         stack.setBoolean("useMajinConfig", useMajinConfig);
 
-        stack.setInteger("legendaryID", legendaryID);
-        stack.setInteger("divineID", divineID);
-        stack.setInteger("majinID", majinID);
-        stack.setInteger("fusionID", fusionID);
+        legendaryForm.writeToNBT(stack, "legendaryKey");
+        divineForm.writeToNBT(stack, "divineKey");
+        majinForm.writeToNBT(stack, "majinKey");
+        fusionForm.writeToNBT(stack, "fusionKey");
 
         kaiokenData.saveToNBT(stack);
 
@@ -86,109 +90,92 @@ public class FormStackable implements IFormStackable {
         return compound;
     }
 
+    public boolean resolveLegacyRefs() {
+        return legendaryForm.resolveLegacy() | divineForm.resolveLegacy() | majinForm.resolveLegacy() | fusionForm.resolveLegacy();
+    }
+
     @Override
     public void setFusionForm(IForm form) {
-        if (form == null) {
-            fusionID = -1;
-            return;
-        }
-
-        int id = form.getID();
-        if (form.getID() == this.fusionID)
-            return;
-
-        if (id > -1) {
-            fusionID = id;
-        }
+        fusionForm.set((Form) form);
     }
 
+    @Deprecated
     @Override
     public int getFusionFormID() {
-        return fusionID;
+        return fusionForm.getID();
     }
 
     @Override
-    public IForm getFusionForm() {
-        return FormController.Instance.get(fusionID);
+    public String getFusionFormKey() {
+        return fusionForm.getKey();
+    }
+
+    @Override
+    public Form getFusionForm() {
+        return fusionForm.get();
     }
 
     @Override
     public void setLegendaryForm(IForm form) {
-        if (form == null) {
-            legendaryID = -1;
-            return;
-        }
-
-        int id = form.getID();
-        if (form.getID() == this.legendaryID)
-            return;
-
-        if (id > -1) {
-            legendaryID = id;
-        }
+        legendaryForm.set((Form) form);
     }
 
+    @Deprecated
     @Override
     public int getLegendaryFormID() {
-        return legendaryID;
+        return legendaryForm.getID();
     }
 
     @Override
-    public IForm getLegendaryForm() {
-        return FormController.Instance.get(legendaryID);
+    public String getLegendaryFormKey() {
+        return legendaryForm.getKey();
     }
 
+    @Override
+    public Form getLegendaryForm() {
+        return legendaryForm.get();
+    }
 
     @Override
     public void setDivineForm(IForm form) {
-        if (form == null) {
-            divineID = -1;
-            return;
-        }
-
-        int id = form.getID();
-        if (form.getID() == this.divineID)
-            return;
-
-        if (id > -1) {
-            divineID = id;
-        }
+        divineForm.set((Form) form);
     }
 
+    @Deprecated
     @Override
     public int getDivineFormID() {
-        return divineID;
+        return divineForm.getID();
     }
 
     @Override
-    public IForm getDivineForm() {
-        return FormController.Instance.get(divineID);
+    public String getDivineFormKey() {
+        return divineForm.getKey();
+    }
+
+    @Override
+    public Form getDivineForm() {
+        return divineForm.get();
     }
 
     @Override
     public void setMajinForm(IForm form) {
-        if (form == null) {
-            majinID = -1;
-            return;
-        }
-
-        int id = form.getID();
-        if (form.getID() == this.majinID)
-            return;
-
-        if (id > -1) {
-            majinID = id;
-        }
+        majinForm.set((Form) form);
     }
 
+    @Deprecated
     @Override
     public int getMajinFormID() {
-        return majinID;
+        return majinForm.getID();
     }
 
     @Override
-    public IForm getMajinForm() {
-        return FormController.Instance.get(majinID);
+    public String getMajinFormKey() {
+        return majinForm.getKey();
+    }
+
+    @Override
+    public Form getMajinForm() {
+        return majinForm.get();
     }
 
     @Override

@@ -57,8 +57,6 @@ public class GuiNPCManageForms extends GuiNPCInterface2 implements ICustomScroll
     private String search = "";
 
     public Form form = new Form();
-    public int parentForm = -1;
-    public int childForm = -1;
 
     public FormDisplay display;
     public DBCDisplay visualDisplay;
@@ -167,14 +165,12 @@ public class GuiNPCManageForms extends GuiNPCInterface2 implements ICustomScroll
 
         this.form = new Form();
         form.readFromNBT(compound);
-        parentForm = form.parentID;
-        childForm = form.childID;
         setSelected(form.name);
 
         if (form.id != oldID && form.id != -1) {
             FormController.getInstance().replace(form);
             display = form.display;
-            visualDisplay.formID = form.id;
+            visualDisplay.currentForm.set(form);
             if (form.race() != -1)
                 visualDisplay.race = (byte) form.race();
             else
@@ -501,7 +497,7 @@ public class GuiNPCManageForms extends GuiNPCInterface2 implements ICustomScroll
                 scrollForms.clear();
                 form = new Form();
 
-                visualDisplay.formID = -1;
+                visualDisplay.currentForm.clear();
                 initGui();
             }
         }

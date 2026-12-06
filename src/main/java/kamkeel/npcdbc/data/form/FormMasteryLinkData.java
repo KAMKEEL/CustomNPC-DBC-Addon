@@ -4,6 +4,7 @@ import JinRyuu.JRMCore.JRMCoreH;
 import kamkeel.npcdbc.api.form.IForm;
 import kamkeel.npcdbc.api.form.IFormMasteryLinkData;
 import kamkeel.npcdbc.controllers.FormController;
+import kamkeel.npcdbc.data.registry.KeyedRef;
 import net.minecraft.nbt.NBTTagCompound;
 
 import java.util.HashMap;
@@ -57,21 +58,37 @@ public class FormMasteryLinkData implements IFormMasteryLinkData {
         return hasLinkData(race) && masteryLinks.get(race).isCustomLink;
     }
 
+    public boolean resolveLegacyRefs() {
+        boolean changed = false;
+        for (LinkData data : masteryLinks.values())
+            changed |= data.customForm.resolveLegacy();
+        return changed;
+    }
+
     @Override
     public int getFormID(int race) {
         LinkData linkData = masteryLinks.get(race);
-        return linkData != null ? masteryLinks.get(race).formID : -1;
+        if (linkData == null)
+            return -1;
+        return linkData.isCustomLink ? linkData.customForm.getID() : linkData.dbcForm;
     }
 
     @Override
-    public IForm getForm(int race) {
+    public String getFormKey(int race) {
         LinkData linkData = masteryLinks.get(race);
-        return linkData != null && linkData.isCustomLink ? FormController.getInstance().get(linkData.formID) : null;
+        return linkData != null ? linkData.customForm.getKey() : null;
     }
 
+    @Override
+    public Form getForm(int race) {
+        LinkData linkData = masteryLinks.get(race);
+        return linkData != null ? linkData.customForm.get() : null;
+    }
+
+    @Deprecated
     @Override
     public void setCustomFormLink(int formID, int race) {
-        masteryLinks.put(race, new LinkData(formID, true));
+        setCustomFormLink(FormController.getInstance().get(formID), race);
     }
 
     @Override
@@ -81,7 +98,9 @@ public class FormMasteryLinkData implements IFormMasteryLinkData {
             return;
         }
 
-        masteryLinks.put(race, new LinkData(form.getID(), true));
+        LinkData data = new LinkData(true);
+        data.customForm.set((Form) form);
+        masteryLinks.put(race, data);
     }
 
     @Override
@@ -90,17 +109,19 @@ public class FormMasteryLinkData implements IFormMasteryLinkData {
             removeLinkData(race);
             return;
         }
-        masteryLinks.put(race, new LinkData(formID, false));
+
+        LinkData data = new LinkData(false);
+        data.dbcForm = formID;
+        masteryLinks.put(race, data);
     }
 
+    @Deprecated
     @Override
     public void setMasteryLink(int formID, int race, boolean isCustomFormLink) {
-        if (formID == -1) {
-            removeLinkData(race);
-            return;
-        }
-
-        masteryLinks.put(race, new LinkData(formID, isCustomFormLink));
+        if (isCustomFormLink)
+            setCustomFormLink(formID, race);
+        else
+            setDBCFormLink(formID, race);
     }
 
     @Override
@@ -113,28 +134,32 @@ public class FormMasteryLinkData implements IFormMasteryLinkData {
         masteryLinks.clear();
     }
 
-
     public static class LinkData {
-        public int formID;
-        public boolean isCustomLink;
+        public final boolean isCustomLink;
+        public int dbcForm = -1;
+        public final KeyedRef<Form> customForm = new KeyedRef<>(FormController.Instance);
 
-        public LinkData(int formID, boolean isCustomLink) {
-            this.formID = formID;
+        public LinkData(boolean isCustomLink) {
             this.isCustomLink = isCustomLink;
         }
 
         public NBTTagCompound writeCompound() {
             NBTTagCompound compound = new NBTTagCompound();
-            compound.setInteger("formID", formID);
             compound.setBoolean("isCustom", isCustomLink);
+            if (isCustomLink)
+                customForm.writeToNBT(compound, "formKey");
+            else
+                compound.setInteger("formID", dbcForm);
             return compound;
         }
 
         public static LinkData loadFromNBT(NBTTagCompound compound) {
-            int formID = compound.getInteger("formID");
-            boolean isCustom = compound.getBoolean("isCustom");
-
-            return new LinkData(formID, isCustom);
+            LinkData data = new LinkData(compound.getBoolean("isCustom"));
+            if (data.isCustomLink)
+                data.customForm.readFromNBT(compound, "formKey", "formID");
+            else
+                data.dbcForm = compound.getInteger("formID");
+            return data;
         }
     }
 }

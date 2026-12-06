@@ -5,7 +5,9 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 
 /**
  * Fixed identity of a form, aura or outline, written as "namespace/name".
@@ -64,6 +66,20 @@ public final class ResourceKey {
         NBTTagList list = new NBTTagList();
         for (ResourceKey key : keys)
             list.appendTag(new NBTTagString(key.toString()));
+        compound.setTag(tag, list);
+    }
+
+    /**
+     * Each entry is a compound holding the key under "key" and whatever the writer adds.
+     */
+    public static <V> void writeMap(NBTTagCompound compound, String tag, Map<ResourceKey, V> map, BiConsumer<NBTTagCompound, V> writer) {
+        NBTTagList list = new NBTTagList();
+        for (Map.Entry<ResourceKey, V> entry : map.entrySet()) {
+            NBTTagCompound entryCompound = new NBTTagCompound();
+            entryCompound.setString("key", entry.getKey().toString());
+            writer.accept(entryCompound, entry.getValue());
+            list.appendTag(entryCompound);
+        }
         compound.setTag(tag, list);
     }
 

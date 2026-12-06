@@ -38,11 +38,7 @@ public class AuraController extends KeyedController<Aura> implements IAuraHandle
 
     @Override
     protected boolean onLoaded(Aura aura) {
-        if (aura.legacySecondaryAuraID == -1)
-            return false;
-        aura.secondaryAura.setID(aura.legacySecondaryAuraID);
-        aura.legacySecondaryAuraID = -1;
-        return true;
+        return aura.secondaryAura.resolveLegacy();
     }
 
     @Override

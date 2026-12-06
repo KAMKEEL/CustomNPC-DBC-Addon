@@ -239,12 +239,18 @@ public class SimplifiedDBCData implements ISimpleDBCData {
 
     @Override
     public boolean isInCustomForm() {
-        return dbcData.addonFormID != -1;
+        return dbcData.addonForm.isSet();
+    }
+
+    @Deprecated
+    @Override
+    public boolean isInCustomForm(int id) {
+        return dbcData.addonForm.getID() == id;
     }
 
     @Override
-    public boolean isInCustomForm(int id) {
-        return dbcData.addonFormID == id;
+    public boolean isInCustomFormKey(String key) {
+        return key != null && key.equals(dbcData.addonForm.getKey());
     }
 
     @Override

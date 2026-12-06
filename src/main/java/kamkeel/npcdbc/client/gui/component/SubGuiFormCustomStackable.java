@@ -1,6 +1,5 @@
 package kamkeel.npcdbc.client.gui.component;
 
-import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormCustomStackable;
 import kamkeel.npcdbc.data.form.FormStack;
@@ -87,15 +86,15 @@ public class SubGuiFormCustomStackable extends SubGuiInterface implements ISubGu
     }
 
     private void addButtonFromFormText(FormStack stack, int buttonID) {
-        if (stack.fromForm.id != -1)
-            if (FormController.getInstance().has(stack.fromForm.id))
-                getButton(buttonID).setDisplayText(FormController.getInstance().get(stack.fromForm.id).getName());
+        Form form = stack.fromForm.get();
+        if (form != null)
+            getButton(buttonID).setDisplayText(form.getName());
     }
 
     private void addButtonToFormText(FormStack stack, int buttonID) {
-        if (stack.toForm.id != -1)
-            if (FormController.getInstance().has(stack.toForm.id))
-                getButton(buttonID).setDisplayText(FormController.getInstance().get(stack.toForm.id).getName());
+        Form form = stack.toForm.get();
+        if (form != null)
+            getButton(buttonID).setDisplayText(form.getName());
     }
 
     @Override

@@ -12,6 +12,7 @@ import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.registry.KeyedData;
+import kamkeel.npcdbc.data.registry.KeyedRef;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -34,14 +35,12 @@ public class Form extends KeyedData implements IForm {
     public FormMagicData magicData = new FormMagicData(this);
 
     /**
-     * ID of parent and child forms of this
+     * Race to the DBC form state required to transform
      */
     public HashMap<Integer, Byte> requiredForm = new HashMap<>();
 
-    /**
-     * ID of parent and child forms of this
-     */
-    public int childID = -1, parentID = -1;
+    public final KeyedRef<Form> childForm = new KeyedRef<>(FormController.Instance);
+    public final KeyedRef<Form> parentForm = new KeyedRef<>(FormController.Instance);
     public boolean fromParentOnly = true;
 
     public float strengthMulti = 1.0f;
@@ -65,8 +64,8 @@ public class Form extends KeyedData implements IForm {
         readBaseNBT(compound);
         race = compound.getInteger("race");
         timer = compound.getInteger("timer");
-        childID = compound.getInteger("childID");
-        parentID = compound.getInteger("parentID");
+        childForm.readFromNBT(compound, "childKey", "childID");
+        parentForm.readFromNBT(compound, "parentKey", "parentID");
         fromParentOnly = compound.getBoolean("fromParentOnly");
         requiredForm = NBTTags.getIntegerByteMap(compound.getTagList("requiredForm", 10));
         mindRequirement = compound.getInteger("mindRequirement");
@@ -95,8 +94,8 @@ public class Form extends KeyedData implements IForm {
         writeBaseNBT(compound);
         compound.setInteger("race", race);
         compound.setInteger("timer", timer);
-        compound.setInteger("childID", childID);
-        compound.setInteger("parentID", parentID);
+        childForm.writeToNBT(compound, "childKey");
+        parentForm.writeToNBT(compound, "parentKey");
         compound.setBoolean("fromParentOnly", fromParentOnly);
         compound.setInteger("mindRequirement", mindRequirement);
         compound.setTag("requiredForm", NBTTags.nbtIntegerByteMap(requiredForm));
@@ -120,6 +119,15 @@ public class Form extends KeyedData implements IForm {
         customAttributes.writeToNBT(compound);
         magicData.writeToNBT(compound);
         return compound;
+    }
+
+    /**
+     * Resolves references to other forms saved as IDs by older versions, once every form is loaded.
+     *
+     * @return true if any was found and the form must be rewritten
+     */
+    public boolean resolveLegacyRefs() {
+        return childForm.resolveLegacy() | parentForm.resolveLegacy() | stackable.resolveLegacyRefs() | customStackable.resolveLegacyRefs() | mastery.masteryLink.resolveLegacyRefs();
     }
 
     public float[] getAllMulti() {
@@ -225,8 +233,8 @@ public class Form extends KeyedData implements IForm {
     public void removeFromPlayer(IPlayer player, boolean removesMastery) {
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo((EntityPlayer) player.getMCEntity());
         formData.removeForm(this, removesMastery);
-        if (formData.selectedForm == this.id)
-            formData.selectedForm = -1;
+        if (formData.selectedForm.is(this))
+            formData.selectedForm.clear();
 
         formData.updateClient();
     }
@@ -256,38 +264,34 @@ public class Form extends KeyedData implements IForm {
         descendSound = directory;
     }
 
+    @Deprecated
     @Override
     public void linkChild(int formID) {
-        if (formID == this.id)
-            return;
-
-        Form form = (Form) FormController.getInstance().get(formID);
-        if (form != null) {
-            childID = formID;
-            form.parentID = this.id;
-        }
+        linkChild(FormController.Instance.get(formID));
     }
 
     @Override
     public void linkChild(IForm form) {
-        linkChild(form.getID());
+        Form child = (Form) form;
+        if (child == null || child == this || child.is(this))
+            return;
+        childForm.set(child);
+        child.parentForm.set(this);
     }
 
+    @Deprecated
     @Override
     public void linkParent(int formID) {
-        if (formID == this.id)
-            return;
-
-        Form form = (Form) FormController.getInstance().get(formID);
-        if (form != null) {
-            parentID = formID;
-            form.childID = this.id;
-        }
+        linkParent(FormController.Instance.get(formID));
     }
 
     @Override
     public void linkParent(IForm form) {
-        linkParent(form.getID());
+        Form parent = (Form) form;
+        if (parent == null || parent == this || parent.is(this))
+            return;
+        parentForm.set(parent);
+        parent.childForm.set(this);
     }
 
     @Override
@@ -328,40 +332,46 @@ public class Form extends KeyedData implements IForm {
 
     @Override
     public boolean isChildOf(IForm parent) {
-        while (parent.getChildID() != -1) {
-            if (parent.getID() == id || parent.getChildID() == id)
+        Form current = (Form) parent;
+        while (current != null && current.childForm.isSet()) {
+            if (current.is(this) || current.childForm.is(this))
                 return true;
-            parent = parent.getChild();
+            current = current.childForm.get();
         }
         return false;
     }
 
     @Override
-    public IForm getChild() {
-        return FormController.Instance.get(childID);
+    public Form getChild() {
+        return childForm.get();
+    }
+
+    @Deprecated
+    @Override
+    public int getChildID() {
+        return childForm.getID();
     }
 
     @Override
-    public int getChildID() {
-        return childID;
+    public String getChildKey() {
+        return childForm.getKey();
     }
 
     @Override
     public boolean hasChild() {
-        return childID != -1 && FormController.getInstance().has(childID);
+        return childForm.exists();
     }
 
     public void removeChildForm() {
-        if (childID != -1) {
-            Form child = (Form) getChild();
-            if (child != null)
-                child.parentID = -1;
-        }
-        childID = -1;
+        Form child = childForm.get();
+        if (child != null)
+            child.parentForm.clear();
+        childForm.clear();
     }
 
-    public IForm getParent() {
-        return FormController.Instance.get(parentID);
+    @Override
+    public Form getParent() {
+        return parentForm.get();
     }
 
     @Override
@@ -379,23 +389,27 @@ public class Form extends KeyedData implements IForm {
         return timer > 0;
     }
 
+    @Deprecated
     @Override
     public int getParentID() {
-        return parentID;
+        return parentForm.getID();
+    }
+
+    @Override
+    public String getParentKey() {
+        return parentForm.getKey();
     }
 
     @Override
     public boolean hasParent() {
-        return parentID != -1 && FormController.getInstance().has(parentID);
+        return parentForm.exists();
     }
 
     public void removeParentForm() {
-        if (parentID != -1) {
-            Form parent = (Form) getParent();
-            if (parent != null)
-                parent.childID = -1;
-        }
-        parentID = -1;
+        Form parent = parentForm.get();
+        if (parent != null)
+            parent.childForm.clear();
+        parentForm.clear();
     }
 
     @Override

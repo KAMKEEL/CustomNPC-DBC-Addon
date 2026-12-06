@@ -5,6 +5,7 @@ import kamkeel.npcdbc.client.ClientProxy;
 import kamkeel.npcdbc.client.render.RenderEventHandler;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.FormDisplay;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
@@ -81,10 +82,10 @@ public class GuiRenderPlayer extends GuiScreen {
         inv.mainInventory[inv.currentItem] = null; //Removes held item
 
         boolean changeForm = (DBCForm != -1 || customFormID != -1), isGoD = false, isKaioken = false, isUI = false;
-        int oldForm = data.addonFormID;
+        ResourceKey oldForm = data.addonForm.key;
         byte oldState = data.State, oldState2 = data.State2;
         FormDisplay.BodyColor oldColors = data.currentCustomizedColors;
-        data.addonFormID = -1; // Removes addon forms
+        data.addonForm.clear(); // Removes addon forms
         data.State = 0; // Removes DBC state
         data.State2 = 0; // Removes DBC state 2
 
@@ -95,7 +96,7 @@ public class GuiRenderPlayer extends GuiScreen {
             int id = DBCForm;
 
             if (customFormID != -1)
-                data.addonFormID = customFormID;
+                data.addonForm.setID(customFormID);
             else if (id < 20)
                 data.State = (byte) id;
             else if (isKaioken = id >= Kaioken && id <= Kaioken6) {
@@ -159,7 +160,7 @@ public class GuiRenderPlayer extends GuiScreen {
         glPopMatrix();
 
 
-        data.addonFormID = oldForm;
+        data.addonForm.key = oldForm;
         data.State = oldState;
         data.State2 = oldState2;
         data.currentCustomizedColors = oldColors;

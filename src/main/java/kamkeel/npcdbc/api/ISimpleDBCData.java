@@ -92,7 +92,16 @@ public interface ISimpleDBCData {
 
     boolean isInCustomForm();
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #isInCustomFormKey(String)}
+     */
+    @Deprecated
     boolean isInCustomForm(int id);
+
+    /**
+     * @param key "namespace/name" key of the form, as returned by {@link IForm#getKey()}
+     */
+    boolean isInCustomFormKey(String key);
 
     boolean isInCustomForm(IForm form);
 

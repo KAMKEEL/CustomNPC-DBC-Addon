@@ -264,7 +264,7 @@ public abstract class MixinDBCKiTech {
     private static void Ascend(KeyBinding K, CallbackInfo ci) {
         PlayerDBCInfo dbc = PlayerDataUtil.getClientDBCInfo();
         if (K.getIsKeyPressed()) {
-            if (dbc.selectedForm != -1)
+            if (dbc.selectedForm.isSet())
                 ci.cancel();
 
             Form form = DBCData.getClient().getForm();
@@ -295,7 +295,7 @@ public abstract class MixinDBCKiTech {
 
 
         if (form != null) {
-            if (dbc.selectedForm != -1) {
+            if (dbc.selectedForm.isSet()) {
             } else if (JRMCoreH.PlyrSettingsB(0)) {
                 if (dbcData.isForm(DBCForm.Kaioken))
                     return;

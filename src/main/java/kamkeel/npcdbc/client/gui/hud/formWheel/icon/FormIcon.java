@@ -10,7 +10,6 @@ import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.constants.enums.EnumAuraTypes2D;
 import kamkeel.npcdbc.constants.enums.EnumAuraTypes3D;
-import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.aura.AuraDisplay;
 import kamkeel.npcdbc.data.form.Form;
@@ -49,14 +48,12 @@ public class FormIcon extends Gui {
 
         FormStackable stackable = formToCopy.stackable;
 
-        FormController formController = FormController.Instance;
-
-        if (formController.has(stackable.divineID) && isDivine) {
-            formToCopy = (Form) formController.get(stackable.divineID);
-        } else if (formController.has(stackable.legendaryID) && isLegendary) {
-            formToCopy = (Form) formController.get(stackable.legendaryID);
-        } else if (formController.has(stackable.majinID) && isMajin) {
-            formToCopy = (Form) formController.get(stackable.majinID);
+        if (stackable.divineForm.exists() && isDivine) {
+            formToCopy = stackable.divineForm.get();
+        } else if (stackable.legendaryForm.exists() && isLegendary) {
+            formToCopy = stackable.legendaryForm.get();
+        } else if (stackable.majinForm.exists() && isMajin) {
+            formToCopy = stackable.majinForm.get();
         }
 
 

@@ -37,6 +37,10 @@ public abstract class KeyedData {
         tagUUIDs = TagController.readTagUUIDs(compound, "TagUUIDs");
     }
 
+    public boolean is(KeyedData other) {
+        return other != null && key != null && key.equals(other.key);
+    }
+
     public String getKey() {
         return ResourceKey.toString(key);
     }

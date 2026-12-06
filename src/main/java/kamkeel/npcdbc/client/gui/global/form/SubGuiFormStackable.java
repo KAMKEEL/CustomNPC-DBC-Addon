@@ -167,12 +167,12 @@ public class SubGuiFormStackable extends SubGuiInterface implements ISubGuiListe
         scrollWindow.addButton(new GuiNpcButton(9, guiLeft + 75, y, 90, 20, "general.noForm"));
         scrollWindow.addButton(new GuiNpcButton(91, guiLeft + 167, y, 20, 20, "X"));
         scrollWindow.addLabel(new GuiNpcLabel(92, "dbc.se.fusion", guiLeft + 4, y + 5));
-        scrollWindow.getButton(91).enabled = stackable.fusionID != -1;
+        scrollWindow.getButton(91).enabled = stackable.fusionForm.isSet();
         scrollWindow.getLabel(92).color = 0xffffff;
 
-        if (stackable.fusionID != -1) {
-            if (FormController.getInstance().has(stackable.fusionID))
-                scrollWindow.getButton(9).setDisplayText(FormController.getInstance().get(stackable.fusionID).getName());
+        if (stackable.fusionForm.isSet()) {
+            if (stackable.fusionForm.exists())
+                scrollWindow.getButton(9).setDisplayText(stackable.fusionForm.get().getName());
         }
 
         y += 23;
@@ -180,11 +180,11 @@ public class SubGuiFormStackable extends SubGuiInterface implements ISubGuiListe
         scrollWindow.addButton(new GuiNpcButton(6, guiLeft + 75, y, 90, 20, "general.noForm"));
         scrollWindow.addButton(new GuiNpcButton(61, guiLeft + 167, y, 20, 20, "X"));
         scrollWindow.addLabel(new GuiNpcLabel(62, "dbc.se.legendary", guiLeft + 4, y + 5));
-        scrollWindow.getButton(61).enabled = stackable.legendaryID != -1;
+        scrollWindow.getButton(61).enabled = stackable.legendaryForm.isSet();
         scrollWindow.getLabel(62).color = 0xffffff;
-        if (stackable.legendaryID != -1) {
-            if (FormController.getInstance().has(stackable.legendaryID))
-                scrollWindow.getButton(6).setDisplayText(FormController.getInstance().get(stackable.legendaryID).getName());
+        if (stackable.legendaryForm.isSet()) {
+            if (stackable.legendaryForm.exists())
+                scrollWindow.getButton(6).setDisplayText(stackable.legendaryForm.get().getName());
         }
         scrollWindow.addLabel(new GuiNpcLabel(63, "stackable.configMulti", guiLeft + 197, y + 5));
         scrollWindow.addButton(new GuiNpcButtonYesNo(65, guiLeft + 260, y, 30, 20, stackable.useLegendaryConfig));
@@ -202,12 +202,12 @@ public class SubGuiFormStackable extends SubGuiInterface implements ISubGuiListe
         scrollWindow.addButton(new GuiNpcButton(7, guiLeft + 75, y, 90, 20, "general.noForm"));
         scrollWindow.addButton(new GuiNpcButton(71, guiLeft + 167, y, 20, 20, "X"));
         scrollWindow.addLabel(new GuiNpcLabel(72, "dbc.se.divine", guiLeft + 4, y + 5));
-        scrollWindow.getButton(71).enabled = stackable.divineID != -1;
+        scrollWindow.getButton(71).enabled = stackable.divineForm.isSet();
         scrollWindow.getLabel(72).color = 0xffffff;
 
-        if (stackable.divineID != -1) {
-            if (FormController.getInstance().has(stackable.divineID))
-                scrollWindow.getButton(7).setDisplayText(FormController.getInstance().get(stackable.divineID).getName());
+        if (stackable.divineForm.isSet()) {
+            if (stackable.divineForm.exists())
+                scrollWindow.getButton(7).setDisplayText(stackable.divineForm.get().getName());
         }
         scrollWindow.addLabel(new GuiNpcLabel(73, "stackable.configMulti", guiLeft + 197, y + 5));
         scrollWindow.addButton(new GuiNpcButtonYesNo(75, guiLeft + 260, y, 30, 20, stackable.useDivineConfig));
@@ -225,12 +225,12 @@ public class SubGuiFormStackable extends SubGuiInterface implements ISubGuiListe
         scrollWindow.addButton(new GuiNpcButton(8, guiLeft + 75, y, 90, 20, "general.noForm"));
         scrollWindow.addButton(new GuiNpcButton(81, guiLeft + 167, y, 20, 20, "X"));
         scrollWindow.addLabel(new GuiNpcLabel(82, "display.majin", guiLeft + 4, y + 5));
-        scrollWindow.getButton(81).enabled = stackable.majinID != -1;
+        scrollWindow.getButton(81).enabled = stackable.majinForm.isSet();
         scrollWindow.getLabel(82).color = 0xffffff;
 
-        if (stackable.majinID != -1) {
-            if (FormController.getInstance().has(stackable.majinID))
-                scrollWindow.getButton(8).setDisplayText(FormController.getInstance().get(stackable.majinID).getName());
+        if (stackable.majinForm.isSet()) {
+            if (stackable.majinForm.exists())
+                scrollWindow.getButton(8).setDisplayText(stackable.majinForm.get().getName());
         }
         scrollWindow.addLabel(new GuiNpcLabel(83, "stackable.configMulti", guiLeft + 197, y + 5));
         scrollWindow.addButton(new GuiNpcButtonYesNo(85, guiLeft + 260, y, 30, 20, stackable.useMajinConfig));
@@ -272,7 +272,7 @@ public class SubGuiFormStackable extends SubGuiInterface implements ISubGuiListe
             this.setSubGui(new SubGuiSelectForm(6, false, false));
         }
         if (button.id == 61) {
-            stackable.legendaryID = -1;
+            stackable.legendaryForm.clear();
             initGui();
         }
         if (button.id == 65) {
@@ -283,7 +283,7 @@ public class SubGuiFormStackable extends SubGuiInterface implements ISubGuiListe
             this.setSubGui(new SubGuiSelectForm(7, false, false));
         }
         if (button.id == 71) {
-            stackable.divineID = -1;
+            stackable.divineForm.clear();
             initGui();
         }
         if (button.id == 75) {
@@ -294,14 +294,14 @@ public class SubGuiFormStackable extends SubGuiInterface implements ISubGuiListe
             this.setSubGui(new SubGuiSelectForm(8, false, false));
         }
         if (button.id == 81) {
-            stackable.majinID = -1;
+            stackable.majinForm.clear();
             initGui();
         }
         if (button.id == 9) {
             this.setSubGui(new SubGuiSelectForm(9, false, false));
         }
         if (button.id == 91) {
-            stackable.fusionID = -1;
+            stackable.fusionForm.clear();
             initGui();
         }
         if (button.id == 85) {
@@ -363,13 +363,13 @@ public class SubGuiFormStackable extends SubGuiInterface implements ISubGuiListe
                     if (guiSelectForm.selectedFormID == form.id)
                         return;
                     if (guiSelectForm.buttonID == 6) {
-                        form.stackable.legendaryID = guiSelectForm.selectedFormID;
+                        form.stackable.legendaryForm.setID(guiSelectForm.selectedFormID);
                     } else if (guiSelectForm.buttonID == 7) {
-                        form.stackable.divineID = guiSelectForm.selectedFormID;
+                        form.stackable.divineForm.setID(guiSelectForm.selectedFormID);
                     } else if (guiSelectForm.buttonID == 8) {
-                        form.stackable.majinID = guiSelectForm.selectedFormID;
+                        form.stackable.majinForm.setID(guiSelectForm.selectedFormID);
                     } else if (guiSelectForm.buttonID == 9) {
-                        form.stackable.fusionID = guiSelectForm.selectedFormID;
+                        form.stackable.fusionForm.setID(guiSelectForm.selectedFormID);
                     }
                 }
             }

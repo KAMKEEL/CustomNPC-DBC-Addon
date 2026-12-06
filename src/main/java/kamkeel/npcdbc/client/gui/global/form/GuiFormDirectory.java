@@ -18,8 +18,8 @@ import kamkeel.npcdbc.network.packets.request.category.DBCCategoryRemove;
 import kamkeel.npcdbc.network.packets.request.category.DBCCategorySave;
 import kamkeel.npcdbc.network.packets.request.category.DBCRequestCategories;
 import kamkeel.npcdbc.network.packets.request.category.DBCRequestCategoryItems;
-import kamkeel.npcdbc.network.packets.request.form.DBCRemoveForm;
 import kamkeel.npcdbc.network.packets.request.form.DBCCloneForm;
+import kamkeel.npcdbc.network.packets.request.form.DBCRemoveForm;
 import kamkeel.npcdbc.network.packets.request.form.DBCSaveForm;
 import kamkeel.npcdbc.util.DBCUtils;
 import kamkeel.npcdbc.util.Utility;
@@ -40,8 +40,6 @@ import org.lwjgl.opengl.GL12;
 
 public class GuiFormDirectory extends GuiDirectoryCategorized implements IFormManagerGui {
     public Form form = new Form();
-    public int parentForm = -1;
-    public int childForm = -1;
     public FormDisplay display;
     public DBCDisplay visualDisplay;
     public int originalRace;
@@ -107,7 +105,7 @@ public class GuiFormDirectory extends GuiDirectoryCategorized implements IFormMa
     protected void onRemoveItem(int itemId) {
         DBCPacketHandler.Instance.sendToServer(new DBCRemoveForm(itemId));
         form = new Form();
-        visualDisplay.formID = -1;
+        visualDisplay.currentForm.clear();
     }
 
     @Override
@@ -129,14 +127,12 @@ public class GuiFormDirectory extends GuiDirectoryCategorized implements IFormMa
         int oldID = form != null ? form.id : -1;
         form = new Form();
         form.readFromNBT(compound);
-        parentForm = form.parentID;
-        childForm = form.childID;
         setPrevItemName(form.name);
 
         if (form.id != oldID && form.id != -1) {
             FormController.getInstance().replace(form);
             display = form.display;
-            visualDisplay.formID = form.id;
+            visualDisplay.currentForm.set(form);
             if (form.race() != -1)
                 visualDisplay.race = (byte) form.race();
             else

@@ -12,6 +12,7 @@ import kamkeel.npcdbc.data.FormWheelData;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.player.form.DBCRequestFormWheel;
 import kamkeel.npcdbc.network.packets.player.form.DBCSelectForm;
@@ -395,18 +396,18 @@ public class HUDFormWheel extends GuiNPCInterface implements ISubGuiListener {
                 FormWheelSegment slot = wheelSlot[hoveredSlot];
                 Form form = slot.form;
                 if (mouseScrolled > 0) {
-                    if (form != null && form.hasParent() && dbcInfo.hasFormUnlocked(form.parentID))
-                        newForm = form.parentID;
+                    if (form != null && form.hasParent() && dbcInfo.hasForm(form.getParent()))
+                        newForm = form.parentForm.getID();
                     else if (slot.data.isDBC) {
-                        newForm = DBCForm.getParent(dbcData.Race, slot.data.formID, dbcData);
+                        newForm = DBCForm.getParent(dbcData.Race, slot.data.getFormID(), dbcData);
                         if (!dbcData.isDBCFormUnlocked(newForm))
                             newForm = -1;
                     }
                 } else {
-                    if (form != null && form.hasChild() && dbcInfo.hasFormUnlocked(form.childID))
-                        newForm = form.childID;
+                    if (form != null && form.hasChild() && dbcInfo.hasForm(form.getChild()))
+                        newForm = form.childForm.getID();
                     else if (slot.data.isDBC) {
-                        newForm = DBCForm.getChild(dbcData.Race, slot.data.formID, dbcData);
+                        newForm = DBCForm.getChild(dbcData.Race, slot.data.getFormID(), dbcData);
                         if (!dbcData.isDBCFormUnlocked(newForm))
                             newForm = -1;
                     }
@@ -550,18 +551,18 @@ public class HUDFormWheel extends GuiNPCInterface implements ISubGuiListener {
         inv.mainInventory[inv.currentItem] = null; //Removes held item
 
         boolean changeForm = hoveredSlot != -1, isGoD = false, isKaioken = false, isUI = false;
-        int oldForm = data.addonFormID;
+        ResourceKey oldForm = data.addonForm.key;
         byte oldState = data.State, oldState2 = data.State2;
-        data.addonFormID = -1; // Removes addon forms
+        data.addonForm.clear(); // Removes addon forms
         data.State = 0; // Removes DBC state
         data.State2 = 0; // Removes DBC state 2
 
         if (changeForm) {
             FormWheelData wheelData = wheelSlot[hoveredSlot].data;
-            int id = wheelData.formID;
+            int id = wheelData.getFormID();
 
             if (!wheelData.isDBC)
-                data.addonFormID = wheelSlot[hoveredSlot].data.formID;
+                data.addonForm.copy(wheelData.customForm);
             else if (id < 20)
                 data.State = (byte) id;
             else if (isKaioken = id >= Kaioken && id <= Kaioken6) {
@@ -620,7 +621,7 @@ public class HUDFormWheel extends GuiNPCInterface implements ISubGuiListener {
         glPopMatrix();
 
 
-        data.addonFormID = oldForm;
+        data.addonForm.key = oldForm;
         data.State = oldState;
         data.State2 = oldState2;
         if (isKaioken)

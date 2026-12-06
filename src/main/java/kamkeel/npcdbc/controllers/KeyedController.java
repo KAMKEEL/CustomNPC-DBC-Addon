@@ -30,6 +30,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.zip.GZIPInputStream;
 
 /**
@@ -357,6 +358,33 @@ public abstract class KeyedController<T extends KeyedData> {
                 keys.add(key);
         }
         return keys;
+    }
+
+    /**
+     * Reads a map written by {@link ResourceKey#writeMap}. Maps saved by older versions are keyed by int ID and read by legacyReader.
+     */
+    public <V> HashMap<ResourceKey, V> readKeyMap(NBTTagCompound compound, String tag, Function<NBTTagCompound, V> reader, Function<NBTTagList, Map<Integer, V>> legacyReader) {
+        HashMap<ResourceKey, V> map = new HashMap<>();
+        NBTTagList list = compound.getTagList(tag, Constants.NBT.TAG_COMPOUND);
+        if (list.tagCount() == 0)
+            return map;
+
+        if (!list.getCompoundTagAt(0).hasKey("key")) {
+            for (Map.Entry<Integer, V> entry : legacyReader.apply(list).entrySet()) {
+                ResourceKey key = keyOf(entry.getKey());
+                if (key != null)
+                    map.put(key, entry.getValue());
+            }
+            return map;
+        }
+
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound entry = list.getCompoundTagAt(i);
+            ResourceKey key = ResourceKey.parse(entry.getString("key"));
+            if (key != null)
+                map.put(key, reader.apply(entry));
+        }
+        return map;
     }
 
     public void registerBuiltIn(T entry) {

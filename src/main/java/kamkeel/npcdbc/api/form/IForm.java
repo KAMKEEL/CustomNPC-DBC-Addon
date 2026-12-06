@@ -99,14 +99,23 @@ public interface IForm {
 
     /**
      * @return ID of form next in chain of transformation to this i.e SSJ2 Red is child of SSJ Red
+     * @deprecated IDs are not stable between worlds, use {@link #getChildKey()}
      */
+    @Deprecated
     int getChildID();
+
+    /**
+     * @return "namespace/name" key of the child form, or null if none is set
+     */
+    String getChildKey();
 
     boolean hasChild();
 
     /**
      * @param formID form ID to of child to this form. i.e id of SSJ2 Red to link to SSJ Red
+     * @deprecated IDs are not stable between worlds, use {@link #linkChild(IForm)}
      */
+    @Deprecated
     void linkChild(int formID);
 
     void linkChild(IForm form);
@@ -136,14 +145,23 @@ public interface IForm {
 
     /**
      * @return ID of form's parent i.e SSJ Red is parent of SSJ2 Red
+     * @deprecated IDs are not stable between worlds, use {@link #getParentKey()}
      */
+    @Deprecated
     int getParentID();
+
+    /**
+     * @return "namespace/name" key of the parent form, or null if none is set
+     */
+    String getParentKey();
 
     boolean hasParent();
 
     /**
      * @param formID ID of parent of to link to this form.
+     * @deprecated IDs are not stable between worlds, use {@link #linkParent(IForm)}
      */
+    @Deprecated
     void linkParent(int formID);
 
     void linkParent(IForm form);

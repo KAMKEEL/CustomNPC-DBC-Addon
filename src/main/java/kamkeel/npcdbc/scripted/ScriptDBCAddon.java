@@ -719,15 +719,12 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
         if (form == null)
             throw new CustomNPCsException("No form found!");
 
-        PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
-        int formID = form.getID();
-        return formData.hasFormUnlocked(formID);
+        return PlayerDataUtil.getDBCInfo(player).hasForm(form);
     }
 
     @Override
     public boolean hasCustomForm(int formID) {
-        PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
-        return formData.hasFormUnlocked(formID);
+        return PlayerDataUtil.getDBCInfo(player).hasForm(FormController.getInstance().get(formID));
     }
 
     @Override
@@ -735,7 +732,7 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
         PlayerDBCInfo dbcInfo = PlayerDataUtil.getDBCInfo(player);
         ArrayList<IForm> unlockedForms = new ArrayList<>();
         for (IForm form : FormController.getInstance().getForms()) {
-            if (dbcInfo.hasFormUnlocked(form.getID())) {
+            if (dbcInfo.hasForm((Form) form)) {
                 unlockedForms.add(form);
             }
         }
@@ -775,33 +772,26 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
 
     @Override
     public IForm getSelectedForm() {
-        PlayerDBCInfo c = PlayerDataUtil.getDBCInfo(player);
-        if (c.selectedForm == -1)
-            return null;
-
-        return FormController.getInstance().get(c.selectedForm);
+        return PlayerDataUtil.getDBCInfo(player).getSelectedForm();
     }
 
     @Override
     public void setSelectedForm(IForm form) {
-        setSelectedForm(form != null ? form.getID() : -1);
+        PlayerDBCInfo c = PlayerDataUtil.getDBCInfo(player);
+        c.selectedForm.set((Form) form);
+        c.updateClient();
     }
 
+    @Deprecated
     @Override
     public void setSelectedForm(int formID) {
-        PlayerDBCInfo c = PlayerDataUtil.getDBCInfo(player);
-        if (FormController.getInstance().has(formID))
-            c.selectedForm = formID;
-        else
-            c.selectedForm = -1;
-
-        c.updateClient();
+        setSelectedForm(FormController.getInstance().get(formID));
     }
 
     @Override
     public void removeSelectedForm() {
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
-        formData.selectedForm = -1;
+        formData.selectedForm.clear();
         formData.updateClient();
     }
 
@@ -836,14 +826,23 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
         return dbcData.simplifiedDBCData.isInCustomForm(form);
     }
 
+    @Deprecated
+    @Override
     public boolean isInCustomForm(int formID) {
         return dbcData.simplifiedDBCData.isInCustomForm(formID);
+    }
+
+    @Override
+    public boolean isInCustomFormKey(String key) {
+        return dbcData.simplifiedDBCData.isInCustomFormKey(key);
     }
 
     public IForm getCurrentForm() {
         return dbcData.simplifiedDBCData.getCurrentForm();
     }
 
+    @Deprecated
+    @Override
     public void setCustomForm(int formID) {
         setCustomForm(formID, false);
     }
@@ -853,20 +852,30 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
         setCustomForm(form, false);
     }
 
+    @Deprecated
     @Override
     public void setCustomForm(int formID, boolean ignoreUnlockCheck) {
-        PlayerDBCInfo c = PlayerDataUtil.getDBCInfo(player);
         if (formID == -1) {
-            c.currentForm = -1;
+            setCustomForm((IForm) null, ignoreUnlockCheck);
+            return;
+        }
+
+        Form f = FormController.Instance.get(formID);
+        if (f == null)
+            throw new CustomNPCsException("Form does not exist!");
+        setCustomForm(f, ignoreUnlockCheck);
+    }
+
+    @Override
+    public void setCustomForm(IForm form, boolean ignoreUnlockCheck) {
+        PlayerDBCInfo c = PlayerDataUtil.getDBCInfo(player);
+        if (form == null) {
+            c.currentForm.clear();
             c.updateClient();
             return;
         }
 
-        Form f = (Form) FormController.Instance.get(formID);
-        if (f == null)
-            throw new CustomNPCsException("Form does not exist!");
-
-
+        Form f = (Form) form;
         if (ignoreUnlockCheck || c.hasForm(f)) {
             DBCData d = DBCData.get(player);
             d.State = 0;
@@ -885,18 +894,11 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
                 d.setForm(DBCForm.Mystic, false);
             }
 
-
-            c.currentForm = f.id;
+            c.currentForm.set(f);
             c.updateClient();
         } else {
             throw new CustomNPCsException("Player doesn't have form " + f.name + " unlocked!");
         }
-    }
-
-    @Override
-    public void setCustomForm(IForm form, boolean ignoreUnlockCheck) {
-        int id = form == null ? -1 : form.getID();
-        setCustomForm(id, ignoreUnlockCheck);
     }
 
     @Override
@@ -923,21 +925,19 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
 
     @Override
     public void setCustomMastery(IForm form, float value) {
-        setCustomMastery(form.getID(), value, false);
+        setCustomMastery(form, value, false);
     }
 
     @Override
     public void setCustomMastery(int formID, float value, boolean ignoreUnlockCheck) {
-        PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
-        if (ignoreUnlockCheck || formData.hasFormUnlocked(formID)) {
-            formData.setFormLevel(formID, value);
-            formData.updateClient();
-        }
+        setCustomMastery(FormController.getInstance().get(formID), value, ignoreUnlockCheck);
     }
 
     @Override
     public void setCustomMastery(IForm form, float value, boolean ignoreUnlockCheck) {
-        setCustomMastery(form.getID(), value, ignoreUnlockCheck);
+        PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
+        if (ignoreUnlockCheck || formData.hasForm((Form) form))
+            formData.setFormLevel((Form) form, value);
     }
 
     @Override
@@ -947,21 +947,19 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
 
     @Override
     public void addCustomMastery(IForm form, float value) {
-        addCustomMastery(form.getID(), value, false);
+        addCustomMastery(form, value, false);
     }
 
     @Override
     public void addCustomMastery(int formID, float value, boolean ignoreUnlockCheck) {
-        PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
-        if (ignoreUnlockCheck || formData.hasFormUnlocked(formID)) {
-            formData.addFormLevel(formID, value);
-            formData.updateClient();
-        }
+        addCustomMastery(FormController.getInstance().get(formID), value, ignoreUnlockCheck);
     }
 
     @Override
     public void addCustomMastery(IForm form, float value, boolean ignoreUnlockCheck) {
-        addCustomMastery(form.getID(), value, ignoreUnlockCheck);
+        PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
+        if (ignoreUnlockCheck || formData.hasForm((Form) form))
+            formData.addFormLevel((Form) form, value);
     }
 
     @Override
@@ -971,36 +969,29 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
 
     @Override
     public float getCustomMastery(IForm form) {
-        return getCustomMastery(form.getID(), true);
+        return getCustomMastery(form, true);
     }
 
     @Override
     public float getCustomMastery(int formID, boolean checkFusion) {
-        PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
-        float level = 0;
-
-        level = formData.getFormLevel(formID, checkFusion);
-
-        return level;
+        return getCustomMastery(FormController.getInstance().get(formID), checkFusion);
     }
 
     @Override
     public float getCustomMastery(IForm form, boolean checkFusion) {
-        return getCustomMastery(form.getID(), checkFusion);
+        return PlayerDataUtil.getDBCInfo(player).getFormLevel((Form) form, checkFusion);
     }
 
     @Override
     public void removeCustomMastery(int formID) {
-        PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
-        if (formData.hasFormUnlocked(formID)) {
-            formData.removeFormMastery(formID);
-            formData.updateClient();
-        }
+        removeCustomMastery(FormController.getInstance().get(formID));
     }
 
     @Override
     public void removeCustomMastery(IForm form) {
-        removeCustomMastery(form.getID());
+        PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
+        if (formData.hasForm((Form) form))
+            formData.removeFormMastery((Form) form);
     }
 
 

@@ -26,8 +26,8 @@ public class SubGuiNpcForms extends SubGuiInterface implements ISubGuiListener, 
     public SubGuiNpcForms(IFormManagerGui parent, Form form) {
         this.parent = parent;
         this.form = form;
-        this.parentForm = form.parentID;
-        this.childForm = form.childID;
+        this.parentForm = form.parentForm.getID();
+        this.childForm = form.childForm.getID();
 
         setBackground("menubg.png");
         xSize = 360;

@@ -15,8 +15,8 @@ import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.get.aura.DBCGetAura;
-import kamkeel.npcdbc.network.packets.request.aura.DBCRemoveAura;
 import kamkeel.npcdbc.network.packets.request.aura.DBCCloneAura;
+import kamkeel.npcdbc.network.packets.request.aura.DBCRemoveAura;
 import kamkeel.npcdbc.network.packets.request.aura.DBCSaveAura;
 import kamkeel.npcdbc.network.packets.request.category.DBCCategoryMoveItem;
 import kamkeel.npcdbc.network.packets.request.category.DBCCategoryRemove;
@@ -63,7 +63,7 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
         this.npc.width = 0.43f;
         visualDisplay = ((INPCDisplay) this.npc.display).getDBCDisplay();
         visualDisplay.aura.clear();
-        visualDisplay.formID = -1;
+        visualDisplay.currentForm.clear();
         visualDisplay.outline.clear();
         display = aura.display;
         zoomed = 50;

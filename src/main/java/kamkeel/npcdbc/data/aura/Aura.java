@@ -15,10 +15,6 @@ import noppes.npcs.scripted.NpcAPI;
 
 public class Aura extends KeyedData implements IAura {
     public final KeyedRef<Aura> secondaryAura = new KeyedRef<>(AuraController.Instance);
-    /**
-     * Secondary aura saved by ID in an old file, resolved by {@link AuraController} once every aura is loaded.
-     */
-    public int legacySecondaryAuraID = -1;
     public AuraDisplay display = new AuraDisplay(this);
 
     public Aura() {
@@ -43,7 +39,6 @@ public class Aura extends KeyedData implements IAura {
     public void readFromNBT(NBTTagCompound compound) {
         readBaseNBT(compound);
         secondaryAura.readFromNBT(compound, "secondaryAuraKey", "secondaryAuraID");
-        legacySecondaryAuraID = !compound.hasKey("secondaryAuraKey") && compound.hasKey("secondaryAuraID") ? compound.getInteger("secondaryAuraID") : -1;
         display.readFromNBT(compound);
     }
 
@@ -86,8 +81,7 @@ public class Aura extends KeyedData implements IAura {
     @Deprecated
     @Override
     public int getSecondaryAuraID() {
-        Aura secondary = secondaryAura.get();
-        return secondary != null ? secondary.id : -1;
+        return secondaryAura.getID();
     }
 
     @Override

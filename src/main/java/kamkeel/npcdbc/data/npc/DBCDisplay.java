@@ -2,7 +2,6 @@ package kamkeel.npcdbc.data.npc;
 
 import JinRyuu.DragonBC.common.Npcs.EntityAura2;
 import JinRyuu.JRMCore.entity.EntityCusPar;
-import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.api.aura.IAura;
@@ -51,7 +50,6 @@ import java.util.Set;
 
 public class DBCDisplay implements IDBCDisplay, IAuraData {
 
-    public static Form fakeForm;
     public final EntityNPCInterface npc;
     public boolean enabled = ConfigDBCGeneral.DISPLAY_BY_DEFAULT;
     // Hair Display //
@@ -74,7 +72,9 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
     public boolean auraOn = false;
     public final KeyedRef<Aura> aura = new KeyedRef<>(AuraController.Instance);
     // Form Display //
-    public int formID = -1, selectedForm = -1, rage;
+    public final KeyedRef<Form> currentForm = new KeyedRef<>(FormController.Instance);
+    public final KeyedRef<Form> selectedForm = new KeyedRef<>(FormController.Instance);
+    public int rage;
     public float formLevel = 0;
     public boolean isTransforming, isKaioken;
     private boolean isFemale = false;
@@ -163,9 +163,9 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
             dbcDisplay.setInteger("DBCRage", rage);
             dbcDisplay.setBoolean("DBCIsTransforming", isTransforming);
             dbcDisplay.setBoolean("DBCIsKaioken", isKaioken);
-            dbcDisplay.setInteger("DBCFormID", formID);
+            currentForm.writeToNBT(dbcDisplay, "DBCFormKey");
             dbcDisplay.setFloat("DBCFormLevel", formLevel);
-            dbcDisplay.setInteger("DBCSelectedForm", selectedForm);
+            selectedForm.writeToNBT(dbcDisplay, "DBCSelectedFormKey");
 
             aura.writeToNBT(dbcDisplay, "DBCAuraKey");
             dbcDisplay.setBoolean("DBCAuraOn", auraOn);
@@ -230,8 +230,8 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
             rage = dbcDisplay.getInteger("DBCRage");
             isTransforming = dbcDisplay.getBoolean("DBCIsTransforming");
             isKaioken = dbcDisplay.getBoolean("DBCIsKaioken");
-            formID = dbcDisplay.getInteger("DBCFormID");
-            selectedForm = dbcDisplay.getInteger("DBCSelectedForm");
+            currentForm.readFromNBT(dbcDisplay, "DBCFormKey", "DBCFormID");
+            selectedForm.readFromNBT(dbcDisplay, "DBCSelectedFormKey", "DBCSelectedForm");
 
             if (dbcDisplay.hasKey("DBCFemaleBreastSize"))
                 breastSize = dbcDisplay.getInteger("DBCFemaleBreastSize");
@@ -587,34 +587,38 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
     /// //////////////////////////////////////////
     /// //////////////////////////////////////////
     // Forms
+    @Deprecated
     @Override
     public void transform(int id) {
-        if (FormController.Instance.has(id)) {
-            isTransforming = true;
-            selectedForm = id;
-        } else
+        Form form = FormController.Instance.get(id);
+        if (form == null)
             throw new CustomNPCsException("Form " + id + " does not exist!");
+        transform(form);
     }
 
     @Override
     public void transform(IForm form) {
-        transform(form.getID());
+        if (form == null)
+            throw new CustomNPCsException("Form does not exist!");
+        isTransforming = true;
+        selectedForm.set((Form) form);
     }
 
     @Override
     public void cancelTransformation() {
-        selectedForm = -1;
+        selectedForm.clear();
         isTransforming = false;
     }
 
+    @Deprecated
     @Override
     public void descend(int id) {
-        TransformController.npcDescend(npc, id);
+        descend(FormController.Instance.get(id));
     }
 
     @Override
     public void descend(IForm form) {
-        TransformController.npcDescend(npc, form == null ? -1 : form.getID());
+        TransformController.npcDescend(npc, (Form) form);
     }
 
     @Override
@@ -644,31 +648,35 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
     }
 
     public Form getForm() {
-        if (formID == -100 && FMLCommonHandler.instance().getEffectiveSide() == Side.CLIENT) {
-            if (fakeForm == null)
-                fakeForm = new Form(-100, "EXTREME_FAKE_FORM");
-            return fakeForm;
-        }
-        if (formID > 0)
-            return (Form) FormController.Instance.get(formID);
-        return null;
+        return currentForm.get();
     }
 
+    @Deprecated
     @Override
     public void setForm(int id) {
-        Form f = (Form) FormController.Instance.get(id);
-        if (f != null)
-            formID = f.id;
+        Form form = FormController.Instance.get(id);
+        if (form != null)
+            currentForm.set(form);
     }
 
     @Override
     public void setForm(IForm form) {
-        int id = form != null ? form.getID() : -1;
-        setForm(id);
+        if (form != null)
+            currentForm.set((Form) form);
+    }
+
+    @Override
+    public String getFormKey() {
+        return currentForm.getKey();
+    }
+
+    @Override
+    public void setFormKey(String key) {
+        currentForm.setKey(key);
     }
 
     public boolean isInForm() {
-        return formID > -1 && getForm() != null;
+        return currentForm.exists();
     }
 
     @Override
@@ -678,7 +686,7 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
 
     @Override
     public boolean isInForm(IForm form) {
-        return formID == form.getID();
+        return currentForm.is((Form) form);
     }
 
     @Override
@@ -789,7 +797,7 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
 
     @Override
     public int getFormID() {
-        return formID;
+        return currentForm.getID();
     }
 
     @Override

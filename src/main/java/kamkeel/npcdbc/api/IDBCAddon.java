@@ -309,7 +309,9 @@ public interface IDBCAddon extends IDBCPlayer {
      * If the player has a given form, it forces them to transform to that form.
      *
      * @param formID Form ID of the custom form you want to force the player into
+     * @deprecated IDs are not stable between worlds, use {@link #setCustomForm(IForm)}
      */
+    @Deprecated
     void setCustomForm(int formID);
 
     /**
@@ -324,7 +326,9 @@ public interface IDBCAddon extends IDBCPlayer {
      *
      * @param formID            Form ID of the custom form you want to force the player into
      * @param ignoreUnlockCheck Should this ignore checking if a player has a form unlocked
+     * @deprecated IDs are not stable between worlds, use {@link #setCustomForm(IForm, boolean)}
      */
+    @Deprecated
     void setCustomForm(int formID, boolean ignoreUnlockCheck);
 
     /**
@@ -426,7 +430,9 @@ public interface IDBCAddon extends IDBCPlayer {
      * It only selects the form they will transform into whenever they choose to transform.
      *
      * @param formID Form ID.
+     * @deprecated IDs are not stable between worlds, use {@link #setSelectedForm(IForm)}
      */
+    @Deprecated
     void setSelectedForm(int formID);
 
     /**
@@ -569,8 +575,16 @@ public interface IDBCAddon extends IDBCPlayer {
     /**
      * @param formID formID
      * @return True if player is in formID
+     * @deprecated IDs are not stable between worlds, use {@link #isInCustomFormKey(String)}
      */
+    @Deprecated
     boolean isInCustomForm(int formID);
+
+    /**
+     * @param key "namespace/name" key of the form, as returned by {@link IForm#getKey()}
+     * @return True if the player is in that form
+     */
+    boolean isInCustomFormKey(String key);
 
     void setCustomForm(String formName, boolean ignoreUnlockCheck);
 

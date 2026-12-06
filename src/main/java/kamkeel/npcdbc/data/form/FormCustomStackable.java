@@ -1,6 +1,5 @@
 package kamkeel.npcdbc.data.form;
 
-import kamkeel.npcdbc.controllers.FormController;
 import net.minecraft.nbt.NBTTagCompound;
 
 import java.util.HashMap;
@@ -71,37 +70,21 @@ public class FormCustomStackable {
     }
 
     public boolean compareStacks(FormStack newStack) {
-        int newFrom = newStack.getFromID();
-
-        if (newFrom == -1)
+        if (!newStack.fromForm.isSet())
             return true;
 
         for (FormStack existing : formStacks.values()) {
-            if (existing.getFromID() == newFrom) {
+            if (newStack.fromForm.key.equals(existing.fromForm.key))
                 return false;
-            }
         }
-
         return true;
     }
 
-    public boolean isFromForm(Form form) {
-        if (form == null) return false;
-
-        for (FormStack stack : formStacks.values()) {
-            if (stack.fromForm.id == form.id)
-                return true;
-        }
-
-        return false;
-    }
-
-    public boolean isFromForm(int id) {
-        if (FormController.Instance.has(id)) {
-            return isFromForm((Form) FormController.Instance.get(id));
-        }
-
-        return false;
+    public boolean resolveLegacyRefs() {
+        boolean changed = false;
+        for (FormStack stack : formStacks.values())
+            changed |= stack.resolveLegacyRefs();
+        return changed;
     }
 
     public FormCustomStackable save() {

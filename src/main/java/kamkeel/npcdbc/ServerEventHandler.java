@@ -13,11 +13,11 @@ import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.constants.DBCSyncType;
 import kamkeel.npcdbc.constants.Effects;
 import kamkeel.npcdbc.controllers.DBCEffectController;
-import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.controllers.FusionHandler;
 import kamkeel.npcdbc.controllers.TransformController;
 import kamkeel.npcdbc.data.IAuraData;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
+import kamkeel.npcdbc.data.ability.DBCAbilities;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
@@ -28,7 +28,6 @@ import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.get.CapsuleInfo;
 import kamkeel.npcdbc.network.packets.get.DBCInfoSyncPacket;
 import kamkeel.npcdbc.network.packets.player.LoginInfo;
-import kamkeel.npcdbc.data.ability.DBCAbilities;
 import kamkeel.npcdbc.util.DBCUtils;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcdbc.util.Utility;
@@ -171,8 +170,8 @@ public class ServerEventHandler {
         if (event.entityLiving.worldObj instanceof WorldServer && event.entityLiving instanceof EntityPlayer) {
             PlayerDBCInfo dbcInfo = PlayerDataUtil.getDBCInfo((EntityPlayer) event.entityLiving);
             DBCData dbcData = DBCData.get((EntityPlayer) event.entityLiving);
-            dbcData.addonFormID = -1;
-            dbcInfo.currentForm = -1;
+            dbcData.addonForm.clear();
+            dbcInfo.currentForm.clear();
             dbcInfo.updateClient();
         }
     }
@@ -198,7 +197,7 @@ public class ServerEventHandler {
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
         // Reverts player from form when ki or release are 0
         if (dbcData.Release <= 0 || dbcData.Ki <= 0) {
-            formData.currentForm = -1;
+            formData.currentForm.clear();
             formData.updateClient();
             dbcData.loadNBTData(true);
         }
@@ -221,8 +220,8 @@ public class ServerEventHandler {
 
 
         // Updates form Timer
-        if (formData.hasTimer(form.id)) {
-            formData.decrementTimer(form.id);
+        if (formData.hasTimer(form)) {
+            formData.decrementTimer(form);
             if (player.ticksExisted % 20 == 0)
                 formData.updateClient();
         }
@@ -275,8 +274,9 @@ public class ServerEventHandler {
             DBCDisplay display = ((INPCDisplay) npc.display).getDBCDisplay();
             if (!display.enabled)
                 return;
-            if (display.isTransforming && display.selectedForm != -1 && display.selectedForm != display.formID) {
-                TransformController.npcAscend(npc, (Form) FormController.Instance.get(display.selectedForm));
+            Form selected = display.selectedForm.get();
+            if (display.isTransforming && selected != null && !display.currentForm.is(selected)) {
+                TransformController.npcAscend(npc, selected);
             } else
                 TransformController.npcDecrementRage(npc, display);
         }

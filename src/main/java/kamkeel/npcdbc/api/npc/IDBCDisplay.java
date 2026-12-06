@@ -128,7 +128,9 @@ public interface IDBCDisplay {
 
     /**
      * @param id Transforms to the form with this ID
+     * @deprecated IDs are not stable between worlds, use {@link #transform(IForm)}
      */
+    @Deprecated
     void transform(int id);
 
     /**
@@ -144,7 +146,9 @@ public interface IDBCDisplay {
     /**
      * @param id descends from current form to the form with this ID
      *           Set ID to -1 if to base
+     * @deprecated IDs are not stable between worlds, use {@link #descend(IForm)}
      */
+    @Deprecated
     void descend(int id);
 
     /**
@@ -153,9 +157,23 @@ public interface IDBCDisplay {
      */
     void descend(IForm form);
 
+    /**
+     * @deprecated IDs are not stable between worlds, use {@link #setForm(IForm)}
+     */
+    @Deprecated
     void setForm(int id);
 
     void setForm(IForm form);
+
+    /**
+     * @return "namespace/name" key of the current form, or null if none is set
+     */
+    String getFormKey();
+
+    /**
+     * @param key "namespace/name" key of the form, as returned by {@link IForm#getKey()}. Null removes it
+     */
+    void setFormKey(String key);
 
     IForm getCurrentForm();
 

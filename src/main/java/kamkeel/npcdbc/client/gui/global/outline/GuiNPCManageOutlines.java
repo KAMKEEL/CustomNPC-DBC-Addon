@@ -67,7 +67,7 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
 
         visualDisplay = ((INPCDisplay) this.npc.display).getDBCDisplay();
         visualDisplay.auraOn = false;
-        visualDisplay.formID = -1;
+        visualDisplay.currentForm.clear();
 
         DBCPacketHandler.Instance.sendToServer(new DBCRequestOutline(-1));
     }

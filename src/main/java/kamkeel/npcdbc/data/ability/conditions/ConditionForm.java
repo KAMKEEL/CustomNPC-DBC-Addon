@@ -4,16 +4,16 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.enums.EnumDBCRaces;
-import kamkeel.npcdbc.api.form.IForm;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.ability.DBCAbilityFieldProvider;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
+import kamkeel.npcdbc.data.registry.KeyedRef;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
-import kamkeel.npcs.controllers.data.ability.enums.UserType;
 import kamkeel.npcs.controllers.data.ability.conditions.AbilityCondition;
+import kamkeel.npcs.controllers.data.ability.enums.UserType;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -24,7 +24,8 @@ import noppes.npcs.entity.EntityNPCInterface;
 import java.util.List;
 
 public class ConditionForm extends AbilityCondition {
-    private int formID = -1;
+    private int dbcForm = -1;
+    private final KeyedRef<Form> customForm = new KeyedRef<>(FormController.Instance);
     private EnumDBCRaces race = EnumDBCRaces.HUMAN;
     private boolean formActive = true;
     private boolean formUnlocked = true;
@@ -47,10 +48,7 @@ public class ConditionForm extends AbilityCondition {
             DBCDisplay display = ((INPCDisplay) npc.display).getDBCDisplay();
             if (!display.isEnabled()) return false;
 
-            Form npcForm = display.getForm();
-            if (npcForm == null) return false;
-
-            return npcForm.getID() == getFormID();
+            return customForm.is(display.getForm());
         }
 
         if (entity instanceof EntityPlayer) {
@@ -65,8 +63,8 @@ public class ConditionForm extends AbilityCondition {
                 isTransformed = !isFormActive() || (data.State == getFormID() && data.Race == getRace().ordinal());
             } else {
                 PlayerDBCInfo info = data.getDBCInfo();
-                hasFormUnlocked = !needsFormUnlocked() || info.unlockedForms.contains(getFormID());
-                isTransformed = !isFormActive() || info.currentForm == getFormID();
+                hasFormUnlocked = !needsFormUnlocked() || info.hasForm(customForm.get());
+                isTransformed = !isFormActive() || info.currentForm.is(customForm.get());
             }
 
             return isTransformed && hasFormUnlocked;
@@ -96,13 +94,12 @@ public class ConditionForm extends AbilityCondition {
     public String getConditionSummary() {
         String filterLabel = StatCollector.translateToLocal(getFilter().toString());
         String formName = "None";
-        if (formID > 0) {
-            if (!isDBC) {
-                IForm form = FormController.getInstance().get(formID);
-                formName = form != null ? form.getName() : "ID:" + formID;
-            } else {
-                formName = "DBC Form " + formID;
-            }
+        if (isDBC) {
+            if (dbcForm > 0)
+                formName = "DBC Form " + dbcForm;
+        } else if (customForm.isSet()) {
+            Form form = customForm.get();
+            formName = form != null ? form.getName() : customForm.getKey();
         }
         return "[" + filterLabel + "] Form: " + formName;
     }
@@ -119,7 +116,10 @@ public class ConditionForm extends AbilityCondition {
 
     @Override
     public void writeTypeNBT(NBTTagCompound nbt) {
-        nbt.setInteger("formID", formID);
+        if (isDBC)
+            nbt.setInteger("formID", dbcForm);
+        else
+            customForm.writeToNBT(nbt, "formKey");
         nbt.setInteger("race", race.ordinal());
         nbt.setBoolean("transformed", formActive);
         nbt.setBoolean("formUnlocked", formUnlocked);
@@ -128,29 +128,39 @@ public class ConditionForm extends AbilityCondition {
 
     @Override
     public void readTypeNBT(NBTTagCompound nbt) {
-        formID = nbt.getInteger("formID");
+        isDBC = nbt.getBoolean("isDBC");
+        if (isDBC)
+            dbcForm = nbt.getInteger("formID");
+        else
+            customForm.readFromNBT(nbt, "formKey", "formID");
         race = EnumDBCRaces.fromOrdinal(nbt.getInteger("race"));
         formActive = nbt.getBoolean("transformed");
         formUnlocked = nbt.getBoolean("formUnlocked");
-        isDBC = nbt.getBoolean("isDBC");
     }
 
     @Override
     public boolean isConfigured() {
-        return formID >= 0;
+        return isDBC ? dbcForm >= 0 : customForm.isSet();
     }
 
+    /**
+     * @return the DBC form ID, or the session ID of the custom form
+     */
     public int getFormID() {
-        return formID;
+        return isDBC ? dbcForm : customForm.getID();
     }
 
     public void setFormID(int formID) {
         if (formID < 0) {
-            this.formID = -1;
+            dbcForm = -1;
+            customForm.clear();
             return;
         }
         if (!isFormValid(formID)) return;
-        this.formID = formID;
+        if (isDBC)
+            dbcForm = formID;
+        else
+            customForm.setID(formID);
     }
 
     public EnumDBCRaces getRace() {

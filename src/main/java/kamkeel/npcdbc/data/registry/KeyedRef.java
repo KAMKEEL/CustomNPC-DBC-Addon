@@ -10,6 +10,7 @@ import net.minecraft.nbt.NBTTagCompound;
 public class KeyedRef<T extends KeyedData> {
     private final KeyedController<T> controller;
     public ResourceKey key;
+    private int legacyID = -1;
 
     public KeyedRef(KeyedController<T> controller) {
         this.controller = controller;
@@ -27,8 +28,20 @@ public class KeyedRef<T extends KeyedData> {
         return get() != null;
     }
 
+    /**
+     * @return the session ID of the target, or -1 if it is missing or built-in
+     */
+    public int getID() {
+        T entry = get();
+        return entry != null ? entry.id : -1;
+    }
+
     public boolean is(T entry) {
         return entry != null && key != null && key.equals(entry.key);
+    }
+
+    public boolean sameAs(KeyedRef<T> other) {
+        return key != null && key.equals(other.key);
     }
 
     public void set(T entry) {
@@ -57,6 +70,20 @@ public class KeyedRef<T extends KeyedData> {
 
     public void readFromNBT(NBTTagCompound compound, String tag, String legacyIdTag) {
         key = controller.readKey(compound, tag, legacyIdTag);
+        legacyID = !compound.hasKey(tag) && compound.hasKey(legacyIdTag) ? compound.getInteger(legacyIdTag) : -1;
+    }
+
+    /**
+     * For references read while their own controller is still loading, where a legacy ID cannot be resolved yet.
+     *
+     * @return true if the reference was saved as a legacy ID
+     */
+    public boolean resolveLegacy() {
+        if (legacyID == -1)
+            return false;
+        setID(legacyID);
+        legacyID = -1;
+        return true;
     }
 
     public void writeToNBT(NBTTagCompound compound, String tag) {

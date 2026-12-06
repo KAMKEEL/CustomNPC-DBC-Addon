@@ -1,9 +1,9 @@
 package kamkeel.npcdbc.network.packets.request.form;
 
 import io.netty.buffer.ByteBuf;
-import kamkeel.npcdbc.api.form.IForm;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.network.AbstractPacket;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.NetworkUtility;
@@ -17,6 +17,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.CustomNpcsPermissions;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import static kamkeel.npcdbc.network.DBCAddonPermissions.GLOBAL_DBCFORM;
 
@@ -61,31 +62,22 @@ public class DBCSaveForm extends AbstractPacket {
         form.readFromNBT(ByteBufUtils.readNBT(in));
 
 
-        int oldParentForm = -1;
-        int oldChildForm = -1;
+        Form original = FormController.getInstance().get(form.id);
+        ResourceKey oldParentKey = original != null ? original.parentForm.key : null;
+        ResourceKey oldChildKey = original != null ? original.childForm.key : null;
 
-        IForm original = FormController.getInstance().get(form.id);
-        if (original != null) {
-            oldParentForm = original.getParentID();
-            oldChildForm = original.getChildID();
-        }
-
-        int newParentForm = form.parentID;
-        int newChildForm = form.childID;
-
-        if (newParentForm != oldParentForm || newChildForm != oldChildForm) {
+        if (!Objects.equals(form.parentForm.key, oldParentKey) || !Objects.equals(form.childForm.key, oldChildKey)) {
+            Form newParent = form.getParent();
+            Form newChild = form.getChild();
             form.removeParentForm();
-            if (newParentForm != -1)
-                form.linkParent(newParentForm);
-
+            form.linkParent(newParent);
             form.removeChildForm();
-            if (newChildForm != -1)
-                form.linkChild(newChildForm);
+            form.linkChild(newChild);
 
-            IForm parent = FormController.getInstance().get(form.parentID);
-            IForm child = FormController.getInstance().get(form.childID);
-            IForm oldParent = FormController.getInstance().get(oldParentForm);
-            IForm oldChild = FormController.getInstance().get(oldChildForm);
+            Form parent = form.getParent();
+            Form child = form.getChild();
+            Form oldParent = FormController.getInstance().get(oldParentKey);
+            Form oldChild = FormController.getInstance().get(oldChildKey);
 
             if (parent != null)
                 parent.save();

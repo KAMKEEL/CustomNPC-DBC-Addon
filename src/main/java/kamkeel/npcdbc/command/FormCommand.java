@@ -7,6 +7,7 @@ import kamkeel.npcdbc.controllers.TransformController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.data.registry.ResourceKey;
 import kamkeel.npcdbc.scripted.DBCAPI;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcs.command.CommandKamkeelBase;
@@ -56,7 +57,7 @@ public class FormCommand extends CommandKamkeelBase {
 
         for (PlayerData playerdata : data) {
             PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(playerdata);
-            if (!info.hasFormUnlocked(form.id)) {
+            if (!info.hasForm(form)) {
                 if (form.raceEligible(playerdata.player)) {
                     info.addForm(form);
                     info.updateClient();
@@ -96,7 +97,7 @@ public class FormCommand extends CommandKamkeelBase {
 
         for (PlayerData playerdata : data) {
             PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(playerdata);
-            if (!info.hasFormUnlocked(form.id)) {
+            if (!info.hasForm(form)) {
                 if (form.raceEligible(playerdata.player)) {
                     info.addForm(form);
                     info.updateClient();
@@ -141,11 +142,11 @@ public class FormCommand extends CommandKamkeelBase {
         for (PlayerData playerdata : data) {
             PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(playerdata);
             if (info.hasForm(form)) {
-                if (info.selectedForm == form.id)
-                    info.selectedForm = -1;
-                if (info.currentForm == form.id) {
+                if (info.selectedForm.is(form))
+                    info.selectedForm.clear();
+                if (info.currentForm.is(form)) {
                     TransformController.handleFormDescend(playerdata.player, TransformController.FULL_DESCEND);
-                    info.currentForm = -1;
+                    info.currentForm.clear();
                 }
                 info.removeForm(form);
                 info.updateClient();
@@ -180,11 +181,11 @@ public class FormCommand extends CommandKamkeelBase {
         for (PlayerData playerdata : data) {
             PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(playerdata);
             if (info.hasForm(form)) {
-                if (info.selectedForm == form.id)
-                    info.selectedForm = -1;
-                if (info.currentForm == form.id) {
+                if (info.selectedForm.is(form))
+                    info.selectedForm.clear();
+                if (info.currentForm.is(form)) {
                     TransformController.handleFormDescend(playerdata.player, TransformController.FULL_DESCEND);
-                    info.currentForm = -1;
+                    info.currentForm.clear();
                 }
                 info.removeForm(form);
                 info.updateClient();
@@ -237,8 +238,8 @@ public class FormCommand extends CommandKamkeelBase {
             if (playerDBCInfo.unlockedForms.isEmpty()) {
                 sendResult(sender, String.format("No Forms found for Player '\u00A7b%s\u00A77'", playerdata.playername));
             } else {
-                for (int formID : playerDBCInfo.unlockedForms) {
-                    IForm form = FormController.getInstance().get(formID);
+                for (ResourceKey key : playerDBCInfo.unlockedForms) {
+                    IForm form = FormController.getInstance().get(key);
                     if (form != null) {
                         sendResult(sender, String.format("%s", form.getName()));
                     }
@@ -253,7 +254,7 @@ public class FormCommand extends CommandKamkeelBase {
     public void infoall(ICommandSender sender, String args[]) throws CommandException {
         sendResult(sender, "--------------------");
         for (Form form : FormController.getInstance().getCustom())
-            sendResult(sender, String.format("\u00a7b%s \u00a77(ID: %d)", form.getName(), form.id));
+            sendResult(sender, String.format("\u00a7b%s \u00a77(ID: %d, key: %s)", form.getName(), form.id, form.getKey()));
         sendResult(sender, "--------------------");
 
     }
