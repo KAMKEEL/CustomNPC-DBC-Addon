@@ -29,7 +29,7 @@ public class KeyedRef<T extends KeyedData> {
     }
 
     /**
-     * @return the session ID of the target, or -1 if it is missing or built-in
+     * @return the session ID of the target, or -1 if it is missing
      */
     public int getID() {
         T entry = get();

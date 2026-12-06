@@ -27,6 +27,7 @@ import kamkeel.npcdbc.data.ability.DBCAbilityExtender;
 import kamkeel.npcdbc.data.energy.DBCEnergyExtender;
 import kamkeel.npcdbc.data.ability.DBCConditions;
 import kamkeel.npcdbc.data.attribute.DBCItemAttributes;
+import kamkeel.npcdbc.data.aura.DBCAuras;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.items.ModItems;
 import kamkeel.npcdbc.network.DBCPacketHandler;
@@ -106,6 +107,7 @@ public class CustomNpcPlusDBC {
             ScriptHookController.Instance.registerHook(ScriptContext.PLAYER, DBCScriptType.SKILL_EVENT.function, IDBCEvent.SkillEvent.class);
         }
 
+        DBCAuras.register();
         DBCConditions.register();
         DBCAnimations.register();
         DBCAbilities.register();

@@ -1,5 +1,7 @@
 package kamkeel.npcdbc.client.gui.component;
 
+import kamkeel.npcdbc.controllers.AuraController;
+import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.player.aura.DBCRequestAura;
 import net.minecraft.client.gui.GuiButton;
@@ -70,6 +72,8 @@ public class SubGuiSelectAura extends SubGuiInterface implements IScrollData, IC
     @Override
     public void setData(Vector<String> list, HashMap<String, Integer> data, EnumScrollData dataType) {
         String name = scrollAuras.getSelected();
+        for (Aura builtIn : AuraController.Instance.getBuiltIns())
+            data.put(builtIn.getKey(), builtIn.id);
         this.data = data;
         scrollAuras.setList(getSearchList());
         if (name != null)

@@ -62,11 +62,12 @@ Moves forms, auras and outlines from int IDs to fixed `namespace/name` keys, fol
 - Packets and GUIs still pass session IDs.
 - `/form infoall` shows the key.
 
-### Phase 4: built-in auras and outlines
-- Add `AuraBuilder` and `OutlineBuilder`, mirroring `FormBuilder` on `race`.
-- Register them through `AddonRegistries` with `registerBuiltIn`.
-- Built-ins have no int ID. Selection GUIs need to list them by key.
-- `EntityAura` compares the toggled aura by `id`, which is -1 for every built-in. Compare by key once there is more than one.
+### Phase 4: built-in auras and outlines (done)
+- `data/registry/KeyedRegister<T>` extends CNPC+'s `Register`: `register(name, setup)` creates the entry with key `namespace/name`, runs `setup` and calls `registerBuiltIn`. It replaces the builders planned from `race`, since every display setting already has a setter.
+- `AddonRegistries.AURAS`/`OUTLINES` are the addon's own registries. Other mods get theirs from `AddonRegistries.auras(namespace, displayName)`/`outlines(...)`.
+- Built-ins are registered during mod init on both sides and get negative session IDs (-2, -3, ...) in registration order. So `get(int)`, packets, GUIs and `EntityAura`'s id comparisons work for them unchanged. Directory GUIs already treat negative IDs as not editable. `get(String name)` falls back to built-ins, so commands can give them.
+- `DBCAuras.FRUIT_OF_MIGHT` (key `npcdbc/fruit_of_might`) moved out of the `FruitOfMight` effect and is registered from `CustomNpcPlusDBC.init`.
+- `SubGuiSelectAura`/`SubGuiSelectOutline` list built-ins under their key. The management GUIs stay custom only.
 
 ### Later / out of scope
 - Show the key in the form, aura and outline GUIs.

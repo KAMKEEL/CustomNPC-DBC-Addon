@@ -1,5 +1,7 @@
 package kamkeel.npcdbc.client.gui.component;
 
+import kamkeel.npcdbc.controllers.OutlineController;
+import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.player.outline.DBCRequestOutline;
 import net.minecraft.client.gui.GuiButton;
@@ -70,6 +72,8 @@ public class SubGuiSelectOutline extends SubGuiInterface implements IScrollData,
     @Override
     public void setData(Vector<String> list, HashMap<String, Integer> data, EnumScrollData dataType) {
         String name = scrollOutlines.getSelected();
+        for (Outline builtIn : OutlineController.Instance.getBuiltIns())
+            data.put(builtIn.getKey(), builtIn.id);
         this.data = data;
         scrollOutlines.setList(getSearchList());
         if (name != null)

@@ -35,12 +35,13 @@ import java.util.zip.GZIPInputStream;
 
 /**
  * Custom entries are saved per world and identified by session int IDs and fixed keys.
- * Built-in entries are registered by code, are never saved and are only reachable by key.
+ * Built-in entries are registered by code and never saved. Their session IDs are negative, given in registration order.
  */
 public abstract class KeyedController<T extends KeyedData> {
     private HashMap<Integer, T> custom = new HashMap<>();
     private final HashMap<ResourceKey, T> customByKey = new HashMap<>();
     private final HashMap<ResourceKey, T> builtIn = new HashMap<>();
+    private final HashMap<Integer, T> builtInByID = new HashMap<>();
     private final HashMap<Integer, String> bootOrder = new HashMap<>();
     private int lastUsedID = 0;
 
@@ -275,15 +276,19 @@ public abstract class KeyedController<T extends KeyedData> {
     }
 
     public T get(int id) {
-        return custom.get(id);
+        return id < 0 ? builtInByID.get(id) : custom.get(id);
     }
 
     public boolean has(int id) {
-        return custom.containsKey(id);
+        return get(id) != null;
     }
 
     public T get(String name) {
         for (T entry : custom.values()) {
+            if (entry.name.equalsIgnoreCase(name))
+                return entry;
+        }
+        for (T entry : builtIn.values()) {
             if (entry.name.equalsIgnoreCase(name))
                 return entry;
         }
@@ -396,7 +401,9 @@ public abstract class KeyedController<T extends KeyedData> {
             LogWriter.error("Duplicate built-in key " + entry.key + ", skipping.");
             return;
         }
+        entry.id = -2 - builtIn.size();
         builtIn.put(entry.key, entry);
+        builtInByID.put(entry.id, entry);
     }
 
     public boolean isBuiltIn(ResourceKey key) {
