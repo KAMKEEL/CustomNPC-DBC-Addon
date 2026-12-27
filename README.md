@@ -364,6 +364,8 @@ Full scripting support for all DBC Addon systems:
 
 This project uses the [GTNH Gradle Convention](https://github.com/GTNewHorizons/ExampleMod1.7.10) with [RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle).
 
+Gradle needs JDK 17 or newer to start, and downloads the JDKs it builds with on first use. The submodules are nested, so `--recursive` is required.
+
 ```bash
 git clone <repo-url>
 git submodule update --init --recursive
