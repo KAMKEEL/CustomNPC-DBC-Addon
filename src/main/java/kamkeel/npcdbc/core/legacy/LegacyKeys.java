@@ -66,8 +66,14 @@ public final class LegacyKeys {
         List<LegacyEntry> originalsFirst = new ArrayList<>(sorted);
         originalsFirst.sort(Comparator.comparing(entry -> !entry.fileName.equals(entry.savedName)));
         for (LegacyEntry entry : originalsFirst)
-            if (entry.savedId > LegacyEntry.NO_ID && (!currentMap || !idMap.containsKey(entry.savedId)))
+            if (entry.savedId > LegacyEntry.NO_ID && !idMap.containsKey(entry.savedId))
                 owners.putIfAbsent(entry.savedId, entry);
+
+        // Renamed in the game after the older map was written: the file already has its new name inside.
+        if (!currentMap)
+            for (LegacyEntry entry : sorted)
+                if (idMap.containsKey(entry.savedId) && entry.fileName.equals(entry.savedName) && !owners.containsValue(entry))
+                    owners.putIfAbsent(entry.savedId, entry);
     }
 
     private void assignKeys(String kind, List<LegacyEntry> sorted) {

@@ -126,10 +126,17 @@ public class LegacyKeysTest {
         idMap.put(3, "ssj");
         file("backup", "ssj", "ssj", 3);
         LegacyEntry live = file("Saiyan", "ssj", "ssj", 3);
-        file("_old", "ssj", "ssj", 4);
         LegacyKeys keys = assign();
         assertEquals(keys.keyOf(live), keys.keyOf(3));
         assertKey("ssj", keys.keyOf(3));
+    }
+
+    @Test
+    public void underscoreSortsAfterLettersLikeOnWindows() {
+        idMap.put(3, "ssj");
+        LegacyEntry last = file("_old", "ssj", "ssj", 3);
+        file("Saiyan", "ssj", "ssj", 3);
+        assertEquals(assign().keyOf(last), assign().keyOf(3));
     }
 
     @Test
@@ -158,6 +165,23 @@ public class LegacyKeysTest {
         file("new_name", 5);
         assertNull(assign().keyOf(5));
         assertKey("new_name", assign(false).keyOf(5));
+    }
+
+    @Test
+    public void olderMapDoesNotGiveOneFileTwoIds() {
+        idMap.put(5, "ssj");
+        idMap.put(9, "kaioken");
+        file("ssj", 9);
+        LegacyKeys keys = assign(false);
+        assertKey("ssj", keys.keyOf(5));
+        assertEquals(Collections.singletonMap(9, "kaioken"), keys.missing());
+    }
+
+    @Test
+    public void olderMapDoesNotTrustACopysId() {
+        idMap.put(1, "original");
+        file("", "copy", "original_backup", 1);
+        assertNull(assign(false).keyOf(1));
     }
 
     @Test

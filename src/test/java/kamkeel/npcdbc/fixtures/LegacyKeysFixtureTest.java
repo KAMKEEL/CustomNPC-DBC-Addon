@@ -41,7 +41,7 @@ public class LegacyKeysFixtureTest {
     private static String ids(FixtureZip zip, ContentKind kind, String listTag, boolean useMap) throws Exception {
         String folder = "custom" + kind.getName() + "s";
         Map<Integer, String> idMap = useMap ? readMap(zip, folder, listTag) : Collections.<Integer, String>emptyMap();
-        LegacyKeys keys = new LegacyKeys(kind, readEntries(zip, folder + "/", kind == ContentKind.SKILL), idMap, true);
+        LegacyKeys keys = new LegacyKeys(kind, readEntries(zip, folder + "/", kind == ContentKind.SKILL), idMap, isIntact(zip.files.get(folder + ".dat")));
         Map<Integer, String> names = new TreeMap<>();
         for (int id : keys.knownIds())
             names.put(id, keys.keyOf(id).getPath().replace("custom/", ""));
@@ -66,17 +66,22 @@ public class LegacyKeysFixtureTest {
     }
 
     private static Map<Integer, String> readMap(FixtureZip zip, String file, String listTag) throws IOException {
-        NBTTagCompound nbt;
-        try {
-            nbt = readNbt(zip.files.get(file + ".dat"));
-        } catch (IOException e) {
-            nbt = readNbt(zip.files.get(file + ".dat_old"));
-        }
+        byte[] current = zip.files.get(file + ".dat");
+        NBTTagCompound nbt = readNbt(isIntact(current) ? current : zip.files.get(file + ".dat_old"));
         Map<Integer, String> names = new HashMap<>();
         NBTTagList list = nbt.getTagList(listTag, 10);
         for (int i = 0; i < list.tagCount(); i++)
             names.put(list.getCompoundTagAt(i).getInteger("ID"), list.getCompoundTagAt(i).getString("Name"));
         return names;
+    }
+
+    private static boolean isIntact(byte[] file) {
+        try {
+            readNbt(file);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     private static NBTTagCompound readNbt(byte[] file) throws IOException {

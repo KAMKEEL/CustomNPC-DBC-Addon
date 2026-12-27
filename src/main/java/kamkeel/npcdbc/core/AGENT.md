@@ -25,8 +25,9 @@ What an old ID means, first match wins:
 2. The file with the map's name but another ID inside. A copy in a category keeps its outdated ID.
 3. A file renamed by hand: the map has the old name for that ID, and so does the `name` (skills: `s_id`) inside the file. 1.2.1 itself loses the ID here.
 4. An ID the map doesn't have: the file that carries it, originals before copies. This also covers an unreadable map.
+5. Only when the map came from `.dat_old`: a file that owns nothing yet, whose own name is also inside it, keeps its ID. That is what a rename in the game after that map was written looks like. A download can look the same, so the migrator should log these.
 
-- A file that only happens to carry the ID of a missing entry does not get it. It is probably a download, and old references would silently point to the wrong form.
+- Otherwise, a file that only happens to carry the ID of a missing entry does not get it. It is probably a download, and old references would silently point to the wrong form.
 - Every file gets a key, even one that owns no old ID.
 - `missing()` lists the IDs whose file is gone, with the name from the map. The migrator must not drop references to them silently: the file may come back.
 - If someone replaced a file (`ssj` renamed to `ssj_v1`, a new `ssj` put in), the ID goes to the new `ssj`. That is a choice; 1.2.1 loses the ID.
@@ -36,6 +37,6 @@ What an old ID means, first match wins:
 What the caller must pass, to match what 1.2.1 loads:
 - Files in the main folder and one level of categories, no deeper. Skills have no categories: main folder only.
 - No `ID` in a form, aura or outline means `NO_ID`. No `id` in a skill means 0, as in 1.2.1.
-- The `.dat` map. If it is damaged or absent, the `.dat_old` one with `currentMap` false: it can predate a rename, so then a file keeps its own ID when nobody else owns it.
+- The `.dat` map. If it is damaged or absent, the `.dat_old` one with `currentMap` false, because it can predate a rename.
 - Pass an empty map if both `.dat` and `.dat_old` are unreadable. Never treat a partly read map as complete.
 - Results depend on the whole set of files, so run it once and store the result. Running it again after files change can number clashing names differently.
