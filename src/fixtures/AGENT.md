@@ -23,3 +23,4 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 ## Traps
 - CustomNPC+ saves player files on another thread. Restore a config you changed one step later, or the save sees the restored value.
 - The runner waits 60 ticks after the player joins before the first step.
+- Damaged NBT throws a `ReportedException`, not an `IOException`, and in unit tests building it fails outright. Unzip the whole file before parsing to detect truncation.
