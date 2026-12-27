@@ -29,6 +29,7 @@ import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.mixins.late.IEntityAura;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
+import kamkeel.npcdbc.network.LargeAbstractPacket;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcdbc.util.Utility;
 import net.minecraft.client.Minecraft;
@@ -230,6 +231,7 @@ public class ClientEventHandler {
     @SubscribeEvent
     public void logoutEvent(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
         ClientCache.clientDataCache.clear();
+        LargeAbstractPacket.clearReceived();
     }
 
     @SubscribeEvent
