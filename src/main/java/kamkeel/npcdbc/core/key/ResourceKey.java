@@ -10,9 +10,10 @@ public final class ResourceKey implements Comparable<ResourceKey> {
     public static final String NAMESPACE = "npcdbc";
     public static final String CUSTOM_PREFIX = "custom/";
 
-    private static final Pattern NAMESPACE_FORMAT = Pattern.compile("[a-z0-9_.-]+");
-    // A segment made only of dots would escape the content folder once keys become file paths.
-    private static final Pattern PATH_FORMAT = Pattern.compile("(?!\\.+(/|$))[a-z0-9_.-]+(/(?!\\.+(/|$))[a-z0-9_.-]+)*");
+    public static final int MAX_LENGTH = 200;
+
+    // Keys become file paths, so this also refuses what Windows does: device names and a dot at the end.
+    private static final Pattern SEGMENT = Pattern.compile("(?!(con|prn|aux|nul|com[0-9]|lpt[0-9])(\\.|$))[a-z0-9_.-]*[a-z0-9_-]");
 
     private final String namespace;
     private final String path;
@@ -37,7 +38,7 @@ public final class ResourceKey implements Comparable<ResourceKey> {
     }
 
     /**
-     * @return the key, or null if the text is not a valid "namespace:path"
+     * @return the key, or null if the text is not a valid "namespace:path" of at most {@link #MAX_LENGTH} characters
      */
     public static ResourceKey parse(String text) {
         int split = text == null ? -1 : text.indexOf(':');
@@ -45,12 +46,20 @@ public final class ResourceKey implements Comparable<ResourceKey> {
     }
 
     private static ResourceKey create(String namespace, String path) {
-        if (namespace == null || path == null)
+        if (namespace == null || path == null || namespace.length() + path.length() >= MAX_LENGTH)
             return null;
         String lowerNamespace = namespace.toLowerCase(Locale.ROOT);
         String lowerPath = path.toLowerCase(Locale.ROOT);
-        boolean valid = NAMESPACE_FORMAT.matcher(lowerNamespace).matches() && PATH_FORMAT.matcher(lowerPath).matches();
-        return valid ? new ResourceKey(lowerNamespace, lowerPath) : null;
+        if (!isSegment(lowerNamespace))
+            return null;
+        for (String segment : lowerPath.split("/", -1))
+            if (!isSegment(segment))
+                return null;
+        return new ResourceKey(lowerNamespace, lowerPath);
+    }
+
+    static boolean isSegment(String text) {
+        return SEGMENT.matcher(text).matches();
     }
 
     public String getNamespace() {

@@ -24,14 +24,26 @@ public class ResourceKeyTest {
     @Test
     public void rejectsInvalidText() {
         String[] invalid = {null, "", ":", "npcdbc", "npcdbc:", ":form", "npcdbc/form", "a:b:c", "a:b c", "a:/b", "a:b/", "a:b//c", "a:é",
-            "a:..", "a:../b", "a:b/../c", "a:b/.", "a:form\n"};
+            "a:..", "a:../b", "a:b/../c", "a:b/.", "a:b./c", "..:x", ".:x", "a:form\n", "a:con", "a:b/aux.json", "nul:a"};
         for (String text : invalid)
             assertNull(text, ResourceKey.parse(text));
     }
 
     @Test
     public void dotsInsideASegmentAreAllowed() {
-        assertNotNull(ResourceKey.parse("a:..b/c.."));
+        assertNotNull(ResourceKey.parse("a:..b/c.d"));
+        assertNotNull(ResourceKey.parse("a:console/com1_aura"));
+    }
+
+    @Test
+    public void lengthIsLimited() {
+        StringBuilder path = new StringBuilder("a");
+        while (path.length() < ResourceKey.MAX_LENGTH - 3)
+            path.append("/a");
+        assertNotNull(ResourceKey.parse("b:" + path));
+        while (path.length() < 100000)
+            path.append("/a");
+        assertNull(ResourceKey.parse("b:" + path));
     }
 
     @Test(expected = IllegalArgumentException.class)

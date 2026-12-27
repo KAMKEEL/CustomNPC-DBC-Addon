@@ -5,16 +5,17 @@
 Becomes its own module in phase 4. Until then the rule is kept by hand: import only `java.*` and `kamkeel.npcdbc.core`. No Minecraft, Forge, DBC, CustomNPC+ or old addon types, and no NBT. That is what lets it be unit tested without the game and reused for other versions.
 
 ## key
-`ResourceKey` replaces 1.2.1's int IDs. Saves hold keys only.
+`ResourceKey` replaces 1.2.1's int IDs. 2.0 saves will hold keys only.
 
 - Format `namespace:path`, lowercase. User-made content is `npcdbc:custom/<name>`, built-ins are `npcdbc:<name>`, other mods use their own namespace.
 - A key never changes after creation. Renaming changes the display name.
-- Keys are unique per kind: a form and an aura may share one. Code that mixes kinds must carry the kind beside the key.
+- Keys are unique per `ContentKind`: a form and an aura may share one. Code that mixes kinds must carry the kind beside the key.
 - `parse` returns null for bad text (saves, commands, scripts, packets). `of` and `custom` throw, because there a bad key is our bug.
-- Keys will become file paths, so a segment of only dots is rejected.
+- Keys will become file paths. `ResourceKey` refuses anything unsafe there, wherever the key came from: `..`, a dot at the end of a segment, Windows device names (`con`, `aux.json`), more than 200 characters.
+- The key does not hold the category a record is in. Keep that in its own field.
 - The older `ResourceKey` on `ressurrection` used `namespace/name`. That format was never released and is not read.
 
-`KeyNames` turns a typed name into the `<name>` part: color codes and accents go, everything else outside `a-z 0-9 _ - .` becomes `_`. Different names can give the same result, so always finish with `unique`. Names with nothing usable, such as Japanese ones, need a fallback from the caller.
+`KeyNames` turns a typed name into the `<name>` part: color codes and accents go, each run of other characters outside `a-z 0-9 _ - .` becomes one `_`, dots and underscores at the ends are trimmed, and it is cut at 100 characters. Windows device names get a `_` in front. Different names can give the same result, so always finish with `unique`. Names with nothing usable, such as Japanese ones, need a fallback from the caller.
 
 ## legacy
 `LegacyKeys` gives the 1.2.1 entries of one kind their keys and says which entry each old int ID meant. It works on names and IDs only; reading the files is the caller's job.
@@ -27,5 +28,14 @@ What an old ID means, first match wins:
 
 - A file that only happens to carry the ID of a missing entry does not get it. It is probably a download, and old references would silently point to the wrong form.
 - Every file gets a key, even one that owns no old ID.
+- `missing()` lists the IDs whose file is gone, with the name from the map. The migrator must not drop references to them silently: the file may come back.
+- If someone replaced a file (`ssj` renamed to `ssj_v1`, a new `ssj` put in), the ID goes to the new `ssj`. That is a choice; 1.2.1 loses the ID.
+- When several categories hold the same file, 1.2.1 keeps whichever the system lists last. We follow the Windows order. The order on Linux can't be known, so the migrator should warn.
+- It does not know keys that already exist. Importing an old file after the migration needs its own code.
+
+What the caller must pass, to match what 1.2.1 loads:
+- Files in the main folder and one level of categories, no deeper. Skills have no categories: main folder only.
+- No `ID` in a form, aura or outline means `NO_ID`. No `id` in a skill means 0, as in 1.2.1.
+- The `.dat` map. If it is damaged or absent, the `.dat_old` one with `currentMap` false: it can predate a rename, so then a file keeps its own ID when nobody else owns it.
 - Pass an empty map if both `.dat` and `.dat_old` are unreadable. Never treat a partly read map as complete.
 - Results depend on the whole set of files, so run it once and store the result. Running it again after files change can number clashing names differently.

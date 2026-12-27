@@ -8,7 +8,7 @@ import java.util.function.Predicate;
  * Turns names typed by people into the name part of a custom key.
  */
 public final class KeyNames {
-    private static final String WINDOWS_DEVICE = "(con|prn|aux|nul|com[0-9]|lpt[0-9])(\\..*)?";
+    private static final int MAX_LENGTH = 100;
 
     private KeyNames() {
     }
@@ -18,11 +18,11 @@ public final class KeyNames {
      */
     public static String from(String name, String fallback) {
         String plain = Normalizer.normalize(name.replaceAll("§.", ""), Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
-        String result = plain.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]+", "_").replaceAll("^[_.]+|[_.]+$", "");
+        String result = plain.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]+", "_").replaceAll("^[_.]+", "");
+        result = result.substring(0, Math.min(result.length(), MAX_LENGTH)).replaceAll("[_.]+$", "");
         if (result.isEmpty())
             return fallback;
-        // Windows cannot create files with these names, whatever their extension.
-        return result.matches(WINDOWS_DEVICE) ? "_" + result : result;
+        return ResourceKey.isSegment(result) ? result : "_" + result;
     }
 
     /**

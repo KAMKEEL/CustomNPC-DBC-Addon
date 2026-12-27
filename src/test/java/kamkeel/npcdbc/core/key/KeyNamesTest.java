@@ -4,6 +4,7 @@ import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
@@ -41,6 +42,26 @@ public class KeyNamesTest {
         assertName("_nul.old", "nul.old");
         assertName("com1_aura", "COM1 aura");
         assertName("console", "console");
+    }
+
+    @Test
+    public void longNamesLeaveRoomForANumber() {
+        String name = new String(new char[300]).replace("\0", "a");
+        String shortened = KeyNames.from(name, "form_12");
+        ResourceKey first = ResourceKey.custom(shortened);
+        assertEquals(ResourceKey.custom(shortened + "_2"), KeyNames.unique(shortened, first::equals));
+        assertName(name.substring(0, 99), name.substring(0, 99) + "_b");
+    }
+
+    @Test
+    public void lowercaseIgnoresSystemLanguage() {
+        Locale before = Locale.getDefault();
+        try {
+            Locale.setDefault(new Locale("tr"));
+            assertName("kid", "KID");
+        } finally {
+            Locale.setDefault(before);
+        }
     }
 
     @Test
