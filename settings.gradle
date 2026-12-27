@@ -12,14 +12,14 @@ pluginManagement {
     repositories {
         maven {
             // RetroFuturaGradle
-            name "GTNH Maven"
-            url "https://nexus.gtnewhorizons.com/repository/public/"
+            name = "GTNH Maven"
+            url = "https://nexus.gtnewhorizons.com/repository/public/"
             mavenContent {
                 includeGroup("com.gtnewhorizons")
                 includeGroupByRegex("com\\.gtnewhorizons\\..+")
             }
         }
-        maven { url "https://jitpack.io" }
+        maven { url = "https://jitpack.io" }
         gradlePluginPortal()
         mavenCentral()
         mavenLocal()
@@ -27,7 +27,7 @@ pluginManagement {
 }
 
 plugins {
-    id 'com.gtnewhorizons.gtnhsettingsconvention' version '1.0.25'
+    id 'com.gtnewhorizons.gtnhsettingsconvention' version '2.0.37'
 }
 
 // Include the local gradle-plugins composite build so plugin is resolved locally

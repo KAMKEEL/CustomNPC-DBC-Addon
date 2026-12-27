@@ -4,21 +4,14 @@ plugins {
     id 'dts.typescript-generator'
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(8)
-    }
-}
-
 var BUILD_USING_CNPC_SOURCE = !(project.hasProperty("useCNPCJar") && project.useCNPCJar == 'true')
 
 if (BUILD_USING_CNPC_SOURCE)
     apply from: 'gradle.handleCNPCSubmoduleInjection.groovy'
 
-group= "kamkeel.npcdbc"
+group = "kamkeel.npcdbc"
 version = "1.2.1"
-group= "kamkeel.npcdbc"
-archivesBaseName = "npcdbc"
+base.archivesName = "npcdbc"
 
 def findJarBySubstring = { part ->
     def matches = configurations.runtimeClasspath.filter { it.name.contains(part) }
@@ -29,8 +22,6 @@ def findJarBySubstring = { part ->
 
     return matches.first() // valid in old Gradle
 }
-
-tasks.runServer { setWorkingDir(file("run/server")) }
 
 tasks.named("runClient").configure {
     def agent = findJarBySubstring("unimixins")

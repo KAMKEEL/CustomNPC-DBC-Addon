@@ -82,6 +82,12 @@ jobs:
           java-version: '11'
           distribution: 'temurin'
 
+      - name: Setup JDK 25 (Gradle)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
