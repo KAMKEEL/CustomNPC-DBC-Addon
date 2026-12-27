@@ -1,3 +1,9 @@
+# DBC Addon 1.2.2 Changelog
+
+## Bug Fixes
+- Custom form stacking pairs no longer lose their forms when the world loads. Pairs that were already lost have to be set again
+- A stacking pair now uses the latest version of its forms after they are edited, and is ignored if its target form was deleted
+
 # DBC Addon 1.2 Changelog
 
 ## Form Stacking

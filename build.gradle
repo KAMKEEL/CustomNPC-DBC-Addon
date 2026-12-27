@@ -10,7 +10,7 @@ if (BUILD_USING_CNPC_SOURCE)
     apply from: 'gradle.handleCNPCSubmoduleInjection.groovy'
 
 group = "kamkeel.npcdbc"
-version = "1.2.1"
+version = "1.2.2"
 base.archivesName = "npcdbc"
 
 def findJarBySubstring = { part ->
