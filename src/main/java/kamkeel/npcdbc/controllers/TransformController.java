@@ -162,8 +162,8 @@ public class TransformController {
         int selectedId = selected.id;
 
         for (FormStack stack : stackable.formStacks.values()) {
-            if (stack.fromForm.id == selectedId) {
-                return stack.toForm;
+            if (stack.getFromID() == selectedId) {
+                return (Form) FormController.Instance.get(stack.getToID());
             }
         }
 

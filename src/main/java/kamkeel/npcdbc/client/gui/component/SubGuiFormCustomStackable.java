@@ -87,15 +87,15 @@ public class SubGuiFormCustomStackable extends SubGuiInterface implements ISubGu
     }
 
     private void addButtonFromFormText(FormStack stack, int buttonID) {
-        if (stack.fromForm.id != -1)
-            if (FormController.getInstance().has(stack.fromForm.id))
-                getButton(buttonID).setDisplayText(FormController.getInstance().get(stack.fromForm.id).getName());
+        if (stack.getFromID() != -1)
+            if (FormController.getInstance().has(stack.getFromID()))
+                getButton(buttonID).setDisplayText(FormController.getInstance().get(stack.getFromID()).getName());
     }
 
     private void addButtonToFormText(FormStack stack, int buttonID) {
-        if (stack.toForm.id != -1)
-            if (FormController.getInstance().has(stack.toForm.id))
-                getButton(buttonID).setDisplayText(FormController.getInstance().get(stack.toForm.id).getName());
+        if (stack.getToID() != -1)
+            if (FormController.getInstance().has(stack.getToID()))
+                getButton(buttonID).setDisplayText(FormController.getInstance().get(stack.getToID()).getName());
     }
 
     @Override

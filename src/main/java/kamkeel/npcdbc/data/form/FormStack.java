@@ -6,30 +6,26 @@ import net.minecraft.nbt.NBTTagCompound;
 
 public class FormStack {
     private final Form parent;
-    public Form fromForm;
-    public Form toForm;
+    // IDs, because a linked form may load after this one or be replaced later
+    private int fromID = -1;
+    private int toID = -1;
 
     public FormStack(Form parent) {
         this.parent = parent;
-        this.fromForm = new Form();
-        this.toForm = new Form();
     }
 
     public NBTTagCompound writeToNBT() {
         NBTTagCompound compound = new NBTTagCompound();
 
-        compound.setInteger("fromFormID", this.fromForm.id);
-        compound.setInteger("toFormID", this.toForm.id);
+        compound.setInteger("fromFormID", fromID);
+        compound.setInteger("toFormID", toID);
 
         return compound;
     }
 
     public void readFromNBT(NBTTagCompound compound) {
-        if (FormController.Instance.has(compound.getInteger("fromFormID")))
-            this.fromForm = (Form) FormController.Instance.get(compound.getInteger("fromFormID"));
-
-        if (FormController.Instance.has(compound.getInteger("toFormID")))
-            this.toForm = (Form) FormController.Instance.get(compound.getInteger("toFormID"));
+        this.fromID = compound.hasKey("fromFormID") ? compound.getInteger("fromFormID") : -1;
+        this.toID = compound.hasKey("toFormID") ? compound.getInteger("toFormID") : -1;
     }
 
     public boolean setForm(String fromID, String toID) {
@@ -68,15 +64,14 @@ public class FormStack {
         if (isInParentLine(fromID) || isInParentLine(toID))
             return false;
 
-        if ((this.fromForm != null && this.fromForm.getID() == fromID)
-            || (this.toForm != null && this.toForm.getID() == toID))
+        if (this.fromID == fromID || this.toID == toID)
             return false;
 
         if (fromID <= -1 || toID <= -1)
             return false;
 
-        this.fromForm = (Form) from;
-        this.toForm = (Form) to;
+        this.fromID = fromID;
+        this.toID = toID;
 
         return true;
     }
@@ -87,7 +82,7 @@ public class FormStack {
 
         int formID = form.getID();
 
-        if (formID == this.fromForm.getID())
+        if (formID == this.fromID)
             return false;
 
         if (formID == parent.id)
@@ -96,13 +91,10 @@ public class FormStack {
         if (isInParentLine(formID))
             return false;
 
-        if (this.fromForm != null && this.fromForm.getID() == formID)
-            return false;
-
         if (formID <= -1)
             return false;
 
-        this.fromForm = (Form) form;
+        this.fromID = formID;
 
         return true;
     }
@@ -126,15 +118,15 @@ public class FormStack {
     }
 
     public IForm getFromForm() {
-        return fromForm;
+        return getOrBlank(fromID);
     }
 
     public int getFromID() {
-        return fromForm.getID();
+        return fromID;
     }
 
     public void clearFromForm() {
-        this.fromForm = new Form();
+        this.fromID = -1;
     }
 
     public boolean setToForm(IForm form) {
@@ -143,7 +135,7 @@ public class FormStack {
 
         int formID = form.getID();
 
-        if (formID == this.toForm.getID())
+        if (formID == this.toID)
             return false;
 
         if (formID == parent.id)
@@ -152,13 +144,10 @@ public class FormStack {
         if (isInParentLine(formID))
             return false;
 
-        if (this.toForm != null && this.toForm.getID() == formID)
-            return false;
-
         if (formID <= -1)
             return false;
 
-        this.toForm = (Form) form;
+        this.toID = formID;
 
         return true;
     }
@@ -182,26 +171,31 @@ public class FormStack {
     }
 
     public IForm getToForm() {
-        return toForm;
+        return getOrBlank(toID);
     }
 
     public int getToID() {
-        return toForm.getID();
+        return toID;
     }
 
     public void clearToForm() {
-        this.toForm = new Form();
+        this.toID = -1;
     }
 
     public IForm[] getForms() {
         if (isEmpty())
             return new IForm[0];
 
-        return new IForm[]{fromForm, toForm};
+        return new IForm[]{getFromForm(), getToForm()};
+    }
+
+    private static IForm getOrBlank(int id) {
+        IForm form = FormController.Instance.get(id);
+        return form != null ? form : new Form();
     }
 
     public boolean isEmpty() {
-        return fromForm.getID() == -1 || toForm.getID() == -1;
+        return fromID == -1 || toID == -1;
     }
 
     public boolean isDirectRelation(int id) {
