@@ -26,3 +26,4 @@ Internal notes for whoever changes this code, agents included. User documentatio
 - Gradle runs on JDK 25. The mod is Java 8, both syntax and library.
 - The CustomNPC+ source in the `CustomNPC-Plus` submodule is compiled together with ours.
 - `./gradlew test` runs the unit tests; `./gradlew runClient -Pfixtures=...` checks in the real game.
+- CrystalGraphics and CrystalGUI are pinned to 0.0.1, because their API changes between releases. `-PcrystalLanguage` adds the optional scripting module.
