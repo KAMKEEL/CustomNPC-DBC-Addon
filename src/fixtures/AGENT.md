@@ -15,13 +15,28 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 | `datreload` | The same, with player files set to `.dat` |
 | `resave` | Opens it, saves everything, reports |
 | `screen` | Tries CrystalGUI, see [`crystal/AGENT.md`](java/kamkeel/npcdbc/fixtures/crystal/AGENT.md) |
+| `join` | Joins a server on this computer, given its port instead of a world: `join:25577` |
 
+## Dedicated server
+`./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first says `Done`. The client uses the CrystalGUI panel, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit, or after 6 minutes.
+
+- `run/server` needs `eula.txt`, accepted by the user, and `online-mode=false`.
+- To use a fixture world, unzip it as `run/server/world` and replace the player's UUID in file names and in `customnpcs/playerdata` with the offline one: an offline server derives it from the name, single-player doesn't.
+- `SYNC` lines list every form, aura, outline and skill value, and the client compares them with its own. Equal lines prove the sync, not that the server's values are right.
+- **A 1.2.1 bug to avoid in 2.0:** `FormStack.readFromNBT` drops a link whose form isn't loaded yet.
+  - On the server this happens at world load, and the next save writes -1 to disk for good. In `base.zip`, `fx_full` links to form 6 and is loaded with -1. From reading the code, the player then drops out of the form instead of stacking.
+  - On a client it happens at the first join, with little effect because the server decides. The check skips stack links there.
+  - Links that survive point to the `Form` object of that moment, so an edited or deleted form lives on in them. Store the key and look it up on each use.
+
+## Notes
 - Reports land in `run/fixture-reports/<world>-<mode>.txt`. Read the report: Gradle can say `BUILD SUCCESSFUL` even when a step failed.
 - Single-player needs no EULA. A dedicated server does, and only the user can accept it.
 - `FixtureSteps` uses 1.2.1 classes, so it breaks as those are replaced. The worlds are already saved; change the steps to read what is new and never run `create` again to refresh them.
 - The worlds and what each one is for: [`src/test/resources/fixtures/1.2.1/README.md`](../test/resources/fixtures/1.2.1/README.md).
 
 ## Traps
+- Only `ClientRunner`, `ScreenTrial` and `TrialScreen` may use client classes. Everything else here also loads on a dedicated server.
+- Minecraft closes every screen while the player stands in a portal.
 - CustomNPC+ saves player files on another thread. Restore a config you changed one step later, or the save sees the restored value.
 - The runner waits 60 ticks after the player joins before the first step.
 - Damaged NBT throws a `ReportedException`, not an `IOException`, and in unit tests building it fails outright. Unzip the whole file before parsing to detect truncation.
