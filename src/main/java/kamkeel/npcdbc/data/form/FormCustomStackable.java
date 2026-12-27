@@ -104,6 +104,13 @@ public class FormCustomStackable {
         return false;
     }
 
+    /**
+     * @return whether any pair used the form
+     */
+    public boolean removePairsWith(int formID) {
+        return formStacks.values().removeIf(stack -> stack.getFromID() == formID || stack.getToID() == formID);
+    }
+
     public FormCustomStackable save() {
         if (parent != null)
             parent.save();

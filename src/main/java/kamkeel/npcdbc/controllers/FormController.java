@@ -254,6 +254,9 @@ public class FormController implements IFormHandler {
                 file.delete();
             }
             categoryManager.removeItem(id);
+            for (Form form : new ArrayList<>(customForms.values()))
+                if (form.customStackable.removePairsWith(id))
+                    form.save();
             DBCPacketHandler.Instance.sendToAll(new DBCInfoSyncPacket(DBCSyncType.FORM, EnumSyncAction.REMOVE, foundForm.getID(), new NBTTagCompound()));
             saveFormLoadMap();
         }
