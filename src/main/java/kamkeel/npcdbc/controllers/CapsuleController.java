@@ -8,11 +8,6 @@ import kamkeel.npcdbc.constants.enums.EnumMiscCapsules;
 import kamkeel.npcdbc.constants.enums.EnumRegenCapsules;
 import kamkeel.npcdbc.constants.enums.EnumStaminaCapsules;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.util.HashMap;
 import java.util.UUID;
 
@@ -381,21 +376,6 @@ public class CapsuleController {
             regenStrength.put(regenCapsules.getMeta(), regenCapsules.getStrength());
             regenEffectTime.put(regenCapsules.getMeta(), regenCapsules.getEffectTime());
         }
-    }
-
-    public static byte[] serializeHashMap(HashMap<Integer, HashMap<Integer, Integer>> map) throws IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        ObjectOutputStream objectOutputStream = new ObjectOutputStream(byteArrayOutputStream);
-        objectOutputStream.writeObject(map);
-        objectOutputStream.flush();
-        return byteArrayOutputStream.toByteArray();
-    }
-
-    @SuppressWarnings("unchecked")
-    public static HashMap<Integer, HashMap<Integer, Integer>> deserializeHashMap(byte[] bytes) throws IOException, ClassNotFoundException {
-        ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(bytes);
-        ObjectInputStream objectInputStream = new ObjectInputStream(byteArrayInputStream);
-        return (HashMap<Integer, HashMap<Integer, Integer>>) objectInputStream.readObject();
     }
 
     public static CapsuleController getInstance() {

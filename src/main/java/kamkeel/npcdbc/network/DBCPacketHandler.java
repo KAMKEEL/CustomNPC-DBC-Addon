@@ -49,9 +49,11 @@ import noppes.npcs.config.ConfigMain;
 import noppes.npcs.entity.EntityNPCInterface;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class DBCPacketHandler {
     public static DBCPacketHandler Instance;
@@ -64,6 +66,7 @@ public class DBCPacketHandler {
 
 
     public static final List<PacketChannel> packetChannels = new ArrayList<>();
+    private final Set<AbstractPacket> clientOnlyPackets = new HashSet<>();
 
     public DBCPacketHandler() {
         packetChannels.add(REQUEST_PACKETS);
@@ -75,6 +78,14 @@ public class DBCPacketHandler {
         this.registerPlayerPackets();
     }
 
+    /**
+     * Marks a packet that only the server sends. The server drops it when a client sends it.
+     */
+    private AbstractPacket clientOnly(AbstractPacket packet) {
+        clientOnlyPackets.add(packet);
+        return packet;
+    }
+
     private void registerPlayerPackets() {
         PLAYER_PACKETS.registerPacket(new DBCRequestFormWheel());
         PLAYER_PACKETS.registerPacket(new DBCRequestAura());
@@ -83,33 +94,33 @@ public class DBCPacketHandler {
         PLAYER_PACKETS.registerPacket(new DBCSetAura());
         PLAYER_PACKETS.registerPacket(new DBCSelectForm());
         PLAYER_PACKETS.registerPacket(new DBCSaveFormWheel());
-        PLAYER_PACKETS.registerPacket(new DBCSetFlight());
+        PLAYER_PACKETS.registerPacket(clientOnly(new DBCSetFlight()));
         PLAYER_PACKETS.registerPacket(new DBCRequestOutline());
-        PLAYER_PACKETS.registerPacket(new TurboPacket());
+        PLAYER_PACKETS.registerPacket(clientOnly(new TurboPacket()));
         PLAYER_PACKETS.registerPacket(new TransformPacket());
         PLAYER_PACKETS.registerPacket(new StopSound());
-        PLAYER_PACKETS.registerPacket(new SendChat());
+        PLAYER_PACKETS.registerPacket(clientOnly(new SendChat()));
         PLAYER_PACKETS.registerPacket(new SaveFormCustomization());
         PLAYER_PACKETS.registerPacket(new PlaySound());
-        PLAYER_PACKETS.registerPacket(new PingPacket());
-        PLAYER_PACKETS.registerPacket(new PingFormColorPacket());
-        PLAYER_PACKETS.registerPacket(new NPCUpdateForcedColors());
-        PLAYER_PACKETS.registerPacket(new LoginInfo());
-        PLAYER_PACKETS.registerPacket(new DBCLockOn.Update());
+        PLAYER_PACKETS.registerPacket(clientOnly(new PingPacket()));
+        PLAYER_PACKETS.registerPacket(clientOnly(new PingFormColorPacket()));
+        PLAYER_PACKETS.registerPacket(clientOnly(new NPCUpdateForcedColors()));
+        PLAYER_PACKETS.registerPacket(clientOnly(new LoginInfo()));
+        PLAYER_PACKETS.registerPacket(clientOnly(new DBCLockOn.Update()));
         PLAYER_PACKETS.registerPacket(new DBCLockOn.Sync());
         PLAYER_PACKETS.registerPacket(new DBCSetValPacket());
         PLAYER_PACKETS.registerPacket(new CustomSkillPacket());
         PLAYER_PACKETS.registerPacket(new DBCToggleAbilityAction());
-        PLAYER_PACKETS.registerPacket(new KiAttackColorSyncPacket());
-        PLAYER_PACKETS.registerPacket(new DBCSetAllowFlight());
+        PLAYER_PACKETS.registerPacket(clientOnly(new KiAttackColorSyncPacket()));
+        PLAYER_PACKETS.registerPacket(clientOnly(new DBCSetAllowFlight()));
     }
 
     private void registerGetPackets() {
         GET_PACKETS.registerPacket(new DBCGetAura());
         GET_PACKETS.registerPacket(new DBCGetForm());
         GET_PACKETS.registerPacket(new DBCGetOutline());
-        GET_PACKETS.registerPacket(new CapsuleInfo());
-        GET_PACKETS.registerPacket(new DBCInfoSyncPacket());
+        GET_PACKETS.registerPacket(clientOnly(new CapsuleInfo()));
+        GET_PACKETS.registerPacket(clientOnly(new DBCInfoSyncPacket()));
     }
 
     private void registerRequestPackets() {
@@ -184,6 +195,11 @@ public class DBCPacketHandler {
             }
 
             if (side == Side.SERVER) {
+                if (clientOnlyPackets.contains(abstractPacket)) {
+                    LogWriter.error(String.format("%s sent a packet only the server may send: %s", player.getCommandSenderName(), abstractPacket.getClass().getSimpleName()));
+                    return;
+                }
+
                 if (abstractPacket.getChannel() == REQUEST_PACKETS && ConfigMain.OpsOnly && !NoppesUtilServer.isOp(player)) {
                     LogWriter.error(String.format("%s tried to use CNPC+ without being an op", player.getCommandSenderName()));
                     return;
