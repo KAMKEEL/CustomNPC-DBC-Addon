@@ -41,52 +41,54 @@ public final class CapsuleInfo extends AbstractPacket {
 
     @Override
     public void sendData(ByteBuf out) throws IOException {
-        byte[] data = new byte[0];
-
-        if (this.infoType == InfoType.COOLDOWN) {
-            data = CapsuleController.serializeHashMap(CapsuleController.Instance.capsuleCooldowns);
-        } else if (this.infoType == InfoType.STRENGTH) {
-            data = CapsuleController.serializeHashMap(CapsuleController.Instance.capsuleStrength);
-        } else if (this.infoType == InfoType.EFFECT_TIME) {
-            data = CapsuleController.serializeHashMap(CapsuleController.Instance.capsuleEffectTimes);
-        }
-
         out.writeInt(this.infoType.ordinal());
-        out.writeInt(data.length);
-        out.writeBytes(data);
+        writeMap(out, getMap(this.infoType));
     }
 
     @Override
     public void receiveData(ByteBuf in, EntityPlayer player) throws IOException {
+        InfoType type = InfoType.values()[in.readInt()];
+        HashMap<Integer, HashMap<Integer, Integer>> map = readMap(in);
 
-        int type = in.readInt();
-        this.infoType = InfoType.values()[type];
+        if (type == InfoType.COOLDOWN)
+            CapsuleController.Instance.capsuleCooldowns = map;
+        else if (type == InfoType.STRENGTH)
+            CapsuleController.Instance.capsuleStrength = map;
+        else
+            CapsuleController.Instance.capsuleEffectTimes = map;
+    }
 
-        int length = in.readInt();
-        byte[] data = new byte[length];
-        in.readBytes(data);
+    private static HashMap<Integer, HashMap<Integer, Integer>> getMap(InfoType type) {
+        if (type == InfoType.COOLDOWN)
+            return CapsuleController.Instance.capsuleCooldowns;
+        if (type == InfoType.STRENGTH)
+            return CapsuleController.Instance.capsuleStrength;
+        return CapsuleController.Instance.capsuleEffectTimes;
+    }
 
-        if (this.infoType == InfoType.COOLDOWN) {
-            try {
-                HashMap<Integer, HashMap<Integer, Integer>> newMap = CapsuleController.deserializeHashMap(data);
-                CapsuleController.Instance.capsuleCooldowns = newMap;
-            } catch (ClassNotFoundException e) {
-                e.printStackTrace();
-            }
-        } else if (this.infoType == InfoType.STRENGTH) {
-            try {
-                HashMap<Integer, HashMap<Integer, Integer>> newMap = CapsuleController.deserializeHashMap(data);
-                CapsuleController.Instance.capsuleStrength = newMap;
-            } catch (ClassNotFoundException e) {
-                e.printStackTrace();
-            }
-        } else if (this.infoType == InfoType.EFFECT_TIME) {
-            try {
-                HashMap<Integer, HashMap<Integer, Integer>> newMap = CapsuleController.deserializeHashMap(data);
-                CapsuleController.Instance.capsuleEffectTimes = newMap;
-            } catch (ClassNotFoundException e) {
-                e.printStackTrace();
-            }
+    // Plain numbers on purpose: Java deserialization of network data can run code chosen by the sender
+    private static void writeMap(ByteBuf out, HashMap<Integer, HashMap<Integer, Integer>> map) {
+        out.writeInt(map.size());
+        map.forEach((type, values) -> {
+            out.writeInt(type);
+            out.writeInt(values.size());
+            values.forEach((id, value) -> {
+                out.writeInt(id);
+                out.writeInt(value);
+            });
+        });
+    }
+
+    private static HashMap<Integer, HashMap<Integer, Integer>> readMap(ByteBuf in) {
+        HashMap<Integer, HashMap<Integer, Integer>> map = new HashMap<>();
+        int types = in.readInt();
+        for (int i = 0; i < types; i++) {
+            HashMap<Integer, Integer> values = new HashMap<>();
+            map.put(in.readInt(), values);
+            int size = in.readInt();
+            for (int j = 0; j < size; j++)
+                values.put(in.readInt(), in.readInt());
         }
+        return map;
     }
 }
