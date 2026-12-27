@@ -89,7 +89,7 @@ public class FormCustomStackable {
         if (form == null) return false;
 
         for (FormStack stack : formStacks.values()) {
-            if (stack.fromForm.id == form.id)
+            if (stack.getFromID() == form.id)
                 return true;
         }
 
