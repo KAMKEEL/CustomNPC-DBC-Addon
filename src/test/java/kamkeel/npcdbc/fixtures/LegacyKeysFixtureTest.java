@@ -76,6 +76,8 @@ public class LegacyKeysFixtureTest {
     }
 
     private static boolean isIntact(byte[] file) {
+        if (file == null)
+            return false;
         try {
             readNbt(file);
             return true;

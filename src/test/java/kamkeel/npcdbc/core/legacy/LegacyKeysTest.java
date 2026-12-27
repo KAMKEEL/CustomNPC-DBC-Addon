@@ -178,6 +178,16 @@ public class LegacyKeysTest {
     }
 
     @Test
+    public void olderMapDoesNotGiveAKnownNameAnotherId() {
+        idMap.put(1, "original");
+        idMap.put(8, "copy");
+        file("copy", 8);
+        file("cat", "copy", "copy", 1);
+        assertNull(assign(false).keyOf(1));
+        assertKey("copy", assign(false).keyOf(8));
+    }
+
+    @Test
     public void olderMapDoesNotTrustACopysId() {
         idMap.put(1, "original");
         file("", "copy", "original_backup", 1);

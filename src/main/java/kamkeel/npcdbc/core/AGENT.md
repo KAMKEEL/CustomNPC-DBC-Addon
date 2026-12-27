@@ -25,7 +25,7 @@ What an old ID means, first match wins:
 2. The file with the map's name but another ID inside. A copy in a category keeps its outdated ID.
 3. A file renamed by hand: the map has the old name for that ID, and so does the `name` (skills: `s_id`) inside the file. 1.2.1 itself loses the ID here.
 4. An ID the map doesn't have: the file that carries it, originals before copies. This also covers an unreadable map.
-5. Only when the map came from `.dat_old`: a file that owns nothing yet, whose own name is also inside it, keeps its ID. That is what a rename in the game after that map was written looks like. A download can look the same, so the migrator should log these.
+5. Only when the map came from `.dat_old`: a file whose own name is also inside it, and is not in that map, keeps its ID. That is what a rename in the game after that map was written looks like. A download can look the same, so the migrator should log these.
 
 - Otherwise, a file that only happens to carry the ID of a missing entry does not get it. It is probably a download, and old references would silently point to the wrong form.
 - Every file gets a key, even one that owns no old ID.

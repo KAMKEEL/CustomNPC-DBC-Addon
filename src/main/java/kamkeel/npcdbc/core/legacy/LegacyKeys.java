@@ -69,10 +69,10 @@ public final class LegacyKeys {
             if (entry.savedId > LegacyEntry.NO_ID && !idMap.containsKey(entry.savedId))
                 owners.putIfAbsent(entry.savedId, entry);
 
-        // Renamed in the game after the older map was written: the file already has its new name inside.
+        // Renamed in the game after the older map was written: the file has its new name inside, and that map has never heard of it.
         if (!currentMap)
             for (LegacyEntry entry : sorted)
-                if (idMap.containsKey(entry.savedId) && entry.fileName.equals(entry.savedName) && !owners.containsValue(entry))
+                if (idMap.containsKey(entry.savedId) && entry.fileName.equals(entry.savedName) && !idMap.containsValue(entry.fileName))
                     owners.putIfAbsent(entry.savedId, entry);
     }
 
