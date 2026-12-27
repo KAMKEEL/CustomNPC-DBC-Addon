@@ -13,3 +13,5 @@ Becomes its own module in phase 4. Until then the rule is kept by hand: import o
 - `parse` returns null for bad text (saves, commands, scripts, packets). `of` and `custom` throw, because there a bad key is our bug.
 - Keys will become file paths, so a segment of only dots is rejected.
 - The older `ResourceKey` on `ressurrection` used `namespace/name`. That format was never released and is not read.
+
+`KeyNames` turns a typed name into the `<name>` part: color codes and accents go, everything else outside `a-z 0-9 _ - .` becomes `_`. Different names can give the same result, so always finish with `unique`. Names with nothing usable, such as Japanese ones, need a fallback from the caller.
