@@ -5,6 +5,7 @@ import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import kamkeel.npcdbc.fixtures.crystal.ScreenTrial;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -37,6 +38,7 @@ public class FixtureMod {
     private int stepIndex, serverTicks, clientTicks, menuTicks;
     private boolean running;
     private volatile boolean done;
+    private volatile ScreenTrial screenTrial;
 
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
@@ -46,6 +48,7 @@ public class FixtureMod {
                 queue.add(entry);
         if (!queue.isEmpty())
             FMLCommonHandler.instance().bus().register(this);
+        ScreenTrial.registerServer();
     }
 
     @SubscribeEvent
@@ -82,6 +85,7 @@ public class FixtureMod {
         world = entry[1];
         report = Collections.synchronizedList(new ArrayList<String>());
         steps = null;
+        screenTrial = null;
         stepIndex = serverTicks = clientTicks = 0;
         done = false;
         running = true;
@@ -95,12 +99,18 @@ public class FixtureMod {
         MinecraftServer server = MinecraftServer.getServer();
         if (event.phase != TickEvent.Phase.END || !running || done || server == null || server.getConfigurationManager().playerEntityList.isEmpty())
             return;
+        if (screenTrial != null && !screenTrial.isDone())
+            return;
         if (++serverTicks < 60 + stepIndex * STEP_DELAY)
             return;
 
         EntityPlayerMP player = (EntityPlayerMP) server.getConfigurationManager().playerEntityList.get(0);
         if (steps == null)
             steps = new FixtureSteps(player, report).forMode(mode);
+        if (mode.equals("screen") && screenTrial == null) {
+            screenTrial = new ScreenTrial(report);
+            return;
+        }
         if (stepIndex == steps.size()) {
             finish();
             return;

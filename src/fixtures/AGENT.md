@@ -14,6 +14,7 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 | `reload` | Opens it and reports what is in memory |
 | `datreload` | The same, with player files set to `.dat` |
 | `resave` | Opens it, saves everything, reports |
+| `screen` | Tries CrystalGUI, see [`crystal/AGENT.md`](java/kamkeel/npcdbc/fixtures/crystal/AGENT.md) |
 
 - Reports land in `run/fixture-reports/<world>-<mode>.txt`. Read the report: Gradle can say `BUILD SUCCESSFUL` even when a step failed.
 - Single-player needs no EULA. A dedicated server does, and only the user can accept it.
