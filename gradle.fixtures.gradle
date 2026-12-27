@@ -1,4 +1,4 @@
-// Dev-only: ./gradlew runClient -Pfixtures=mode:world,mode:world   modes: create, reload, datreload (player files as .dat), resave
+// Dev-only: ./gradlew runClient -Pfixtures=mode:world,mode:world   modes: src/fixtures/AGENT.md
 sourceSets {
     fixtures {
         java.srcDirs = ["src/fixtures/java"]
@@ -11,8 +11,10 @@ tasks.named("compileFixturesJava").configure {
     options.encoding = "UTF-8"
 }
 
-tasks.named("runClient").configure {
-    dependsOn "fixturesClasses"
-    classpath += sourceSets.fixtures.output
-    extraJvmArgs.add("-Dnpcdbc.fixtures=${project.property("fixtures")}")
+["runClient", "runServer"].each {
+    tasks.named(it).configure {
+        dependsOn "fixturesClasses"
+        classpath += sourceSets.fixtures.output
+        extraJvmArgs.add("-Dnpcdbc.fixtures=${project.property("fixtures")}")
+    }
 }

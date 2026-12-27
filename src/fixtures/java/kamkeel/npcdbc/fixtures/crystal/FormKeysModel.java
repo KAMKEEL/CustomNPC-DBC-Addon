@@ -24,6 +24,6 @@ public class FormKeysModel {
     }
 
     String answer() {
-        return saves == 0 ? "Nothing saved yet" : "Server saved " + ResourceKey.custom(KeyNames.from(name, "form")) + " " + String.format("%08X", color) + " (" + saves + ")";
+        return saves == 0 ? "Nothing saved yet" : "Server saved " + ResourceKey.custom(KeyNames.from(name, "form")) + " " + String.format("%08X", color) + " (" + saves + ")" + (large.isEmpty() ? "" : " large " + large.length() + "/" + large.hashCode());
     }
 }

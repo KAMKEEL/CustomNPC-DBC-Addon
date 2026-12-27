@@ -531,5 +531,17 @@ public class FixtureSteps {
             this.name = name;
             this.action = action;
         }
+
+        public void run(List<String> report) {
+            try {
+                action.run();
+                report.add("OK    " + name);
+            } catch (Throwable t) {
+                report.add("ERROR " + name + ": " + t);
+                for (StackTraceElement element : t.getStackTrace())
+                    if (element.getClassName().startsWith("kamkeel") || element.getClassName().startsWith("noppes"))
+                        report.add("        at " + element);
+            }
+        }
     }
 }

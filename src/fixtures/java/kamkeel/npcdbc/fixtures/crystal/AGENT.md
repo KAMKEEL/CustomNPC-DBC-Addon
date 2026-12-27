@@ -28,6 +28,6 @@ Crystal's is used by its screens and stays there. Records, login sync and player
 - The API already changed after 0.0.1.
 - Messages are interleaved, so a small update sent after a large sync can arrive first. Ours arrive in order.
 
-Tested in game: a 100,000-character client message arrives whole, though 1.7.10 allows only about 32 KB per client packet. The rest comes from reading the source.
+Tested in game: a 100,000-character client message arrives whole, though 1.7.10 allows only about 32 KB per client packet. Also tested on a dedicated server: the panel works, survives a dimension change by being opened again, and a kick with it open ends on the normal disconnected screen. The rest comes from reading the source.
 
 Before `LargeAbstractPacket` carries anything from client to server it needs what Crystal has: a size limit, since it allocates whatever size the sender claims, and a cleanup of unfinished messages when a player leaves. Crystal allows 8 MB of unfinished messages per connection and drops what goes over, with only a log line.
