@@ -9,14 +9,23 @@ import noppes.npcs.LogWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * A message split into pieces, for the server to send to clients. Receiving one on the server
+ * would need an assembler per player with a much lower limit.
+ */
 public abstract class LargeAbstractPacket extends AbstractPacket {
-
-    private static final Map<UUID, PacketStorage> packetChunks = new ConcurrentHashMap<>();
     private static final int CHUNK_SIZE = 10000;
+    private static final int MAX_SIZE = 64 * 1024 * 1024;
+    private static final MessageAssembler RECEIVED = new MessageAssembler(CHUNK_SIZE, MAX_SIZE);
+
+    /**
+     * Drops unfinished messages, whose remaining pieces will never come after a disconnect.
+     */
+    public static void clearReceived() {
+        RECEIVED.clear();
+    }
 
     /**
      * Create multiple FMLProxyPacket objects, each containing up to CHUNK_SIZE bytes.
@@ -35,6 +44,10 @@ public abstract class LargeAbstractPacket extends AbstractPacket {
         }
 
         int totalSize = fullData.length;
+        if (totalSize > MAX_SIZE) {
+            LogWriter.error(getClass().getSimpleName() + " is too large to send: " + totalSize + " bytes, limit " + MAX_SIZE);
+            return packets;
+        }
         UUID packetId = UUID.randomUUID();
 
         // Break data into CHUNK_SIZE chunks
@@ -61,77 +74,16 @@ public abstract class LargeAbstractPacket extends AbstractPacket {
 
     @Override
     public void receiveData(ByteBuf in, EntityPlayer player) throws IOException {
-        UUID packetId = null;
-        PacketStorage storage = null;
-        ByteBuf chunk = null;
-        ByteBuf completeData = null;
+        UUID packetId = new UUID(in.readLong(), in.readLong());
+        int totalSize = in.readInt();
+        int offset = in.readInt();
+        in.readInt(); // Number of pieces, unused
+        byte[] piece = new byte[in.readableBytes()];
+        in.readBytes(piece);
 
-        try {
-            // Read UUID from the buffer
-            long mostSigBits = in.readLong();
-            long leastSigBits = in.readLong();
-            packetId = new UUID(mostSigBits, leastSigBits);
-
-            // Read packet metadata
-            int totalSize = in.readInt();
-            int offset = in.readInt();
-            int totalChunks = in.readInt(); // Debugging info
-            int chunkSize = Math.min(CHUNK_SIZE, totalSize - offset);
-
-            // Basic validation to ensure the chunk won't overwrite out of bounds
-            if (chunkSize <= 0 || offset < 0 || (offset + chunkSize) > totalSize) {
-                throw new IndexOutOfBoundsException("Invalid chunk size/offset: chunkSize="
-                    + chunkSize + ", offset=" + offset + ", totalSize=" + totalSize);
-            }
-
-            // Read the exact chunk data
-            chunk = in.readBytes(chunkSize);
-
-            // Store the received chunk in a PacketStorage
-            storage = packetChunks.computeIfAbsent(packetId, k -> new PacketStorage(Unpooled.buffer(totalSize), 0, totalSize));
-
-            // Write this chunk into the buffer at the correct offset
-            storage.data.setBytes(offset, chunk);
-            storage.receivedSoFar += chunkSize;
-
-            // If we've received all bytes, finalize
-            if (storage.receivedSoFar >= totalSize) {
-                packetChunks.remove(packetId);
-                completeData = storage.data.copy(0, totalSize);
-
-                try {
-                    handleCompleteData(completeData, player);
-                } finally {
-                    completeData.release();
-                }
-
-                storage.data.release();
-            }
-        } catch (Exception e) {
-            // Log the exception with contextual information
-            LogWriter.error("Error in receiveData for packetId " + (packetId != null ? packetId.toString() : "null") + ": " + e.getMessage());
-            e.printStackTrace();
-
-            // If storage was created but the packet is incomplete, release storage.data
-            if (storage != null && storage.receivedSoFar < storage.totalSize) {
-                storage.data.release();
-                if (packetId != null) {
-                    packetChunks.remove(packetId);
-                }
-            }
-
-            throw e; // Rethrow the exception after logging
-        } finally {
-            // Ensure that 'chunk' is released if it was allocated
-            if (chunk != null && chunk.refCnt() > 0) {
-                chunk.release();
-            }
-
-            // Ensure that 'completeData' is released if it was created and not yet released
-            if (completeData != null && completeData.refCnt() > 0) {
-                completeData.release();
-            }
-        }
+        byte[] message = RECEIVED.add(packetId, totalSize, offset, piece);
+        if (message != null)
+            handleCompleteData(Unpooled.wrappedBuffer(message), player);
     }
 
     protected abstract byte[] getData() throws IOException;
@@ -145,20 +97,5 @@ public abstract class LargeAbstractPacket extends AbstractPacket {
 
     @Override
     public void sendData(ByteBuf out) throws IOException {
-    }
-
-    /**
-     * Simple storage class to keep track of partial data and how many bytes we've received so far.
-     */
-    private static class PacketStorage {
-        final ByteBuf data;
-        int receivedSoFar;
-        final int totalSize;
-
-        PacketStorage(ByteBuf data, int receivedSoFar, int totalSize) {
-            this.data = data;
-            this.receivedSoFar = receivedSoFar;
-            this.totalSize = totalSize;
-        }
     }
 }
