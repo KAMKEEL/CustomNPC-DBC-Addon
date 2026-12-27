@@ -9,6 +9,9 @@ var BUILD_USING_CNPC_SOURCE = !(project.hasProperty("useCNPCJar") && project.use
 if (BUILD_USING_CNPC_SOURCE)
     apply from: 'gradle.handleCNPCSubmoduleInjection.groovy'
 
+if (project.hasProperty("fixtures"))
+    apply from: "gradle.fixtures.gradle"
+
 group = "kamkeel.npcdbc"
 version = "1.2.1"
 base.archivesName = "npcdbc"

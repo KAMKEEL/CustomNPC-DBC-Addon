@@ -1,0 +1,239 @@
+ROUNDTRIP outline: 13 values, 0 changed
+OK    outlines
+ROUNDTRIP aura: 33 values, 0 changed
+      aura ids 1 2 3
+OK    auras
+ROUNDTRIP skill: 7 values, 0 changed
+OK    skills
+ROUNDTRIP form: 328 values, 0 changed
+      stacker saved: {customStackable=1b, stack0.fromFormID=5, stack0.toFormID=1, stack1.fromFormID=6, stack1.toFormID=1}
+OK    forms
+      bonuses [HalfSaiyanZenkai, FruitOfMight, Meditation, fx_multi, fx_flat]
+OK    effects and bonuses
+ROUNDTRIP ability stats: 48 values, 0 changed
+ROUNDTRIP ability: 203 values, 0 changed
+      saved true
+OK    abilities
+OK    character slot 0
+ROUNDTRIP npc display: 60 values, 1 changed
+      DBCDisplay.DBCFormLevel: 33.0f -> 0.0f
+ROUNDTRIP npc stats: 13 values, 0 changed
+OK    npc placed
+OK    npc clone, linked, soulstone
+      stacks 42, sword {RPGCore:{Attributes:{dbc.Constitution.Multi:22.0f,dbc.Dexterity:11.0f,dbc.WillPower:13.0f,dbc.Strength.Multi:20.0f,dbc.Strength:10.0f,dbc.Constitution:12.0f,dbc.Spirit:14.0f,dbc.Dexterity.Multi:21.0f,dbc.WillPower.Multi:23.0f,dbc.Spirit.Multi:24.0f},Requirements:{dbc_class:1,dbc_race:1,dbc_level:5}}}
+OK    chest
+      New slot created successfully.
+OK    profile create slot 1
+      Slot changed successfully., now 1
+OK    profile change to 1
+OK    character slot 1
+      Slot changed successfully., now 0
+OK    profile change to 0
+OK    player saved as dat
+OK    dat format off
+LIVE DBCInfo.DBCInfo.ConfigurableFormColors[0].Content.bodyC1 = 1048579
+LIVE DBCInfo.DBCInfo.ConfigurableFormColors[0].Content.bodyC2 = 1048580
+LIVE DBCInfo.DBCInfo.ConfigurableFormColors[0].Content.bodyC3 = 1048581
+LIVE DBCInfo.DBCInfo.ConfigurableFormColors[0].Content.bodyCM = 1048578
+LIVE DBCInfo.DBCInfo.ConfigurableFormColors[0].Content.eyeColor = 1048577
+LIVE DBCInfo.DBCInfo.ConfigurableFormColors[0].Content.furColor = 1048582
+LIVE DBCInfo.DBCInfo.ConfigurableFormColors[0].Content.hairColor = 1048576
+LIVE DBCInfo.DBCInfo.ConfigurableFormColors[0].Slot = 4
+LIVE DBCInfo.DBCInfo.CurrentAura = 1
+LIVE DBCInfo.DBCInfo.CurrentForm = 1
+LIVE DBCInfo.DBCInfo.FormMastery[0].Float = 10.518136024475098d
+LIVE DBCInfo.DBCInfo.FormMastery[0].Slot = 1
+LIVE DBCInfo.DBCInfo.FormMastery[1].Float = 11.5d
+LIVE DBCInfo.DBCInfo.FormMastery[1].Slot = 2
+LIVE DBCInfo.DBCInfo.FormMastery[2].Float = 12.5d
+LIVE DBCInfo.DBCInfo.FormMastery[2].Slot = 3
+LIVE DBCInfo.DBCInfo.FormMastery[3].Float = 13.5d
+LIVE DBCInfo.DBCInfo.FormMastery[3].Slot = 4
+LIVE DBCInfo.DBCInfo.FormTimers[0].Integer = 600
+LIVE DBCInfo.DBCInfo.FormTimers[0].Slot = 4
+LIVE DBCInfo.DBCInfo.FormWheel0.formID = 1
+LIVE DBCInfo.DBCInfo.FormWheel0.isDBC = 0b
+LIVE DBCInfo.DBCInfo.FormWheel0.slot = 0
+LIVE DBCInfo.DBCInfo.FormWheel1.formID = 2
+LIVE DBCInfo.DBCInfo.FormWheel1.isDBC = 0b
+LIVE DBCInfo.DBCInfo.FormWheel1.slot = 1
+LIVE DBCInfo.DBCInfo.FormWheel2.formID = 3
+LIVE DBCInfo.DBCInfo.FormWheel2.isDBC = 0b
+LIVE DBCInfo.DBCInfo.FormWheel2.slot = 2
+LIVE DBCInfo.DBCInfo.FormWheel3.formID = 4
+LIVE DBCInfo.DBCInfo.FormWheel3.isDBC = 0b
+LIVE DBCInfo.DBCInfo.FormWheel3.slot = 3
+LIVE DBCInfo.DBCInfo.FormWheel4.formID = -1
+LIVE DBCInfo.DBCInfo.FormWheel4.isDBC = 0b
+LIVE DBCInfo.DBCInfo.FormWheel4.slot = 4
+LIVE DBCInfo.DBCInfo.FormWheel5.formID = 1
+LIVE DBCInfo.DBCInfo.FormWheel5.isDBC = 1b
+LIVE DBCInfo.DBCInfo.FormWheel5.slot = 5
+LIVE DBCInfo.DBCInfo.LastFormBeforeStack = 1
+LIVE DBCInfo.DBCInfo.OverlayManager = {}
+LIVE DBCInfo.DBCInfo.SelectedAura = 3
+LIVE DBCInfo.DBCInfo.SelectedDBCForm = 1
+LIVE DBCInfo.DBCInfo.SelectedForm = 4
+LIVE DBCInfo.DBCInfo.UnlockedAuras[0].Integer = 1
+LIVE DBCInfo.DBCInfo.UnlockedAuras[1].Integer = 3
+LIVE DBCInfo.DBCInfo.UnlockedForms[0].Integer = 1
+LIVE DBCInfo.DBCInfo.UnlockedForms[1].Integer = 2
+LIVE DBCInfo.DBCInfo.UnlockedForms[2].Integer = 3
+LIVE DBCInfo.DBCInfo.UnlockedForms[3].Integer = 4
+LIVE PlayerPersisted.DBCBaseFlightSpeed = 0.5f
+LIVE PlayerPersisted.DBCDynamicFlightSpeed = 0.625f
+LIVE PlayerPersisted.DBCFlightEnabled = 1b
+LIVE PlayerPersisted.DBCFlightGravity = 0b
+LIVE PlayerPersisted.DBCFlightSpeedRelease = 60
+LIVE PlayerPersisted.DBCIsFnPressed = 0b
+LIVE PlayerPersisted.DBCSprintSpeed = 0.75f
+LIVE PlayerPersisted.DBCisFlying = 0b
+LIVE PlayerPersisted.JRMCproc = "v"
+LIVE PlayerPersisted.addonCurrentHeat = 0.0f
+LIVE PlayerPersisted.addonFormID = 1
+LIVE PlayerPersisted.addonFormLevel = 10.518136f
+LIVE PlayerPersisted.auraID = 1
+LIVE PlayerPersisted.customSkills[0].Content.id = 2
+LIVE PlayerPersisted.customSkills[0].Content.lvl = 3
+LIVE PlayerPersisted.customSkills[0].Slot = 2
+LIVE PlayerPersisted.jrmcAccept = 1b
+LIVE PlayerPersisted.jrmcAfGFtStFT = 0
+LIVE PlayerPersisted.jrmcAlCntr = 2
+LIVE PlayerPersisted.jrmcAlign = 80b
+LIVE PlayerPersisted.jrmcArcRsrv = 0
+LIVE PlayerPersisted.jrmcAuraColor = 1122867
+LIVE PlayerPersisted.jrmcBdy = 20040
+LIVE PlayerPersisted.jrmcClass = 0b
+LIVE PlayerPersisted.jrmcCncI = 1005
+LIVE PlayerPersisted.jrmcCnsI = 1002
+LIVE PlayerPersisted.jrmcDNS = "0100501012342000023450345604567056780102030678907890"
+LIVE PlayerPersisted.jrmcDNSH = ""
+LIVE PlayerPersisted.jrmcDexI = 1001
+LIVE PlayerPersisted.jrmcEf8slc = 0
+LIVE PlayerPersisted.jrmcEnrgy = 38916
+LIVE PlayerPersisted.jrmcFormMasteryNonRacial = "Kaioken,0;Mystic,0;UltraInstict,0;GodOfDestruction,0"
+LIVE PlayerPersisted.jrmcFormMasteryRacial_Saiyan = "Base,0.005625;SS,0;SSG2,0;SSG3,0;SSFullPow,0;SS2,0;SS3,0;Oozaru,0;Golden,0;SSGod,0;SSB,0;SSGodR,0;LSS,0;LSS2,0;SS4,0;SSBE,0"
+LIVE PlayerPersisted.jrmcFuzion = " "
+LIVE PlayerPersisted.jrmcGravForce = 0.0f
+LIVE PlayerPersisted.jrmcGyJ7dp = 0
+LIVE PlayerPersisted.jrmcHar4va = 0
+LIVE PlayerPersisted.jrmcInstantTransmissionTimers = "0;0"
+LIVE PlayerPersisted.jrmcIntI = 1004
+LIVE PlayerPersisted.jrmcMajinAbsorptionData = "0,0,0+0"
+LIVE PlayerPersisted.jrmcPwrtyp = 1b
+LIVE PlayerPersisted.jrmcRace = 1b
+LIVE PlayerPersisted.jrmcRelease = 50b
+LIVE PlayerPersisted.jrmcSSltX = "SS5"
+LIVE PlayerPersisted.jrmcSSltY = "Sai"
+LIVE PlayerPersisted.jrmcSSltZ = "pty"
+LIVE PlayerPersisted.jrmcSSlts = "FL5,JP3,"
+LIVE PlayerPersisted.jrmcSaiRg = 0
+LIVE PlayerPersisted.jrmcSettings = " "
+LIVE PlayerPersisted.jrmcSsnoc = 2345669
+LIVE PlayerPersisted.jrmcStamina = 4960
+LIVE PlayerPersisted.jrmcState = 0b
+LIVE PlayerPersisted.jrmcState2 = 0b
+LIVE PlayerPersisted.jrmcStatusEff = " "
+LIVE PlayerPersisted.jrmcStrI = 1000
+LIVE PlayerPersisted.jrmcTech1 = " "
+LIVE PlayerPersisted.jrmcTech2 = " "
+LIVE PlayerPersisted.jrmcTech3 = " "
+LIVE PlayerPersisted.jrmcTech4 = " "
+LIVE PlayerPersisted.jrmcTlmd = 0b
+LIVE PlayerPersisted.jrmcTp = 0s
+LIVE PlayerPersisted.jrmcTpint = 5000
+LIVE PlayerPersisted.jrmcUIWasInPainDuration = 0
+LIVE PlayerPersisted.jrmcWilI = 1003
+LIVE PlayerPersisted.outlineID = 2
+LIVE PlayerPersisted.tpgbfokt = "done"
+LIVE effects.Effects[0].duration = 35974
+LIVE effects.Effects[0].id = 1
+LIVE effects.Effects[0].index = 1
+LIVE effects.Effects[0].level = 2b
+LIVE effects.Effects[1].duration = 35974
+LIVE effects.Effects[1].id = 13
+LIVE effects.Effects[1].index = 1
+LIVE effects.Effects[1].level = 2b
+LIVE effects.Effects[2].duration = 35974
+LIVE effects.Effects[2].id = 11
+LIVE effects.Effects[2].index = 1
+LIVE effects.Effects[2].level = 2b
+LIVE effects.Effects[3].duration = 35974
+LIVE effects.Effects[3].id = 7
+LIVE effects.Effects[3].index = 1
+LIVE effects.Effects[3].level = 2b
+LIVE effects.Effects[4].duration = 35974
+LIVE effects.Effects[4].id = 5
+LIVE effects.Effects[4].index = 1
+LIVE effects.Effects[4].level = 2b
+LIVE form fx_default id=1 parent=-1 child=-1 stacks={customStackable=0b}
+LIVE form fx_parent id=2 parent=-1 child=4 stacks={customStackable=0b}
+LIVE form fx_child id=3 parent=4 child=-1 stacks={customStackable=0b}
+LIVE form fx_full id=4 parent=2 child=3 stacks={customStackable=1b, stack0.fromFormID=5, stack0.toFormID=6, stack3.fromFormID=1, stack3.toFormID=6}
+LIVE form fx_a_target id=5 parent=-1 child=-1 stacks={customStackable=0b}
+LIVE form fx_z_target id=6 parent=-1 child=-1 stacks={customStackable=0b}
+LIVE form fx_stacker id=7 parent=-1 child=-1 stacks={customStackable=1b, stack0.fromFormID=5, stack0.toFormID=1, stack1.fromFormID=6, stack1.toFormID=1}
+LIVE aura fx_default id=1 secondary=-1
+LIVE aura fx_secondary id=2 secondary=-1
+LIVE aura fx_full id=3 secondary=2
+LIVE npc.DBCDisplay.DBCArcoMask = 1b
+LIVE npc.DBCDisplay.DBCArcoState = 2
+LIVE npc.DBCDisplay.DBCAuraID = 3
+LIVE npc.DBCDisplay.DBCAuraOn = 1b
+LIVE npc.DBCDisplay.DBCBodyC1 = 16777320
+LIVE npc.DBCDisplay.DBCBodyC2 = 16777321
+LIVE npc.DBCDisplay.DBCBodyC3 = 16777322
+LIVE npc.DBCDisplay.DBCBodyCM = 16777323
+LIVE npc.DBCDisplay.DBCBodyType = 1
+LIVE npc.DBCDisplay.DBCEyeColor = 109
+LIVE npc.DBCDisplay.DBCEyeType = 2
+LIVE npc.DBCDisplay.DBCFaceData.Face_1.EyeWhite = 0b
+LIVE npc.DBCDisplay.DBCFaceData.Face_1.Eyebrows = 1b
+LIVE npc.DBCDisplay.DBCFaceData.Face_1.LeftEye = 0b
+LIVE npc.DBCDisplay.DBCFaceData.Face_1.Mouth = 0b
+LIVE npc.DBCDisplay.DBCFaceData.Face_1.Nose = 0b
+LIVE npc.DBCDisplay.DBCFaceData.Face_1.RightEye = 0b
+LIVE npc.DBCDisplay.DBCFemale = 1b
+LIVE npc.DBCDisplay.DBCFemaleBreastSize = 3
+LIVE npc.DBCDisplay.DBCFormID = 4
+LIVE npc.DBCDisplay.DBCFormLevel = 0.0f
+LIVE npc.DBCDisplay.DBCFur = 1b
+LIVE npc.DBCDisplay.DBCFurColor = 111
+LIVE npc.DBCDisplay.DBCFurType = 1
+LIVE npc.DBCDisplay.DBCHair = ""
+LIVE npc.DBCDisplay.DBCHairColor = 113
+LIVE npc.DBCDisplay.DBCHairType = "ssj"
+LIVE npc.DBCDisplay.DBCHasEyebrows = 0b
+LIVE npc.DBCDisplay.DBCHasPupils = 1b
+LIVE npc.DBCDisplay.DBCIsKaioken = 1b
+LIVE npc.DBCDisplay.DBCIsTransforming = 0b
+LIVE npc.DBCDisplay.DBCMouthType = 2
+LIVE npc.DBCDisplay.DBCNoseType = 2
+LIVE npc.DBCDisplay.DBCOutlineID = 2
+LIVE npc.DBCDisplay.DBCRace = 1
+LIVE npc.DBCDisplay.DBCRage = 0
+LIVE npc.DBCDisplay.DBCSelectedForm = -1
+LIVE npc.DBCDisplay.DBCTailState = 1b
+LIVE npc.DBCDisplay.DBCUseSkin = 1b
+LIVE npc.DBCDisplay.enabled = 1b
+LIVE npc.DBCDisplay.kiWeaponLeft.colorAlpha = 0.6859375f
+LIVE npc.DBCDisplay.kiWeaponLeft.colorColor = 122
+LIVE npc.DBCDisplay.kiWeaponLeft.offsetX = 0.09375f
+LIVE npc.DBCDisplay.kiWeaponLeft.offsetY = 0.09765625f
+LIVE npc.DBCDisplay.kiWeaponLeft.offsetZ = 0.1015625f
+LIVE npc.DBCDisplay.kiWeaponLeft.scaleX = 1.1054688f
+LIVE npc.DBCDisplay.kiWeaponLeft.scaleY = 1.109375f
+LIVE npc.DBCDisplay.kiWeaponLeft.scaleZ = 1.1132812f
+LIVE npc.DBCDisplay.kiWeaponLeft.weaponType = 1b
+LIVE npc.DBCDisplay.kiWeaponRight.colorAlpha = 0.7210938f
+LIVE npc.DBCDisplay.kiWeaponRight.colorColor = 131
+LIVE npc.DBCDisplay.kiWeaponRight.offsetX = 0.12890625f
+LIVE npc.DBCDisplay.kiWeaponRight.offsetY = 0.1328125f
+LIVE npc.DBCDisplay.kiWeaponRight.offsetZ = 0.13671875f
+LIVE npc.DBCDisplay.kiWeaponRight.scaleX = 1.140625f
+LIVE npc.DBCDisplay.kiWeaponRight.scaleY = 1.1445312f
+LIVE npc.DBCDisplay.kiWeaponRight.scaleZ = 1.1484375f
+LIVE npc.DBCDisplay.kiWeaponRight.weaponType = 2b
+LIVE npc.DBCDisplayEnabled = 1b
+LIVE npc.DBCOverlayManager = {}
+OK    live state
