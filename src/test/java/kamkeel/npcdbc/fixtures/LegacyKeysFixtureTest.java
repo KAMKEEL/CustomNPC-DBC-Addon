@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.fixtures;
 
+import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.core.legacy.LegacyEntry;
 import kamkeel.npcdbc.core.legacy.LegacyKeys;
 import net.minecraft.nbt.CompressedStreamTools;
@@ -21,6 +22,7 @@ import java.util.TreeMap;
 import java.util.zip.GZIPInputStream;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 public class LegacyKeysFixtureTest {
     private static final String FORMS = "{1=fx_default, 2=fx_parent, 3=fx_child, 4=fx_full, 5=fx_a_target, 6=fx_z_target, 7=fx_stacker}";
@@ -30,16 +32,16 @@ public class LegacyKeysFixtureTest {
 
     private static void assertIds(String world, boolean useMap, String forms, String auras, String outlines, String skills) throws Exception {
         FixtureZip zip = new FixtureZip(world);
-        assertEquals(forms, ids(zip, "form", "CustomForms", useMap));
-        assertEquals(auras, ids(zip, "aura", "CustomAuras", useMap));
-        assertEquals(outlines, ids(zip, "outline", "CustomOutlines", useMap));
-        assertEquals(skills, ids(zip, "skill", "CustomSkills", useMap));
+        assertEquals(forms, ids(zip, ContentKind.FORM, "CustomForms", useMap));
+        assertEquals(auras, ids(zip, ContentKind.AURA, "CustomAuras", useMap));
+        assertEquals(outlines, ids(zip, ContentKind.OUTLINE, "CustomOutlines", useMap));
+        assertEquals(skills, ids(zip, ContentKind.SKILL, "CustomSkills", useMap));
     }
 
-    private static String ids(FixtureZip zip, String kind, String listTag, boolean useMap) throws Exception {
-        String folder = "custom" + kind + "s";
+    private static String ids(FixtureZip zip, ContentKind kind, String listTag, boolean useMap) throws Exception {
+        String folder = "custom" + kind.getName() + "s";
         Map<Integer, String> idMap = useMap ? readMap(zip, folder, listTag) : Collections.<Integer, String>emptyMap();
-        LegacyKeys keys = new LegacyKeys(kind, readEntries(zip, folder + "/", kind.equals("skill")), idMap);
+        LegacyKeys keys = new LegacyKeys(kind, readEntries(zip, folder + "/", kind == ContentKind.SKILL), idMap, true);
         Map<Integer, String> names = new TreeMap<>();
         for (int id : keys.knownIds())
             names.put(id, keys.keyOf(id).getPath().replace("custom/", ""));
@@ -53,9 +55,12 @@ public class LegacyKeysFixtureTest {
                 continue;
             String path = file.getKey().substring(folder.length(), file.getKey().length() - ".json".length());
             int split = path.lastIndexOf('/');
+            if (split != path.indexOf('/') || skills && split >= 0)
+                continue;
+            String idTag = skills ? "id" : "ID";
             NBTTagCompound nbt = NBTJsonUtil.Convert(new String(file.getValue(), StandardCharsets.UTF_8));
             entries.add(new LegacyEntry(split < 0 ? "" : path.substring(0, split), path.substring(split + 1),
-                nbt.getString(skills ? "s_id" : "name"), nbt.getInteger(skills ? "id" : "ID")));
+                nbt.getString(skills ? "s_id" : "name"), skills || nbt.hasKey(idTag) ? nbt.getInteger(idTag) : LegacyEntry.NO_ID));
         }
         return entries;
     }
@@ -94,6 +99,14 @@ public class LegacyKeysFixtureTest {
     @Test
     public void renamedFormKeepsItsId() throws Exception {
         assertIds("renamed_form", true, FORMS.replace("fx_a_target", "fx_b_target"), AURAS, OUTLINES, SKILLS);
+    }
+
+    @Test
+    public void missingFilesAreReported() throws Exception {
+        FixtureZip zip = new FixtureZip("missing_files");
+        LegacyKeys keys = new LegacyKeys(ContentKind.FORM, readEntries(zip, "customforms/", false), readMap(zip, "customforms", "CustomForms"), true);
+        assertEquals(Collections.singletonMap(2, "fx_parent"), keys.missing());
+        assertNull(keys.keyOf(2));
     }
 
     @Test

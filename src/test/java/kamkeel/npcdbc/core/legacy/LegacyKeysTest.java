@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.core.legacy;
 
+import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.core.key.ResourceKey;
 import org.junit.Test;
 
@@ -29,10 +30,14 @@ public class LegacyKeysTest {
     }
 
     private LegacyKeys assign() {
-        LegacyKeys keys = new LegacyKeys("form", entries, idMap);
+        return assign(true);
+    }
+
+    private LegacyKeys assign(boolean currentMap) {
+        LegacyKeys keys = new LegacyKeys(ContentKind.FORM, entries, idMap, currentMap);
         List<LegacyEntry> reversed = new ArrayList<>(entries);
         Collections.reverse(reversed);
-        LegacyKeys again = new LegacyKeys("form", reversed, idMap);
+        LegacyKeys again = new LegacyKeys(ContentKind.FORM, reversed, idMap, currentMap);
         for (LegacyEntry entry : entries)
             assertEquals(keys.keyOf(entry), again.keyOf(entry));
         assertEquals(keys.knownIds(), again.knownIds());
@@ -61,11 +66,13 @@ public class LegacyKeysTest {
     @Test
     public void copyDoesNotTakeTheOriginalsId() {
         idMap.put(1, "original");
-        LegacyEntry copy = file("", "a_copy", "original", 1);
+        LegacyEntry before = file("", "a_copy", "original", 1);
+        LegacyEntry after = file("", "z_copy", "original", 1);
         file("original", 1);
         LegacyKeys keys = assign();
         assertKey("original", keys.keyOf(1));
-        assertKey("a_copy", keys.keyOf(copy));
+        assertKey("a_copy", keys.keyOf(before));
+        assertKey("z_copy", keys.keyOf(after));
     }
 
     @Test
@@ -88,6 +95,7 @@ public class LegacyKeysTest {
         LegacyEntry foreign = file("downloaded", 5);
         LegacyKeys keys = assign();
         assertNull(keys.keyOf(5));
+        assertEquals(Collections.singletonMap(5, "missing"), keys.missing());
         assertKey("downloaded", keys.keyOf(foreign));
     }
 
@@ -111,6 +119,45 @@ public class LegacyKeysTest {
         assertEquals(keys.keyOf(inCategory), keys.keyOf(8));
         assertNotEquals(keys.keyOf(root), keys.keyOf(8));
         assertKey("copy", keys.keyOf(8));
+    }
+
+    @Test
+    public void lastCategoryWinsWhateverItsCase() {
+        idMap.put(3, "ssj");
+        file("backup", "ssj", "ssj", 3);
+        LegacyEntry live = file("Saiyan", "ssj", "ssj", 3);
+        file("_old", "ssj", "ssj", 4);
+        LegacyKeys keys = assign();
+        assertEquals(keys.keyOf(live), keys.keyOf(3));
+        assertKey("ssj", keys.keyOf(3));
+    }
+
+    @Test
+    public void replacedFileTakesTheIdOfItsName() {
+        idMap.put(5, "ssj");
+        file("", "ssj_v1", "ssj", 5);
+        file("ssj", 9);
+        LegacyKeys keys = assign();
+        assertKey("ssj", keys.keyOf(5));
+        assertKey("ssj", keys.keyOf(9));
+    }
+
+    @Test
+    public void deletedTwinIsNotReplacedByTheOtherOne() {
+        idMap.put(2, "a");
+        idMap.put(8, "a");
+        file("a", 2);
+        LegacyKeys keys = assign();
+        assertNull(keys.keyOf(8));
+        assertEquals(Collections.singletonMap(8, "a"), keys.missing());
+    }
+
+    @Test
+    public void olderMapDoesNotUndoARename() {
+        idMap.put(5, "old_name");
+        file("new_name", 5);
+        assertNull(assign().keyOf(5));
+        assertKey("new_name", assign(false).keyOf(5));
     }
 
     @Test
