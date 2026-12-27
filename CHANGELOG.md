@@ -1,7 +1,9 @@
 # DBC Addon 1.2.2 Changelog
 
+Update the server and its players together: 1.2.1 and 1.2.2 cannot connect to each other.
+
 ## Bug Fixes
-- Custom form stacking pairs no longer lose their forms when the world loads. Pairs that were already lost have to be set again
+- Custom form stacking pairs no longer lose their forms when the world loads. Pairs already saved without their forms have to be set again
 - A stacking pair now uses the latest version of its forms after they are edited, and is ignored if its target form was deleted
 
 # DBC Addon 1.2 Changelog
