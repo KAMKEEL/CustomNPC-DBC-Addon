@@ -24,7 +24,7 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 - To use a fixture world, unzip it as `run/server/world` and replace the player's UUID in file names and in `customnpcs/playerdata` with the offline one: an offline server derives it from the name, single-player doesn't.
 - `SYNC` lines list every form, aura, outline and skill value, and the client compares them with its own. Equal lines prove the sync, not that the server's values are right.
 - **A 1.2.1 bug to avoid in 2.0:** `FormStack.readFromNBT` drops a link whose form isn't loaded yet.
-  - On the server this happens at world load, and the next save writes -1 to disk for good. In `base.zip`, `fx_full` links to form 6 and is loaded with -1. From reading the code, the player then drops out of the form instead of stacking.
+  - On the server this happens at world load, and the next save writes -1 to disk for good. In `base.zip`, `fx_full` links to form 6 and is loaded with -1. The player then drops out of the form instead of stacking, confirmed in game. Fixed in 1.2.2, on branch `1.2.2`.
   - On a client it happens at the first join, with little effect because the server decides. The check skips stack links there.
   - Links that survive point to the `Form` object of that moment, so an edited or deleted form lives on in them. Store the key and look it up on each use.
 

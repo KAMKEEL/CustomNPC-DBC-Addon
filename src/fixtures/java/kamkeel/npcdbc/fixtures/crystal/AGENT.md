@@ -24,7 +24,7 @@ A dev-only screen that proves CrystalGUI works on 1.7.10 beside DBC and CustomNP
 - `§` color codes are drawn as text. Names need converting before they are shown.
 
 ## Networking: ours or Crystal's
-Crystal's is used by its screens and stays there. Records, login sync and player data keep our own packets:
+Decided: Crystal's is used by its screens. Records, login sync and player data keep our own packets until Crystal's networking stops changing, then they switch. Keep packet code behind a small interface so that stays easy. Why not yet:
 - The API already changed after 0.0.1.
 - Messages are interleaved, so a small update sent after a large sync can arrive first. Ours arrive in order.
 
