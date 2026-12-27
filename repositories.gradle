@@ -4,4 +4,16 @@ repositories {
     flatDir {
         dirs 'lib'
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Crystal"
+                url = "https://dl.cloudsmith.io/public/crystalgraphics/crystalgraphics/maven/"
+            }
+        }
+        filter {
+            includeGroup("com.crystalgraphics")
+            includeGroup("com.crystalgui")
+        }
+    }
 }
