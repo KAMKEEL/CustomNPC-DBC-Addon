@@ -35,6 +35,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - To use a fixture world, unzip it as `run/server/world` and replace the player's UUID in file names and in `customnpcs/playerdata` with the offline one: an offline server derives it from the name, single-player doesn't.
 - `SYNC` lines list every form, aura, outline, skill and capsule value, and the client compares them with its own. Equal lines prove the sync, not that the server's values are right.
 - After the first join the client sends `ForgedPackets`. The server's report says whether they arrived, whether its content and memory stayed the same, and which player values the client could set.
+- `AdminPackets` holds every packet that edits forms, auras, outlines or their categories. The client sends them after the first join without op, where none may have an effect, and after the second one as an op, where all must. Add a new editing packet here.
 - Three runs hung on "Connecting to the server": the connection was open, but the server saw no login. The cause is unknown. After 15 seconds the client now closes the connection, notes it in the report and tries again.
 - **A 1.2.1 bug, fixed here and in 1.2.2:** stacked forms held `Form` objects, so a link to a form that loaded later was lost, and saved as -1. In 2.0, store the key and look it up on each use. Mode `stack` tests this.
 

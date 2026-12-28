@@ -9,6 +9,8 @@ import kamkeel.npcdbc.data.dbcdata.DBCData;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.management.ServerConfigurationManager;
+import noppes.npcs.config.ConfigMain;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,12 +29,21 @@ public class DedicatedRunner {
     private boolean stopping, forbiddenSet;
     private int highestRage;
     private final ForgedPackets forged = new ForgedPackets();
+    private AdminPackets admin;
 
     @SubscribeEvent
     public void login(PlayerEvent.PlayerLoggedInEvent event) {
+        ServerConfigurationManager players = MinecraftServer.getServer().getConfigurationManager();
         logins++;
-        if (joinedAt < 0)
+        if (joinedAt < 0) {
             joinedAt = ticks;
+            players.func_152610_b(event.player.getGameProfile());
+        } else if (logins == 2 && content != null) {
+            check("admin packets arrived from a player without op", admin.allArrived());
+            check("none of them had an effect: " + admin.withEffect(true), admin.withEffect(true).isEmpty());
+            check("content unchanged by forged and admin packets", SyncedContent.describe().equals(content));
+            players.func_152605_a(event.player.getGameProfile());
+        }
     }
 
     @SubscribeEvent
@@ -45,6 +56,7 @@ public class DedicatedRunner {
         // Replaces the report of an earlier run.
         if (ticks == 1) {
             forged.listen();
+            ConfigMain.OpsOnly = true;
             FixtureMod.write(Collections.singletonList("ERROR no player stayed long enough"), "dedicated");
             // Differs from the defaults the client has, so it only matches if it was sent.
             CapsuleController.getInstance().capsuleCooldowns.get(Capsule.HP).put(99, 12345);
@@ -52,6 +64,8 @@ public class DedicatedRunner {
         if (joinedAt >= 0 && ticks == joinedAt + 60 && !players.isEmpty()) {
             for (FixtureSteps.Step step : new FixtureSteps((EntityPlayerMP) players.get(0), report).forMode("reload"))
                 step.run(report);
+            admin = new AdminPackets();
+            admin.listen();
             content = SyncedContent.describe();
             report.addAll(content);
             memory = usedMemory();
@@ -68,11 +82,14 @@ public class DedicatedRunner {
             stopping = true;
             long grown = (usedMemory() - memory) >> 20;
             check("forged packets arrived", forged.allArrived());
-            check("content unchanged by forged packets", SyncedContent.describe().equals(content));
             check("memory not reserved for a forged packet, grew " + grown + " MB", grown < ForgedPackets.CLAIMED_SIZE / 2 >> 20);
             check("client can't set other values", !forbiddenSet);
             check("client sets only its own rage, up to 100, was " + highestRage, highestRage == 100);
             check("player visited twice", logins >= 2);
+            if (admin != null) {
+                check("admin packets arrived from an op", admin.allArrived());
+                check("all of them had an effect, except " + admin.withEffect(false), admin.withEffect(false).isEmpty());
+            }
             FixtureMod.finish(report, "dedicated");
             server.initiateShutdown();
         }

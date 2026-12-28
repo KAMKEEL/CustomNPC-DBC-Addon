@@ -11,6 +11,7 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
+import kamkeel.npcdbc.fixtures.AdminPackets;
 import kamkeel.npcdbc.fixtures.ForgedPackets;
 import kamkeel.npcdbc.fixtures.SyncedContent;
 import net.minecraft.client.Minecraft;
@@ -47,6 +48,7 @@ public class ScreenTrial {
     private TrialScreen screen;
     private int index, waits;
     private boolean granted;
+    private AdminPackets admin;
     private long nextAt;
     private volatile boolean done;
 
@@ -129,7 +131,11 @@ public class ScreenTrial {
 
     private void onDedicatedServer(Runnable connect) {
         steps.add(() -> compareWithServer("first join"));
-        steps.add(() -> ForgedPackets.send(mc.thePlayer.getCommandSenderName()));
+        steps.add(() -> {
+            ForgedPackets.send(mc.thePlayer.getCommandSenderName());
+            admin = new AdminPackets();
+            admin.send();
+        });
 
         openPanel();
         steps.add(() -> click("travel", 0.5f, 0.5f));
@@ -154,6 +160,9 @@ public class ScreenTrial {
         steps.add(() -> check("panel works after joining again", answer().endsWith("(1)")));
         steps.add(() -> compareWithServer("second join"));
         steps.add(() -> mc.displayGuiScreen(null));
+        // The server made the player an op at the second login.
+        steps.add(() -> admin.send());
+        steps.add(this::showWorld);
     }
 
     /**
