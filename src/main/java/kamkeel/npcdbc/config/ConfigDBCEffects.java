@@ -4,7 +4,7 @@ import JinRyuu.JRMCore.JRMCoreH;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.relauncher.Side;
-import kamkeel.npcdbc.client.ClientCache;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraftforge.common.config.Configuration;
 import kamkeel.npcdbc.util.ValueUtil;
 import org.apache.logging.log4j.Level;
@@ -106,13 +106,13 @@ public class ConfigDBCEffects {
         if (FMLCommonHandler.instance().getEffectiveSide() == Side.SERVER)
             return divineMulti;
         else
-            return ClientCache.divineMulti;
+            return Hooks.SERVER_VALUES.get().divineMulti();
     }
 
     public static HashMap<Integer, HashMap<String, Boolean>> getDivineApplicableForms() {
         if (FMLCommonHandler.instance().getEffectiveSide() == Side.SERVER)
             return divineApplicableForms;
-        return ClientCache.divineApplicableForms;
+        return Hooks.SERVER_VALUES.get().divineApplicableForms();
     }
 
     public static boolean canDivineBeApplied(int race, String formName) {

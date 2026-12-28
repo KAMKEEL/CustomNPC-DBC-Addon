@@ -50,6 +50,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit(FMLPreInitializationEvent ev) {
         super.preInit(ev);
+        ClientHooks.set();
         forceStencilEnable();
         CustomNpcs.addClassesToClientClassFilter(filter -> {
             filter.addRegexes("kamkeel\\.npcdbc\\.api\\..*");

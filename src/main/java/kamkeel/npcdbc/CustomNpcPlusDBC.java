@@ -28,6 +28,7 @@ import kamkeel.npcdbc.data.energy.DBCEnergyExtender;
 import kamkeel.npcdbc.data.ability.DBCConditions;
 import kamkeel.npcdbc.data.attribute.DBCItemAttributes;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.ModItems;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcs.controllers.AbilityController;
@@ -66,7 +67,7 @@ public class CustomNpcPlusDBC {
         addonConfig = ev.getModConfigurationDirectory() + File.separator + "CustomNpcPlus" + File.separator + "dbc" + File.separator;
         LoadConfiguration.init(addonConfig);
         ModItems.init();
-
+        Hooks.requireAll(ev.getSide().isClient());
     }
 
     @Mod.EventHandler

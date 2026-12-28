@@ -33,6 +33,10 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - When a class in `main` no longer needs CustomNPC+, move it and keep its package: scripts, addons and mixin configs find it by name.
 - The mod ID and logger are in `NPCDBC` (core). `CustomNpcPlusDBC.ID` stays for other mods.
 - A CustomNPC+ helper that code outside `main` needs gets an own copy with the same results and the same simple name, such as `util.ValueUtil`. Copy only what is used.
+- `dbc` calls `main` through a hook, or through an interface the class in `main` implements (`BlurredScreen`). `main` sets each hook once in preInit.
+- All hooks are in `hook.Hooks` (dbc) and nowhere else, or the startup check misses them: with CustomNPC+ a hook that isn't set stops the game.
+- What a hook does without CustomNPC+ is its fallback in `Hooks`; callers never check for null. A permission hook's fallback refuses.
+- A public static field that other code may write stays in its class. Lower modules read it through a hook; a copy would miss their writes.
 - Resources all stay in `src/main/resources`. Mixins of both modules use the same configs, and the build merges their refmaps.
 
 ## Rules

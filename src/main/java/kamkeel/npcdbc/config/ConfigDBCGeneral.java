@@ -2,7 +2,7 @@ package kamkeel.npcdbc.config;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.FMLLog;
-import kamkeel.npcdbc.client.ClientCache;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraftforge.common.config.Configuration;
 import org.apache.logging.log4j.Level;
 
@@ -61,7 +61,7 @@ public class ConfigDBCGeneral {
     }
 
     public static String getDiscordURL() {
-        String cachedDiscordURL = FMLCommonHandler.instance().getEffectiveSide().isClient() ? ClientCache.discordURL : ConfigDBCGeneral.discordURL;
+        String cachedDiscordURL = FMLCommonHandler.instance().getEffectiveSide().isClient() ? Hooks.SERVER_VALUES.get().discordURL() : ConfigDBCGeneral.discordURL;
         if (cachedDiscordURL == null || cachedDiscordURL.trim().isEmpty()) {
             return defaultDiscordURL;
         }

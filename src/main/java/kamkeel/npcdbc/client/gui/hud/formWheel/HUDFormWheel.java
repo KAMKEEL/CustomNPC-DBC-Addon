@@ -5,6 +5,7 @@ import kamkeel.npcdbc.client.ClientProxy;
 import kamkeel.npcdbc.client.KeyHandler;
 import kamkeel.npcdbc.client.gui.component.SubGuiSelectForm;
 import kamkeel.npcdbc.client.render.RenderEventHandler;
+import kamkeel.npcdbc.client.shader.BlurredScreen;
 import kamkeel.npcdbc.client.shader.ShaderHelper;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.constants.DBCForm;
@@ -47,7 +48,7 @@ import static org.lwjgl.opengl.GL11.glPopMatrix;
 import static org.lwjgl.opengl.GL11.glPushMatrix;
 import static org.lwjgl.opengl.GL11.glTranslatef;
 
-public class HUDFormWheel extends GuiNPCInterface implements ISubGuiListener {
+public class HUDFormWheel extends GuiNPCInterface implements ISubGuiListener, BlurredScreen {
 
     public static float BLUR_INTENSITY = 0;
     public static float MAX_BLUR = 4;
@@ -93,6 +94,16 @@ public class HUDFormWheel extends GuiNPCInterface implements ISubGuiListener {
         mc.mouseHelper.ungrabMouseCursor();
 
         BLUR_INTENSITY = 0;
+    }
+
+    @Override
+    public boolean isBlurEnabled() {
+        return BLUR_ENABLED;
+    }
+
+    @Override
+    public float getBlurIntensity() {
+        return BLUR_INTENSITY;
     }
 
     @Override

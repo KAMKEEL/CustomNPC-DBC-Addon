@@ -3,8 +3,7 @@ package kamkeel.npcdbc.util;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import kamkeel.npcdbc.client.sound.ClientSound;
-import kamkeel.npcdbc.data.SoundSource;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -234,6 +233,6 @@ public class Utility {
 
     @SideOnly(Side.CLIENT)
     public static void playClientSound(String directory, Entity entity, boolean all) {
-        new ClientSound(new SoundSource(directory, entity)).play(all);
+        Hooks.SOUND_PLAYER.get().play(directory, entity, all);
     }
 }

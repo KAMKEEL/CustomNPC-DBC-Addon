@@ -4,7 +4,6 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.NPCDBC;
 import kamkeel.npcdbc.client.ClientConstants;
-import kamkeel.npcdbc.client.gui.hud.formWheel.HUDFormWheel;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -138,10 +137,10 @@ public class PostProcessing {
             bloom(1.5f, false);
         }
 
-        boolean isFormWheel = mc.currentScreen instanceof HUDFormWheel && HUDFormWheel.BLUR_ENABLED;
-        float blurIntensity = isFormWheel ? HUDFormWheel.BLUR_INTENSITY : 0;
+        BlurredScreen blurred = mc.currentScreen instanceof BlurredScreen ? (BlurredScreen) mc.currentScreen : null;
 
-        if (bloomSupported && ShaderHelper.shadersEnabled() && isFormWheel) {
+        if (bloomSupported && ShaderHelper.shadersEnabled() && blurred != null && blurred.isBlurEnabled()) {
+            float blurIntensity = blurred.getBlurIntensity();
             Framebuffer buff = getMainBuffer();
             GL11.glMatrixMode(GL11.GL_MODELVIEW);
             GL11.glLoadIdentity();
