@@ -1,7 +1,7 @@
 package kamkeel.npcdbc.data.ability;
 
 import net.minecraft.nbt.NBTTagCompound;
-import noppes.npcs.util.ValueUtil;
+import kamkeel.npcdbc.util.ValueUtil;
 
 /**
  * One set in the CNPC+ multi-set damage formula.

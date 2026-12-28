@@ -1,6 +1,6 @@
 package kamkeel.npcdbc.client.gui.hud;
 
-import kamkeel.npcdbc.CustomNpcPlusDBC;
+import kamkeel.npcdbc.NPCDBC;
 import kamkeel.npcdbc.api.Color;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import net.minecraft.client.Minecraft;
@@ -12,8 +12,8 @@ import net.minecraft.util.ResourceLocation;
 public abstract class WheelSegment extends Gui {
 
     private static final int HOVER_TIME = 200;
-    public static ResourceLocation formVariant1 = new ResourceLocation(CustomNpcPlusDBC.ID + ":textures/gui/hud/formwheel/GuiWheelVariant1.png");
-    public static ResourceLocation formVariant2 = new ResourceLocation(CustomNpcPlusDBC.ID + ":textures/gui/hud/formwheel/GuiWheelVariant2.png");
+    public static ResourceLocation formVariant1 = new ResourceLocation(NPCDBC.ID + ":textures/gui/hud/formwheel/GuiWheelVariant1.png");
+    public static ResourceLocation formVariant2 = new ResourceLocation(NPCDBC.ID + ":textures/gui/hud/formwheel/GuiWheelVariant2.png");
 
     public static Color HOVERED = new Color(0xADD8E6, 0.65f);
     public static Color NOT_HOVERED = new Color(0xFFFFFF, 0.35f);

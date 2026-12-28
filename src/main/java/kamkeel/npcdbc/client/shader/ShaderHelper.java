@@ -1,10 +1,11 @@
 package kamkeel.npcdbc.client.shader;
 
-import kamkeel.npcdbc.CommonProxy;
-import kamkeel.npcdbc.client.ClientProxy;
+import kamkeel.npcdbc.NPCDBC;
+import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.util.ReportedException;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.ARBFragmentShader;
@@ -108,7 +109,7 @@ public final class ShaderHelper {
         ARBShaderObjects.glUseProgramObjectARB(currentProgram = shader);
 
         if (shader != 0) { //loads all uniforms
-            uniform1f("time", ClientProxy.getTimeSinceStart());
+            uniform1f("time", ClientConstants.getTimeSinceStart());
             uniformVec2("u_resolution", Minecraft.getMinecraft().displayWidth, Minecraft.getMinecraft().displayHeight);
 
             if (uniforms != null)
@@ -159,13 +160,13 @@ public final class ShaderHelper {
 
         ARBShaderObjects.glLinkProgramARB(program);
         if (ARBShaderObjects.glGetObjectParameteriARB(program, ARBShaderObjects.GL_OBJECT_LINK_STATUS_ARB) == GL11.GL_FALSE) {
-            CommonProxy.LOGGER.error(getLogInfo(program));
+            NPCDBC.LOG.error(getLogInfo(program));
             return 0;
         }
 
         ARBShaderObjects.glValidateProgramARB(program);
         if (ARBShaderObjects.glGetObjectParameteriARB(program, ARBShaderObjects.GL_OBJECT_VALIDATE_STATUS_ARB) == GL11.GL_FALSE) {
-            CommonProxy.LOGGER.error(getLogInfo(program));
+            NPCDBC.LOG.error(getLogInfo(program));
             return 0;
         }
 
@@ -197,7 +198,7 @@ public final class ShaderHelper {
             ARBShaderObjects.glCompileShaderARB(shader);
 
             if (ARBShaderObjects.glGetObjectParameteriARB(shader, ARBShaderObjects.GL_OBJECT_COMPILE_STATUS_ARB) == GL11.GL_FALSE)
-                CommonProxy.LOGGER.error("Error creating shader " + filename + ": " + getLogInfo(shader));
+                NPCDBC.LOG.error("Error creating shader " + filename + ": " + getLogInfo(shader));
 
             return shader;
         } catch (Exception e) {
@@ -221,7 +222,7 @@ public final class ShaderHelper {
         BufferedReader reader;
 
         if (in == null) {
-            CommonProxy.LOGGER.error("Resource not found: " + filename);
+            NPCDBC.LOG.error("Resource not found: " + filename);
             return "";
         }
 
@@ -335,10 +336,18 @@ public final class ShaderHelper {
         ARBShaderObjects.glUniform4fARB(uniformLocation, x, y, z, w);
     }
 
+    /** A texture that can't be loaded must not stop the frame. */
+    private static void bindTexture(ResourceLocation location) {
+        try {
+            Minecraft.getMinecraft().getTextureManager().bindTexture(location);
+        } catch (NullPointerException | ReportedException ignored) {
+        }
+    }
+
     public static void loadTextureUnit(int textureUnit, String textureLoc) {
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         OpenGlHelper.setActiveTexture(GL13.GL_TEXTURE0 + textureUnit);
-        noppes.npcs.client.ClientProxy.bindTexture(new ResourceLocation(textureLoc));
+        bindTexture(new ResourceLocation(textureLoc));
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
     }
 
@@ -360,7 +369,7 @@ public final class ShaderHelper {
 
     public static void uniformTextureResolution(String name, String textureLoc) {
         int previousTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-        noppes.npcs.client.ClientProxy.bindTexture(new ResourceLocation(textureLoc));
+        bindTexture(new ResourceLocation(textureLoc));
 
         float width = GL11.glGetTexLevelParameterf(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
         float height = GL11.glGetTexLevelParameterf(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);

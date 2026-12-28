@@ -1,11 +1,11 @@
 package kamkeel.npcdbc.client.shader;
 
-import kamkeel.npcdbc.CustomNpcPlusDBC;
+import kamkeel.npcdbc.NPCDBC;
 
 public class ShaderResources {
-    public static final String PREFIX_SHADER = "/assets/npcdbc/shader/";//CustomNpcPlusDBC.ID + ":shader/";
+    public static final String PREFIX_SHADER = "/assets/npcdbc/shader/";//NPCDBC.ID + ":shader/";
 
-    public static final String PERLIN_NOISE = CustomNpcPlusDBC.ID + ":textures/noise/noise.png";
+    public static final String PERLIN_NOISE = NPCDBC.ID + ":textures/noise/noise.png";
 
     public static final String PYLON_GLOW_FRAG = PREFIX_SHADER + "pylon_glow.frag";
     public static final String ENCHANTER_RUNE_FRAG = PREFIX_SHADER + "enchanter_rune.frag";

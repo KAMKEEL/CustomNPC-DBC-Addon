@@ -9,7 +9,7 @@ import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.JRMCoreHJFC;
 import JinRyuu.JRMCore.JRMCoreHJYC;
 import cpw.mods.fml.common.FMLCommonHandler;
-import kamkeel.npcdbc.CustomNpcPlusDBC;
+import kamkeel.npcdbc.NPCDBC;
 import kamkeel.npcdbc.client.gui.dbc.constants.GuiInfo;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.mixins.late.IDBCGuiScreen;
@@ -28,7 +28,7 @@ import java.util.HashMap;
 
 public abstract class AbstractJRMCGui extends GuiScreen implements GuiYesNoCallback {
     // private static final ResourceLocation menuTexture = new ResourceLocation("jinryuumodscore:gui2.png");
-    protected ResourceLocation menuTexture = new ResourceLocation(CustomNpcPlusDBC.ID + ":textures/gui/gui_dark.png");
+    protected ResourceLocation menuTexture = new ResourceLocation(NPCDBC.ID + ":textures/gui/gui_dark.png");
     protected HashMap<String, JRMCoreLabel> dynamicLabels = new HashMap<>();
 
     protected ArrayList<JRMCoreLabel> hoverableStaticLabels = new ArrayList<>();
@@ -97,13 +97,13 @@ public abstract class AbstractJRMCGui extends GuiScreen implements GuiYesNoCallb
     @Override
     public void initGui() {
         if (ConfigDBCClient.DarkMode) {
-            menuTexture = new ResourceLocation(CustomNpcPlusDBC.ID + ":textures/gui/gui_dark.png");
-            JRMCoreGuiScreen.wish = CustomNpcPlusDBC.ID + ":textures/gui/gui_dark.png";
-            JRMCoreGuiScreen.button1 = CustomNpcPlusDBC.ID + ":textures/gui/button_dark.png";
+            menuTexture = new ResourceLocation(NPCDBC.ID + ":textures/gui/gui_dark.png");
+            JRMCoreGuiScreen.wish = NPCDBC.ID + ":textures/gui/gui_dark.png";
+            JRMCoreGuiScreen.button1 = NPCDBC.ID + ":textures/gui/button_dark.png";
         } else {
-            menuTexture = new ResourceLocation(CustomNpcPlusDBC.ID + ":textures/gui/gui_light.png");
-            JRMCoreGuiScreen.wish = CustomNpcPlusDBC.ID + ":textures/gui/gui_light.png";
-            JRMCoreGuiScreen.button1 = CustomNpcPlusDBC.ID + ":textures/gui/button_light.png";
+            menuTexture = new ResourceLocation(NPCDBC.ID + ":textures/gui/gui_light.png");
+            JRMCoreGuiScreen.wish = NPCDBC.ID + ":textures/gui/gui_light.png";
+            JRMCoreGuiScreen.button1 = NPCDBC.ID + ":textures/gui/button_light.png";
         }
 
         this.buttonList.clear();

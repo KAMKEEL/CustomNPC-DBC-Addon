@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.client;
 
+import java.time.Duration;
 import java.time.Instant;
 
 public class ClientConstants {
@@ -11,4 +12,8 @@ public class ClientConstants {
     public static boolean renderingOozaru;
     public static Instant startTime;
     public static boolean renderingWorld;
+
+    public static float getTimeSinceStart() {
+        return Duration.between(startTime, Instant.now()).toMillis() / 1000f;
+    }
 }

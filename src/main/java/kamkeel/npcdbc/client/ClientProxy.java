@@ -31,7 +31,6 @@ import noppes.npcs.CustomNpcs;
 import noppes.npcs.entity.EntityCustomNpc;
 
 import java.lang.reflect.Field;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 
@@ -86,7 +85,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     public static float getTimeSinceStart() {
-        return Duration.between(ClientConstants.startTime, Instant.now()).toMillis() / 1000f;
+        return ClientConstants.getTimeSinceStart();
     }
 
     @Override

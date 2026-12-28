@@ -2,7 +2,7 @@ package kamkeel.npcdbc.data;
 
 import JinRyuu.JRMCore.JRMCoreH;
 import kamkeel.npcdbc.api.IKiAttack;
-import noppes.npcs.util.ValueUtil;
+import kamkeel.npcdbc.util.ValueUtil;
 
 public class KiAttack implements IKiAttack {
     private byte type = 0;

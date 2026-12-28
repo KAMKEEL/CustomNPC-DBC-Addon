@@ -1,7 +1,7 @@
 package kamkeel.npcdbc.client.gui.dbc;
 
 import JinRyuu.JRMCore.JRMCoreH;
-import kamkeel.npcdbc.CustomNpcPlusDBC;
+import kamkeel.npcdbc.NPCDBC;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.util.ResourceLocation;
@@ -71,7 +71,7 @@ public class JRMCoreButtonClone extends GuiButton {
     }
 
     static {
-        icons = CustomNpcPlusDBC.ID + ":textures/gui/icons.png";
+        icons = NPCDBC.ID + ":textures/gui/icons.png";
         rotation = 0.0F;
     }
 }

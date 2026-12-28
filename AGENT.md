@@ -31,6 +31,8 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 
 - New code goes into `core`, or into `dbc` if it needs DBC, is client code or is a mixin. Only what needs CustomNPC+ goes into `main`.
 - When a class in `main` no longer needs CustomNPC+, move it and keep its package: scripts, addons and mixin configs find it by name.
+- The mod ID and logger are in `NPCDBC` (core). `CustomNpcPlusDBC.ID` stays for other mods.
+- A CustomNPC+ helper that code outside `main` needs gets an own copy with the same results and the same simple name, such as `util.ValueUtil`. Copy only what is used.
 - Resources all stay in `src/main/resources`. Mixins of both modules use the same configs, and the build merges their refmaps.
 
 ## Rules

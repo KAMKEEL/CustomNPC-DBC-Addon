@@ -2,7 +2,7 @@ package kamkeel.npcdbc.client.shader;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import kamkeel.npcdbc.CommonProxy;
+import kamkeel.npcdbc.NPCDBC;
 import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.client.gui.hud.formWheel.HUDFormWheel;
 import kamkeel.npcdbc.config.ConfigDBCClient;
@@ -434,7 +434,7 @@ public class PostProcessing {
 
             int status = GL30.glCheckFramebufferStatus(GL_FRAMEBUFFER);
             if (status != GL_FRAMEBUFFER_COMPLETE)
-                CommonProxy.LOGGER.error("Framebuffer " + i + " is not complete: " + status);
+                NPCDBC.LOG.error("Framebuffer " + i + " is not complete: " + status);
 
             glClearColor(0, 0, 0, 1f);
             glClear(GL_COLOR_BUFFER_BIT);
@@ -444,7 +444,7 @@ public class PostProcessing {
 
         int status = GL30.glCheckFramebufferStatus(GL_FRAMEBUFFER);
         if (status != GL_FRAMEBUFFER_COMPLETE)
-            CommonProxy.LOGGER.error("Framebuffer is not complete: " + status);
+            NPCDBC.LOG.error("Framebuffer is not complete: " + status);
 
         DEPTH_TEXTURE = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, DEPTH_TEXTURE);
@@ -469,7 +469,7 @@ public class PostProcessing {
         setupDepthAndStencil();
         status = GL30.glCheckFramebufferStatus(GL_FRAMEBUFFER);
         if (status != GL_FRAMEBUFFER_COMPLETE)
-            CommonProxy.LOGGER.error("Aura framebuffer is not complete: " + status);
+            NPCDBC.LOG.error("Aura framebuffer is not complete: " + status);
         glClearColor(0, 0, 0, 1f);
         glClear(GL_COLOR_BUFFER_BIT);
 
@@ -518,7 +518,7 @@ public class PostProcessing {
 
         int status = GL30.glCheckFramebufferStatus(GL_FRAMEBUFFER);
         if (status != GL_FRAMEBUFFER_COMPLETE)
-            CommonProxy.LOGGER.error("Copying FBO " + pasteFBO + " is not complete: " + status);
+            NPCDBC.LOG.error("Copying FBO " + pasteFBO + " is not complete: " + status);
 
         GL30.glBindFramebuffer(GL_FRAMEBUFFER, previousBuffer);
     }

@@ -1,7 +1,7 @@
 package kamkeel.npcdbc.client;
 
 import kamkeel.npcdbc.config.ConfigDBCClient;
-import noppes.npcs.util.ValueUtil;
+import kamkeel.npcdbc.util.ValueUtil;
 import org.lwjgl.opengl.GL11;
 
 public class ColorMode {

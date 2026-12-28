@@ -1,6 +1,6 @@
 package kamkeel.npcdbc.config;
 
-import kamkeel.npcdbc.client.ClientProxy;
+import kamkeel.npcdbc.NPCDBC;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
@@ -95,7 +95,7 @@ public class ConfigDBCClient {
             FirstPerson3DAuraOpacityProperty = config.get(RENDERING, "First person 3D Aura Opacity", 100, "The opacity of the first person 3D Aura." + "\nModifying this makes it so auras on other players render normally without blinding you" + "\n(Min: 0, Max: 100)");
             FirstPerson3DAuraOpacity = Math.max(Math.min(100, FirstPerson3DAuraOpacityProperty.getInt(100)), 0);
         } catch (Exception e) {
-            ClientProxy.LOGGER.error("Error loading client configuration: " + e.getMessage());
+            NPCDBC.LOG.error("Error loading client configuration: " + e.getMessage());
         } finally {
             if (config.hasChanged()) {
                 config.save();

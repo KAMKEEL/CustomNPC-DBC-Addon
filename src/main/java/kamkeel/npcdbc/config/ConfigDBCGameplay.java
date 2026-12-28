@@ -2,7 +2,7 @@ package kamkeel.npcdbc.config;
 
 import cpw.mods.fml.common.FMLLog;
 import net.minecraftforge.common.config.Configuration;
-import noppes.npcs.util.ValueUtil;
+import kamkeel.npcdbc.util.ValueUtil;
 import org.apache.logging.log4j.Level;
 
 import java.io.File;
