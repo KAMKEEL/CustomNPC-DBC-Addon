@@ -23,7 +23,8 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 
 - `run/server` needs `eula.txt`, accepted by the user, and `online-mode=false`.
 - To use a fixture world, unzip it as `run/server/world` and replace the player's UUID in file names and in `customnpcs/playerdata` with the offline one: an offline server derives it from the name, single-player doesn't.
-- `SYNC` lines list every form, aura, outline and skill value, and the client compares them with its own. Equal lines prove the sync, not that the server's values are right.
+- `SYNC` lines list every form, aura, outline, skill and capsule value, and the client compares them with its own. Equal lines prove the sync, not that the server's values are right.
+- After the first join the client sends `ForgedPackets`. The server's report says whether they arrived and whether its content and memory stayed the same.
 - Three runs hung on "Connecting to the server": the connection was open, but the server saw no login. The cause is unknown. After 15 seconds the client now closes the connection, notes it in the report and tries again.
 - **A 1.2.1 bug, fixed here and in 1.2.2:** stacked forms held `Form` objects, so a link to a form that loaded later was lost, and saved as -1. In 2.0, store the key and look it up on each use. Mode `stack` tests this.
 

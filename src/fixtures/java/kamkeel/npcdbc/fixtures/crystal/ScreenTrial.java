@@ -11,6 +11,7 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
+import kamkeel.npcdbc.fixtures.ForgedPackets;
 import kamkeel.npcdbc.fixtures.SyncedContent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiDisconnected;
@@ -32,7 +33,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
 
 /**
  * Opens a CrystalGUI screen from the client, uses it with real input events and checks what the server got.
@@ -128,8 +128,8 @@ public class ScreenTrial {
     }
 
     private void onDedicatedServer(Runnable connect) {
-        // A 1.2.1 bug loses these on the first join, see AGENT.md.
-        steps.add(() -> compareWithServer("first join, without stack links", line -> !line.contains("stackableCustomForms")));
+        steps.add(() -> compareWithServer("first join"));
+        steps.add(ForgedPackets::send);
 
         openPanel();
         steps.add(() -> click("travel", 0.5f, 0.5f));
@@ -152,18 +152,17 @@ public class ScreenTrial {
         openPanel();
         steps.add(() -> click("save", 0.5f, 0.5f));
         steps.add(() -> check("panel works after joining again", answer().endsWith("(1)")));
-        steps.add(() -> compareWithServer("second join", line -> true));
+        steps.add(() -> compareWithServer("second join"));
         steps.add(() -> mc.displayGuiScreen(null));
     }
 
     /**
      * The test server runs in the same folder, so its report is at hand.
      */
-    private void compareWithServer(String when, Predicate<String> relevant) throws IOException {
+    private void compareWithServer(String when) throws IOException {
         List<String> server = Files.readAllLines(new File(mc.mcDataDir, "server/fixture-reports/dedicated.txt").toPath(), StandardCharsets.UTF_8);
-        server.removeIf(line -> !line.startsWith("SYNC") || !relevant.test(line));
+        server.removeIf(line -> !line.startsWith("SYNC"));
         List<String> client = SyncedContent.describe();
-        client.removeIf(relevant.negate());
         check("synced content, " + when + ": " + client.size() + " values", !server.isEmpty() && server.equals(client));
     }
 
