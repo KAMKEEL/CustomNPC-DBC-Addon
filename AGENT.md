@@ -45,6 +45,8 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - Gradle runs on JDK 25. The mod is Java 8, both syntax and library.
 - The CustomNPC+ source in the `CustomNPC-Plus` submodule is a source set of its own and never enters our jar. Development runs load it as a separate jar, and `-PwithoutCNPC` leaves it out (the mod can't start without it yet).
 - `runObfClient` and `runObfServer` have no CustomNPC+. Test the release jar in a separate instance with the published CustomNPC+ jar; `lib/CustomNPC-Plus.jar` has development names.
-- `./gradlew build` checks the release jar (`gradle.checks.gradle`): only files listed there, and no development names of Minecraft members. In development such a name works, so only this check or a real game finds it.
+- `./gradlew build` checks the release jar (`gradle.checks.gradle`): only files listed there, and no development names of Minecraft members, and no use of a member that only CustomNPC+'s access transformer opens. In development all three work, so only this check or a real game finds them.
+- `standaloneTest` (part of `build`) loads every class of `api`, `core` and `dbc` without `main`, CustomNPC+ and Janino, and applies the mixins of `dbc` to the real classes. It runs none of our code, so types used only inside a method body are left to the compiler and the game.
+- `./gradlew compareApi -Pold=<jar>` lists public and protected members that changed since an older release jar. It only prints; every difference needs a reason in the commit.
 - `./gradlew test` runs the unit tests; `./gradlew runClient -Pfixtures=...` checks in the real game.
 - CrystalGraphics and CrystalGUI are pinned to 0.0.1, because their API changes between releases. `-PcrystalLanguage` adds the optional scripting module.

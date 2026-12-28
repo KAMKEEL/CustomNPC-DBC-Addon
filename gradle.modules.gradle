@@ -15,15 +15,19 @@ sourceSets {
         java.srcDirs = ["CustomNPC-Plus/src/api/java", "CustomNPC-Plus/src/main/java"]
         resources.srcDirs = ["CustomNPC-Plus/src/main/resources"]
     }
+    standaloneTest
 }
 
 configurations {
     dbcCompileOnly.extendsFrom devOnlyNonPublishable
     dbcAnnotationProcessor.extendsFrom annotationProcessor
+    standaloneTestImplementation.extendsFrom devOnlyNonPublishable
 }
 
 dependencies {
     dbcCompileOnly mixinProviderSpec
+    standaloneTestImplementation mixinProviderSpec
+    standaloneTestImplementation "junit:junit:4.13.2"
     cnpcCompileOnly mixinProviderSpec
     cnpcCompileOnly janino
     compileOnly janino
@@ -98,6 +102,23 @@ def mergeRefmaps = tasks.register("mergeRefmaps") {
 tasks.named("processResources") { exclude refmapName }
 
 def modules = [sourceSets.api, sourceSets.core, sourceSets.dbc]
+sourceSets.standaloneTest {
+    compileClasspath += minecraft + files(modules*.output)
+    runtimeClasspath += minecraft + files(modules*.output)
+}
+def standaloneTest = tasks.register("standaloneTest", Test) {
+    description = "Loads api, core and dbc without main, CNPC+ and Janino"
+    testClassesDirs = sourceSets.standaloneTest.output.classesDirs
+    classpath = sourceSets.standaloneTest.runtimeClasspath
+    javaLauncher = tasks.named("test", Test).flatMap { it.javaLauncher }
+    workingDir = temporaryDir
+    // MixinTest starts LaunchWrapper, which leaves its state behind.
+    forkEvery = 1
+    def classes = files(modules*.output*.classesDirs)
+    doFirst { systemProperty "npcdbc.modules", classes.asPath }
+}
+tasks.named("check") { dependsOn standaloneTest }
+
 tasks.named("jar") {
     from modules*.output, mergeRefmaps
     duplicatesStrategy = DuplicatesStrategy.FAIL

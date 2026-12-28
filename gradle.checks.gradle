@@ -1,6 +1,5 @@
 import com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar
 import org.objectweb.asm.ClassReader
-import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.commons.ClassRemapper
 import org.objectweb.asm.commons.Remapper
@@ -12,10 +11,13 @@ class DevNames extends Remapper {
     ClassLoader classes
     Map<String, ClassNode> nodes = [:]
     Set<String> found = new TreeSet()
+    Set<String> closed
+    Set<String> closedUses = new TreeSet()
     String inClass
 
-    DevNames(File srgFile, ClassLoader classes) {
+    DevNames(File srgFile, ClassLoader classes, Set<String> closed) {
         this.classes = classes
+        this.closed = closed
         srgFile.eachLine { line ->
             def (kind, from, to, toSrg) = line.split(" ") as List
             if (kind == "FD:") srg[from] = to
@@ -33,6 +35,7 @@ class DevNames extends Remapper {
     }
 
     void look(String owner, String member, String descriptor) {
+        if (member in closed) closedUses.add("$inClass: $owner.$member$descriptor".toString())
         def seen = [] as Set, open = [owner]
         while (open) {
             def type = open.pop()
@@ -62,14 +65,20 @@ class DevNames extends Remapper {
     String mapFieldName(String owner, String name, String descriptor) { look(owner, name, ""); name }
 }
 
+def transformerMembers = { File file ->
+    file.readLines()*.replaceAll("#.*", "")*.trim()*.split(" ").findAll { it.length > 2 }.collect { it[2].replaceAll("\\(.*", "") } as Set
+}
+
 def reobf = tasks.named("reobfJar", ReobfuscatedJar)
 def checkJar = tasks.register("checkJar") {
-    description = "Fails if our release jar holds a file it shouldn't, or a development name of a Minecraft member"
+    description = "Fails if our release jar holds a file it shouldn't, a development name of a Minecraft member, or a use of one that only CNPC+ opens"
     def ours = files(reobf)
     def srg = reobf.flatMap { it.srg }
     def known = sourceSets.main.output + sourceSets.main.compileClasspath
     inputs.files(ours, known)
-    inputs.file(srg)
+    def ourTransformer = file("src/main/resources/META-INF/npcdbc_at.cfg")
+    def cnpcTransformer = file("CustomNPC-Plus/src/main/resources/META-INF/customnpcs_at.cfg")
+    inputs.files(srg, ourTransformer, cnpcTransformer)
     doLast {
         def foreign = []
         zipTree(ours.singleFile).matching {
@@ -81,15 +90,64 @@ def checkJar = tasks.register("checkJar") {
             throw new GradleException("These files don't belong in our jar:\n" + foreign.take(20).join("\n"))
 
         new URLClassLoader(known.files*.toURI()*.toURL() as URL[], (ClassLoader) null).withCloseable { loader ->
-            def names = new DevNames(srg.get().asFile, loader)
+            def names = new DevNames(srg.get().asFile, loader, transformerMembers(cnpcTransformer) - transformerMembers(ourTransformer))
             zipTree(ours.singleFile).matching { include "**/*.class" }.each { file ->
                 def reader = new ClassReader(file.bytes)
                 names.inClass = reader.className
-                reader.accept(new ClassRemapper(new ClassVisitor(Opcodes.ASM9) {}, names), 0)
+                reader.accept(new ClassRemapper(new ClassNode(), names), 0)
             }
             if (names.found)
                 throw new GradleException("Not renamed for the release jar, so they break outside development:\n" + names.found.join("\n"))
+            if (names.closedUses)
+                throw new GradleException("Only CNPC+'s access transformer opens these, so add them to npcdbc_at.cfg:\n" + names.closedUses.join("\n"))
         }
     }
 }
 tasks.named("assemble") { dependsOn checkJar }
+
+/** Public and protected members of our classes, with everything other code can depend on. */
+def visibleMembers = { File jar ->
+    def types = [:]
+    zipTree(jar).matching { include "kamkeel/npcdbc/**/*.class" }.each {
+        def node = new ClassNode()
+        new ClassReader(it.bytes).accept(node, ClassReader.SKIP_CODE)
+        types[node.name] = node
+    }
+    def visible = { (it.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) != 0 && (it.access & Opcodes.ACC_SYNTHETIC) == 0 }
+    def words = { int access ->
+        [public: Opcodes.ACC_PUBLIC, protected: Opcodes.ACC_PROTECTED, static: Opcodes.ACC_STATIC, final: Opcodes.ACC_FINAL, abstract: Opcodes.ACC_ABSTRACT].findAll { (access & it.value) != 0 }.keySet().join(" ")
+    }
+    def result = new TreeMap()
+    types.values().findAll(visible).each { type ->
+        result[type.name] = "${words(type.access)} extends $type.superName implements ${type.interfaces.sort()}".toString()
+        type.fields.findAll(visible).each { result["$type.name.$it.name".toString()] = "${words(it.access)} $it.desc ${it.value == null ? "" : "= $it.value"}".toString() }
+        type.methods.findAll(visible).each { result["$type.name.$it.name$it.desc".toString()] = words(it.access) }
+    }
+    [members: result, types: types]
+}
+
+tasks.register("compareApi") {
+    description = "Lists public and protected members that differ from an older jar: -Pold=<jar> [-Pnew=<jar>], both release or both dev jars"
+    def newJar = project.hasProperty("new") ? files(project.property("new")) : files(reobf)
+    inputs.files(newJar)
+    doLast {
+        def old = visibleMembers(file(project.property("old"))), now = visibleMembers(newJar.singleFile)
+        def inheritedFrom = { String key ->
+            def (owner, member) = key.split("\\.", 2) as List
+            for (def type = now.types[owner]; type != null; type = now.types[type.superName])
+                if (now.members.containsKey("$type.name.$member".toString())) return "$type.name.$member".toString()
+        }
+        (old.members.keySet() + now.members.keySet()).toSorted().each { key ->
+            def before = old.members[key], after = now.members[key]
+            if (before == after) return
+            if (before == null) println "added    $key  $after"
+            else if (after != null) println "changed  $key  $before  ->  $after"
+            else {
+                def parent = key.contains(".") && !key.contains(".<init>") ? inheritedFrom(key) : null
+                if (parent == null) println "gone     $key  $before"
+                else if (before != now.members[parent]) println "changed  $key  $before  ->  $parent  ${now.members[parent]}"
+                else println "moved up $key  now $parent (scripts can't see inherited statics)"
+            }
+        }
+    }
+}
