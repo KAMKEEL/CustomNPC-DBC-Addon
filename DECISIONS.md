@@ -1,0 +1,31 @@
+# Decisions
+
+What was decided for 2.0 and why, and what is still open. An open entry has options and a pick; the code follows the pick until the owner decides.
+
+## Open
+
+### Capsules, fruit and potara without CustomNPC+
+Regeneration and exhausted capsules and the Fruit of Might need CustomNPC+'s effect system, potaras need our fusion code. The other capsules only change DBC values.
+- a) All refuse to be used for now and are not consumed. The simple capsules work again once the DBC code is free of CustomNPC+, the rest after the effect rewrite.
+- b) As a, and items that don't work are hidden from the creative tab.
+- c) NPCDBC gets an effect system of its own now.
+- Pick: a.
+
+### Static fields of `DBCUtils`
+Scripts and our mixins write the same public static fields, for example `lastSetDamage`. If the rules move out of `DBCUtils`, scripts can't reach a moved field, because Nashorn doesn't see inherited ones.
+- a) Move them. Scripts that use them break.
+- b) Keep them on `DBCUtils` and let the new code reach them through an interface.
+- c) Leave `DBCUtils` where it is until forms are rewritten.
+- Pick: c, with b for a single field if a mixin needs it.
+
+### `lib/CustomNPC-Plus.jar`
+It holds the same classes as the submodule and nothing uses it any more.
+- a) Delete it.
+- b) Keep it, for example for a quick look with a decompiler.
+- Pick: a. Not done, because it is the owner's file.
+
+## Settled
+- **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
+- **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.
+- **CustomNPC+ is never in our jar.**
+- **Networking and saving stay our own** until a Crystal release contains its networking. The packet code is to sit behind a small interface, so switching later is easy.
