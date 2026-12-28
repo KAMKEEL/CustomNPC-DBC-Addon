@@ -14,6 +14,7 @@ import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.controllers.SkillController;
+import kamkeel.npcdbc.controllers.TransformController;
 import kamkeel.npcdbc.data.FormWheelData;
 import kamkeel.npcdbc.data.PlayerBonus;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
@@ -97,9 +98,42 @@ public class FixtureSteps {
             add("dat format off", () -> ConfigMain.DatFormat = false);
         } else if (mode.equals("resave")) {
             add("resave everything", this::resave);
+        } else if (mode.equals("stack")) {
+            add("stack prepared", this::prepareStack);
+            add("stacks into the linked form", () -> selectWhileIn("fx_full", "fx_a_target", "fx_z_target"));
+            add("linked form deleted", this::deleteLinkedForm);
+            add("ignores a pair without its form", () -> selectWhileIn("fx_full", "fx_a_target", "fx_a_target"));
         }
         add("live state", this::liveState);
         return steps;
+    }
+
+    private void prepareStack() {
+        form("fx_full").customStackable.customStackable = true;
+        for (String name : new String[]{"fx_a_target", "fx_z_target"}) {
+            form(name).requiredForm.clear();
+            form(name).fromParentOnly = false;
+        }
+        PlayerDataUtil.getDBCInfo(player).addForm(form("fx_a_target"));
+    }
+
+    private void selectWhileIn(String current, String selected, String expected) {
+        PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(player);
+        info.currentForm = form(current).id;
+        // The game reads the current form from the saved player data
+        DBCData.get(player).saveNBTData(true);
+        TransformController.handleFormAscend(player, form(selected).id);
+        if (info.currentForm != form(expected).id)
+            throw new IllegalStateException("in form " + info.currentForm + " instead of " + form(expected).id);
+    }
+
+    private void deleteLinkedForm() {
+        int id = form("fx_z_target").id;
+        FormController.getInstance().delete(id);
+        for (String name : new String[]{"fx_full", "fx_stacker"})
+            for (FormStack stack : form(name).customStackable.formStacks.values())
+                if (stack.getFromID() == id || stack.getToID() == id)
+                    throw new IllegalStateException(name + " still links to " + id);
     }
 
     private void add(String name, Runnable action) {
