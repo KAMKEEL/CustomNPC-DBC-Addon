@@ -140,12 +140,16 @@ project.afterEvaluate {
     }
 }
 
-tasks.named("runClient").configure {
-    dependsOn(tasks.named("processResources"))
-    extraArgs.addAll("--tweakClass",
-        "org.spongepowered.asm.launch.MixinTweaker",
-        "--mixin",
-        "mixins.customnpcs.json")
+["runClient", "runServer"].each {
+    tasks.named(it).configure {
+        dependsOn(tasks.named("processResources"))
+        extraArgs.addAll("--tweakClass",
+            "org.spongepowered.asm.launch.MixinTweaker",
+            "--mixin",
+            "mixins.customnpcs.json",
+            "--mixin",
+            "mixins.npcdbc.json")
+    }
 }
 
 // TypeScript generation for CustomNPC-Plus API

@@ -26,10 +26,12 @@ def findJarBySubstring = { part ->
     return matches.first() // valid in old Gradle
 }
 
-tasks.named("runClient").configure {
-    def agent = findJarBySubstring("unimixins")
-    extraJvmArgs.addAll("-javaagent:${agent.absolutePath}")
-
+// IntelliJ's "Run Client (IJ Native)" and "Run Server (IJ Native)" copy these arguments on every Gradle sync
+["runClient", "runServer"].each {
+    tasks.named(it).configure {
+        def agent = findJarBySubstring("unimixins")
+        extraJvmArgs.addAll("-javaagent:${agent.absolutePath}")
+    }
 }
 
 // ============================================================================
