@@ -10,7 +10,12 @@ import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
 import kamkeel.npcdbc.NPCDBC;
 import kamkeel.npcdbc.hook.Hooks;
+import kamkeel.npcdbc.network.packets.get.CapsuleInfo;
 import kamkeel.npcdbc.network.packets.player.DBCSetFlight;
+import kamkeel.npcdbc.network.packets.player.KiAttackColorSyncPacket;
+import kamkeel.npcdbc.network.packets.player.PlaySound;
+import kamkeel.npcdbc.network.packets.player.SendChat;
+import kamkeel.npcdbc.network.packets.player.StopSound;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -39,7 +44,13 @@ public class DBCPacketHandler {
         packetChannels.add(GET_PACKETS);
         packetChannels.add(PLAYER_PACKETS);
 
+        GET_PACKETS.registerClientOnly(new CapsuleInfo());
+
         PLAYER_PACKETS.registerClientOnly(new DBCSetFlight());
+        PLAYER_PACKETS.registerPacket(new PlaySound());
+        PLAYER_PACKETS.registerPacket(new StopSound());
+        PLAYER_PACKETS.registerClientOnly(new SendChat());
+        PLAYER_PACKETS.registerClientOnly(new KiAttackColorSyncPacket());
     }
 
     public void registerChannels() {

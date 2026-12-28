@@ -11,7 +11,7 @@ public class HooksTest {
     @Test
     public void missingHooksAreNamed() {
         IllegalStateException error = assertThrows(IllegalStateException.class, () -> Hooks.requireAll(true));
-        assertTrue(error.getMessage(), error.getMessage().contains("SERVER_VALUES, SOUND_PLAYER"));
+        assertTrue(error.getMessage(), error.getMessage().matches(".*SERVER_VALUES, .*MAY_REQUEST.*"));
     }
 
     @Test

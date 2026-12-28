@@ -3,34 +3,39 @@ package kamkeel.npcdbc.network.packets.player;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
-import kamkeel.npcdbc.client.sound.SoundHandler;
+import kamkeel.npcdbc.client.sound.ClientSound;
 import kamkeel.npcdbc.data.SoundSource;
 import kamkeel.npcdbc.network.AbstractPacket;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.PacketChannel;
 import kamkeel.npcdbc.network.packets.EnumPacketPlayer;
+import kamkeel.npcdbc.util.ByteBufUtils;
 import kamkeel.npcdbc.util.Utility;
-import kamkeel.npcs.util.ByteBufUtils;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 
 import java.io.IOException;
 
-public final class StopSound extends AbstractPacket {
-    public static final String packetName = "NPC|StopSound";
+public final class PlaySound extends AbstractPacket {
+    public static final String packetName = "NPC|PlaySound";
 
     public SoundSource sound;
 
-    public StopSound() {
+    public PlaySound() {
     }
 
-    public StopSound(SoundSource sound) {
+    public PlaySound(Entity entity, String soundDir) {
+        sound = new SoundSource(soundDir, entity);
+    }
+
+    public PlaySound(SoundSource sound) {
         this.sound = sound;
     }
 
 
     @Override
     public Enum getType() {
-        return EnumPacketPlayer.StopSound;
+        return EnumPacketPlayer.PlaySound;
     }
 
     @Override
@@ -41,8 +46,6 @@ public final class StopSound extends AbstractPacket {
     @Override
     public void sendData(ByteBuf out) throws IOException {
         ByteBufUtils.writeNBT(out, sound.writeToNbt());
-
-
     }
 
     @Override
@@ -50,26 +53,27 @@ public final class StopSound extends AbstractPacket {
         SoundSource sound = SoundSource.createFromNBT(ByteBufUtils.readNBT(in));
 
         if (Utility.isServer())
-            stop(sound);
-        else {
-            stopClient(sound);
-        }
+            play(sound);
+        else
+            playClient(sound);
     }
 
-    public static void stop(SoundSource sound) {
+    public static void play(SoundSource sound) {
         if (sound == null || sound.entity == null)
             return;
-        DBCPacketHandler.Instance.sendTracking(new StopSound(sound), sound.entity);
+
+        DBCPacketHandler.Instance.sendTracking(new PlaySound(sound), sound.entity);
     }
 
+    public static void play(Entity entity, String soundDir) {
+        if (entity == null)
+            return;
+        SoundSource sound = new SoundSource(soundDir, entity);
+        DBCPacketHandler.Instance.sendTracking(new PlaySound(sound), sound.entity);
+    }
 
     @SideOnly(Side.CLIENT)
-    public static void stopClient(SoundSource sound) {
-        if (sound == null || sound.entity == null)
-            return;
-        if (SoundHandler.playingSounds.containsKey(sound.key)) {
-            SoundHandler.playingSounds.get(sound.key).stop(false);
-        }
+    public static void playClient(SoundSource sound) {
+        new ClientSound(sound).play(false);
     }
-
 }
