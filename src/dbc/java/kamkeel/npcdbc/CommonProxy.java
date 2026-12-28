@@ -7,14 +7,9 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import kamkeel.npcdbc.api.AbstractDBCAPI;
-import kamkeel.npcdbc.hook.Hooks;
-import kamkeel.npcdbc.network.DBCAddonPermissions;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
-import noppes.npcs.scripted.NpcAPI;
 import org.apache.logging.log4j.Logger;
 
 public class CommonProxy {
@@ -42,19 +37,16 @@ public class CommonProxy {
     }
 
     public static void eventsInit() {
-        ServerEventHandler handler = new ServerEventHandler();
-        FMLCommonHandler.instance().bus().register(handler);
-        MinecraftForge.EVENT_BUS.register(handler);
-        NpcAPI.EVENT_BUS.register(handler);
+        CustomNpcPlusDBC.customNpcs.registerEvents();
     }
 
     public void preInit(FMLPreInitializationEvent ev) {
-        Hooks.MAY_REQUEST.set(DBCAddonPermissions::mayRequest);
+        CustomNpcPlusDBC.customNpcs.setHooks();
         eventsInit();
     }
 
     public void init(FMLInitializationEvent ev) {
-        NpcAPI.Instance().addGlobalObject("DBCAPI", AbstractDBCAPI.Instance());
+        CustomNpcPlusDBC.customNpcs.registerScriptApi();
     }
 
     public void postInit(FMLPostInitializationEvent ev) {

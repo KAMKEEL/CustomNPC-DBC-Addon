@@ -1,80 +1,63 @@
 package kamkeel.npcdbc;
 
 import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.Mod;
-import cpw.mods.fml.common.SidedProxy;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLPostInitializationEvent;
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import cpw.mods.fml.common.event.FMLServerAboutToStartEvent;
-import cpw.mods.fml.common.event.FMLServerStartingEvent;
-import cpw.mods.fml.relauncher.Side;
+import kamkeel.npcdbc.api.AbstractDBCAPI;
 import kamkeel.npcdbc.api.event.IDBCEvent;
-import noppes.npcs.controllers.APIRegistry;
-import kamkeel.npcdbc.config.LoadConfiguration;
-import kamkeel.npcdbc.data.ability.DBCAbilities;
 import kamkeel.npcdbc.constants.DBCAnimations;
 import kamkeel.npcdbc.constants.DBCScriptType;
 import kamkeel.npcdbc.controllers.AuraController;
 import kamkeel.npcdbc.controllers.BonusController;
-import kamkeel.npcdbc.controllers.CapsuleController;
 import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.controllers.SkillController;
 import kamkeel.npcdbc.data.DBCProfileData;
+import kamkeel.npcdbc.data.ability.DBCAbilities;
 import kamkeel.npcdbc.data.ability.DBCAbilityExtender;
-import kamkeel.npcdbc.data.energy.DBCEnergyExtender;
 import kamkeel.npcdbc.data.ability.DBCConditions;
 import kamkeel.npcdbc.data.attribute.DBCItemAttributes;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
+import kamkeel.npcdbc.data.energy.DBCEnergyExtender;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.ModItems;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCAddonPermissions;
 import kamkeel.npcdbc.network.LegacyPackets;
 import kamkeel.npcs.controllers.AbilityController;
 import kamkeel.npcs.controllers.EnergyController;
 import kamkeel.npcs.controllers.ProfileController;
+import net.minecraftforge.common.MinecraftForge;
 import noppes.npcs.constants.ScriptContext;
+import noppes.npcs.controllers.APIRegistry;
 import noppes.npcs.controllers.ScriptHookController;
+import noppes.npcs.scripted.NpcAPI;
 
-import java.io.File;
-
-@Mod(
-    modid = CustomNpcPlusDBC.ID,
-    name = CustomNpcPlusDBC.name,
-    version = CustomNpcPlusDBC.version,
-    dependencies = "required-after:customnpcs;required-after:jinryuujrmcore;required-after:jinryuudragonblockc;required-after:crystalgraphics@[0.0.1];required-after:crystalgui@[0.0.1];"
-)
-public class CustomNpcPlusDBC {
-
-    public static final String name = "CustomNPC+ DBC Addon";
-    public static final String ID = NPCDBC.ID;
-    public static final String version = "1.2.1";
-
-    @SidedProxy(clientSide = "kamkeel.npcdbc.client.ClientProxy", serverSide = "kamkeel.npcdbc.CommonProxy")
-    public static CommonProxy proxy;
-
-    public CustomNpcPlusDBC() {
-        instance = this;
+/** Created by {@link CustomNpcPlusDBC} by name when CustomNPC+ is installed. */
+public final class CustomNpcsMain implements CustomNpcsEntry {
+    @Override
+    public void setHooks() {
+        Hooks.MAY_REQUEST.set(DBCAddonPermissions::mayRequest);
     }
 
-    public static CustomNpcPlusDBC instance;
-    public static String addonConfig;
+    @Override
+    public void registerEvents() {
+        ServerEventHandler handler = new ServerEventHandler();
+        FMLCommonHandler.instance().bus().register(handler);
+        MinecraftForge.EVENT_BUS.register(handler);
+        NpcAPI.EVENT_BUS.register(handler);
+    }
 
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent ev) {
-        proxy.preInit(ev);
-        addonConfig = ev.getModConfigurationDirectory() + File.separator + "CustomNpcPlus" + File.separator + "dbc" + File.separator;
-        LoadConfiguration.init(addonConfig);
+    @Override
+    public void registerItems() {
         ModItems.init();
-        Hooks.requireAll(ev.getSide().isClient());
     }
 
-    @Mod.EventHandler
-    public void init(FMLInitializationEvent event) {
-        proxy.init(event);
-        CapsuleController.getInstance().load();
+    @Override
+    public void registerScriptApi() {
+        NpcAPI.Instance().addGlobalObject("DBCAPI", AbstractDBCAPI.Instance());
+    }
+
+    @Override
+    public void init() {
         BonusController.getInstance().load();
         DBCEffectController.getInstance().load();
 
@@ -115,33 +98,22 @@ public class CustomNpcPlusDBC {
         APIRegistry.Instance.register("DBC Addon API", "https://kamkeel.github.io/CustomNPC-DBC-Addon/");
     }
 
-    @Mod.EventHandler
-    public void setAboutToStart(FMLServerAboutToStartEvent event) {
+    @Override
+    public void registerPackets() {
+        LegacyPackets.register();
+    }
+
+    @Override
+    public void loadContent() {
         FormController.getInstance().load();
         AuraController.getInstance().load();
-        CapsuleController.getInstance().load();
         BonusController.getInstance().load();
         OutlineController.getInstance().load();
         SkillController.Instance.load();
     }
 
-    @Mod.EventHandler
-    public void setAboutToStart(FMLServerStartingEvent event) {
+    @Override
+    public void registerProfile() {
         ProfileController.registerProfileType(new DBCProfileData());
     }
-
-    @Mod.EventHandler
-    public void postInit(FMLPostInitializationEvent event) {
-        proxy.postInit(event);
-
-        DBCPacketHandler.Instance = new DBCPacketHandler();
-        LegacyPackets.register();
-        DBCPacketHandler.Instance.registerChannels();
-    }
-
-    public static Side side() {
-        return FMLCommonHandler.instance().getEffectiveSide();
-    }
-
-
 }
