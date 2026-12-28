@@ -3,7 +3,8 @@
 Update the server and its players together: 1.2.1 and 1.2.2 cannot connect to each other.
 
 ## Security
-- Servers should update: a modified client could run a server out of memory, change its capsule settings and possibly run code on it
+- Servers should update: a modified client could run a server out of memory, change other players' DBC data and possibly run code on it
+- For addon authors: a client can now use `DBCSetValPacket` only on its own player, and only for `DBCisFlying`, `DBCIsFnPressed` and `jrmcSaiRg`
 
 ## Bug Fixes
 - Custom form stacking pairs no longer lose their forms when the world loads. Pairs already saved without their forms have to be set again
