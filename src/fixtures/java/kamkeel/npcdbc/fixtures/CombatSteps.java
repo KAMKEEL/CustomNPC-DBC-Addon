@@ -36,6 +36,8 @@ import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.data.npc.DBCStats;
 import kamkeel.npcdbc.items.ModItems;
 import kamkeel.npcdbc.mixins.late.INPCStats;
+import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.packets.player.PingPacket;
 import kamkeel.npcdbc.scripted.DBCPlayerEvent;
 import kamkeel.npcdbc.util.DBCUtils;
 import kamkeel.npcdbc.util.PlayerDataUtil;
@@ -108,6 +110,8 @@ public class CombatSteps {
     private EntityCustomNpc npc;
     private NBTTagCompound character, records;
     private double x, y, z;
+    private ICustomSkill deleted;
+    private int markers;
 
     CombatSteps(EntityPlayerMP player, List<String> report) {
         this.player = player;
@@ -127,7 +131,8 @@ public class CombatSteps {
         add("changed events", this::changedEvents);
         add("DBCUtils", this::utils);
         add("saved values", this::savedValues);
-        add("sent values", this::sentValues);
+        add("deleted skill", this::deletedSkill);
+        add("deleted skill, ticks later", this::deletedSkillLater);
         add("capsules", this::capsules);
         add("fruit and senzu", this::food);
         add("potara", this::potara);
@@ -325,6 +330,7 @@ public class CombatSteps {
             reset();
             before.run();
             Map<String, String> old = state();
+            DBCData mine = DBCData.getData(player), theirs = DBCData.getData(rival);
             recorder.start(changed, change);
             String error = null;
             try {
@@ -342,7 +348,7 @@ public class CombatSteps {
             for (String path : paths)
                 if (!Objects.equals(old.get(path), now.get(path)))
                     lines.add("      " + path + ": " + timeless(old.get(path)) + " -> " + timeless(now.get(path)));
-            if (!oneObject(player) || !oneObject(rival))
+            if (!oneObject(player, mine) || !oneObject(rival, theirs))
                 lines.add("ERROR more than one DBCData for a player");
         } catch (Throwable t) {
             recorder.stop();
@@ -410,10 +416,9 @@ public class CombatSteps {
         }
     }
 
-    /** Every way to a player's data must lead to the same object, or a value set in one is missing in the other. */
-    private boolean oneObject(EntityPlayer player) {
-        DBCData data = DBCData.getData(player);
-        return DBCData.get(player) == data && DBCData.getData(player) == data && owner(data.stats) == data && owner(data.bonus) == data;
+    /** Every way to a player's data must lead to the object from before the case, or a value set in one is missing in the other. */
+    private boolean oneObject(EntityPlayer player, DBCData data) {
+        return DBCData.getData(player) == data && DBCData.get(player) == data && owner(data.stats) == data && owner(data.bonus) == data;
     }
 
     private static Object owner(Object part) {
@@ -846,7 +851,7 @@ public class CombatSteps {
         data.saveNBTData(true);
         data.loadNBTData(true);
         diff("changed with sync", wanted);
-        sync(data);
+        sentValues(data);
 
         report.add("CASE  missing records");
         reset();
@@ -863,21 +868,54 @@ public class CombatSteps {
         diff("changed by save", wanted);
         report.add("      form " + data.getForm() + ", aura " + data.getAura() + ", outline " + data.getOutline());
 
-        ICustomSkill skill = SkillController.Instance.createSkill("fx_deleted", 5);
-        run("learned skill was deleted", () -> {
-            skill.teachPlayerSkill(PlayerDataUtil.getIPlayer(player), 3);
-            SkillController.Instance.delete(skill);
-        }, () -> {
-            result("level while deleted", DBCData.get(player).getCustomSkillLevel(skill.getId()));
-            DBCData.get(player).saveNBTData(false);
-            SkillController.Instance.saveSkill(skill);
-            result("level when it is back", DBCData.get(player).getCustomSkillLevel(skill.getId()));
-        });
-        SkillController.Instance.delete(skill);
     }
 
-    /** With everything the client gets besides the saved values. {@link #sentValues} reports what arrived. */
-    private void sync(DBCData data) {
+    private void deletedSkill() {
+        deleted = SkillController.Instance.createSkill("fx_deleted", 5);
+        waitForClient();
+        run("learned skill was deleted", this::learnAndDelete, () -> {
+            result("level while deleted", DBCData.get(player).getCustomSkillLevel(deleted.getId()));
+            DBCData.get(player).saveNBTData(false);
+            SkillController.Instance.saveSkill(deleted);
+            waitForClient();
+            result("level when it is back", DBCData.get(player).getCustomSkillLevel(deleted.getId()));
+        });
+        reset();
+        learnAndDelete();
+    }
+
+    private void learnAndDelete() {
+        deleted.teachPlayerSkill(PlayerDataUtil.getIPlayer(player), 3);
+        SkillController.Instance.delete(deleted);
+        waitForClient();
+    }
+
+    private void deletedSkillLater() {
+        report.add("CASE  skill deleted while the player is online, ticks later");
+        report.add("      level " + DBCData.get(player).getCustomSkillLevel(deleted.getId()) + ", saved "
+            + NbtFiller.flatten(DBCData.get(player).getRawCompound().getTag("customSkills")));
+        reset();
+    }
+
+    /** In single-player the client shares the controllers, so a packet it handles late could undo a change. */
+    private void waitForClient() {
+        String marker = "fixture" + ++markers;
+        NBTTagCompound values = new NBTTagCompound();
+        values.setBoolean(marker, true);
+        DBCPacketHandler.Instance.sendToPlayer(new PingPacket(DBCData.getData(player), values), player);
+        for (int i = 0; recorder.pingsWith(marker).isEmpty(); i++) {
+            if (i == 1000)
+                throw new IllegalStateException("The client didn't answer in 10 seconds");
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
+
+    /** With everything the client gets besides the saved values. */
+    private void sentValues(DBCData data) {
         bonus((byte) 1, 500);
         DBCEffectController.getInstance().applyEffect(player, Effects.POTARA, 600, (byte) 2);
         FormDisplay.BodyColor colors = new FormDisplay.BodyColor();
@@ -887,10 +925,9 @@ public class CombatSteps {
         form().display.isCustomizable = true;
         data.syncTracking();
         form().display.isCustomizable = customizable;
-    }
 
-    private void sentValues() {
-        List<NBTTagCompound[]> pings = recorder.pingsWithColors();
+        waitForClient();
+        List<NBTTagCompound[]> pings = recorder.pingsWith("CustomFormColors");
         if (pings.size() != 1)
             throw new IllegalStateException(pings.size() + " packets arrived instead of 1");
         report.add("CASE  every value sent");

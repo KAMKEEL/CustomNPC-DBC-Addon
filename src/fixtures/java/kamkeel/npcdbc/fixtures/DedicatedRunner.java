@@ -38,7 +38,11 @@ public class DedicatedRunner {
         if (joinedAt < 0) {
             joinedAt = ticks;
             players.func_152610_b(event.player.getGameProfile());
-        } else if (logins == 2 && content != null) {
+        } else if (logins == 2) {
+            check("content recorded before the second login", content != null);
+            if (content == null)
+                return;
+            check("no admin packet missing here: " + admin.missing(), admin.missing().isEmpty());
             check("admin packets arrived from a player without op", admin.allArrived());
             check("none of them had an effect: " + admin.withEffect(true), admin.withEffect(true).isEmpty());
             check("content unchanged by forged and admin packets", SyncedContent.describe().equals(content));

@@ -24,7 +24,8 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 
 - `CombatSteps` holds the cases. Each one resets the player, does one thing and lists the events in order, then every value that changed. A whole case runs in one tick, so nothing else changes the player meanwhile.
 - `CombatRecorder` writes the events down. `script` is the call to the player's scripts, `bus` the post to `NpcAPI.EVENT_BUS`, `forge` the last listener on the Forge bus. It also changes or cancels an event, as a script would.
-- Values starting with `memory` are the fields of the player's `DBCData` object, read without loading them again. A case also fails if a player has more than one such object. Add every new way to get one to `oneObject`.
+- Values starting with `memory` are the simple fields (numbers, booleans, strings) of the player's `DBCData` object, read without loading them again. A case also fails if a player has more than one such object. Add every new way to get one to `oneObject`.
+- In single-player the client shares the controllers and handles packets on its own thread. After a change that is sent to it, call `waitForClient` before relying on the controllers.
 - `every value sent` is the `PingPacket` that reached the client.
 - The rival is a `FakePlayer`, which can't be hurt. It attacks and fuses, but damage to a second player is not covered.
 - Not covered: ultra instinct and god of destruction (they roll dice), a ki blast's flight and explosion, where a dodge lands, losing the tail, sounds, chat messages, everything that happens over several ticks (regeneration, effects running out, a fusion ending by time), attacks by abilities other than the damage call, every other packet to the client, and what the client does with them.
@@ -37,7 +38,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - To use a fixture world, unzip it as `run/server/world` and replace the player's UUID in file names and in `customnpcs/playerdata` with the offline one: an offline server derives it from the name, single-player doesn't.
 - `SYNC` lines list every form, aura, outline, skill and capsule value, and the client compares them with its own. Equal lines prove the sync, not that the server's values are right.
 - After the first join the client sends `ForgedPackets`. The server's report says whether they arrived, whether its content and memory stayed the same, and which player values the client could set.
-- `AdminPackets` holds every packet that edits forms, auras, outlines or their categories. The client sends them after the first join without op, where none may have an effect, and after the second one as an op, where all must. Add a new editing packet here.
+- `AdminPackets` holds every packet that edits forms, auras, outlines or their categories. The client sends them after the first join without op, where none may have an effect, and after the second one as an op, where all must. A new editing packet belongs in it; the server's report names any that is missing.
 - Three runs hung on "Connecting to the server": the connection was open, but the server saw no login. The cause is unknown. After 15 seconds the client now closes the connection, notes it in the report and tries again.
 - **A 1.2.1 bug, fixed here and in 1.2.2:** stacked forms held `Form` objects, so a link to a form that loaded later was lost, and saved as -1. In 2.0, store the key and look it up on each use. Mode `stack` tests this.
 

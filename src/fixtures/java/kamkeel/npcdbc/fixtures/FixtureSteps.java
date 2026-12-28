@@ -543,6 +543,7 @@ public class FixtureSteps {
         live("DBCInfo", nbt);
         live("PlayerPersisted", player.getEntityData().getCompoundTag(PERSISTED));
         live("effects", PlayerData.get(player).getPlayerEffects());
+        DBCData.get(player).customSkills.forEach((id, skill) -> report.add("LIVE skill " + id + " level " + skill.getLevel()));
         for (Form form : FormController.getInstance().customForms.values())
             report.add("LIVE form " + form.name + " id=" + form.id + " parent=" + form.parentID + " child=" + form.childID
                 + " stacks=" + NbtFiller.flatten(form.writeToNBT().getCompoundTag("stackableCustomForms")));

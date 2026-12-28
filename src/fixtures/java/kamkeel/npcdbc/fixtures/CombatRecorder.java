@@ -90,10 +90,10 @@ public class CombatRecorder {
         }
     }
 
-    /** Saved values and client values of each {@link PingPacket} that arrived with custom form colors. */
-    List<NBTTagCompound[]> pingsWithColors() {
+    /** Saved values and client values of each {@link PingPacket} that arrived with this client value. */
+    List<NBTTagCompound[]> pingsWith(String key) {
         synchronized (pings) {
-            return pings.stream().filter(ping -> ping[1].hasKey("CustomFormColors")).collect(Collectors.toList());
+            return pings.stream().filter(ping -> ping[1].hasKey(key)).collect(Collectors.toList());
         }
     }
 

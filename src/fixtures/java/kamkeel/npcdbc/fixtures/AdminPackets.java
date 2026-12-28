@@ -17,6 +17,8 @@ import kamkeel.npcdbc.network.packets.request.aura.DBCSaveAura;
 import kamkeel.npcdbc.network.packets.request.category.DBCCategoryMoveItem;
 import kamkeel.npcdbc.network.packets.request.category.DBCCategoryRemove;
 import kamkeel.npcdbc.network.packets.request.category.DBCCategorySave;
+import kamkeel.npcdbc.network.packets.request.category.DBCRequestCategories;
+import kamkeel.npcdbc.network.packets.request.category.DBCRequestCategoryItems;
 import kamkeel.npcdbc.network.packets.request.form.DBCCloneForm;
 import kamkeel.npcdbc.network.packets.request.form.DBCRemoveForm;
 import kamkeel.npcdbc.network.packets.request.form.DBCSaveForm;
@@ -104,6 +106,19 @@ public class AdminPackets {
      */
     boolean allArrived() {
         return received.getAndSet(0) == edits.size();
+    }
+
+    /**
+     * Packets on the same channel that are neither sent here nor known to only read.
+     */
+    List<String> missing() {
+        List<String> names = new ArrayList<>();
+        for (AbstractPacket packet : DBCPacketHandler.REQUEST_PACKETS.packets.values()) {
+            boolean reads = packet instanceof DBCRequestCategories || packet instanceof DBCRequestCategoryItems;
+            if (!reads && edits.stream().noneMatch(edit -> edit.packet.getClass() == packet.getClass()))
+                names.add(packet.getClass().getSimpleName());
+        }
+        return names;
     }
 
     List<String> withEffect(boolean effect) {

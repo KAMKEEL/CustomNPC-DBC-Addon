@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.multiplayer.GuiConnecting;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.NetworkManager;
+import net.minecraft.network.NetworkSystem;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
@@ -51,7 +52,7 @@ public class ClientRunner {
         Minecraft mc = Minecraft.getMinecraft();
         if (running) {
             if (++clientTicks > JOIN_TIMEOUT && serverTicks == 0 && !done) {
-                report.add("ERROR the player never joined, screen: " + mc.currentScreen);
+                report.add("ERROR the player never joined, screen: " + mc.currentScreen + ", connections of the server: " + serverConnections());
                 finish();
             }
             connectingTicks = mc.currentScreen instanceof GuiConnecting ? connectingTicks + 1 : 0;
@@ -147,5 +148,16 @@ public class ClientRunner {
     private void finish() {
         FixtureMod.finish(report, world + "-" + mode);
         done = true;
+    }
+
+    /**
+     * 0 while the client is still connected: the server's tick removed the connection before Netty made it active.
+     */
+    private static int serverConnections() {
+        MinecraftServer server = MinecraftServer.getServer();
+        if (server == null)
+            return -1;
+        List<?> connections = ReflectionHelper.getPrivateValue(NetworkSystem.class, server.func_147137_ag(), "networkManagers", "field_151272_f");
+        return connections.size();
     }
 }
