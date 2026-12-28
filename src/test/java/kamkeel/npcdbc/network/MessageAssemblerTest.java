@@ -1,9 +1,10 @@
 package kamkeel.npcdbc.network;
 
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import org.junit.Test;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.UUID;
 
 import static org.junit.Assert.assertArrayEquals;
@@ -39,6 +40,20 @@ public class MessageAssemblerTest {
     }
 
     @Test
+    public void ignoresPaddingAfterPiece() throws IOException {
+        // FMLProxyPacket sends the whole backing array of a buffer that grows in powers of two
+        assertNull(assembler.add(id, 25, 0, padded(0, 10)));
+        assertNull(assembler.add(id, 25, 10, padded(10, 10)));
+        assertArrayEquals(message, assembler.add(id, 25, 20, padded(20, 5)));
+    }
+
+    private ByteBuf padded(int offset, int length) {
+        ByteBuf buffer = Unpooled.buffer();
+        buffer.writeBytes(message, offset, length);
+        return Unpooled.wrappedBuffer(buffer.array());
+    }
+
+    @Test
     public void repeatedPieceDoesNotCompleteMessage() throws IOException {
         assertNull(add(id, message, 0));
         assertNull(add(id, message, 0));
@@ -49,35 +64,39 @@ public class MessageAssemblerTest {
 
     @Test
     public void rejectsMessagesOverTheLimit() throws IOException {
-        assertThrows(IOException.class, () -> assembler.add(id, Integer.MAX_VALUE, 0, new byte[10]));
-        assembler.add(id, 60, 0, new byte[10]);
-        assertThrows(IOException.class, () -> assembler.add(UUID.randomUUID(), 41, 0, new byte[10]));
-        assertNull(assembler.add(UUID.randomUUID(), 40, 0, new byte[10]));
+        assertThrows(IOException.class, () -> assembler.add(id, Integer.MAX_VALUE, 0, bytes(10)));
+        assembler.add(id, 60, 0, bytes(10));
+        assertThrows(IOException.class, () -> assembler.add(UUID.randomUUID(), 41, 0, bytes(10)));
+        assertNull(assembler.add(UUID.randomUUID(), 40, 0, bytes(10)));
     }
 
     @Test
     public void finishedAndClearedMessagesFreeTheirSpace() throws IOException {
         for (int i = 0; i < 50; i++)
             assertArrayEquals(message(10), add(UUID.randomUUID(), message(10), 0));
-        assembler.add(id, 100, 0, new byte[10]);
+        assembler.add(id, 100, 0, bytes(10));
         assembler.clear();
-        assertNull(assembler.add(id, 100, 0, new byte[10]));
+        assertNull(assembler.add(id, 100, 0, bytes(10)));
     }
 
     @Test
     public void rejectsWrongPieces() throws IOException {
-        assertThrows(IOException.class, () -> assembler.add(id, 0, 0, new byte[0]));
-        assertThrows(IOException.class, () -> assembler.add(id, -5, 0, new byte[10]));
-        assertThrows(IOException.class, () -> assembler.add(id, 25, -10, new byte[10]));
-        assertThrows(IOException.class, () -> assembler.add(id, 25, 30, new byte[10]));
-        assertThrows(IOException.class, () -> assembler.add(id, 25, 5, new byte[10]));
-        assertThrows(IOException.class, () -> assembler.add(id, 25, 20, new byte[10]));
+        assertThrows(IOException.class, () -> assembler.add(id, 0, 0, bytes(0)));
+        assertThrows(IOException.class, () -> assembler.add(id, -5, 0, bytes(10)));
+        assertThrows(IOException.class, () -> assembler.add(id, 25, -10, bytes(10)));
+        assertThrows(IOException.class, () -> assembler.add(id, 25, 30, bytes(10)));
+        assertThrows(IOException.class, () -> assembler.add(id, 25, 5, bytes(10)));
+        assertThrows(IOException.class, () -> assembler.add(id, 25, 20, bytes(4)));
         add(id, message, 0);
-        assertThrows(IOException.class, () -> assembler.add(id, 35, 10, new byte[10]));
+        assertThrows(IOException.class, () -> assembler.add(id, 35, 10, bytes(10)));
     }
 
     private byte[] add(UUID id, byte[] message, int offset) throws IOException {
-        return assembler.add(id, message.length, offset, Arrays.copyOfRange(message, offset, Math.min(offset + 10, message.length)));
+        return assembler.add(id, message.length, offset, Unpooled.wrappedBuffer(message, offset, Math.min(10, message.length - offset)));
+    }
+
+    private static ByteBuf bytes(int size) {
+        return Unpooled.wrappedBuffer(new byte[size]);
     }
 
     private static byte[] message(int size) {
