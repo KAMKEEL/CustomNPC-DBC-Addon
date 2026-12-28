@@ -11,7 +11,6 @@ import JinRyuu.JRMCore.JRMCoreH;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import cpw.mods.fml.common.FMLCommonHandler;
-import kamkeel.npcdbc.CustomNpcPlusDBC;
 import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.client.ColorMode;
 import kamkeel.npcdbc.client.gui.dbc.StatSheetGui;
@@ -62,8 +61,6 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
 
     @Shadow
     public static String wish;
-    @Shadow
-    public static String button1;
 
 
     @Shadow
@@ -455,16 +452,6 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
             this.guiID = newGuiID;
             if (guiID == GuiInfo.ReferenceIDs.SERVER_SHOP.getGuiID()) {
                 JRMCoreH.jrmcDataFC(80, "q");
-            }
-        }
-
-        if (ConfigDBCClient.EnhancedGui || !ConfigDBCClient.EnableDebugStatSheetSwitching) {
-            if (ConfigDBCClient.DarkMode) {
-                wish = CustomNpcPlusDBC.ID + ":textures/gui/gui_dark.png";
-                button1 = CustomNpcPlusDBC.ID + ":textures/gui/button_dark.png";
-            } else {
-                wish = CustomNpcPlusDBC.ID + ":textures/gui/gui_light.png";
-                button1 = CustomNpcPlusDBC.ID + ":textures/gui/button_light.png";
             }
         }
     }

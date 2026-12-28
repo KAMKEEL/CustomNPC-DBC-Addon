@@ -13,6 +13,9 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
 
     public static final MixinEnvironment.Side side = MixinEnvironment.getCurrentEnvironment().getSide();
 
+    private List<String> mixins;
+    private boolean customNpcs;
+
     @Override
     public String getMixinConfig() {
         return "mixins.npcdbc.late.json";
@@ -20,83 +23,90 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
 
     @Override
     public List<String> getMixins(Set<String> loadedMods) {
-        List<String> mixins = new ArrayList<>();
+        mixins = new ArrayList<>();
+        customNpcs = loadedMods.contains("customnpcs");
         if (side == MixinEnvironment.Side.CLIENT) {
-            mixins.add("npc.client.MixinDBCClient");
-            mixins.add("npc.client.MixinModelMPM");
-            mixins.add("npc.client.MixinGuiCreationScreen");
-            mixins.add("npc.client.MixinModelTail");
-            mixins.add("npc.client.MixinRenderNPCInterface");
-            mixins.add("npc.client.MixinGuiModeLegs");
-            mixins.add("npc.client.MixinGuiGlobalMainMenu");
-            mixins.add("npc.client.MixinGuiCNPCInventory");
-            mixins.add("npc.client.MixinInventoryTabCustomNpc");
-            mixins.add("npc.client.MixinRenderCustomNpc");
-            mixins.add("npc.client.MixinGuiSoundSelection");
-            mixins.add("npc.client.MixinSubGuiNPCResistanceProperties");
-            mixins.add("npc.client.MixinModelLegs");
-            mixins.add("npc.client.MixinModelScaleRenderer");
+            withCustomNpcs("npc.client.MixinDBCClient");
+            withCustomNpcs("npc.client.MixinModelMPM");
+            withCustomNpcs("npc.client.MixinGuiCreationScreen");
+            withCustomNpcs("npc.client.MixinModelTail");
+            withCustomNpcs("npc.client.MixinRenderNPCInterface");
+            withCustomNpcs("npc.client.MixinGuiModeLegs");
+            withCustomNpcs("npc.client.MixinGuiGlobalMainMenu");
+            withCustomNpcs("npc.client.MixinGuiCNPCInventory");
+            withCustomNpcs("npc.client.MixinInventoryTabCustomNpc");
+            withCustomNpcs("npc.client.MixinRenderCustomNpc");
+            withCustomNpcs("npc.client.MixinGuiSoundSelection");
+            withCustomNpcs("npc.client.MixinSubGuiNPCResistanceProperties");
+            withCustomNpcs("npc.client.MixinModelLegs");
+            withCustomNpcs("npc.client.MixinModelScaleRenderer");
             mixins.add("dbc.client.ClientMixinEntityEnergyAtt");
-            mixins.add("dbc.client.MixinJRMCoreCliTicH");
+            withCustomNpcs("dbc.client.MixinJRMCoreCliTicH");
 
-            mixins.add("dbc.MixinDBCKiTech");
-            mixins.add("dbc.MixinJRMCoreCliTickH");
-            mixins.add("dbc.MixinJRMCoreGuiBars");
-            mixins.add("dbc.MixinJRMCoreGuiScreen");
-            mixins.add("dbc.MixinModelBipedDBC");
+            withCustomNpcs("dbc.MixinDBCKiTech");
+            withCustomNpcs("dbc.MixinJRMCoreCliTickH");
+            withCustomNpcs("dbc.MixinJRMCoreGuiBars");
+            withCustomNpcs("dbc.MixinJRMCoreGuiScreen");
+            withCustomNpcs("dbc.MixinModelBipedDBC");
             mixins.add("dbc.MixinModelBipedBody");
-            mixins.add("dbc.MixinRenderAura2");
+            withCustomNpcs("dbc.MixinRenderAura2");
             mixins.add("dbc.MixinRenderCusPar");
-            mixins.add("dbc.MixinRenderPlayerJBRA");
+            withCustomNpcs("dbc.MixinRenderPlayerJBRA");
 
-            mixins.add("dbc.client.MixinJRMCoreHJBRA");
-            mixins.add("dbc.client.MixinGiTurtleBase");
+            withCustomNpcs("dbc.client.MixinJRMCoreHJBRA");
+            withCustomNpcs("dbc.client.MixinGiTurtleBase");
             mixins.add("dbc.client.MixinModelBipedBody");
 
             mixins.add("dbc.recolor.MixinJRMCoreGuiButtons");
             mixins.add("dbc.recolor.MixinJRMCoreGuiScreenColor");
-            mixins.add("dbc.client.MixinDBCTalkGui");
+            withCustomNpcs("dbc.client.MixinDBCTalkGui");
             mixins.add("dbc.MixinJRMCoreGui");
-            mixins.add("dbc.MixinEntityAura2");
+            withCustomNpcs("dbc.MixinEntityAura2");
             mixins.add("dbc.MixinEntityAuraRing");
         }
-        mixins.add("npc.MixinDBCStats");
-        mixins.add("npc.MixinPlayerData");
-        mixins.add("npc.MixinScriptPlayer");
-        mixins.add("npc.MixinScriptPlayerEventHandler");
-        mixins.add("npc.MixinCommandKamkeel");
+        withCustomNpcs("npc.MixinDBCStats");
+        withCustomNpcs("npc.MixinPlayerData");
+        withCustomNpcs("npc.MixinScriptPlayer");
+        withCustomNpcs("npc.MixinScriptPlayerEventHandler");
+        withCustomNpcs("npc.MixinCommandKamkeel");
 
-        mixins.add("dbc.MixinJRMCExtendedPlayer");
+        withCustomNpcs("dbc.MixinJRMCExtendedPlayer");
 
-        mixins.add("dbc.MixinDBCPacketHandler");
-        mixins.add("dbc.MixinEntityCusPar");
-        mixins.add("dbc.MixinEntityEnergyAtt");
+        withCustomNpcs("dbc.MixinDBCPacketHandler");
+        withCustomNpcs("dbc.MixinEntityCusPar");
+        withCustomNpcs("dbc.MixinEntityEnergyAtt");
         mixins.add("dbc.MixinEntityEnergyAttNaN");
         mixins.add("dbc.MixinEntityEnergyAttLifecycle");
-        mixins.add("dbc.MixinEntityEnergyAttBarrier");
+        withCustomNpcs("dbc.MixinEntityEnergyAttBarrier");
         mixins.add("dbc.IEntityEnergyAttAccessor");
-        mixins.add("dbc.MixinJGPlayerMP");
-        mixins.add("dbc.MixinJRMCoreComTickH");
-        mixins.add("dbc.MixinJRMCoreEH");
-        mixins.add("dbc.MixinJRMCoreH");
-        mixins.add("dbc.MixinJRMCoreHDBC");
-        mixins.add("dbc.MixinJGConfigUltraInstinct");
-        mixins.add("dbc.MixinJRMCorePacHanC");
-        mixins.add("dbc.MixinJRMCPacketHandlerServer");
-        mixins.add("dbc.MixinJRMCorePacHanS");
+        withCustomNpcs("dbc.MixinJGPlayerMP");
+        withCustomNpcs("dbc.MixinJRMCoreComTickH");
+        withCustomNpcs("dbc.MixinJRMCoreEH");
+        withCustomNpcs("dbc.MixinJRMCoreH");
+        withCustomNpcs("dbc.MixinJRMCoreHDBC");
+        withCustomNpcs("dbc.MixinJGConfigUltraInstinct");
+        withCustomNpcs("dbc.MixinJRMCorePacHanC");
+        withCustomNpcs("dbc.MixinJRMCPacketHandlerServer");
+        withCustomNpcs("dbc.MixinJRMCorePacHanS");
 
-        mixins.add("dbc.MixinItemSenzu");
+        withCustomNpcs("dbc.MixinItemSenzu");
 
-        mixins.add("npc.MixinDBCAddon");
-        mixins.add("npc.MixinDBCDisplay");
-        mixins.add("npc.MixinEntityNPCInterface");
-        mixins.add("npc.MixinResistances");
+        withCustomNpcs("npc.MixinDBCAddon");
+        withCustomNpcs("npc.MixinDBCDisplay");
+        withCustomNpcs("npc.MixinEntityNPCInterface");
+        withCustomNpcs("npc.MixinResistances");
 
         // Prevent crashes from recursive biome decoration in DBC worlds
         mixins.add("dbc.MixinBiomeDecoratorDBC");
 
-        mixins.add("EDE.MixinEDEFix");
+        withCustomNpcs("EDE.MixinEDEFix");
 
         return mixins;
+    }
+
+    /** For a mixin in {@code main}. */
+    private void withCustomNpcs(String mixin) {
+        if (customNpcs)
+            mixins.add(mixin);
     }
 }

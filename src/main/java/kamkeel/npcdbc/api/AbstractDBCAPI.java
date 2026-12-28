@@ -22,7 +22,7 @@ public abstract class AbstractDBCAPI {
     private static AbstractDBCAPI instance = null;
 
     public static boolean IsAvailable() {
-        return Loader.isModLoaded("jinryuujrmcore");
+        return Loader.isModLoaded("jinryuujrmcore") && Loader.isModLoaded("customnpcs");
     }
 
     public static AbstractDBCAPI Instance() {

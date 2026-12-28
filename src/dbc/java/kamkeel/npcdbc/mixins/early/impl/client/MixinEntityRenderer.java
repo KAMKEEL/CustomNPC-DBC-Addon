@@ -4,12 +4,11 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.client.shader.PostProcessing;
-import kamkeel.npcdbc.scripted.DBCPlayerEvent;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.renderer.culling.Frustrum;
 import net.minecraftforge.client.ForgeHooksClient;
-import net.minecraftforge.common.MinecraftForge;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -55,7 +54,7 @@ public class MixinEntityRenderer {
 
     @Inject(method = "renderHand", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemRenderer;renderItemInFirstPerson(F)V", shift = At.Shift.BEFORE), cancellable = true)
     public void renderItemEvent(float p_78476_1_, int p_78476_2_, CallbackInfo ci) {
-        if (MinecraftForge.EVENT_BUS.post(new DBCPlayerEvent.RenderArmEvent.Item(mc.thePlayer, null, mc.timer.renderPartialTicks))) {
+        if (Hooks.HIDES_HELD_ITEM.get().test(mc.thePlayer)) {
             ci.cancel();
             glPopMatrix();
         }

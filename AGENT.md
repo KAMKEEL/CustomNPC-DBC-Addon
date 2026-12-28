@@ -39,6 +39,7 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - The mod class creates `CustomNpcsMain` and the proxy by name, depending on the side and whether CustomNPC+ is installed. Never put `@Mod`, `@SidedProxy`, `@Mod.Instance` or `@Metadata` on a class in `main`: FML loads those classes even without CustomNPC+.
 - Items are registered in `dbc` whether CustomNPC+ is installed or not, always under the same names and config conditions. Forge deletes unregistered items from the world for good. What an item does goes through `Hooks.ITEM_USE`.
 - A public static field that other code may write stays in its class. Lower modules read it through a hook; a copy would miss their writes.
+- `NPCDBCLateMixins` lists a mixin from `main` with `withCustomNpcs`. Early mixins must all be in `dbc`, because they are chosen before the mod list exists.
 - Resources all stay in `src/main/resources`. Mixins of both modules use the same configs, and the build merges their refmaps.
 
 ## Rules
@@ -51,7 +52,7 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 
 ## Build
 - Gradle runs on JDK 25. The mod is Java 8, both syntax and library.
-- The CustomNPC+ source in the `CustomNPC-Plus` submodule is a source set of its own and never enters our jar. Development runs load it as a separate jar, and `-PwithoutCNPC` leaves it out (the mod can't start without it yet).
+- The CustomNPC+ source in the `CustomNPC-Plus` submodule is a source set of its own and never enters our jar. Development runs load it as a separate jar, and `-PwithoutCNPC` leaves it out.
 - `runObfClient` and `runObfServer` have no CustomNPC+. Test the release jar in a separate instance with the published CustomNPC+ jar; `lib/CustomNPC-Plus.jar` has development names.
 - `./gradlew build` checks the release jar (`gradle.checks.gradle`): only files listed there, and no development names of Minecraft members, and no use of a member that only CustomNPC+'s access transformer opens. In development all three work, so only this check or a real game finds them.
 - `standaloneTest` (part of `build`) loads every class of `api`, `core` and `dbc` without `main`, CustomNPC+ and Janino, and applies the mixins of `dbc`, except the OptiFine ones, to the real classes. It runs none of our code, so types used only inside a method body are left to the compiler and the game.

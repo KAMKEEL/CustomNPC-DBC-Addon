@@ -1,6 +1,6 @@
 package kamkeel.npcdbc.mixins.early.impl.client;
 
-import kamkeel.npcdbc.client.CNPCAnimationHelper;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.EntityLivingBase;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +16,6 @@ public class MixinRendererLivingEntity {
         target = "Lnet/minecraft/client/renderer/entity/RendererLivingEntity;renderModel(Lnet/minecraft/entity/EntityLivingBase;FFFFFF)V",
         shift = At.Shift.BEFORE))
     public void render_pre(EntityLivingBase entity, double p_76986_2_, double p_76986_4_, double p_76986_6_, float p_76986_8_, float p_76986_9_, CallbackInfo ci) {
-        CNPCAnimationHelper.playerFullModel_head(entity, ci);
+        Hooks.MODEL_ANIMATOR.get().beforeRender(entity, ci);
     }
 }

@@ -1,7 +1,7 @@
 package kamkeel.npcdbc.mixins.early.impl.client.optifine;
 
 
-import kamkeel.npcdbc.entity.EntityAura;
+import kamkeel.npcdbc.entity.BrightEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +16,7 @@ public class MixinDynamicLights {
 
     @Inject(method = "getLightLevel(Lnet/minecraft/entity/Entity;)I", at = @At("HEAD"), cancellable = true)
     private static void getLightLevel(Entity entity, CallbackInfoReturnable<Integer> cir) {
-        if (entity instanceof EntityAura) {
+        if (entity instanceof BrightEntity) {
             cir.setReturnValue(20);
         }
     }

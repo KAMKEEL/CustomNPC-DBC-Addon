@@ -35,7 +35,7 @@ import java.util.HashMap;
 import static kamkeel.npcdbc.constants.enums.EnumAuraTypes3D.Base;
 import static kamkeel.npcdbc.constants.enums.EnumAuraTypes3D.None;
 
-public class EntityAura extends Entity {
+public class EntityAura extends Entity implements BrightEntity {
 
     public final Entity entity;
     public Aura aura;

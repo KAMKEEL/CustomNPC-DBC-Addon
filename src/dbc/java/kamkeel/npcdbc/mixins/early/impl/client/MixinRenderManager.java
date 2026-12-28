@@ -1,6 +1,6 @@
 package kamkeel.npcdbc.mixins.early.impl.client;
 
-import kamkeel.npcdbc.client.CNPCAnimationHelper;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
@@ -19,7 +19,7 @@ public class MixinRenderManager {
         Render render = RenderManager.instance.getEntityRenderObject(p_147936_1_);
         if (render instanceof RendererLivingEntity) {
             ModelBase mainModel = ((RendererLivingEntity) render).mainModel;
-            CNPCAnimationHelper.setOriginalValues(mainModel);
+            Hooks.MODEL_ANIMATOR.get().rememberOriginal(mainModel);
         }
     }
 }

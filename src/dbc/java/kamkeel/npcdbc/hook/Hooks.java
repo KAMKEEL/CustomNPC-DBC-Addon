@@ -13,6 +13,10 @@ public final class Hooks {
 
     public static final Hook<ServerValues> SERVER_VALUES = add("SERVER_VALUES", true, ServerValues.NONE);
 
+    public static final Hook<ModelAnimator> MODEL_ANIMATOR = add("MODEL_ANIMATOR", true, ModelAnimator.NONE);
+    /** Whether something else than the held item is drawn in first person. */
+    public static final Hook<Predicate<EntityPlayer>> HIDES_HELD_ITEM = add("HIDES_HELD_ITEM", true, player -> false);
+
     /** Whether a player may use the REQUEST channel at all. */
     public static final Hook<Predicate<EntityPlayer>> MAY_REQUEST = add("MAY_REQUEST", false, player -> false);
 

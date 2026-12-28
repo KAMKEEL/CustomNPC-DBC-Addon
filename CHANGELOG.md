@@ -1,6 +1,7 @@
 # NPCDBC 2.0 (in development)
 
 - Fixed: a player who had learned a custom skill that was later deleted crashed the game or could not join. The level is kept in case the skill comes back.
+- The game starts without CustomNPC+. Forms, auras, custom skills and using our items still need it.
 - Network errors of this mod are now in the normal game log instead of `CustomNPCs-latest.log`.
 - For mods built on ours: `AbstractPacket` no longer has `npc`, `setNPC`, `needsNPC` and `getPermission`.
 - Needs a newer CrystalGUI and CrystalGraphics than 0.0.1.

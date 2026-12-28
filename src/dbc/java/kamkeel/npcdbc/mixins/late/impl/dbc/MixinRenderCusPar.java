@@ -18,8 +18,7 @@ public class MixinRenderCusPar implements IRenderCusPar {
 
     @Inject(method = "doRender", at = @At("HEAD"), cancellable = true)
     private void disableRendering(Entity par1Entity, double par2, double par4, double par6, float par8, float par9, CallbackInfo ci) {
-        IEntityCusPar particle = (IEntityCusPar) par1Entity;
-        if (particle.isEnhancedRendering())
+        if (par1Entity instanceof IEntityCusPar && ((IEntityCusPar) par1Entity).isEnhancedRendering())
             ci.cancel();
     }
 
