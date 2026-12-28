@@ -39,7 +39,7 @@ def findJarBySubstring = { part ->
 // TypeScript plugin is applied above in the main plugins block
 
 tasks.named("generateTypeScriptDefinitions").configure {
-    sourceDirectories = ['src/main/java']
+    sourceDirectories = ['src/api/java', 'src/core/java', 'src/dbc/java', 'src/main/java']
     outputDirectory = "src/main/resources/assets/${project.property("modId")}/api"
     apiPackages = ['kamkeel.npcdbc.api'] as Set
     cleanOutputFirst = true  // Clean old generated files before regenerating
@@ -68,6 +68,7 @@ javadoc {
     options.footer = file('.github/javadoc/javadoc-footer.html').text.replaceAll('\\s+', ' ').trim()
 
 
+    source sourceSets.api.allJava
     include 'kamkeel/npcdbc/api/**'
 
     options.links('https://docs.oracle.com/en/java/javase/11/docs/api/')

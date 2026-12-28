@@ -2,7 +2,7 @@
 
 > Root guide: [`AGENT.md`](../../../../../../AGENT.md)
 
-Becomes its own module in phase 4. Until then the rule is kept by hand: import only `java.*` and `kamkeel.npcdbc.core`. No Minecraft, Forge, DBC, CustomNPC+ or old addon types, and no NBT. That is what lets it be unit tested without the game and reused for other versions.
+Stricter than the `core` module it is in, which may use Minecraft types. The build can't check this: import only `java.*` and `kamkeel.npcdbc.core`. No Minecraft, Forge, DBC, CustomNPC+ or old addon types, and no NBT. That is what lets it be unit tested without the game and reused for other versions.
 
 ## key
 `ResourceKey` replaces 1.2.1's int IDs. 2.0 saves will hold keys only.

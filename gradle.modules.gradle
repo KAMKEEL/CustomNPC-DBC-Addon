@@ -1,18 +1,29 @@
 import com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar
+import com.gtnewhorizons.retrofuturagradle.modutils.ModUtils
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 
-// CNPC+ is compiled from the submodule for development runs and never enters our jar.
+// api <- core <- dbc <- main. Only main sees CNPC+, which is compiled from the submodule for development runs and never enters our jar.
 def withCNPC = !project.hasProperty("withoutCNPC")
 def janino = files("lib/standalone-JaninoLoader-1.0.2.jar")
 def minecraft = files(sourceSets.patchedMc.output, configurations.patchedMinecraft, sourceSets.mcLauncher.output, configurations.lwjgl2Classpath)
 
 sourceSets {
+    core
+    dbc
     cnpc {
         java.srcDirs = ["CustomNPC-Plus/src/api/java", "CustomNPC-Plus/src/main/java"]
         resources.srcDirs = ["CustomNPC-Plus/src/main/resources"]
     }
 }
 
+configurations {
+    dbcCompileOnly.extendsFrom devOnlyNonPublishable
+    dbcAnnotationProcessor.extendsFrom annotationProcessor
+}
+
 dependencies {
+    dbcCompileOnly mixinProviderSpec
     cnpcCompileOnly mixinProviderSpec
     cnpcCompileOnly janino
     compileOnly janino
@@ -22,26 +33,79 @@ dependencies {
 }
 
 sourceSets {
+    core.compileClasspath += minecraft + api.output
+    dbc.compileClasspath += minecraft + api.output + core.output
     cnpc.compileClasspath += minecraft
     [main, test].each {
-        it.compileClasspath += cnpc.output
-        it.runtimeClasspath += cnpc.output
+        it.compileClasspath += core.output + dbc.output + cnpc.output
+        it.runtimeClasspath += core.output + dbc.output + cnpc.output
     }
+    ideVirtualMain.compileClasspath += core.output + dbc.output
+    ideVirtualMain.runtimeClasspath += core.output + dbc.output
     if (withCNPC) {
         ideVirtualMain.compileClasspath += cnpc.output
         ideVirtualMain.runtimeClasspath += cnpc.output
     }
 }
 
-tasks.named("compileCnpcJava", JavaCompile) {
-    options.compilerArgs.addAll("-XDenableSunApiLintControl", "-XDignore.symbol.file")
+["compileDbcJava", "compileCnpcJava"].each {
+    tasks.named(it, JavaCompile) {
+        options.compilerArgs.addAll("-XDenableSunApiLintControl", "-XDignore.symbol.file")
+    }
 }
 
+// RetroFuturaGradle runs the mixin processor's reobfuscation for one source set only (main), so dbc gets the same setup here.
+def dbcMixins = layout.buildDirectory.dir("tmp/mixins-dbc")
+def refmapName = "mixins.${project.property("modId")}.refmap.json"
+def dbcSrg = dbcMixins.map { it.file("mixins.srg") }
+def dbcRefmap = dbcMixins.map { it.file(refmapName) }
+def reobf = tasks.named("reobfJar", ReobfuscatedJar)
+def dbcArgs = objects.newInstance(ModUtils.SrgCommandLineArgs)
+dbcArgs.reobfSrgFile.set(reobf.flatMap { it.srg.locationOnly })
+dbcArgs.outSrgFile.set(dbcSrg)
+dbcArgs.outRefMapFile.set(dbcRefmap)
+tasks.named("compileDbcJava", JavaCompile) {
+    inputs.file(reobf.flatMap { it.srg })
+    outputs.files(dbcSrg, dbcRefmap)
+    options.compilerArgumentProviders.add(dbcArgs)
+    doFirst {
+        dbcMixins.get().asFile.mkdirs()
+        [dbcSrg, dbcRefmap]*.get()*.asFile*.delete()
+    }
+}
+
+// One refmap for both, so a mixin can change module without changing its config.
+def mergeRefmaps = tasks.register("mergeRefmaps") {
+    def mainRefmap = layout.buildDirectory.file("tmp/mixins/$refmapName")
+    def dbcMixinSources = sourceSets.dbc.java.matching { include "**/mixins/**" }
+    def merged = layout.buildDirectory.file("generated/refmap/$refmapName")
+    dependsOn "compileJava", "compileDbcJava"
+    inputs.files(mainRefmap, dbcRefmap, dbcMixinSources)
+    outputs.file(merged)
+    doLast {
+        def parts = dbcMixinSources.empty ? [mainRefmap] : [mainRefmap, dbcRefmap]
+        def result = [mappings: new TreeMap(), data: [searge: new TreeMap()]]
+        parts*.get()*.asFile.each {
+            if (!it.file)
+                throw new GradleException("The mixin processor wrote no refmap: $it")
+            def part = new JsonSlurper().parse(it)
+            result.mappings.putAll(part.mappings)
+            result.data.searge.putAll(part.data.searge)
+        }
+        merged.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(result))
+    }
+}
+tasks.named("processResources") { exclude refmapName }
+
+def modules = [sourceSets.api, sourceSets.core, sourceSets.dbc]
 tasks.named("jar") {
+    from modules*.output, mergeRefmaps
     duplicatesStrategy = DuplicatesStrategy.FAIL
     manifest.attributes("FMLAT": "npcdbc_at.cfg")
 }
-tasks.named("reobfJar", ReobfuscatedJar) {
+tasks.named("sourcesJar") { from modules*.allSource }
+reobf.configure {
+    extraSrgFiles.from(dbcSrg)
     // Overrides of Minecraft methods inherited through a CNPC+ class are only renamed if that class is known here.
     referenceClasspath.from(sourceSets.cnpc.output)
 }
@@ -88,4 +152,6 @@ if (withCNPC)
 
 // The convention plugin sets this for main only.
 def javac = idea.project.settings.compiler.javac
-javac.moduleJavacAdditionalOptions = javac.moduleJavacAdditionalOptions + [("${project.name}.cnpc".toString()): '"-XDenableSunApiLintControl" "-XDignore.symbol.file"']
+javac.moduleJavacAdditionalOptions = javac.moduleJavacAdditionalOptions + ["dbc", "cnpc"].collectEntries {
+    ["${project.name}.$it".toString(), '"-XDenableSunApiLintControl" "-XDignore.symbol.file"']
+}

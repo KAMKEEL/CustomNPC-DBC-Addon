@@ -43,9 +43,18 @@ class DevNames extends Remapper {
                 return
             }
             def info = node(type)
-            def ownField = descriptor.empty && info.fields.any { it.name == member }
-            if (!ownField) open.addAll(([info.superName] + info.interfaces).findAll())
+            def ownField = descriptor.empty && info.fields.any { it.name == member && !annotation(it, "Shadow") }
+            if (!ownField) open.addAll(([info.superName] + info.interfaces + mixinTargets(info)).findAll())
         }
+    }
+
+    static annotation(node, String name) {
+        ((node.visibleAnnotations ?: []) + (node.invisibleAnnotations ?: [])).find { it.desc == "Lorg/spongepowered/asm/mixin/$name;" }
+    }
+
+    static List<String> mixinTargets(ClassNode node) {
+        def values = annotation(node, "Mixin")?.values?.collate(2)?.collectEntries() ?: [:]
+        (values.value ?: [])*.internalName + (values.targets ?: [])*.replace(".", "/")
     }
 
     String mapMethodName(String owner, String name, String descriptor) { look(owner, name, descriptor); name }

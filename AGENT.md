@@ -11,9 +11,26 @@ Internal notes for whoever changes this code, agents included. User documentatio
 
 | Guide | Covers |
 | --- | --- |
-| [`src/main/java/kamkeel/npcdbc/core/AGENT.md`](src/main/java/kamkeel/npcdbc/core/AGENT.md) | New 2.0 code that knows nothing of Minecraft |
+| [`src/core/java/kamkeel/npcdbc/core/AGENT.md`](src/core/java/kamkeel/npcdbc/core/AGENT.md) | New 2.0 code that knows nothing of Minecraft |
 | [`src/main/java/kamkeel/npcdbc/network/AGENT.md`](src/main/java/kamkeel/npcdbc/network/AGENT.md) | Packets: what the server may trust, and size limits |
 | [`src/fixtures/AGENT.md`](src/fixtures/AGENT.md) | Running the game unattended, and the 1.2.1 fixture worlds |
+
+## Modules
+```
+api <- core <- dbc <- main -> CustomNPC+
+```
+Each is a source set, `src/<module>/java`, and all four end up in one jar. The compiler enforces the arrows (`gradle.modules.gradle`).
+
+| Module | Holds | May use |
+| --- | --- | --- |
+| `api` | Script interfaces without CustomNPC+ types | Minecraft |
+| `core` | Data and rules | Minecraft |
+| `dbc` | Access to DBC, client code and mixins, as long as they don't need CustomNPC+ | Minecraft, DBC |
+| `main` | Everything from 1.2.1 that isn't free of CustomNPC+ yet | everything |
+
+- New code goes into `core`, or into `dbc` if it needs DBC, is client code or is a mixin. Only what needs CustomNPC+ goes into `main`.
+- When a class in `main` no longer needs CustomNPC+, move it and keep its package: scripts, addons and mixin configs find it by name.
+- Resources all stay in `src/main/resources`. Mixins of both modules use the same configs, and the build merges their refmaps.
 
 ## Rules
 - Few comments, only for what the code can't show. English only. No column alignment. No duplicated logic.
