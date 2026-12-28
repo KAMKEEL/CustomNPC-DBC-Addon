@@ -34,8 +34,6 @@
  * For more details, see https://docs.gradle.org/8.0.1/userguide/java_library_plugin.html#sec:java_library_configurations_graph
  */
 
-var BUILD_USING_CNPC_SOURCE = !(project.hasProperty("useCNPCJar") && project.useCNPCJar == 'true')
-
 dependencies {
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.8.74-GTNH:dev")
     runtimeOnlyNonPublishable("curse.maven:Nashorn-374413:2924946")
@@ -44,9 +42,6 @@ dependencies {
     devOnlyNonPublishable(rfg.deobf(project.files("lib/DragonBlockC-v1.4.85.jar")))
     devOnlyNonPublishable(rfg.deobf(project.files("lib/JBRA-Client-v1.6.52.jar")))
     devOnlyNonPublishable(rfg.deobf(project.files("lib/JFamilyC-v1.2.18.jar")))
-
-//    implementation(files("janino/build/libs/standalone-JaninoLoader-1.0.1-ALPHA.jar"))
-    implementation(files("lib/standalone-JaninoLoader-1.0.2.jar"))
 
     testImplementation("junit:junit:4.13.2")
 
@@ -66,8 +61,5 @@ dependencies {
     devOnlyNonPublishable((rfg.deobf(project.files("lib/EDE-Signature-Copy.jar"))))
 
 //    devOnlyNonPublishable(rfg.deobf(project.files("lib/CustomNPC-Plus-1.9.3.jar")))
-
-    if (!BUILD_USING_CNPC_SOURCE)
-        implementation(name: "CustomNPC-Plus")
 }
 

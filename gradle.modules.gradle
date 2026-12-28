@@ -1,0 +1,91 @@
+import com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar
+
+// CNPC+ is compiled from the submodule for development runs and never enters our jar.
+def withCNPC = !project.hasProperty("withoutCNPC")
+def janino = files("lib/standalone-JaninoLoader-1.0.2.jar")
+def minecraft = files(sourceSets.patchedMc.output, configurations.patchedMinecraft, sourceSets.mcLauncher.output, configurations.lwjgl2Classpath)
+
+sourceSets {
+    cnpc {
+        java.srcDirs = ["CustomNPC-Plus/src/api/java", "CustomNPC-Plus/src/main/java"]
+        resources.srcDirs = ["CustomNPC-Plus/src/main/resources"]
+    }
+}
+
+dependencies {
+    cnpcCompileOnly mixinProviderSpec
+    cnpcCompileOnly janino
+    compileOnly janino
+    testRuntimeOnly janino
+    if (withCNPC)
+        runtimeOnlyNonPublishable janino
+}
+
+sourceSets {
+    cnpc.compileClasspath += minecraft
+    [main, test].each {
+        it.compileClasspath += cnpc.output
+        it.runtimeClasspath += cnpc.output
+    }
+    if (withCNPC) {
+        ideVirtualMain.compileClasspath += cnpc.output
+        ideVirtualMain.runtimeClasspath += cnpc.output
+    }
+}
+
+tasks.named("compileCnpcJava", JavaCompile) {
+    options.compilerArgs.addAll("-XDenableSunApiLintControl", "-XDignore.symbol.file")
+}
+
+tasks.named("jar") {
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    manifest.attributes("FMLAT": "npcdbc_at.cfg")
+}
+tasks.named("reobfJar", ReobfuscatedJar) {
+    // Overrides of Minecraft methods inherited through a CNPC+ class are only renamed if that class is known here.
+    referenceClasspath.from(sourceSets.cnpc.output)
+}
+
+tasks.register("generateTypeScriptDefinitionsCNPC", tasks.named("generateTypeScriptDefinitions").get().class) {
+    sourceDirectories = ["CustomNPC-Plus/src/api/java", "CustomNPC-Plus/src/main/java"]
+    outputDirectory = "CustomNPC-Plus/src/main/resources/assets/customnpcs/api"
+    apiPackages = ["noppes.npcs.api", "net.minecraft"] as Set
+    cleanOutputFirst = true
+    patchesDirectory = "CustomNPC-Plus/dts-patches"
+    implementationPackages = ["noppes.npcs.scripted", "noppes.npcs.controllers.data", "noppes.npcs.entity.data", "noppes.npcs.quests", "kamkeel.npcs.controllers.data"] as Set
+}
+
+tasks.named("processCnpcResources") {
+    dependsOn "generateTypeScriptDefinitionsCNPC"
+    def properties = new Properties()
+    file("CustomNPC-Plus/gradle.properties").withReader("UTF-8") { properties.load(it) }
+    inputs.properties(properties)
+    filesMatching("mcmod.info") { expand(properties) }
+}
+
+def cnpcJar = tasks.register("cnpcJar", Jar) {
+    description = "CNPC+ from the submodule, for development runs only"
+    from sourceSets.cnpc.output
+    destinationDirectory = layout.buildDirectory.dir("cnpc")
+    archiveBaseName = "CustomNPC-Plus"
+    archiveClassifier = "dev"
+    archiveVersion = ""
+    manifest.attributes("FMLAT": "customnpcs_at.cfg", "FMLCorePluginContainsFMLMod": true, "ForceLoadAsMod": true,
+        "TweakClass": "org.spongepowered.asm.launch.MixinTweaker", "MixinConfigs": "mixins.customnpcs.json")
+}
+
+["runClient", "runServer"].each {
+    tasks.named(it) {
+        extraArgs.addAll("--tweakClass", "org.spongepowered.asm.launch.MixinTweaker")
+        if (withCNPC)
+            extraArgs.addAll("--mixin", "mixins.customnpcs.json")
+        extraArgs.addAll("--mixin", "mixins.npcdbc.json")
+    }
+}
+
+if (withCNPC)
+    ["Client", "Server"].each { side -> ["", "17", "21", "25"].each { tasks.named("run$side$it") { classpath(cnpcJar) } } }
+
+// The convention plugin sets this for main only.
+def javac = idea.project.settings.compiler.javac
+javac.moduleJavacAdditionalOptions = javac.moduleJavacAdditionalOptions + [("${project.name}.cnpc".toString()): '"-XDenableSunApiLintControl" "-XDignore.symbol.file"']

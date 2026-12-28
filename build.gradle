@@ -4,10 +4,8 @@ plugins {
     id 'dts.typescript-generator'
 }
 
-var BUILD_USING_CNPC_SOURCE = !(project.hasProperty("useCNPCJar") && project.useCNPCJar == 'true')
-
-if (BUILD_USING_CNPC_SOURCE)
-    apply from: 'gradle.handleCNPCSubmoduleInjection.groovy'
+apply from: "gradle.modules.gradle"
+apply from: "gradle.checks.gradle"
 
 if (project.hasProperty("fixtures"))
     apply from: "gradle.fixtures.gradle"

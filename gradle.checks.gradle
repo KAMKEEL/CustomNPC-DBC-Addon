@@ -1,0 +1,86 @@
+import com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.Opcodes
+import org.objectweb.asm.commons.ClassRemapper
+import org.objectweb.asm.commons.Remapper
+import org.objectweb.asm.tree.ClassNode
+
+/** Finds names of Minecraft members that are still the development ones. Changes nothing. */
+class DevNames extends Remapper {
+    Map<String, String> srg = [:]
+    ClassLoader classes
+    Map<String, ClassNode> nodes = [:]
+    Set<String> found = new TreeSet()
+    String inClass
+
+    DevNames(File srgFile, ClassLoader classes) {
+        this.classes = classes
+        srgFile.eachLine { line ->
+            def (kind, from, to, toSrg) = line.split(" ") as List
+            if (kind == "FD:") srg[from] = to
+            if (kind == "MD:") srg[from + to] = toSrg
+        }
+    }
+
+    ClassNode node(String type) {
+        nodes.computeIfAbsent(type) {
+            def node = new ClassNode()
+            def bytes = classes.getResource("${type}.class")?.bytes
+            if (bytes != null) new ClassReader(bytes).accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG)
+            node
+        }
+    }
+
+    void look(String owner, String member, String descriptor) {
+        def seen = [] as Set, open = [owner]
+        while (open) {
+            def type = open.pop()
+            if (!seen.add(type)) continue
+            def renamed = srg["$type/$member$descriptor".toString()]
+            if (renamed != null && !renamed.endsWith("/$member")) {
+                found.add("$inClass: $owner.$member$descriptor".toString())
+                return
+            }
+            def info = node(type)
+            def ownField = descriptor.empty && info.fields.any { it.name == member }
+            if (!ownField) open.addAll(([info.superName] + info.interfaces).findAll())
+        }
+    }
+
+    String mapMethodName(String owner, String name, String descriptor) { look(owner, name, descriptor); name }
+
+    String mapFieldName(String owner, String name, String descriptor) { look(owner, name, ""); name }
+}
+
+def reobf = tasks.named("reobfJar", ReobfuscatedJar)
+def checkJar = tasks.register("checkJar") {
+    description = "Fails if our release jar holds a file it shouldn't, or a development name of a Minecraft member"
+    def ours = files(reobf)
+    def srg = reobf.flatMap { it.srg }
+    def known = sourceSets.main.output + sourceSets.main.compileClasspath
+    inputs.files(ours, known)
+    inputs.file(srg)
+    doLast {
+        def foreign = []
+        zipTree(ours.singleFile).matching {
+            exclude "assets/npcdbc/**", "META-INF/MANIFEST.MF", "META-INF/npcdbc_at.cfg", "mcmod.info"
+            exclude "mixins.npcdbc.json", "mixins.npcdbc.late.json", "mixins.npcdbc.refmap.json"
+            exclude { it.path.startsWith("kamkeel/npcdbc/") && !it.path.startsWith("kamkeel/npcdbc/fixtures/") }
+        }.visit { if (!it.directory) foreign << it.path }
+        if (foreign)
+            throw new GradleException("These files don't belong in our jar:\n" + foreign.take(20).join("\n"))
+
+        new URLClassLoader(known.files*.toURI()*.toURL() as URL[], (ClassLoader) null).withCloseable { loader ->
+            def names = new DevNames(srg.get().asFile, loader)
+            zipTree(ours.singleFile).matching { include "**/*.class" }.each { file ->
+                def reader = new ClassReader(file.bytes)
+                names.inClass = reader.className
+                reader.accept(new ClassRemapper(new ClassVisitor(Opcodes.ASM9) {}, names), 0)
+            }
+            if (names.found)
+                throw new GradleException("Not renamed for the release jar, so they break outside development:\n" + names.found.join("\n"))
+        }
+    }
+}
+tasks.named("assemble") { dependsOn checkJar }

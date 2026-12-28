@@ -25,6 +25,8 @@ Internal notes for whoever changes this code, agents included. User documentatio
 
 ## Build
 - Gradle runs on JDK 25. The mod is Java 8, both syntax and library.
-- The CustomNPC+ source in the `CustomNPC-Plus` submodule is compiled together with ours.
+- The CustomNPC+ source in the `CustomNPC-Plus` submodule is a source set of its own and never enters our jar. Development runs load it as a separate jar, and `-PwithoutCNPC` leaves it out (the mod can't start without it yet).
+- `runObfClient` and `runObfServer` have no CustomNPC+. Test the release jar in a separate instance with the published CustomNPC+ jar; `lib/CustomNPC-Plus.jar` has development names.
+- `./gradlew build` checks the release jar (`gradle.checks.gradle`): only files listed there, and no development names of Minecraft members. In development such a name works, so only this check or a real game finds it.
 - `./gradlew test` runs the unit tests; `./gradlew runClient -Pfixtures=...` checks in the real game.
 - CrystalGraphics and CrystalGUI are pinned to 0.0.1, because their API changes between releases. `-PcrystalLanguage` adds the optional scripting module.
