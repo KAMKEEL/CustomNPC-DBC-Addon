@@ -15,8 +15,18 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 | `datreload` | The same, with player files set to `.dat` |
 | `resave` | Opens it, saves everything, reports |
 | `stack` | Stacks a form in game, then deletes the linked form. Changes the world, so use a copy |
+| `combat` | Records damage, script events, saved values and items, see below. Changes the world, so use a copy |
 | `screen` | Tries CrystalGUI, see [`crystal/AGENT.md`](java/kamkeel/npcdbc/fixtures/crystal/AGENT.md) |
 | `join` | Joins a server on this computer, given its port instead of a world: `join:25577` |
+
+## Combat
+Run `combat` on a copy of the base world before and after a change to `DBCData`, `DBCUtils` or the damage hooks, and compare the two reports. They must be equal, except for a change you meant to make. The report records today's behaviour, right or wrong.
+
+- `CombatSteps` holds the cases. Each one resets the player, does one thing and lists the events in order, then every value that changed. A whole case runs in one tick, so nothing else changes the player meanwhile.
+- `CombatRecorder` writes the events down. `script` is the call to the player's scripts, `bus` the post to `NpcAPI.EVENT_BUS`, `forge` the last listener on the Forge bus. It also changes or cancels an event, as a script would.
+- The rival is a `FakePlayer`, which can't be hurt. It attacks and fuses, but damage to a second player is not covered.
+- Not covered: ultra instinct and god of destruction (they roll dice), a ki blast's flight and explosion, where a dodge lands, losing the tail, sounds, chat messages, everything that happens over several ticks (regeneration, effects running out, a fusion ending by time), attacks by abilities other than the damage call, and the client.
+- DBC gives training points at random, so the characters have the maximum. Times show as `<time>`.
 
 ## Dedicated server
 `./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first says `Done`. The client uses the CrystalGUI panel, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit, or after 6 minutes.
@@ -36,6 +46,7 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 
 ## Traps
 - Only `ClientRunner`, `ScreenTrial` and `TrialScreen` may use client classes. Everything else here also loads on a dedicated server.
+- In single-player the client and server share the controllers. When the login data arrives, seconds after joining, the client replaces every form, aura and outline object, and a record made in between is lost. Look records up again instead of keeping them.
 - Minecraft closes every screen while the player stands in a portal.
 - CustomNPC+ saves player files on another thread. Restore a config you changed one step later, or the save sees the restored value.
 - The runner waits 60 ticks after the player joins before the first step.

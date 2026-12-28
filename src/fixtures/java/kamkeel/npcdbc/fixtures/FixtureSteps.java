@@ -63,7 +63,7 @@ import java.util.List;
 
 public class FixtureSteps {
     private static final String PERSISTED = EntityPlayer.PERSISTED_NBT_TAG;
-    private static final String DNS = "01" + "0" + "05" + "01" + "01234" + "2" + "0" + "00" + "02345" + "03456" + "04567" + "05678" + "01" + "02" + "03" + "06789" + "07890";
+    static final String DNS = "01" + "0" + "05" + "01" + "01234" + "2" + "0" + "00" + "02345" + "03456" + "04567" + "05678" + "01" + "02" + "03" + "06789" + "07890";
 
     private final EntityPlayerMP player;
     private final World world;
@@ -78,6 +78,8 @@ public class FixtureSteps {
     }
 
     public List<Step> forMode(String mode) {
+        if (mode.equals("combat"))
+            return new CombatSteps(player, report).all();
         if (mode.equals("create")) {
             add("outlines", this::outlines);
             add("auras", this::auras);
