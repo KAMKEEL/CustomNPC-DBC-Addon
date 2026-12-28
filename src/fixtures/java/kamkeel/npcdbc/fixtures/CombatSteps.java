@@ -9,6 +9,7 @@ import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import io.netty.channel.embedded.EmbeddedChannel;
+import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.constants.DBCSettings;
 import kamkeel.npcdbc.constants.Effects;
 import kamkeel.npcdbc.constants.enums.EnumHealthCapsules;
@@ -827,14 +828,17 @@ public class CombatSteps {
         diff("changed by save", wanted);
         report.add("      form " + data.getForm() + ", aura " + data.getAura() + ", outline " + data.getOutline());
 
-        SkillController.Instance.createSkill("fx_deleted");
-        int deleted = SkillController.Instance.getSkill("fx_deleted").getId();
+        ICustomSkill skill = SkillController.Instance.createSkill("fx_deleted", 5);
         run("learned skill was deleted", () -> {
-            SkillController.Instance.getSkill("fx_deleted").teachPlayerSkill(PlayerDataUtil.getIPlayer(player), 1);
-            SkillController.Instance.delete(deleted);
-        }, () -> DBCData.get(player));
-        // Left alone, the next tick would load it again
-        reset();
+            skill.teachPlayerSkill(PlayerDataUtil.getIPlayer(player), 3);
+            SkillController.Instance.delete(skill);
+        }, () -> {
+            result("level while deleted", DBCData.get(player).getCustomSkillLevel(skill.getId()));
+            DBCData.get(player).saveNBTData(false);
+            SkillController.Instance.saveSkill(skill);
+            result("level when it is back", DBCData.get(player).getCustomSkillLevel(skill.getId()));
+        });
+        SkillController.Instance.delete(skill);
     }
 
     private void raw(String when) {

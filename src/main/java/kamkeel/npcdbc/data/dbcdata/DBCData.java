@@ -237,6 +237,11 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         comp.setBoolean("DBCIsFnPressed", isFnPressed);
 
         NBTTagList skillList = NBTHelper.nbtIntegerObjectMap(this.customSkills, skill -> skill.writeToNBT(new NBTTagCompound()), (i, skill) -> SkillController.Instance.getSkill(i) != null);
+        // A skill whose file is missing keeps its level for when the file returns.
+        NBTTagList saved = comp.getTagList("customSkills", Constants.NBT.TAG_COMPOUND);
+        for (int i = 0; i < saved.tagCount(); i++)
+            if (SkillController.Instance.getSkill(saved.getCompoundTagAt(i).getInteger("Slot")) == null)
+                skillList.appendTag(saved.getCompoundTagAt(i).copy());
         comp.setTag("customSkills", skillList);
         return comp;
     }
@@ -329,7 +334,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         isFnPressed = c.getBoolean("DBCIsFnPressed");
 
         if (c.hasKey("customSkills"))
-            this.customSkills = NBTHelper.javaIntegerObjectMap(c.getTagList("customSkills", Constants.NBT.TAG_COMPOUND), tag -> CustomSkillContainer.fromNBT(this, tag));
+            this.customSkills = NBTHelper.javaIntegerObjectMap(c.getTagList("customSkills", Constants.NBT.TAG_COMPOUND), tag -> CustomSkillContainer.fromNBT(this, tag), (id, skill) -> skill != null);
     }
 
     /**

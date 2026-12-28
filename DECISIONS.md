@@ -24,6 +24,12 @@ It holds the same classes as the submodule and nothing uses it any more.
 - b) Keep it, for example for a quick look with a decompiler.
 - Pick: a. Not done, because it is the owner's file.
 
+### The deleted skill crash in 1.2.2
+A player who learned a custom skill that was deleted, or whose file is missing, crashes the game or can't join. 1.2.1 and 1.2.2 have this, 2.0 is fixed. The level stays in the player's file in case the skill comes back.
+- a) Put the same fix into 1.2.2 before its release.
+- b) Leave 1.2.2 as it is.
+- Pick: a. Not done, because 1.2.2 is ready for release and the owner decides what goes in.
+
 ## Settled
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
 - **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.

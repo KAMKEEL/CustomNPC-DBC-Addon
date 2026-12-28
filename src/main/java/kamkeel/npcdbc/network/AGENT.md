@@ -17,4 +17,4 @@ Our own packets, used until Crystal's networking stops changing. The code is sti
 
 ## Known problems
 - Not every packet a client may send follows the first rule yet. Check each one when it is replaced.
-- At login `PingPacket` arrives before the skill list, so a player with a custom skill logs a `NullPointerException` in `CustomSkillContainer.setLevel` and that first update is lost. Send definitions before player data.
+- At login `PingPacket` arrives before the skill list, so the client has no custom skills until the next update. Send definitions before player data.

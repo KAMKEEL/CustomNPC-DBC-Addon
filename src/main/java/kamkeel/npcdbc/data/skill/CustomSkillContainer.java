@@ -28,9 +28,15 @@ public class CustomSkillContainer implements ICustomSkillContainer {
         this.data = data;
     }
 
+    /**
+     * @return null if the skill doesn't exist, or the client doesn't have it yet
+     */
     public static CustomSkillContainer fromNBT(DBCData data, NBTTagCompound comp) {
+        ICustomSkill skill = SkillController.Instance.getSkill(comp.getInteger("id"));
+        if (skill == null)
+            return null;
         CustomSkillContainer container = new CustomSkillContainer(data);
-        container.skill = SkillController.Instance.getSkill(comp.getInteger("id"));
+        container.skill = skill;
         container.setLevel(comp.getInteger("lvl"));
         container.finishedSettingUp = true;
         return container;
