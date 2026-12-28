@@ -3,6 +3,7 @@ package kamkeel.npcdbc.hook;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -11,6 +12,11 @@ public class HooksTest {
     public void missingHooksAreNamed() {
         IllegalStateException error = assertThrows(IllegalStateException.class, () -> Hooks.requireAll(true));
         assertTrue(error.getMessage(), error.getMessage().contains("SERVER_VALUES, SOUND_PLAYER"));
+    }
+
+    @Test
+    public void nobodyMayRequestWithoutHook() {
+        assertFalse(Hooks.MAY_REQUEST.get().test(null));
     }
 
     @Test

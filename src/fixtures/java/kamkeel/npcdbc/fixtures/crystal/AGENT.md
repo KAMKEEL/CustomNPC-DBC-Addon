@@ -30,4 +30,4 @@ Decided: Crystal's is used by its screens. Records, login sync and player data k
 
 Tested in game: a 100,000-character client message arrives whole, though 1.7.10 allows only about 32 KB per client packet. Also tested on a dedicated server: the panel works, survives a dimension change by being opened again, and a kick with it open ends on the normal disconnected screen. The rest comes from reading the source.
 
-Our packet rules and limits: [`network/AGENT.md`](../../../../../../main/java/kamkeel/npcdbc/network/AGENT.md). Crystal allows 8 MB of unfinished messages per connection and drops what goes over, with only a log line.
+Our packet rules and limits: [`network/AGENT.md`](../../../../../../dbc/java/kamkeel/npcdbc/network/AGENT.md). Crystal allows 8 MB of unfinished messages per connection and drops what goes over, with only a log line.

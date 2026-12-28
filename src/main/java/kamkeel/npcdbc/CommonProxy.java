@@ -8,6 +8,8 @@ import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.api.AbstractDBCAPI;
+import kamkeel.npcdbc.hook.Hooks;
+import kamkeel.npcdbc.network.DBCAddonPermissions;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
@@ -47,6 +49,7 @@ public class CommonProxy {
     }
 
     public void preInit(FMLPreInitializationEvent ev) {
+        Hooks.MAY_REQUEST.set(DBCAddonPermissions::mayRequest);
         eventsInit();
     }
 

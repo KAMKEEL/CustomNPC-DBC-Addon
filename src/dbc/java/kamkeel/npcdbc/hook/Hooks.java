@@ -1,7 +1,10 @@
 package kamkeel.npcdbc.hook;
 
+import net.minecraft.entity.player.EntityPlayer;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /** Every hook, with what happens without CustomNPC+. A permission hook must refuse then. */
@@ -11,6 +14,9 @@ public final class Hooks {
     public static final Hook<ServerValues> SERVER_VALUES = add("SERVER_VALUES", true, ServerValues.NONE);
     public static final Hook<SoundPlayer> SOUND_PLAYER = add("SOUND_PLAYER", true, (directory, entity, forOthers) -> {
     });
+
+    /** Whether a player may use the REQUEST channel at all. */
+    public static final Hook<Predicate<EntityPlayer>> MAY_REQUEST = add("MAY_REQUEST", false, player -> false);
 
     private Hooks() {
     }

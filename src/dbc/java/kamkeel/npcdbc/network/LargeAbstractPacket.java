@@ -3,8 +3,8 @@ package kamkeel.npcdbc.network;
 import cpw.mods.fml.common.network.internal.FMLProxyPacket;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import kamkeel.npcdbc.NPCDBC;
 import net.minecraft.entity.player.EntityPlayer;
-import noppes.npcs.LogWriter;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -46,7 +46,7 @@ public abstract class LargeAbstractPacket extends AbstractPacket {
 
         int totalSize = fullData.length;
         if (totalSize > MAX_SIZE) {
-            LogWriter.error(getClass().getSimpleName() + " is too large to send: " + totalSize + " bytes, limit " + MAX_SIZE);
+            NPCDBC.LOG.error(getClass().getSimpleName() + " is too large to send: " + totalSize + " bytes, limit " + MAX_SIZE);
             return packets;
         }
         UUID packetId = UUID.randomUUID();

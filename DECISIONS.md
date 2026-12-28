@@ -34,4 +34,5 @@ A player who learned a custom skill that was deleted, or whose file is missing, 
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
 - **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.
 - **CustomNPC+ is never in our jar.**
+- **`AbstractPacket` lost `npc`, `setNPC`, `needsNPC` and `getPermission`.** Their types belong to CustomNPC+, and no packet of ours used them. A packet from another mod that overrides `getPermission` or `needsNPC` is no longer checked for it and must do so in `receiveData`.
 - **Networking and saving stay our own** until a Crystal release contains its networking. The packet code is to sit behind a small interface, so switching later is easy.
