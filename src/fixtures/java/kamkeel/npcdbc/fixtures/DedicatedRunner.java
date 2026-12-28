@@ -5,7 +5,9 @@ import cpw.mods.fml.common.gameevent.PlayerEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import kamkeel.npcdbc.constants.Capsule;
 import kamkeel.npcdbc.controllers.CapsuleController;
+import kamkeel.npcdbc.data.dbcdata.DBCData;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
 
 import java.util.ArrayList;
@@ -22,7 +24,8 @@ public class DedicatedRunner {
     private int ticks, joinedAt = -1, logins, emptyTicks;
     private List<String> content;
     private long memory;
-    private boolean stopping;
+    private boolean stopping, forbiddenSet;
+    private int highestRage;
     private final ForgedPackets forged = new ForgedPackets();
 
     @SubscribeEvent
@@ -52,7 +55,13 @@ public class DedicatedRunner {
             content = SyncedContent.describe();
             report.addAll(content);
             memory = usedMemory();
+            DBCData.get((EntityPlayerMP) players.get(0)).getRawCompound().setInteger("jrmcSaiRg", 0);
             FixtureMod.write(report, "dedicated");
+        }
+        for (Object player : content == null ? Collections.emptyList() : players) {
+            NBTTagCompound values = DBCData.get((EntityPlayerMP) player).getRawCompound();
+            highestRage = Math.max(highestRage, values.getInteger("jrmcSaiRg"));
+            forbiddenSet |= values.hasKey(ForgedPackets.FORBIDDEN_TAG);
         }
         emptyTicks = players.isEmpty() ? emptyTicks + 1 : 0;
         if (!stopping && (logins >= 2 && emptyTicks > 100 || ticks > GIVE_UP_AFTER)) {
@@ -61,6 +70,8 @@ public class DedicatedRunner {
             check("forged packets arrived", forged.allArrived());
             check("content unchanged by forged packets", SyncedContent.describe().equals(content));
             check("memory not reserved for a forged packet, grew " + grown + " MB", grown < ForgedPackets.CLAIMED_SIZE / 2 >> 20);
+            check("client can't set other values", !forbiddenSet);
+            check("client sets only its own rage, up to 100, was " + highestRage, highestRage == 100);
             check("player visited twice", logins >= 2);
             FixtureMod.finish(report, "dedicated");
             server.initiateShutdown();

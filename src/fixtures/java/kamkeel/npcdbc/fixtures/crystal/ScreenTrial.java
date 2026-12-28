@@ -129,7 +129,7 @@ public class ScreenTrial {
 
     private void onDedicatedServer(Runnable connect) {
         steps.add(() -> compareWithServer("first join"));
-        steps.add(ForgedPackets::send);
+        steps.add(() -> ForgedPackets.send(mc.thePlayer.getCommandSenderName()));
 
         openPanel();
         steps.add(() -> click("travel", 0.5f, 0.5f));
