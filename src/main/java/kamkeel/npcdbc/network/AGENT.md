@@ -5,6 +5,7 @@ Our own packets, used until Crystal's networking stops changing. The code is sti
 ## Rules
 - **Never trust a client.** Take the player from the connection, not from the packet, and check every size, ID and permission on the server.
 - **Mark packets only the server sends** with `clientOnly(...)` where `DBCPacketHandler` registers them. The server then drops them unread. Checking the direction in `receiveData` is too late.
+- `DBCSetValPacket` accepts three values from clients, always for the sender. Add new ones there one by one.
 - **No Java serialization.** Reading it can run code the sender chose. Write plain values, as `CapsuleInfo` does.
 - **Never reserve memory from a claimed size** without a limit.
 - **Forge pads packets with zeros**, because it sends the buffer's whole array. Read lengths from the packet, not `readableBytes()`.

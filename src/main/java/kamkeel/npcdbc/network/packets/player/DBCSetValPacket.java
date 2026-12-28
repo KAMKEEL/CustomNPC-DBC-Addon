@@ -9,10 +9,9 @@ import kamkeel.npcdbc.network.PacketChannel;
 import kamkeel.npcdbc.network.packets.EnumPacketPlayer;
 import kamkeel.npcs.util.ByteBufUtils;
 import net.minecraft.entity.player.EntityPlayer;
+import noppes.npcs.LogWriter;
 
 import java.io.IOException;
-
-import static noppes.npcs.NoppesUtilServer.getPlayerByName;
 
 public final class DBCSetValPacket extends AbstractPacket {
     public static final String packetName = "NPC|SetValue";
@@ -75,50 +74,23 @@ public final class DBCSetValPacket extends AbstractPacket {
         }
     }
 
+    /**
+     * Changes only the player who sent it, and only the values a client decides itself.
+     */
     @Override
     public void receiveData(ByteBuf in, EntityPlayer player) throws IOException {
-        String playerName = ByteBufUtils.readUTF8String(in);
-        EntityPlayer sendingPlayer = getPlayerByName(playerName);
-        if (sendingPlayer == null)
-            return;
-
-        int enumOrdinal = in.readInt();
-        EnumNBTType nbtType = EnumNBTType.values()[enumOrdinal];
-
+        ByteBufUtils.readUTF8String(in); // Player name, not trusted
+        int type = in.readInt();
         String tag = ByteBufUtils.readUTF8String(in);
-        if (tag == null || tag.isEmpty())
-            return;
+        DBCData dbcData = DBCData.get(player);
 
-        DBCData dbcData = DBCData.get(sendingPlayer);
-
-        switch (nbtType) {
-            case STRING:
-                String newString = ByteBufUtils.readUTF8String(in);
-                dbcData.getRawCompound().setString(tag, newString);
-                break;
-            case BYTE:
-                byte byteValue = in.readByte();
-                dbcData.getRawCompound().setByte(tag, byteValue);
-                break;
-            case INT:
-                int intValue = in.readInt();
-                dbcData.getRawCompound().setInteger(tag, intValue);
-                break;
-            case FLOAT:
-                float floatValue = in.readFloat();
-                dbcData.getRawCompound().setFloat(tag, floatValue);
-                break;
-            case DOUBLE:
-                double doubleValue = in.readDouble();
-                dbcData.getRawCompound().setDouble(tag, doubleValue);
-                break;
-            case BOOLEAN:
-                boolean boolValue = in.readBoolean();
-                dbcData.getRawCompound().setBoolean(tag, boolValue);
-                break;
+        if (type == EnumNBTType.BOOLEAN.ordinal() && ("DBCisFlying".equals(tag) || "DBCIsFnPressed".equals(tag))) {
+            dbcData.getRawCompound().setBoolean(tag, in.readBoolean());
+            dbcData.syncFieldFromNBT(tag);
+        } else if (type == EnumNBTType.INT.ordinal() && "jrmcSaiRg".equals(tag)) {
+            dbcData.getRawCompound().setInteger(tag, Math.max(0, Math.min(in.readInt(), 100)));
+        } else {
+            LogWriter.error(player.getCommandSenderName() + " tried to set a value clients may not set");
         }
-
-        // Sync mirrored Java fields that may have been updated
-        dbcData.syncFieldFromNBT(tag);
     }
 }
