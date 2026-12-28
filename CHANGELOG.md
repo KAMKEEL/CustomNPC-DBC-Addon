@@ -3,6 +3,7 @@
 - Fixed: a player who had learned a custom skill that was later deleted crashed the game or could not join. The level is kept in case the skill comes back.
 - Network errors of this mod are now in the normal game log instead of `CustomNPCs-latest.log`.
 - For mods built on ours: `AbstractPacket` no longer has `npc`, `setNPC`, `needsNPC` and `getPermission`.
+- Needs a newer CrystalGUI and CrystalGraphics than 0.0.1.
 
 # DBC Addon 1.2 Changelog
 

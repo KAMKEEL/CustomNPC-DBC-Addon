@@ -184,6 +184,16 @@ jobs:
 
           echo "url=${CNPC_DOC_URL}" >> $GITHUB_OUTPUT
 
+      # CrystalGUI has no published build of the commit we use
+      - name: Cache CrystalGUI
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/crystal
+          key: ${{ runner.os }}-crystal-${{ hashFiles('gradle.properties', 'gradle.crystal.gradle', 'crystal-patches/**') }}
+
+      - name: Build CrystalGUI
+        run: ./gradlew buildCrystal
+
       - name: Generate Javadoc
         run: |
           ./gradlew javadoc \

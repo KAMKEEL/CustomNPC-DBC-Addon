@@ -56,4 +56,7 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - `standaloneTest` (part of `build`) loads every class of `api`, `core` and `dbc` without `main`, CustomNPC+ and Janino, and applies the mixins of `dbc`, except the OptiFine ones, to the real classes. It runs none of our code, so types used only inside a method body are left to the compiler and the game.
 - `./gradlew compareApi -Pold=<jar>` lists public and protected members that changed since an older release jar. It only prints; every difference needs a reason in the commit.
 - `./gradlew test` runs the unit tests; `./gradlew runClient -Pfixtures=...` checks in the real game.
-- CrystalGraphics and CrystalGUI are pinned to 0.0.1, because their API changes between releases. `-PcrystalLanguage` adds the optional scripting module.
+- CrystalGUI and CrystalGraphics are built from a pinned commit, because the last release is too old for our screens. Run `./gradlew buildCrystal` once: about 12 minutes, 2 GB of disk plus downloads. Other tasks stop with a message until then. The result is in the Gradle user home, so all worktrees share it. The pinned commit is on no branch any more, so GitHub may drop it; the project owner keeps an archive of the sources.
+- That build includes our changes from `crystal-patches`, so the mod needs exactly these jars and refuses the released ones.
+- To move to another commit, set `crystalCommit` and `crystalVersion` in `gradle.properties` and the two versions in `@Mod`.
+- `-PcrystalLanguage` adds Crystal's optional scripting module.

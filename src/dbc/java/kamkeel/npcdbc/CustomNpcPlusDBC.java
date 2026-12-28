@@ -20,7 +20,7 @@ import java.io.File;
     modid = CustomNpcPlusDBC.ID,
     name = CustomNpcPlusDBC.name,
     version = CustomNpcPlusDBC.version,
-    dependencies = "required-after:customnpcs;required-after:jinryuujrmcore;required-after:jinryuudragonblockc;required-after:crystalgraphics@[0.0.1];required-after:crystalgui@[0.0.1];"
+    dependencies = "required-after:customnpcs;required-after:jinryuujrmcore;required-after:jinryuudragonblockc;required-after:crystalgraphics@[0.0.2-dev.3ee6c33aa.2];required-after:crystalgui@[0.0.2-dev.3ee6c33aa.2];"
 )
 public class CustomNpcPlusDBC {
 

@@ -30,6 +30,12 @@ A player who learned a custom skill that was deleted, or whose file is missing, 
 - b) Leave 1.2.2 as it is.
 - Pick: a. Not done, because 1.2.2 is ready for release and the owner decides what goes in.
 
+### Which CrystalGUI players install
+Our screens need a CrystalGUI newer than its last release, 0.0.1. We build it from a commit, with small changes of our own (`crystal-patches`).
+- a) Ship our jars next to the mod, with their source, as the LGPL asks. Another mod that needs a different CrystalGUI can't be installed beside ours.
+- b) Ask its authors for a release or a snapshot that holds this commit, and offer them our changes.
+- Pick: a until b exists.
+
 ## Settled
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
 - **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.

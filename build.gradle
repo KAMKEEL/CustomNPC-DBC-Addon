@@ -6,6 +6,7 @@ plugins {
 
 apply from: "gradle.modules.gradle"
 apply from: "gradle.checks.gradle"
+apply from: "gradle.crystal.gradle"
 
 if (project.hasProperty("fixtures"))
     apply from: "gradle.fixtures.gradle"

@@ -1,0 +1,16 @@
+Crystal plays a demo in every world, with explosions, a HUD and keys of its own, unless the game starts with
+-Dcrystalgraphics.demo=false. Players would see it, so it is now off. -Dcrystalgraphics.demo=blasts still shows it.
+
+diff --git a/CrystalGraphics/core/src/main/java/com/crystalgraphics/demo/CgRenderDemo.java b/CrystalGraphics/core/src/main/java/com/crystalgraphics/demo/CgRenderDemo.java
+index 1ef9969..eb4a033 100644
+--- a/CrystalGraphics/core/src/main/java/com/crystalgraphics/demo/CgRenderDemo.java
++++ b/CrystalGraphics/core/src/main/java/com/crystalgraphics/demo/CgRenderDemo.java
+@@ -131,7 +131,7 @@ public final class CgRenderDemo {
+             "false draws no world demo; a scene's name (blasts, beams, modules, fluid, blast, collision, lights, shadows, glass, text, anim, dof) starts on it;"
+                     + " empty on"
+                     + " blasts.").get();
+-    private static final boolean ENABLED = !"false".equals(MODE);
++    private static final boolean ENABLED = !MODE.isEmpty() && !"false".equals(MODE);
+     private static final boolean SKY = CgVar.bool("crystalgraphics.demo.sky", true, CgVar.DEV | CgVar.RESTART,
+             "The demo's beams scene under the showcase's sky; false keeps the world's own.").get();
+     private static final String CAPTURE = CgVar.text("crystalgraphics.demo.capture", "", CgVar.DEV | CgVar.RESTART,

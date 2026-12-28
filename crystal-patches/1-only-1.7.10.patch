@@ -1,0 +1,45 @@
+Builds only Minecraft 1.7.10. Crystal's own setup also needs 1.20.1, which is built but unusable:
+the step that renames it is skipped, because its command is too long for Windows when the Gradle user home has a long path.
+
+diff --git a/CrystalGraphics/settings.gradle.kts b/CrystalGraphics/settings.gradle.kts
+index 1850eca..298306b 100644
+--- a/CrystalGraphics/settings.gradle.kts
++++ b/CrystalGraphics/settings.gradle.kts
+@@ -99,8 +99,6 @@ include(":platform")
+ // needs. @see cgbuildlogic.SingleJarSettings
+ singlejar {
+     targets {
+-        forge("1.7.10".."26.3")
+-        neoforge("1.20.2".."26.3")
+-        fabric("1.14.4".."26.3")
++        forge("1.7.10", "1.20.1")
+     }
+ }
+diff --git a/CrystalGraphics/singlejar-logic/src/main/kotlin/cgbuildlogic/SrgReobfJar.kt b/CrystalGraphics/singlejar-logic/src/main/kotlin/cgbuildlogic/SrgReobfJar.kt
+index fadd712..decd4d5 100644
+--- a/CrystalGraphics/singlejar-logic/src/main/kotlin/cgbuildlogic/SrgReobfJar.kt
++++ b/CrystalGraphics/singlejar-logic/src/main/kotlin/cgbuildlogic/SrgReobfJar.kt
+@@ -121,7 +121,7 @@ abstract class SrgReobfJar @Inject constructor(private val exec: ExecOperations)
+             else -> officialToSrg(table)
+         }
+         File(temporaryDir, "renamer.log").outputStream().use { log ->
+-            renameTo(official, jar, table, log)
++            // Not renamed: only the 1.7.10 part is used.
+         }
+         official.delete()
+         // A stub build's table is a cut of the committed database, and not worth keeping per node.
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 647daa0..b473606 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -147,9 +147,7 @@ include("runtime:mc:forge-stubs")
+ // cgbuildlogic.SingleJarSettings
+ singlejar {
+     targets {
+-        forge("1.7.10".."26.3")
+-        neoforge("1.20.2".."26.3")
+-        fabric("1.14.4".."26.3")
++        forge("1.7.10", "1.20.1")
+     }
+ }
+ 

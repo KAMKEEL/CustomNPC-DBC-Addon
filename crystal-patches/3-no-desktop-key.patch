@@ -1,0 +1,16 @@
+Crystal opens its desktop with Left Alt, which is also DBC's 3rd Fn and CustomNPC+'s ability HUD.
+The key is now unset. Players can choose one in the controls menu.
+
+diff --git a/core/src/main/java/com/crystalgui/screen/CgUiScreen.java b/core/src/main/java/com/crystalgui/screen/CgUiScreen.java
+index 8e84ff4..d0b1890 100644
+--- a/core/src/main/java/com/crystalgui/screen/CgUiScreen.java
++++ b/core/src/main/java/com/crystalgui/screen/CgUiScreen.java
+@@ -479,7 +479,7 @@ public final class CgUiScreen {
+         CgRenderStage.HUD.register(ORDER, frame -> paint(frame, false));
+         CgRenderStage.SCREEN.register(ORDER, frame -> paint(frame, true));
+         // Touches no window, so a desktop left with everything minimised comes back that way
+-        CgKeyBindings.declare("crystalgui:desktop", CgKeyCodes.KEY_LMENU, KEY_CATEGORY, () -> {
++        CgKeyBindings.declare("crystalgui:desktop", CgKeyCodes.KEY_NONE, KEY_CATEGORY, () -> {
+             if (installed) open();
+         });
+     }

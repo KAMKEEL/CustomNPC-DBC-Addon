@@ -1,0 +1,104 @@
+// ./gradlew buildCrystal   Builds the CrystalGUI commit named in gradle.properties, with crystal-patches, for 1.7.10 only.
+import org.gradle.process.ExecOperations
+
+import javax.inject.Inject
+
+interface CrystalProcesses {
+    @Inject
+    ExecOperations getExec()
+}
+
+def version = project.property("crystalVersion")
+def commit = project.property("crystalCommit")
+def folder = new File(gradle.gradleUserHomeDir, "crystal/$version")
+def mavenFolder = new File(folder, "maven")
+def source = new File(folder, "source")
+def patches = fileTree("crystal-patches").files.sort()
+def built = commit + "\n" + patches*.getText("UTF-8").join("\n").normalize()
+// Holds what was built. Written last, so an interrupted build doesn't count.
+def complete = new File(folder, "complete")
+
+if (gradle.startParameter.taskNames != ["buildCrystal"]) {
+    if (!complete.exists() || complete.getText("UTF-8") != built)
+        throw new GradleException("CrystalGUI $version with our crystal-patches is not built on this computer yet. Run once: ./gradlew buildCrystal")
+    def modClass = file("src/dbc/java/kamkeel/npcdbc/CustomNpcPlusDBC.java").getText("UTF-8")
+    ["crystalgraphics", "crystalgui"].each {
+        if (!modClass.contains("required-after:$it@[$version]"))
+            throw new GradleException("@Mod of CustomNpcPlusDBC must require $it $version, as gradle.properties does")
+    }
+
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "Crystal"
+                    url = mavenFolder
+                }
+            }
+            filter {
+                includeGroup("com.crystalgraphics")
+                includeGroup("com.crystalgui")
+            }
+        }
+    }
+
+    dependencies {
+        compileOnly("com.crystalgui:core:$version") {
+            // Brings a newer Guava than Minecraft's.
+            exclude(group: "com.mojang", module: "brigadier")
+        }
+        // By file, because rfg.deobf silently leaves modules of a local repository obfuscated.
+        def mod = { String group, String name ->
+            rfg.deobf(files(new File(mavenFolder, "com/$group/$name/$version/$name-${version}.jar")))
+        }
+        runtimeOnlyNonPublishable(mod("crystalgraphics", "crystalgraphics"))
+        runtimeOnlyNonPublishable(mod("crystalgraphics", "crystalgraphics-joml"))
+        runtimeOnlyNonPublishable(mod("crystalgui", "crystalgui"))
+        if (project.hasProperty("crystalLanguage"))
+            runtimeOnlyNonPublishable(mod("crystalgui", "crystalgui-language"))
+    }
+}
+
+tasks.register("buildCrystal") {
+    group = "build setup"
+    description = "Builds the pinned CrystalGUI and CrystalGraphics from source into the Gradle user home."
+    def processes = objects.newInstance(CrystalProcesses)
+    // Crystal's 1.7.10 build asks for Azul's Java 8 and can't download it. Found here, Gradle puts it where that build looks.
+    def java8 = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(8)
+        vendor = JvmVendorSpec.AZUL
+    }
+    doLast {
+        def run = { List<String> command ->
+            processes.exec.exec {
+                workingDir = source
+                environment("JAVA_HOME", System.getProperty("java.home"))
+                environment("GRADLE_USER_HOME", gradle.gradleUserHomeDir.absolutePath)
+                commandLine = command
+            }
+        }
+        def git = { String... arguments -> run(["git", "-c", "core.longpaths=true"] + arguments.toList()) }
+        java8.get()
+        complete.delete()
+        source.mkdirs()
+        if (!new File(source, ".git").exists())
+            git("init", "--quiet")
+        git("fetch", "--depth", "1", "https://github.com/CrystalGraphics/CrystalGUI.git", commit)
+        git("checkout", "--quiet", "--force", commit)
+        git("submodule", "update", "--init", "--recursive", "--force", "--depth", "1")
+
+        ["", "CrystalGraphics/"].each {
+            def properties = new File(source, "${it}gradle.properties")
+            properties.setText(properties.getText("UTF-8").replaceFirst(/(?m)^modVersion *=.*$/, "modVersion = $version"), "UTF-8")
+        }
+        patches.each { git("apply", it.path) }
+
+        // Its javadoc fails to build, and the two checks look for the Minecraft versions our patches leave out.
+        def windows = System.getProperty("os.name").startsWith("Windows")
+        def gradlew = windows ? ["cmd", "/c", new File(source, "gradlew.bat").path] : ["sh", "gradlew"]
+        def options = ["--no-daemon", "--max-workers=1", "--console=plain", "-Dmaven.repo.local=$mavenFolder".toString()]
+        run(gradlew + ["-p", "CrystalGraphics", "publishToMavenLocal", "-x", "javadoc", "-x", "checkSingleJar"] + options)
+        run(gradlew + ["publishToMavenLocal", "-x", "javadoc", "-x", "checkSingleJar", "-x", "checkLanguageJar"] + options)
+        complete.setText(built, "UTF-8")
+    }
+}

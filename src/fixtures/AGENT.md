@@ -32,7 +32,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - DBC gives training points at random, so the characters have the maximum, which also hides a change in how points are given. Times show as `<time>`.
 
 ## Dedicated server
-`./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first says `Done`. The client uses the CrystalGUI panel, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit, or after 6 minutes.
+`./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first says `Done`. The client uses the CrystalGUI screen, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit, or after 6 minutes.
 
 - `run/server` needs `eula.txt`, accepted by the user, and `online-mode=false`.
 - To use a fixture world, unzip it as `run/server/world` and replace the player's UUID in file names and in `customnpcs/playerdata` with the offline one: an offline server derives it from the name, single-player doesn't.
@@ -49,7 +49,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - The worlds and what each one is for: [`src/test/resources/fixtures/1.2.1/README.md`](../test/resources/fixtures/1.2.1/README.md).
 
 ## Traps
-- Only `ClientRunner`, `ScreenTrial` and `TrialScreen` may use client classes. Everything else here also loads on a dedicated server.
+- Only `ClientRunner` and `ScreenTrial` may use client classes. `FormKeysPage` uses only Crystal, and the server never runs it. Everything else here also loads on a dedicated server.
 - In single-player the client and server share the controllers. When the login data arrives, seconds after joining, the client replaces every form, aura and outline object, and a record made in between is lost. Look records up again instead of keeping them.
 - Minecraft closes every screen while the player stands in a portal.
 - CustomNPC+ saves player files on another thread. Restore a config you changed one step later, or the save sees the restored value.

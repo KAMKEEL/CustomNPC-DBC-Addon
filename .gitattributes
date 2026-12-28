@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# git apply needs the line endings of the files it changes
+*.patch text eol=lf

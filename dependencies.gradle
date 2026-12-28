@@ -45,12 +45,7 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
 
-    compileOnly("com.crystalgui:core:0.0.1")
-    runtimeOnlyNonPublishable(rfg.deobf("com.crystalgraphics:crystalgraphics:0.0.1"))
-    runtimeOnlyNonPublishable(rfg.deobf("com.crystalgraphics:crystalgraphics-joml:0.0.1"))
-    runtimeOnlyNonPublishable(rfg.deobf("com.crystalgui:crystalgui:0.0.1"))
-    if (project.hasProperty("crystalLanguage"))
-        runtimeOnlyNonPublishable(rfg.deobf("com.crystalgui:crystalgui-language:0.0.1"))
+    // CrystalGUI: gradle.crystal.gradle
 
 //    implementation(files(customNpcJar))
 

@@ -3,7 +3,6 @@ package kamkeel.npcdbc.fixtures;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
-import kamkeel.npcdbc.fixtures.crystal.FormKeysPanel;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -19,7 +18,6 @@ public class FixtureMod {
 
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
-        FormKeysPanel.register();
         // mode:world,mode:world
         String entries = System.getProperty("npcdbc.fixtures", "");
         if (entries.isEmpty())
