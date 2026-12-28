@@ -29,18 +29,17 @@ public class ItemFruitOfMight extends ItemFood {
         return EnumRarity.uncommon;
     }
 
-    @Override
-    public ItemStack onEaten(ItemStack itemStack, World world, EntityPlayer player) {
-        return Hooks.ITEM_USE.get().mayUse(player) ? super.onEaten(itemStack, world, player) : itemStack;
-    }
-
     protected void onFoodEaten(ItemStack itemStack, World world, EntityPlayer player) {
         if (!world.isRemote) {
             Hooks.ITEM_USE.get().fruitEaten(player);
         }
     }
 
+    @Override
     public ItemStack onItemRightClick(ItemStack itemStackIn, World worldIn, EntityPlayer player) {
+        // Only the server refuses: the client can't finish eating without it.
+        if (!worldIn.isRemote && !Hooks.ITEM_USE.get().mayUse(player))
+            return itemStackIn;
         player.setItemInUse(itemStackIn, this.getMaxItemUseDuration(itemStackIn));
 
         return itemStackIn;
