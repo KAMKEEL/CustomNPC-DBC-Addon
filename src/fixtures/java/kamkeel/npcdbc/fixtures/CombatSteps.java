@@ -215,6 +215,9 @@ public class CombatSteps {
         for (EntityPlayer each : rival == null ? new EntityPlayer[]{player} : new EntityPlayer[]{player, rival}) {
             CustomEffectController.getInstance().playerEffects.remove(each.getUniqueID());
             BonusController.getInstance().playerBonus.remove(each.getUniqueID());
+            // Minecraft does this on the player's next tick, which may come after the next case.
+            if (each.getHeldItem() != null)
+                each.getAttributeMap().removeAttributeModifiers(each.getHeldItem().getAttributeModifiers());
             Arrays.fill(each.inventory.mainInventory, null);
             Arrays.fill(each.inventory.armorInventory, null);
             each.inventory.currentItem = 0;
