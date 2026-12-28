@@ -33,6 +33,7 @@ import static org.junit.Assert.assertFalse;
 
 /**
  * Applies every mixin of the dbc module to the real classes, without starting the game.
+ * OptiFine's classes are not here, so its mixins are only tested in the game.
  * LaunchWrapper keeps this package out of the class loader that applies mixins, so no class under test may be in it.
  */
 public class MixinTest {
@@ -47,7 +48,7 @@ public class MixinTest {
         Files.createDirectories(CONFIGS);
         for (String kind : new String[]{"early", "late"}) {
             String root = "kamkeel.npcdbc.mixins." + kind + ".impl";
-            List<String> mixins = ModuleClasses.all().stream().filter(name -> name.startsWith(root + ".") && !name.contains("$")).collect(Collectors.toList());
+            List<String> mixins = ModuleClasses.all().stream().filter(name -> name.startsWith(root + ".") && !name.contains("$") && !name.contains(".optifine.")).collect(Collectors.toList());
             assertFalse("No mixins in " + root, mixins.isEmpty());
             for (String mixin : mixins)
                 TARGETS.addAll(targetsOf(mixin));
