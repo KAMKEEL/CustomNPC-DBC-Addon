@@ -1,5 +1,7 @@
 package kamkeel.npcdbc.network;
 
+import io.netty.buffer.ByteBuf;
+
 import java.io.IOException;
 import java.util.BitSet;
 import java.util.HashMap;
@@ -24,13 +26,15 @@ public class MessageAssembler {
     }
 
     /**
+     * @param in starts with the piece; Forge pads packets, so anything after it is ignored
      * @return the whole message if this was its last piece, otherwise null
      */
-    public synchronized byte[] add(UUID id, int totalSize, int offset, byte[] piece) throws IOException {
+    public synchronized byte[] add(UUID id, int totalSize, int offset, ByteBuf in) throws IOException {
         if (totalSize <= 0 || offset < 0 || offset >= totalSize || offset % pieceSize != 0)
             throw new IOException("Invalid piece: offset " + offset + " of " + totalSize);
-        if (piece.length != Math.min(pieceSize, totalSize - offset))
-            throw new IOException("Invalid piece: " + piece.length + " bytes at " + offset + " of " + totalSize);
+        int length = Math.min(pieceSize, totalSize - offset);
+        if (in.readableBytes() < length)
+            throw new IOException("Incomplete piece: " + in.readableBytes() + " bytes at " + offset + " of " + totalSize);
 
         Message message = messages.get(id);
         if (message == null) {
@@ -45,7 +49,7 @@ public class MessageAssembler {
         int index = offset / pieceSize;
         if (message.received.get(index))
             return null;
-        System.arraycopy(piece, 0, message.data, offset, piece.length);
+        in.readBytes(message.data, offset, length);
         message.received.set(index);
 
         if (message.received.cardinality() < (totalSize - 1) / pieceSize + 1)

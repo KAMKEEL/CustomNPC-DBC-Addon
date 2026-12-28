@@ -17,6 +17,7 @@ import java.util.UUID;
  */
 public abstract class LargeAbstractPacket extends AbstractPacket {
     private static final int CHUNK_SIZE = 10000;
+    private static final int HEADER_SIZE = 36;
     private static final int MAX_SIZE = 64 * 1024 * 1024;
     private static final MessageAssembler RECEIVED = new MessageAssembler(CHUNK_SIZE, MAX_SIZE);
 
@@ -53,7 +54,7 @@ public abstract class LargeAbstractPacket extends AbstractPacket {
         // Break data into CHUNK_SIZE chunks
         for (int offset = 0; offset < totalSize; offset += CHUNK_SIZE) {
             int chunkSize = Math.min(CHUNK_SIZE, totalSize - offset);
-            ByteBuf chunkBuf = Unpooled.buffer();
+            ByteBuf chunkBuf = Unpooled.buffer(HEADER_SIZE + chunkSize);
 
             chunkBuf.writeInt(packetChannel.getChannelType().ordinal());
             chunkBuf.writeInt(getType().ordinal());
@@ -78,10 +79,8 @@ public abstract class LargeAbstractPacket extends AbstractPacket {
         int totalSize = in.readInt();
         int offset = in.readInt();
         in.readInt(); // Number of pieces, unused
-        byte[] piece = new byte[in.readableBytes()];
-        in.readBytes(piece);
 
-        byte[] message = RECEIVED.add(packetId, totalSize, offset, piece);
+        byte[] message = RECEIVED.add(packetId, totalSize, offset, in);
         if (message != null)
             handleCompleteData(Unpooled.wrappedBuffer(message), player);
     }
