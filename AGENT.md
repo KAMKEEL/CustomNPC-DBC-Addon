@@ -12,6 +12,7 @@ Internal notes for whoever changes this code, agents included. User documentatio
 | Guide | Covers |
 | --- | --- |
 | [`src/main/java/kamkeel/npcdbc/core/AGENT.md`](src/main/java/kamkeel/npcdbc/core/AGENT.md) | New 2.0 code that knows nothing of Minecraft |
+| [`src/main/java/kamkeel/npcdbc/network/AGENT.md`](src/main/java/kamkeel/npcdbc/network/AGENT.md) | Packets: what the server may trust, and size limits |
 | [`src/fixtures/AGENT.md`](src/fixtures/AGENT.md) | Running the game unattended, and the 1.2.1 fixture worlds |
 
 ## Rules

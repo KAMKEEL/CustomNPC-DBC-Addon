@@ -1,0 +1,19 @@
+# Packets
+
+Our own packets, used until Crystal's networking stops changing. The code is still from 1.2.1.
+
+## Rules
+- **Never trust a client.** Take the player from the connection, not from the packet, and check every size, ID and permission on the server.
+- **Mark packets only the server sends** with `clientOnly(...)` where `DBCPacketHandler` registers them. The server then drops them unread. Checking the direction in `receiveData` is too late.
+- **No Java serialization.** Reading it can run code the sender chose. Write plain values, as `CapsuleInfo` does.
+- **Never reserve memory from a claimed size** without a limit.
+- **Forge pads packets with zeros**, because it sends the buffer's whole array. Read lengths from the packet, not `readableBytes()`.
+
+## Large messages
+`LargeAbstractPacket` splits a message into pieces of 10,000 bytes and `MessageAssembler` joins them. Only the server sends them; all unfinished ones together may take 64 MB, and they are dropped on disconnect. To accept one from a client, give each player their own assembler with a much lower limit, and clear it when they leave.
+
+`MessageAssembler` has unit tests. The fixtures' dedicated server run sends two forged packets and checks that the server drops them.
+
+## Known problems
+- Not every packet a client may send follows the first rule yet. Check each one when it is replaced.
+- At login `PingPacket` arrives before the skill list, so a player with a custom skill logs a `NullPointerException` in `CustomSkillContainer.setLevel` and that first update is lost. Send definitions before player data.
