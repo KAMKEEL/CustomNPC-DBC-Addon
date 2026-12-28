@@ -37,6 +37,7 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - All hooks are in `hook.Hooks` (dbc) and nowhere else, or the startup check misses them: with CustomNPC+ a hook that isn't set stops the game.
 - What a hook does without CustomNPC+ is its fallback in `Hooks`; callers never check for null. A permission hook's fallback refuses.
 - The mod class creates `CustomNpcsMain` and the proxy by name, depending on the side and whether CustomNPC+ is installed. Never put `@Mod`, `@SidedProxy`, `@Mod.Instance` or `@Metadata` on a class in `main`: FML loads those classes even without CustomNPC+.
+- Items are registered in `dbc` whether CustomNPC+ is installed or not, always under the same names and config conditions. Forge deletes unregistered items from the world for good. What an item does goes through `Hooks.ITEM_USE`.
 - A public static field that other code may write stays in its class. Lower modules read it through a hook; a copy would miss their writes.
 - Resources all stay in `src/main/resources`. Mixins of both modules use the same configs, and the build merges their refmaps.
 

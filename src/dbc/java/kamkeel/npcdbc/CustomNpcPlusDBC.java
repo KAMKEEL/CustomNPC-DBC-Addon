@@ -12,6 +12,7 @@ import cpw.mods.fml.relauncher.Side;
 import kamkeel.npcdbc.config.LoadConfiguration;
 import kamkeel.npcdbc.controllers.CapsuleController;
 import kamkeel.npcdbc.hook.Hooks;
+import kamkeel.npcdbc.items.ModItems;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 
 import java.io.File;
@@ -63,7 +64,7 @@ public class CustomNpcPlusDBC {
         proxy.preInit(ev);
         addonConfig = ev.getModConfigurationDirectory() + File.separator + "CustomNpcPlus" + File.separator + "dbc" + File.separator;
         LoadConfiguration.init(addonConfig);
-        customNpcs.registerItems();
+        ModItems.init(customNpcs.itemTab());
         if (hasCustomNpcs())
             Hooks.requireAll(ev.getSide().isClient());
     }

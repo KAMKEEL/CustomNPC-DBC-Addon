@@ -19,13 +19,15 @@ import kamkeel.npcdbc.data.attribute.DBCItemAttributes;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.energy.DBCEnergyExtender;
 import kamkeel.npcdbc.hook.Hooks;
-import kamkeel.npcdbc.items.ModItems;
+import kamkeel.npcdbc.items.CustomNpcsItemUse;
 import kamkeel.npcdbc.network.DBCAddonPermissions;
 import kamkeel.npcdbc.network.LegacyPackets;
 import kamkeel.npcs.controllers.AbilityController;
 import kamkeel.npcs.controllers.EnergyController;
 import kamkeel.npcs.controllers.ProfileController;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraftforge.common.MinecraftForge;
+import noppes.npcs.CustomItems;
 import noppes.npcs.constants.ScriptContext;
 import noppes.npcs.controllers.APIRegistry;
 import noppes.npcs.controllers.ScriptHookController;
@@ -36,6 +38,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
     @Override
     public void setHooks() {
         Hooks.MAY_REQUEST.set(DBCAddonPermissions::mayRequest);
+        Hooks.ITEM_USE.set(new CustomNpcsItemUse());
     }
 
     @Override
@@ -47,8 +50,8 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
     }
 
     @Override
-    public void registerItems() {
-        ModItems.init();
+    public CreativeTabs itemTab() {
+        return CustomItems.tabMisc;
     }
 
     @Override

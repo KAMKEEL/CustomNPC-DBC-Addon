@@ -7,10 +7,7 @@ import kamkeel.npcdbc.config.ConfigCapsules;
 import kamkeel.npcdbc.constants.Capsule;
 import kamkeel.npcdbc.constants.enums.EnumStaminaCapsules;
 import kamkeel.npcdbc.controllers.CapsuleController;
-import kamkeel.npcdbc.data.dbcdata.DBCData;
-import kamkeel.npcdbc.scripted.DBCEventHooks;
-import kamkeel.npcdbc.scripted.DBCPlayerEvent;
-import kamkeel.npcdbc.util.PlayerDataUtil;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.util.Utility;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
@@ -23,7 +20,6 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
-import noppes.npcs.CustomItems;
 
 import java.util.HashMap;
 import java.util.List;
@@ -37,7 +33,6 @@ public class ItemStaminaCapsule extends Item {
         this.setMaxStackSize(ConfigCapsules.RegenCapsuleMaxStack);
         this.setHasSubtypes(true);
         this.setMaxDamage(0);
-        this.setCreativeTab(CustomItems.tabMisc);
     }
 
     @Override
@@ -109,15 +104,8 @@ public class ItemStaminaCapsule extends Item {
             return itemStack;
         }
 
-        if (DBCEventHooks.onCapsuleUsedEvent(new DBCPlayerEvent.CapsuleUsedEvent(PlayerDataUtil.getIPlayer(player), Capsule.STAMINA, meta)))
+        if (!Hooks.ITEM_USE.get().capsule(player, Capsule.STAMINA, meta))
             return itemStack;
-
-        EnumStaminaCapsules staminaCapsules = EnumStaminaCapsules.values()[meta];
-        // Percentage of Stamina to Restore
-        int staminaRestored = staminaCapsules.getStrength();
-
-        // Restore X Amount of Stamina
-        DBCData.get(player).stats.restoreStaminaPercent(staminaRestored);
 
         // Removes 1 Item
         itemStack.splitStack(1);

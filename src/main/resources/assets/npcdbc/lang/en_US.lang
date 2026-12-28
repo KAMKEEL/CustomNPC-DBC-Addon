@@ -437,6 +437,9 @@ npcdbc.humanSpiritMessage=You feel your body empower with your Human Spirit!
 ############################
 ## ITEMS
 ############################
+npcdbc.itemNeedsCustomNpcs=This item needs CustomNPC+ to work
+itemGroup.npcdbc=DBC Addon
+
 # Must have 2 %s - or Format Error
 # (1) - Amount Restored
 # (2) - Type

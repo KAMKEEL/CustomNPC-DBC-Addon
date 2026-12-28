@@ -18,6 +18,8 @@ public final class Hooks {
     /** Whether a player may use the REQUEST channel at all. */
     public static final Hook<Predicate<EntityPlayer>> MAY_REQUEST = add("MAY_REQUEST", false, player -> false);
 
+    public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);
+
     private Hooks() {
     }
 

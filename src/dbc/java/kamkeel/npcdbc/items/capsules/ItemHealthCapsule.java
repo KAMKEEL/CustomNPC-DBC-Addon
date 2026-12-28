@@ -7,10 +7,7 @@ import kamkeel.npcdbc.config.ConfigCapsules;
 import kamkeel.npcdbc.constants.Capsule;
 import kamkeel.npcdbc.constants.enums.EnumHealthCapsules;
 import kamkeel.npcdbc.controllers.CapsuleController;
-import kamkeel.npcdbc.data.dbcdata.DBCData;
-import kamkeel.npcdbc.scripted.DBCEventHooks;
-import kamkeel.npcdbc.scripted.DBCPlayerEvent;
-import kamkeel.npcdbc.util.PlayerDataUtil;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.util.Utility;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
@@ -23,7 +20,6 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
-import noppes.npcs.CustomItems;
 
 import java.util.HashMap;
 import java.util.List;
@@ -37,7 +33,6 @@ public class ItemHealthCapsule extends Item {
         this.setMaxStackSize(ConfigCapsules.HealthCapsuleMaxStack);
         this.setHasSubtypes(true);
         this.setMaxDamage(0);
-        this.setCreativeTab(CustomItems.tabMisc);
     }
 
     @Override
@@ -102,7 +97,6 @@ public class ItemHealthCapsule extends Item {
         if (meta < 0 || meta >= EnumHealthCapsules.count())
             meta = 0;
 
-        EnumHealthCapsules healthCapsules = EnumHealthCapsules.values()[meta];
         UUID playerUUID = Utility.getUUID(player);
         long remainingTime = CapsuleController.canUseHealthCapsule(playerUUID, meta);
         if (remainingTime > 0) {
@@ -110,14 +104,8 @@ public class ItemHealthCapsule extends Item {
             return itemStack;
         }
 
-        if (DBCEventHooks.onCapsuleUsedEvent(new DBCPlayerEvent.CapsuleUsedEvent(PlayerDataUtil.getIPlayer(player), Capsule.HP, meta)))
+        if (!Hooks.ITEM_USE.get().capsule(player, Capsule.HP, meta))
             return itemStack;
-
-        // Percentage of Health to Restore
-        int healthRestored = healthCapsules.getStrength();
-
-        // Restore X Amount of Health
-        DBCData.get(player).stats.restoreHealthPercent(healthRestored);
 
         // Removes 1 Item
         itemStack.splitStack(1);

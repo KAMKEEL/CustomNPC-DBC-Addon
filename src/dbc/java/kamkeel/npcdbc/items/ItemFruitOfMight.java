@@ -2,14 +2,12 @@ package kamkeel.npcdbc.items;
 
 import kamkeel.npcdbc.LocalizationHelper;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
-import kamkeel.npcdbc.constants.Effects;
-import kamkeel.npcdbc.controllers.DBCEffectController;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
-import noppes.npcs.CustomItems;
 
 public class ItemFruitOfMight extends ItemFood {
 
@@ -19,7 +17,6 @@ public class ItemFruitOfMight extends ItemFood {
         this.setMaxStackSize(ConfigDBCGameplay.FruitOfMightStackSize);
         this.setAlwaysEdible();
         this.setMaxDamage(0);
-        this.setCreativeTab(CustomItems.tabMisc);
         this.setUnlocalizedName("fruitofmight");
     }
 
@@ -32,9 +29,14 @@ public class ItemFruitOfMight extends ItemFood {
         return EnumRarity.uncommon;
     }
 
+    @Override
+    public ItemStack onEaten(ItemStack itemStack, World world, EntityPlayer player) {
+        return Hooks.ITEM_USE.get().mayUse(player) ? super.onEaten(itemStack, world, player) : itemStack;
+    }
+
     protected void onFoodEaten(ItemStack itemStack, World world, EntityPlayer player) {
         if (!world.isRemote) {
-            DBCEffectController.getInstance().applyEffect(player, Effects.FRUIT_OF_MIGHT);
+            Hooks.ITEM_USE.get().fruitEaten(player);
         }
     }
 

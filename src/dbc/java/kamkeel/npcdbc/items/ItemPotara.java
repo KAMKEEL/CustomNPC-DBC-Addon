@@ -7,7 +7,7 @@ import kamkeel.npcdbc.client.model.ModelPotara;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.enums.EnumMiscCapsules;
 import kamkeel.npcdbc.constants.enums.EnumPotaraTypes;
-import kamkeel.npcdbc.controllers.FusionHandler;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
@@ -22,7 +22,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
-import noppes.npcs.CustomItems;
 
 import java.util.List;
 import java.util.Random;
@@ -36,7 +35,6 @@ public class ItemPotara extends ItemArmor {
         this.setMaxStackSize(16);
         this.setHasSubtypes(true);
         this.setMaxDamage(0);
-        this.setCreativeTab(CustomItems.tabMisc);
     }
 
     @Override
@@ -89,6 +87,9 @@ public class ItemPotara extends ItemArmor {
     public ItemStack onItemRightClick(ItemStack itemStack, World world, EntityPlayer player) {
         player.setItemInUse(itemStack, this.getMaxItemUseDuration(itemStack));
         if (world.isRemote)
+            return itemStack;
+
+        if (!Hooks.ITEM_USE.get().mayUse(player))
             return itemStack;
 
         if (itemStack.getTagCompound() != null && itemStack.getTagCompound().hasKey("Side"))
@@ -157,7 +158,7 @@ public class ItemPotara extends ItemArmor {
         boolean rightSide = potara.getString("Side").equals("RIGHT");
         String hash = potara.hasKey("Hash") ? potara.getString("Hash") : "";
         int tier = stack.getItemDamage();
-        FusionHandler.requestFusion(player, (EntityPlayer) target, rightSide, hash, tier);
+        Hooks.ITEM_USE.get().requestFusion(player, (EntityPlayer) target, rightSide, hash, tier);
         return true;
     }
 

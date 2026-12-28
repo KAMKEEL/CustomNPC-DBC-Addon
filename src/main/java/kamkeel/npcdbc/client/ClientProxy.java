@@ -5,16 +5,13 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import kamkeel.npcdbc.client.render.AuraRenderer;
-import kamkeel.npcdbc.client.render.PotaraItemRenderer;
 import kamkeel.npcdbc.client.render.RenderEventHandler;
 import kamkeel.npcdbc.data.ability.DBCAbilityFieldProvider;
 import kamkeel.npcdbc.entity.EntityAura;
-import kamkeel.npcdbc.items.ModItems;
 import kamkeel.npcs.controllers.AbilityController;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
-import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.common.MinecraftForge;
 import noppes.npcs.CustomNpcs;
 import noppes.npcs.entity.EntityCustomNpc;
@@ -52,7 +49,6 @@ public class ClientProxy extends DBCClientProxy {
         // Register DBC ability field providers for GUI tab injection
         AbilityController.Instance.registerFieldProvider(new DBCAbilityFieldProvider());
         RenderingRegistry.registerEntityRenderingHandler(EntityAura.class, new AuraRenderer());
-        MinecraftForgeClient.registerItemRenderer(ModItems.Potaras, new PotaraItemRenderer());
     }
 
     @Override

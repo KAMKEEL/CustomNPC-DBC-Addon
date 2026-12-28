@@ -7,10 +7,7 @@ import kamkeel.npcdbc.config.ConfigCapsules;
 import kamkeel.npcdbc.constants.Capsule;
 import kamkeel.npcdbc.constants.enums.EnumKiCapsules;
 import kamkeel.npcdbc.controllers.CapsuleController;
-import kamkeel.npcdbc.data.dbcdata.DBCData;
-import kamkeel.npcdbc.scripted.DBCEventHooks;
-import kamkeel.npcdbc.scripted.DBCPlayerEvent;
-import kamkeel.npcdbc.util.PlayerDataUtil;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.util.Utility;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
@@ -23,7 +20,6 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
-import noppes.npcs.CustomItems;
 
 import java.util.HashMap;
 import java.util.List;
@@ -37,7 +33,6 @@ public class ItemKiCapsule extends Item {
         this.setMaxStackSize(ConfigCapsules.KiCapsuleMaxStack);
         this.setHasSubtypes(true);
         this.setMaxDamage(0);
-        this.setCreativeTab(CustomItems.tabMisc);
     }
 
     @Override
@@ -102,7 +97,6 @@ public class ItemKiCapsule extends Item {
         if (meta < 0 || meta >= EnumKiCapsules.count())
             meta = 0;
 
-        EnumKiCapsules kiCapsules = EnumKiCapsules.values()[meta];
         UUID playerUUID = Utility.getUUID(player);
         long remainingTime = CapsuleController.canUseKiCapsule(playerUUID, meta);
         if (remainingTime > 0) {
@@ -110,14 +104,8 @@ public class ItemKiCapsule extends Item {
             return itemStack;
         }
 
-        if (DBCEventHooks.onCapsuleUsedEvent(new DBCPlayerEvent.CapsuleUsedEvent(PlayerDataUtil.getIPlayer(player), Capsule.KI, meta)))
+        if (!Hooks.ITEM_USE.get().capsule(player, Capsule.KI, meta))
             return itemStack;
-
-        // Percentage of Ki to Restore
-        int kiRestored = kiCapsules.getStrength();
-
-        // Restore X Amount of KI
-        DBCData.get(player).stats.restoreKiPercent(kiRestored);
 
         // Removes 1 Item
         itemStack.splitStack(1);

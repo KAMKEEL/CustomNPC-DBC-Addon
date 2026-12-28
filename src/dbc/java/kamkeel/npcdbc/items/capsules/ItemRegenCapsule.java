@@ -7,10 +7,7 @@ import kamkeel.npcdbc.config.ConfigCapsules;
 import kamkeel.npcdbc.constants.Capsule;
 import kamkeel.npcdbc.constants.enums.EnumRegenCapsules;
 import kamkeel.npcdbc.controllers.CapsuleController;
-import kamkeel.npcdbc.controllers.DBCEffectController;
-import kamkeel.npcdbc.scripted.DBCEventHooks;
-import kamkeel.npcdbc.scripted.DBCPlayerEvent;
-import kamkeel.npcdbc.util.PlayerDataUtil;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.util.Utility;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
@@ -23,7 +20,6 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
-import noppes.npcs.CustomItems;
 
 import java.util.HashMap;
 import java.util.List;
@@ -37,7 +33,6 @@ public class ItemRegenCapsule extends Item {
         this.setMaxStackSize(ConfigCapsules.RegenCapsuleMaxStack);
         this.setHasSubtypes(true);
         this.setMaxDamage(0);
-        this.setCreativeTab(CustomItems.tabMisc);
     }
 
     @Override
@@ -95,7 +90,6 @@ public class ItemRegenCapsule extends Item {
         if (meta < 0 || meta >= EnumRegenCapsules.count())
             meta = 0;
 
-        EnumRegenCapsules regenCapsules = EnumRegenCapsules.values()[meta];
         UUID playerUUID = Utility.getUUID(player);
 
         // Check cooldowns
@@ -105,11 +99,8 @@ public class ItemRegenCapsule extends Item {
             return itemStack;
         }
 
-        if (DBCEventHooks.onCapsuleUsedEvent(new DBCPlayerEvent.CapsuleUsedEvent(PlayerDataUtil.getIPlayer(player), Capsule.REGEN, meta)))
+        if (!Hooks.ITEM_USE.get().capsule(player, Capsule.REGEN, meta))
             return itemStack;
-
-        // Apply status effect
-        DBCEffectController.getInstance().applyEffect(player, regenCapsules.getStatusEffectId(), regenCapsules.getEffectTime(), (byte) regenCapsules.getStrength());
 
         // Remove 1 item
         itemStack.splitStack(1);
@@ -149,7 +140,7 @@ public class ItemRegenCapsule extends Item {
         HashMap<Integer, Integer> regenCooldown = CapsuleController.Instance.capsuleCooldowns.get(Capsule.REGEN);
         HashMap<Integer, Integer> regenTimes = CapsuleController.Instance.capsuleEffectTimes.get(Capsule.REGEN);
 
-        par3List.add(StatCollector.translateToLocalFormatted("capsule.effect", DBCEffectController.getInstance().get(regenCapsules.getStatusEffectId()).getName(), regenStrength.get(meta), regenTimes.get(meta)));
+        par3List.add(StatCollector.translateToLocalFormatted("capsule.effect", Hooks.ITEM_USE.get().effectName(regenCapsules.getStatusEffectId()), regenStrength.get(meta), regenTimes.get(meta)));
         par3List.add(StatCollector.translateToLocalFormatted("capsule.cooldown", regenCooldown.get(meta)));
     }
 }

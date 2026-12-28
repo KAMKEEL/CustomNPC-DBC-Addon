@@ -8,6 +8,7 @@ import kamkeel.npcdbc.items.capsules.ItemKiCapsule;
 import kamkeel.npcdbc.items.capsules.ItemMiscCapsule;
 import kamkeel.npcdbc.items.capsules.ItemRegenCapsule;
 import kamkeel.npcdbc.items.capsules.ItemStaminaCapsule;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 
 public class ModItems {
@@ -24,35 +25,40 @@ public class ModItems {
     /**
      * Declare and register items. Do NOT add recipes here!
      */
-    public static void init() {
+    public static void init(CreativeTabs tab) {
         if (ConfigCapsules.EnableCapsules) {
             if (ConfigCapsules.EnableKiCapsule) {
                 KiCapsules = new ItemKiCapsule();
-                GameRegistry.registerItem(KiCapsules, "kicapsule");
+                register(KiCapsules, tab, "kicapsule");
             }
             if (ConfigCapsules.EnableHealthCapsule) {
                 HealthCapsules = new ItemHealthCapsule();
-                GameRegistry.registerItem(HealthCapsules, "healthcapsule");
+                register(HealthCapsules, tab, "healthcapsule");
             }
             if (ConfigCapsules.EnableStaminaCapsule) {
                 StaminaCapsules = new ItemStaminaCapsule();
-                GameRegistry.registerItem(StaminaCapsules, "staminacapsule");
+                register(StaminaCapsules, tab, "staminacapsule");
             }
             if (ConfigCapsules.EnableMiscCapsule) {
                 MiscCapsules = new ItemMiscCapsule();
-                GameRegistry.registerItem(MiscCapsules, "misccapsule");
+                register(MiscCapsules, tab, "misccapsule");
             }
 
             if (ConfigCapsules.EnableRegenCapsules) {
                 RegenCapsules = new ItemRegenCapsule();
-                GameRegistry.registerItem(RegenCapsules, "regencapsule");
+                register(RegenCapsules, tab, "regencapsule");
             }
         }
 
         FruitOfMight = new ItemFruitOfMight(5, 0.4f, false).setTextureName(LocalizationHelper.MOD_PREFIX + "fruitofmight");
-        GameRegistry.registerItem(FruitOfMight, FruitOfMight.getUnlocalizedName());
+        register(FruitOfMight, tab, FruitOfMight.getUnlocalizedName());
 
         Potaras = new ItemPotara();
-        GameRegistry.registerItem(Potaras, "potara");
+        register(Potaras, tab, "potara");
+    }
+
+    private static void register(Item item, CreativeTabs tab, String name) {
+        item.setCreativeTab(tab);
+        GameRegistry.registerItem(item, name);
     }
 }
