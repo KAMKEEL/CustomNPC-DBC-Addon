@@ -24,9 +24,11 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 
 - `CombatSteps` holds the cases. Each one resets the player, does one thing and lists the events in order, then every value that changed. A whole case runs in one tick, so nothing else changes the player meanwhile.
 - `CombatRecorder` writes the events down. `script` is the call to the player's scripts, `bus` the post to `NpcAPI.EVENT_BUS`, `forge` the last listener on the Forge bus. It also changes or cancels an event, as a script would.
+- Values starting with `memory` are the fields of the player's `DBCData` object, read without loading them again. A case also fails if a player has more than one such object. Add every new way to get one to `oneObject`.
+- `every value sent` is the `PingPacket` that reached the client.
 - The rival is a `FakePlayer`, which can't be hurt. It attacks and fuses, but damage to a second player is not covered.
-- Not covered: ultra instinct and god of destruction (they roll dice), a ki blast's flight and explosion, where a dodge lands, losing the tail, sounds, chat messages, everything that happens over several ticks (regeneration, effects running out, a fusion ending by time), attacks by abilities other than the damage call, and the client.
-- DBC gives training points at random, so the characters have the maximum. Times show as `<time>`.
+- Not covered: ultra instinct and god of destruction (they roll dice), a ki blast's flight and explosion, where a dodge lands, losing the tail, sounds, chat messages, everything that happens over several ticks (regeneration, effects running out, a fusion ending by time), attacks by abilities other than the damage call, every other packet to the client, and what the client does with them.
+- DBC gives training points at random, so the characters have the maximum, which also hides a change in how points are given. Times show as `<time>`.
 
 ## Dedicated server
 `./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first says `Done`. The client uses the CrystalGUI panel, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit, or after 6 minutes.

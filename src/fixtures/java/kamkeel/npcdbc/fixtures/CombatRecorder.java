@@ -3,8 +3,15 @@ package kamkeel.npcdbc.fixtures;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.network.FMLEventChannel;
+import cpw.mods.fml.common.network.FMLNetworkEvent;
+import io.netty.buffer.ByteBuf;
+import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.packets.player.PingPacket;
+import kamkeel.npcs.util.ByteBufUtils;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -19,13 +26,16 @@ import noppes.npcs.scripted.NpcAPI;
 import noppes.npcs.scripted.event.CustomNPCsEvent;
 import noppes.npcs.scripted.event.player.PlayerEvent;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Writes down the script and Forge events of one case in order, and can change or cancel them the way a script would.
@@ -37,6 +47,8 @@ public class CombatRecorder {
     private Consumer<Event> change;
     private boolean recording;
     private PlayerDataScript original;
+    // The client receives them on its own thread
+    private final List<NBTTagCompound[]> pings = Collections.synchronizedList(new ArrayList<NBTTagCompound[]>());
 
     void install() {
         original = ScriptController.Instance.playerScripts;
@@ -53,12 +65,36 @@ public class CombatRecorder {
         scripts.setEnabled(true);
         MinecraftForge.EVENT_BUS.register(this);
         NpcAPI.EVENT_BUS.register(this);
+        pingChannel().register(this);
     }
 
     void remove() {
         ScriptController.Instance.playerScripts = original;
         MinecraftForge.EVENT_BUS.unregister(this);
         NpcAPI.EVENT_BUS.unregister(this);
+        pingChannel().unregister(this);
+    }
+
+    private static FMLEventChannel pingChannel() {
+        return DBCPacketHandler.Instance.getEventChannel(new PingPacket());
+    }
+
+    @SubscribeEvent
+    public void ping(FMLNetworkEvent.ClientCustomPacketEvent event) throws IOException {
+        // DBCPacketHandler has already read it
+        ByteBuf data = event.packet.payload().duplicate().readerIndex(0);
+        data.readInt();
+        if (data.readInt() == new PingPacket().getType().ordinal()) {
+            ByteBufUtils.readUTF8String(data);
+            pings.add(new NBTTagCompound[]{ByteBufUtils.readNBT(data), ByteBufUtils.readNBT(data)});
+        }
+    }
+
+    /** Saved values and client values of each {@link PingPacket} that arrived with custom form colors. */
+    List<NBTTagCompound[]> pingsWithColors() {
+        synchronized (pings) {
+            return pings.stream().filter(ping -> ping[1].hasKey("CustomFormColors")).collect(Collectors.toList());
+        }
     }
 
     void start(Class<? extends Event> type, Consumer<Event> change) {

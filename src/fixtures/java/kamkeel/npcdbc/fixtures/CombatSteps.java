@@ -32,6 +32,7 @@ import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.ability.DBCAbilityStats;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.data.npc.DBCStats;
 import kamkeel.npcdbc.items.ModItems;
 import kamkeel.npcdbc.mixins.late.INPCStats;
@@ -126,6 +127,7 @@ public class CombatSteps {
         add("changed events", this::changedEvents);
         add("DBCUtils", this::utils);
         add("saved values", this::savedValues);
+        add("sent values", this::sentValues);
         add("capsules", this::capsules);
         add("fruit and senzu", this::food);
         add("potara", this::potara);
@@ -340,6 +342,8 @@ public class CombatSteps {
             for (String path : paths)
                 if (!Objects.equals(old.get(path), now.get(path)))
                     lines.add("      " + path + ": " + timeless(old.get(path)) + " -> " + timeless(now.get(path)));
+            if (!oneObject(player) || !oneObject(rival))
+                lines.add("ERROR more than one DBCData for a player");
         } catch (Throwable t) {
             recorder.stop();
             lines.add("ERROR " + t + at(t));
@@ -367,6 +371,7 @@ public class CombatSteps {
                 if (stack != null)
                     values.setString("slot " + i, stack + " " + stack.getTagCompound());
             }
+            values.setTag("memory", memory(each));
             all.setTag(each == player ? "player" : "rival", values);
         }
         all.setFloat("npc.health", npc.getHealth());
@@ -375,15 +380,44 @@ public class CombatSteps {
             boolean simple = field.getType() == Float.class || field.getType() == boolean.class || field.getType() == DBCDamageCalc.class;
             if (!simple || !Modifier.isStatic(field.getModifiers()))
                 continue;
-            try {
-                field.setAccessible(true);
-                Object value = field.get(null);
-                all.setString("DBCUtils." + field.getName(), value instanceof DBCDamageCalc ? calc((DBCDamageCalc) value) : "" + value);
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException(e);
-            }
+            Object value = valueOf(field, null);
+            all.setString("DBCUtils." + field.getName(), value instanceof DBCDamageCalc ? calc((DBCDamageCalc) value) : "" + value);
         }
         return NbtFiller.flatten(all);
+    }
+
+    /** Read without {@link DBCData#get}, which loads the saved values again. */
+    private static NBTTagCompound memory(EntityPlayer player) {
+        NBTTagCompound values = new NBTTagCompound();
+        DBCData data = DBCData.getData(player);
+        for (Class<?> type = data.getClass(); type != Object.class; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || !field.getType().isPrimitive() && field.getType() != String.class)
+                    continue;
+                String name = field.getName();
+                values.setString(values.hasKey(name) ? name + " of " + type.getSimpleName() : name, "" + valueOf(field, data));
+            }
+        }
+        return values;
+    }
+
+    private static Object valueOf(Field field, Object owner) {
+        try {
+            field.setAccessible(true);
+            return field.get(owner);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Every way to a player's data must lead to the same object, or a value set in one is missing in the other. */
+    private boolean oneObject(EntityPlayer player) {
+        DBCData data = DBCData.getData(player);
+        return DBCData.get(player) == data && DBCData.getData(player) == data && owner(data.stats) == data && owner(data.bonus) == data;
+    }
+
+    private static Object owner(Object part) {
+        return ReflectionHelper.getPrivateValue((Class<Object>) part.getClass(), part, "data");
     }
 
     private static String calc(DBCDamageCalc calc) {
@@ -812,6 +846,7 @@ public class CombatSteps {
         data.saveNBTData(true);
         data.loadNBTData(true);
         diff("changed with sync", wanted);
+        sync(data);
 
         report.add("CASE  missing records");
         reset();
@@ -839,6 +874,28 @@ public class CombatSteps {
             result("level when it is back", DBCData.get(player).getCustomSkillLevel(skill.getId()));
         });
         SkillController.Instance.delete(skill);
+    }
+
+    /** With everything the client gets besides the saved values. {@link #sentValues} reports what arrived. */
+    private void sync(DBCData data) {
+        bonus((byte) 1, 500);
+        DBCEffectController.getInstance().applyEffect(player, Effects.POTARA, 600, (byte) 2);
+        FormDisplay.BodyColor colors = new FormDisplay.BodyColor();
+        colors.readFromNBT(new NbtFiller().fill(colors.writeToNBT(new NBTTagCompound())));
+        data.getDBCInfo().setFormColorConfig(form(), colors);
+        boolean customizable = form().display.isCustomizable();
+        form().display.isCustomizable = true;
+        data.syncTracking();
+        form().display.isCustomizable = customizable;
+    }
+
+    private void sentValues() {
+        List<NBTTagCompound[]> pings = recorder.pingsWithColors();
+        if (pings.size() != 1)
+            throw new IllegalStateException(pings.size() + " packets arrived instead of 1");
+        report.add("CASE  every value sent");
+        NbtFiller.flatten(pings.get(0)[0]).forEach((path, value) -> report.add("      saved " + path + " = " + value));
+        NbtFiller.flatten(pings.get(0)[1]).forEach((path, value) -> report.add("      client " + path + " = " + value));
     }
 
     private void raw(String when) {
