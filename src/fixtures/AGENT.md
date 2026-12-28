@@ -27,7 +27,7 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 - **A 1.2.1 bug, fixed here and in 1.2.2:** stacked forms held `Form` objects, so a link to a form that loaded later was lost, and saved as -1. In 2.0, store the key and look it up on each use. Mode `stack` tests this.
 
 ## Notes
-- Reports land in `run/fixture-reports/<world>-<mode>.txt`. Read the report: Gradle can say `BUILD SUCCESSFUL` even when a step failed.
+- Reports land in `run/fixture-reports/<world>-<mode>.txt` and end with `DONE` and the number of errors. Without that line the game stopped early. Read the report: Gradle can say `BUILD SUCCESSFUL` even when a step failed.
 - Single-player needs no EULA. A dedicated server does, and only the user can accept it.
 - `FixtureSteps` uses 1.2.1 classes, so it breaks as those are replaced. The worlds are already saved; change the steps to read what is new and never run `create` again to refresh them.
 - The worlds and what each one is for: [`src/test/resources/fixtures/1.2.1/README.md`](../test/resources/fixtures/1.2.1/README.md).

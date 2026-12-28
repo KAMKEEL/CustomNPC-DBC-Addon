@@ -124,7 +124,7 @@ public class ClientRunner {
     }
 
     private void finish() {
-        FixtureMod.write(report, world + "-" + mode);
+        FixtureMod.finish(report, world + "-" + mode);
         done = true;
     }
 }

@@ -30,6 +30,14 @@ public class FixtureMod {
             FMLCommonHandler.instance().bus().register(new DedicatedRunner());
     }
 
+    /**
+     * Without the last line, the game stopped before the report was complete.
+     */
+    static void finish(List<String> report, String name) {
+        report.add("DONE  " + report.stream().filter(line -> line.startsWith("ERROR")).count() + " errors");
+        write(report, name);
+    }
+
     static void write(List<String> report, String name) {
         try {
             File file = new File("fixture-reports", name + ".txt");
