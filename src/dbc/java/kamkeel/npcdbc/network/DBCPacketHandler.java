@@ -13,6 +13,7 @@ import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.packets.get.CapsuleInfo;
 import kamkeel.npcdbc.network.packets.player.DBCSetFlight;
 import kamkeel.npcdbc.network.packets.player.KiAttackColorSyncPacket;
+import kamkeel.npcdbc.network.packets.player.LoginInfo;
 import kamkeel.npcdbc.network.packets.player.PlaySound;
 import kamkeel.npcdbc.network.packets.player.SendChat;
 import kamkeel.npcdbc.network.packets.player.StopSound;
@@ -51,6 +52,7 @@ public class DBCPacketHandler {
         PLAYER_PACKETS.registerPacket(new StopSound());
         PLAYER_PACKETS.registerClientOnly(new SendChat());
         PLAYER_PACKETS.registerClientOnly(new KiAttackColorSyncPacket());
+        PLAYER_PACKETS.registerClientOnly(new LoginInfo());
     }
 
     public void registerChannels() {

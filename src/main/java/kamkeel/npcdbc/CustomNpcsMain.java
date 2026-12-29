@@ -46,6 +46,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         Hooks.PLAYER_EFFECTS.set(DBCEffectController::getInstance);
         Hooks.RECALCULATE_ATTRIBUTES.set(DBCItemAttributes::recalculate);
         Hooks.NPC_KNOCKOUT_TIME.set(DBCStats::knockoutTime);
+        Hooks.OWN_COMBAT.set(true);
         Hooks.ITEM_USE.set(new CustomNpcsItemUse());
         Hooks.ULTRA_INSTINCT_NAMES.set(new DBCUtilsUltraInstinctNames(Hooks.ULTRA_INSTINCT_NAMES.get()));
     }

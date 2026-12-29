@@ -1,8 +1,10 @@
 package kamkeel.npcdbc.client;
 
+import kamkeel.npcdbc.constants.DBCClass;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.hook.ModelAnimator;
 import kamkeel.npcdbc.hook.ServerValues;
+import kamkeel.npcdbc.network.packets.player.LoginInfo;
 import kamkeel.npcdbc.scripted.DBCPlayerEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBase;
@@ -30,6 +32,25 @@ final class ClientHooks {
             }
         });
         Hooks.SERVER_VALUES.set(new ServerValues() {
+            @Override
+            public void received(LoginInfo values) {
+                ClientCache.hasChargingDex = values.chargeDex;
+                ClientCache.chargingDexValues.put(DBCClass.MartialArtist, values.martialArtistCharge);
+                ClientCache.chargingDexValues.put(DBCClass.Spiritualist, values.spiritualistCharge);
+                ClientCache.chargingDexValues.put(DBCClass.Warrior, values.warriorCharge);
+                ClientCache.allowTransformBypass = values.transformBypass;
+                ClientCache.kiRevamp = values.kiRevamp;
+                ClientCache.divineMulti = values.divineMulti;
+                ClientCache.divineApplicableForms.clear();
+                ClientCache.divineApplicableForms.putAll(values.divineApplicableForms);
+                ClientCache.maxAbsorptionLevel = values.maxAbsorptionLevel;
+                ClientCache.enhancedMovement = values.enhancedMovement;
+                ClientCache.allowSpeedModifierTurboFlight = values.allowSpeedModifierTurboFlight;
+                ClientCache.speedModifierTurboFlight = values.speedModifierTurboFlight;
+                ClientCache.flightVerticalDamping = values.flightVerticalDamping;
+                ClientCache.discordURL = values.discordURL;
+            }
+
             @Override
             public float divineMulti() {
                 return ClientCache.divineMulti;

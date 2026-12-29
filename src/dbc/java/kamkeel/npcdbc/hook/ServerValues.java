@@ -1,25 +1,12 @@
 package kamkeel.npcdbc.hook;
 
+import kamkeel.npcdbc.network.packets.player.LoginInfo;
+
 import java.util.HashMap;
 
 /** Config values that a client takes from the server it plays on. */
 public interface ServerValues {
-    ServerValues NONE = new ServerValues() {
-        @Override
-        public float divineMulti() {
-            return 1;
-        }
-
-        @Override
-        public HashMap<Integer, HashMap<String, Boolean>> divineApplicableForms() {
-            return new HashMap<>();
-        }
-
-        @Override
-        public String discordURL() {
-            return null;
-        }
-    };
+    void received(LoginInfo values);
 
     float divineMulti();
 
@@ -27,4 +14,32 @@ public interface ServerValues {
 
     /** Null or empty if the server sent none. */
     String discordURL();
+
+    final class Stored implements ServerValues {
+        private float divineMulti = 1;
+        private HashMap<Integer, HashMap<String, Boolean>> divineApplicableForms = new HashMap<>();
+        private String discordURL;
+
+        @Override
+        public void received(LoginInfo values) {
+            divineMulti = values.divineMulti;
+            divineApplicableForms = values.divineApplicableForms;
+            discordURL = values.discordURL;
+        }
+
+        @Override
+        public float divineMulti() {
+            return divineMulti;
+        }
+
+        @Override
+        public HashMap<Integer, HashMap<String, Boolean>> divineApplicableForms() {
+            return divineApplicableForms;
+        }
+
+        @Override
+        public String discordURL() {
+            return discordURL;
+        }
+    }
 }

@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 public final class Hooks {
     private static final List<Hook<?>> ALL = new ArrayList<>();
 
-    public static final Hook<ServerValues> SERVER_VALUES = add("SERVER_VALUES", true, ServerValues.NONE);
+    public static final Hook<ServerValues> SERVER_VALUES = add("SERVER_VALUES", true, new ServerValues.Stored());
 
     public static final Hook<ModelAnimator> MODEL_ANIMATOR = add("MODEL_ANIMATOR", true, ModelAnimator.NONE);
     /** Whether something else than the held item is drawn in first person. */
@@ -40,6 +40,9 @@ public final class Hooks {
 
     /** Seconds a player stays knocked out by an NPC, if the NPC sets its own time. */
     public static final Hook<Function<DamageSource, OptionalInt>> NPC_KNOCKOUT_TIME = add("NPC_KNOCKOUT_TIME", false, source -> OptionalInt.empty());
+
+    /** Whether the server charges ki and lowers the defence of a charging player instead of DBC. */
+    public static final Hook<Boolean> OWN_COMBAT = add("OWN_COMBAT", false, false);
 
     public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);
 

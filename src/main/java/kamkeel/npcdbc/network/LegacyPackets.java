@@ -7,7 +7,6 @@ import kamkeel.npcdbc.network.packets.get.outline.DBCGetOutline;
 import kamkeel.npcdbc.network.packets.player.DBCLockOn;
 import kamkeel.npcdbc.network.packets.player.DBCSetAllowFlight;
 import kamkeel.npcdbc.network.packets.player.DBCSetValPacket;
-import kamkeel.npcdbc.network.packets.player.LoginInfo;
 import kamkeel.npcdbc.network.packets.player.NPCUpdateForcedColors;
 import kamkeel.npcdbc.network.packets.player.PingFormColorPacket;
 import kamkeel.npcdbc.network.packets.player.PingPacket;
@@ -85,7 +84,6 @@ public final class LegacyPackets {
         PLAYER_PACKETS.registerClientOnly(new PingPacket());
         PLAYER_PACKETS.registerClientOnly(new PingFormColorPacket());
         PLAYER_PACKETS.registerClientOnly(new NPCUpdateForcedColors());
-        PLAYER_PACKETS.registerClientOnly(new LoginInfo());
         PLAYER_PACKETS.registerClientOnly(new DBCLockOn.Update());
         PLAYER_PACKETS.registerPacket(new DBCLockOn.Sync());
         PLAYER_PACKETS.registerPacket(new DBCSetValPacket());

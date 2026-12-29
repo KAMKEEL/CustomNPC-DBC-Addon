@@ -2,17 +2,16 @@ package kamkeel.npcdbc.network.packets.player;
 
 import JinRyuu.DragonBC.common.DBCConfig;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigRaces;
+import cpw.mods.fml.common.network.ByteBufUtils;
 import io.netty.buffer.ByteBuf;
-import kamkeel.npcdbc.client.ClientCache;
 import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.config.ConfigDBCGeneral;
-import kamkeel.npcdbc.constants.DBCClass;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.AbstractPacket;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.PacketChannel;
 import kamkeel.npcdbc.network.packets.EnumPacketPlayer;
-import kamkeel.npcs.util.ByteBufUtils;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -22,34 +21,39 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Set;
 
+import static kamkeel.npcdbc.util.ByteBufUtils.readNBT;
+import static kamkeel.npcdbc.util.ByteBufUtils.writeNBT;
+
 public final class LoginInfo extends AbstractPacket {
     public static final String packetName = "NPC|Login";
-    private final float ma;
-    private final float spi;
-    private final float war;
-    private final boolean chargeDex;
-    private final boolean transformBypass;
-    private final double kiProtectionValue;
-    private final double kiFistValue;
-    private final boolean kiRevamp;
-    private final float divineMulti;
-    private final int maxAbsorptionLevel;
-    private final boolean enhancedMovement;
-    private final boolean allowSpeedModifierTurboFlight;
-    private final float speedModifierTurboFlight;
-    private final float flightVerticalDamping;
-    private final String discordURL;
+    public float martialArtistCharge;
+    public float spiritualistCharge;
+    public float warriorCharge;
+    public boolean chargeDex;
+    public boolean transformBypass;
+    private double kiProtectionValue;
+    private double kiFistValue;
+    public boolean kiRevamp;
+    public float divineMulti;
+    public HashMap<Integer, HashMap<String, Boolean>> divineApplicableForms;
+    public int maxAbsorptionLevel;
+    public boolean enhancedMovement;
+    public boolean allowSpeedModifierTurboFlight;
+    public float speedModifierTurboFlight;
+    public float flightVerticalDamping;
+    public String discordURL;
 
     public LoginInfo() {
-        this.chargeDex = ConfigDBCGameplay.EnableChargingDex;
-        this.ma = ConfigDBCGameplay.MartialArtistCharge;
-        this.spi = ConfigDBCGameplay.SpiritualistCharge;
-        this.war = ConfigDBCGameplay.WarriorCharge;
+        this.chargeDex = Hooks.OWN_COMBAT.get() && ConfigDBCGameplay.EnableChargingDex;
+        this.martialArtistCharge = ConfigDBCGameplay.MartialArtistCharge;
+        this.spiritualistCharge = ConfigDBCGameplay.SpiritualistCharge;
+        this.warriorCharge = ConfigDBCGameplay.WarriorCharge;
         this.transformBypass = ConfigDBCGameplay.InstantTransform;
         this.kiProtectionValue = DBCConfig.ccnfKDd;
         this.kiFistValue = DBCConfig.ccnfKFd;
-        this.kiRevamp = ConfigDBCGameplay.RevampKiCharging;
+        this.kiRevamp = Hooks.OWN_COMBAT.get() && ConfigDBCGameplay.RevampKiCharging;
         this.divineMulti = ConfigDBCEffects.getDivineMulti();
+        this.divineApplicableForms = ConfigDBCEffects.getDivineApplicableForms();
         this.maxAbsorptionLevel = JGConfigRaces.CONFIG_MAJIN_ABSORPTON_MAX_LEVEL;
         this.enhancedMovement = ConfigDBCGameplay.EnhancedMovement;
         this.allowSpeedModifierTurboFlight = ConfigDBCGameplay.AllowSpeedModifierTurboFlight;
@@ -71,9 +75,9 @@ public final class LoginInfo extends AbstractPacket {
     @Override
     public void sendData(ByteBuf out) throws IOException {
         out.writeBoolean(this.chargeDex);
-        out.writeFloat(this.ma);
-        out.writeFloat(this.spi);
-        out.writeFloat(this.war);
+        out.writeFloat(this.martialArtistCharge);
+        out.writeFloat(this.spiritualistCharge);
+        out.writeFloat(this.warriorCharge);
 
         out.writeBoolean(this.transformBypass);
 
@@ -90,56 +94,50 @@ public final class LoginInfo extends AbstractPacket {
         out.writeFloat(this.flightVerticalDamping);
         ByteBufUtils.writeUTF8String(out, discordURL);
 
-        HashMap<Integer, HashMap<String, Boolean>> divineRaces = ConfigDBCEffects.getDivineApplicableForms();
-
         NBTTagList divineApplicableRaces = new NBTTagList();
-        for (int i : divineRaces.keySet()) {
-            HashMap<String, Boolean> divineForms = divineRaces.get(i);
+        for (int i : divineApplicableForms.keySet()) {
+            HashMap<String, Boolean> divineForms = divineApplicableForms.get(i);
             if (divineForms == null)
                 continue;
-            NBTTagCompound divineApplicableForms = new NBTTagCompound();
+            NBTTagCompound forms = new NBTTagCompound();
             for (String form : divineForms.keySet()) {
-                divineApplicableForms.setBoolean(form, divineForms.getOrDefault(form, false));
+                forms.setBoolean(form, divineForms.getOrDefault(form, false));
             }
-            divineApplicableRaces.appendTag(divineApplicableForms);
+            divineApplicableRaces.appendTag(forms);
         }
 
         NBTTagCompound compound = new NBTTagCompound();
         compound.setTag("divineRaces", divineApplicableRaces);
-        ByteBufUtils.writeNBT(out, compound);
+        writeNBT(out, compound);
 
     }
 
     @Override
     public void receiveData(ByteBuf in, EntityPlayer player) throws IOException {
         if (player.worldObj.isRemote) {
-            ClientCache.hasChargingDex = in.readBoolean();
-            float martialArtist = in.readFloat();
-            float spiritualist = in.readFloat();
-            float warrior = in.readFloat();
+            chargeDex = in.readBoolean();
+            martialArtistCharge = in.readFloat();
+            spiritualistCharge = in.readFloat();
+            warriorCharge = in.readFloat();
 
-            ClientCache.chargingDexValues.put(DBCClass.MartialArtist, martialArtist);
-            ClientCache.chargingDexValues.put(DBCClass.Spiritualist, spiritualist);
-            ClientCache.chargingDexValues.put(DBCClass.Warrior, warrior);
-
-            ClientCache.allowTransformBypass = in.readBoolean();
+            transformBypass = in.readBoolean();
 
             DBCConfig.cnfKDd = in.readDouble();
             DBCConfig.cnfKFd = in.readDouble();
 
-            ClientCache.kiRevamp = in.readBoolean();
+            kiRevamp = in.readBoolean();
 
-            ClientCache.divineMulti = in.readFloat();
-            ClientCache.maxAbsorptionLevel = in.readInt();
+            divineMulti = in.readFloat();
+            maxAbsorptionLevel = in.readInt();
 
-            ClientCache.enhancedMovement = in.readBoolean();
-            ClientCache.allowSpeedModifierTurboFlight = in.readBoolean();
-            ClientCache.speedModifierTurboFlight = in.readFloat();
-            ClientCache.flightVerticalDamping = in.readFloat();
-            ClientCache.discordURL = ByteBufUtils.readUTF8String(in);
+            enhancedMovement = in.readBoolean();
+            allowSpeedModifierTurboFlight = in.readBoolean();
+            speedModifierTurboFlight = in.readFloat();
+            flightVerticalDamping = in.readFloat();
+            discordURL = ByteBufUtils.readUTF8String(in);
 
-            ClientCache.divineApplicableForms.clear();
-            NBTTagCompound compound = ByteBufUtils.readNBT(in);
+            divineApplicableForms = new HashMap<>();
+            NBTTagCompound compound = readNBT(in);
             NBTTagList divineRaces = compound.getTagList("divineRaces", Constants.NBT.TAG_COMPOUND);
             for (int i = 0; i < divineRaces.tagCount(); i++) {
                 NBTTagCompound forms = divineRaces.getCompoundTagAt(i);
@@ -148,9 +146,10 @@ public final class LoginInfo extends AbstractPacket {
                 for (String key : (Set<String>) forms.func_150296_c()) {
                     formMap.put(key, forms.getBoolean(key));
                 }
-                ClientCache.divineApplicableForms.put(i, formMap);
+                divineApplicableForms.put(i, formMap);
             }
 
+            Hooks.SERVER_VALUES.get().received(this);
         }
     }
 }
