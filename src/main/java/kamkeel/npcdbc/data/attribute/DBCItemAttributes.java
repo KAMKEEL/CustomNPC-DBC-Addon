@@ -100,6 +100,11 @@ public class DBCItemAttributes {
         RequirementCheckerRegistry.registerChecker(new DBCClassRequirement());
     }
 
+    public static void recalculate(EntityPlayer player) {
+        if (ConfigMain.AttributesEnabled)
+            AttributeController.getTracker(player).recalcAttributes(player);
+    }
+
     public static void preListener(EntityPlayer player, PlayerAttributeTracker tracker) {
         if (ConfigMain.AttributesEnabled) {
             Form form = DBCData.get(player).getForm();

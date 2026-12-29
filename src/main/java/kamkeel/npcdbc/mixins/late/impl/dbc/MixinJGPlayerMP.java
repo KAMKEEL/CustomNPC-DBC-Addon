@@ -2,10 +2,7 @@ package kamkeel.npcdbc.mixins.late.impl.dbc;
 
 import JinRyuu.JRMCore.server.JGPlayerMP;
 import kamkeel.npcdbc.hook.Hooks;
-import kamkeel.npcs.controllers.AttributeController;
-import kamkeel.npcs.controllers.data.attribute.tracker.PlayerAttributeTracker;
 import net.minecraft.entity.player.EntityPlayer;
-import noppes.npcs.config.ConfigMain;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,10 +24,8 @@ public class MixinJGPlayerMP {
 
     @Inject(method = "setState", at = @At("TAIL"), remap = false)
     public void setStateTail(int value, CallbackInfo ci) {
-        if (player != null && !player.worldObj.isRemote && ConfigMain.AttributesEnabled) {
-            PlayerAttributeTracker tracker = AttributeController.getTracker(player);
-            tracker.recalcAttributes(player);
-        }
+        if (player != null && !player.worldObj.isRemote)
+            Hooks.RECALCULATE_ATTRIBUTES.get().accept(player);
     }
 
     @Inject(method = "setState2", at = @At("HEAD"), remap = false, cancellable = true)
@@ -41,9 +36,7 @@ public class MixinJGPlayerMP {
 
     @Inject(method = "setState2", at = @At("TAIL"), remap = false)
     public void setState2Tail(int value, CallbackInfo ci) {
-        if (player != null && !player.worldObj.isRemote && ConfigMain.AttributesEnabled) {
-            PlayerAttributeTracker tracker = AttributeController.getTracker(player);
-            tracker.recalcAttributes(player);
-        }
+        if (player != null && !player.worldObj.isRemote)
+            Hooks.RECALCULATE_ATTRIBUTES.get().accept(player);
     }
 }

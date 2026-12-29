@@ -9,6 +9,7 @@ import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.enums.EnumNBTType;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.SoundSource;
+import kamkeel.npcdbc.data.attribute.DBCItemAttributes;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormCustomStackable;
@@ -24,12 +25,9 @@ import kamkeel.npcdbc.scripted.DBCEventHooks;
 import kamkeel.npcdbc.scripted.DBCPlayerEvent;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcdbc.util.Utility;
-import kamkeel.npcs.controllers.AttributeController;
-import kamkeel.npcs.controllers.data.attribute.tracker.PlayerAttributeTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import noppes.npcs.LogWriter;
-import noppes.npcs.config.ConfigMain;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.util.ValueUtil;
 
@@ -312,10 +310,7 @@ public class TransformController {
             NetworkUtility.sendInfoMessage(player, "§a", "npcdbc.transform", "§r ", form.getMenuName());
             dbcData.saveNBTData(true);
 
-            if (ConfigMain.AttributesEnabled) {
-                PlayerAttributeTracker tracker = AttributeController.getTracker(player);
-                tracker.recalcAttributes(player);
-            }
+            DBCItemAttributes.recalculate(player);
         }
     }
 
@@ -385,10 +380,7 @@ public class TransformController {
             JRMCoreH.setByte(0, player, "jrmcSaiRg");
             dbcData.saveNBTData(true);
 
-            if (ConfigMain.AttributesEnabled) {
-                PlayerAttributeTracker tracker = AttributeController.getTracker(player);
-                tracker.recalcAttributes(player);
-            }
+            DBCItemAttributes.recalculate(player);
         }
     }
 }

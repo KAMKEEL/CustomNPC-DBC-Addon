@@ -5,6 +5,7 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -30,6 +31,10 @@ public final class Hooks {
 
     /** Asked every time, because other code may replace {@code DBCEffectController.Instance}. */
     public static final Hook<Supplier<PlayerEffects>> PLAYER_EFFECTS = add("PLAYER_EFFECTS", false, () -> PlayerEffects.NONE);
+
+    /** Attributes of a player's items. They depend on the form, so call this when it changed. */
+    public static final Hook<Consumer<EntityPlayer>> RECALCULATE_ATTRIBUTES = add("RECALCULATE_ATTRIBUTES", false, player -> {
+    });
 
     public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);
 
