@@ -14,11 +14,12 @@ import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.constants.Effects;
-import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
+import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.hook.Hooks;
+import kamkeel.npcdbc.hook.PlayerEffects;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcs.controllers.AttributeController;
 import kamkeel.npcs.controllers.data.attribute.tracker.PlayerAttributeTracker;
@@ -74,20 +75,21 @@ public class MixinDBCPacketHandler {
     public void injectReviveEvent(int id, String s, EntityPlayer p, CallbackInfo ci) {
         Hooks.PLAYER_EVENTS.get().revived(p);
 
-        DBCData dbcData = DBCData.get(p);
+        DBCPlayerData dbcData = Hooks.PLAYER_DATA.get().apply(p);
+        PlayerEffects effects = Hooks.PLAYER_EFFECTS.get().get();
 
-        if (DBCEffectController.Instance.hasEffect(p, Effects.EXHAUSTED))
+        if (effects.hasEffect(p, Effects.EXHAUSTED))
             return;
 
         if ((ConfigDBCGameplay.SaiyanZenkai && dbcData.Race == DBCRace.SAIYAN) || (ConfigDBCGameplay.HalfSaiyanZenkai && dbcData.Race == DBCRace.HALFSAIYAN)) {
-            if (ConfigDBCEffects.EXHAUST_ZENKAI && DBCEffectController.getInstance().hasEffect(p, Effects.EXHAUSTED)) {
+            if (ConfigDBCEffects.EXHAUST_ZENKAI && effects.hasEffect(p, Effects.EXHAUSTED)) {
                 return;
             }
 
             if (dbcData.Race == DBCRace.SAIYAN) {
-                DBCEffectController.getInstance().applyEffect(p, Effects.ZENKAI, ConfigDBCEffects.ZenkaiSaiyanLength);
+                effects.applyEffect(p, Effects.ZENKAI, ConfigDBCEffects.ZenkaiSaiyanLength);
             } else {
-                DBCEffectController.getInstance().applyEffect(p, Effects.ZENKAI);
+                effects.applyEffect(p, Effects.ZENKAI);
             }
         }
     }

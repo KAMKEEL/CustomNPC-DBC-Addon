@@ -14,7 +14,6 @@ import kamkeel.npcdbc.client.utils.SimplifiedDBCData;
 import kamkeel.npcdbc.constants.*;
 import kamkeel.npcdbc.controllers.AuraController;
 import kamkeel.npcdbc.controllers.BonusController;
-import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.controllers.SkillController;
@@ -757,11 +756,5 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     @Override
     Map<String, PlayerBonus> serverBonuses() {
         return BonusController.getInstance().getPlayerBonus(player);
-    }
-
-    @Override
-    void startNamekianRegen() {
-        if (!DBCEffectController.getInstance().hasEffect(player, Effects.NAMEK_REGEN))
-            DBCEffectController.getInstance().applyEffect(player, Effects.NAMEK_REGEN, -100);
     }
 }

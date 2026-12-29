@@ -1,7 +1,6 @@
 package kamkeel.npcdbc.mixins.late.impl.dbc;
 
 import JinRyuu.DragonBC.common.Items.ItemSenzu;
-import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -19,7 +18,7 @@ public class MixinItemSenzu {
         if (Hooks.PLAYER_EVENTS.get().senzuCanceled(entityPlayer))
             ci.cancel();
 
-        if (!DBCEffectController.getInstance().allowSenzuConsumption(entityPlayer))
+        if (!Hooks.PLAYER_EFFECTS.get().get().allowSenzuConsumption(entityPlayer))
             ci.cancel();
     }
 }

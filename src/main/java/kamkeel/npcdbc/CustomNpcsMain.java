@@ -42,6 +42,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         Hooks.MAY_REQUEST.set(DBCAddonPermissions::mayRequest);
         Hooks.PLAYER_DATA.set(DBCData::get);
         Hooks.PLAYER_EVENTS.set(new ScriptPlayerEvents());
+        Hooks.PLAYER_EFFECTS.set(DBCEffectController::getInstance);
         Hooks.ITEM_USE.set(new CustomNpcsItemUse());
         Hooks.ULTRA_INSTINCT_NAMES.set(new DBCUtilsUltraInstinctNames(Hooks.ULTRA_INSTINCT_NAMES.get()));
     }

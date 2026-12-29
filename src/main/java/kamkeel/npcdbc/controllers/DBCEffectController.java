@@ -8,6 +8,7 @@ import kamkeel.npcdbc.data.effects.AddonEffect;
 import kamkeel.npcdbc.data.effects.DamageTracker;
 import kamkeel.npcdbc.data.effects.SenzuConsumptionData;
 import kamkeel.npcdbc.data.effects.types.*;
+import kamkeel.npcdbc.hook.PlayerEffects;
 import kamkeel.npcdbc.network.NetworkUtility;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcdbc.util.Utility;
@@ -22,7 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class DBCEffectController implements IDBCEffectHandler {
+public class DBCEffectController implements IDBCEffectHandler, PlayerEffects {
 
     public static int DBC_EFFECT_INDEX = 1;
     public static DBCEffectController Instance = new DBCEffectController();
@@ -63,10 +64,12 @@ public class DBCEffectController implements IDBCEffectHandler {
         CustomEffectController.getInstance().registerEffectMapLabel(DBC_EFFECT_INDEX, "DBC Addon");
     }
 
+    @Override
     public boolean hasEffect(EntityPlayer player, int id) {
         return CustomEffectController.getInstance().hasEffect(player, id, DBC_EFFECT_INDEX);
     }
 
+    @Override
     public void applyEffect(EntityPlayer player, int id) {
         AddonEffect addonEffect = standardEffects.get(id);
         if (addonEffect == null)
@@ -79,6 +82,7 @@ public class DBCEffectController implements IDBCEffectHandler {
         return standardEffects.get(id);
     }
 
+    @Override
     public void applyEffect(EntityPlayer player, int id, int duration) {
         CustomEffectController.getInstance().applyEffect(player, id, duration, (byte) 1, DBC_EFFECT_INDEX);
     }
@@ -113,6 +117,7 @@ public class DBCEffectController implements IDBCEffectHandler {
      * Checks if the player is allowed to consume Senzus based on current consumption rate.
      * If the consumption exceeds the rate, apply the "Bloated" effect.
      */
+    @Override
     public boolean allowSenzuConsumption(EntityPlayer player) {
         if (hasEffect(player, Effects.BLOATED)) {
             return false; // Player already has the Bloated effect, cannot consume more.
@@ -166,6 +171,7 @@ public class DBCEffectController implements IDBCEffectHandler {
     /**
      * Human Spirit
      */
+    @Override
     public void recordDamage(EntityPlayer player, double damageAmount) {
         UUID playerId = Utility.getUUID(player);
         damageTrackers.computeIfAbsent(playerId, k -> new DamageTracker(playerId)).recordDamage(damageAmount);

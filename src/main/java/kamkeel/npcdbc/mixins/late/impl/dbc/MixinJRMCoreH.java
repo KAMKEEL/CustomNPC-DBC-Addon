@@ -18,7 +18,6 @@ import kamkeel.npcdbc.config.ConfigDBCGeneral;
 import kamkeel.npcdbc.constants.DBCAttribute;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.DBCRace;
-import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
@@ -518,7 +517,7 @@ public abstract class MixinJRMCoreH {
 
                 // Record damage
                 s = (int) Math.max(0, newHealth);
-                DBCEffectController.getInstance().recordDamage(player, s == 0 ? curBody : damage);
+                Hooks.PLAYER_EFFECTS.get().get().recordDamage(player, s == 0 ? curBody : damage);
             }
         }
         setInt(s, player, type);

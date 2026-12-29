@@ -8,7 +8,9 @@ import JinRyuu.JRMCore.server.config.dbc.JGConfigUltraInstinct;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.DBCRace;
+import kamkeel.npcdbc.constants.Effects;
 import kamkeel.npcdbc.hook.Hooks;
+import kamkeel.npcdbc.hook.PlayerEffects;
 import kamkeel.npcdbc.util.ValueUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.server.MinecraftServer;
@@ -382,8 +384,9 @@ public class DBCDataStats {
         if (data.player == null)
             return;
 
-        if (getCurrentBodyPercentage() < ConfigDBCGameplay.NamekianRegenMin)
-            data.startNamekianRegen();
+        PlayerEffects effects = Hooks.PLAYER_EFFECTS.get().get();
+        if (getCurrentBodyPercentage() < ConfigDBCGameplay.NamekianRegenMin && !effects.hasEffect(data.player, Effects.NAMEK_REGEN))
+            effects.applyEffect(data.player, Effects.NAMEK_REGEN, -100);
     }
 
     public byte getPotentialUnlockLevel() {

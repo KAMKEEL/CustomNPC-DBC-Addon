@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /** Every hook, with what happens without CustomNPC+. A permission hook must refuse then. */
@@ -26,6 +27,9 @@ public final class Hooks {
     public static final Hook<Function<EntityPlayer, DBCPlayerData>> PLAYER_DATA = add("PLAYER_DATA", false, DBCPlayerData::withoutCustomNpcs);
 
     public static final Hook<PlayerEvents> PLAYER_EVENTS = add("PLAYER_EVENTS", false, PlayerEvents.NONE);
+
+    /** Asked every time, because other code may replace {@code DBCEffectController.Instance}. */
+    public static final Hook<Supplier<PlayerEffects>> PLAYER_EFFECTS = add("PLAYER_EFFECTS", false, () -> PlayerEffects.NONE);
 
     public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);
 

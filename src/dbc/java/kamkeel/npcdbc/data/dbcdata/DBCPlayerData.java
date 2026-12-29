@@ -663,8 +663,4 @@ public class DBCPlayerData {
     Map<String, PlayerBonus> serverBonuses() {
         return new HashMap<>();
     }
-
-    /** An effect, so it needs CustomNPC+. */
-    void startNamekianRegen() {
-    }
 }
