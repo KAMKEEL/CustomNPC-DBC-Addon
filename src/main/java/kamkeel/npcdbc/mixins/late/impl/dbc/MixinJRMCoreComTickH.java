@@ -14,7 +14,6 @@ import kamkeel.npcdbc.util.PlayerDataUtil;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
-import noppes.npcs.LogWriter;
 import org.spongepowered.asm.lib.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -86,17 +85,6 @@ public abstract class MixinJRMCoreComTickH {
 //    public void setCurrentTickPlayerServer(MinecraftServer server, int playerID, EntityPlayerMP player, JGPlayerMP jgPlayer, NBTTagCompound nbt, CallbackInfo ci) {
 //        CommonProxy.CurrentJRMCTickPlayer = player;
 //    }
-
-    @Redirect(method = "serverTick", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreComTickH;updatePlayersData(Lnet/minecraft/server/MinecraftServer;ILnet/minecraft/entity/player/EntityPlayerMP;LJinRyuu/JRMCore/server/JGPlayerMP;Lnet/minecraft/nbt/NBTTagCompound;)V"))
-    public void tryCatchPlayerData(JRMCoreComTickH instance, MinecraftServer server, int chunkcoordinates, EntityPlayerMP A, JGPlayerMP divine, NBTTagCompound isp2,
-                                   @Local(name = "playerID") int playerID, @Local(name = "player") EntityPlayerMP player, @Local(name = "jgPlayer") JGPlayerMP jgPlayer,
-                                   @Local(name = "nbt") NBTTagCompound nbtTagCompound) {
-        try {
-            this.updatePlayersData(server, playerID, player, jgPlayer, nbtTagCompound);
-        } catch (NullPointerException ok) {
-            LogWriter.except(ok);
-        }
-    }
 
     @Redirect(method = "serverTick", at = @At(value = "FIELD", target = "LJinRyuu/JRMCore/JRMCoreConfig;ArcosianPPGrowth:[I", ordinal = 0, opcode = Opcodes.GETSTATIC))
     public int[] stopNormalPPRegenOnCustoms(@Local(name = "player") EntityPlayerMP player) {
@@ -177,9 +165,5 @@ public abstract class MixinJRMCoreComTickH {
         if (dbcData.ArcReserve > JRMCoreConfig.ArcosianPPMax[racialSkill])
             dbcData.ArcReserve = JRMCoreConfig.ArcosianPPMax[racialSkill];
         dbcData.saveNBTData(false);
-    }
-
-    @Shadow
-    public void updatePlayersData(MinecraftServer server, int playerID, EntityPlayerMP player, JGPlayerMP jgPlayer, NBTTagCompound nbt) {
     }
 }
