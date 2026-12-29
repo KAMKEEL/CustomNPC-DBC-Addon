@@ -18,6 +18,7 @@ import kamkeel.npcdbc.data.ability.DBCConditions;
 import kamkeel.npcdbc.data.attribute.DBCItemAttributes;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.energy.DBCEnergyExtender;
+import kamkeel.npcdbc.data.form.FormKaiokenStackableData;
 import kamkeel.npcdbc.data.npc.DBCStats;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.CustomNpcsItemUse;
@@ -47,6 +48,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         Hooks.RECALCULATE_ATTRIBUTES.set(DBCItemAttributes::recalculate);
         Hooks.NPC_KNOCKOUT_TIME.set(DBCStats::knockoutTime);
         Hooks.OWN_COMBAT.set(true);
+        Hooks.KAIOKEN_DRAIN.set(FormKaiokenStackableData::drain);
         Hooks.ITEM_USE.set(new CustomNpcsItemUse());
         Hooks.ULTRA_INSTINCT_NAMES.set(new DBCUtilsUltraInstinctNames(Hooks.ULTRA_INSTINCT_NAMES.get()));
     }

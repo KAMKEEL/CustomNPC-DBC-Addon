@@ -44,6 +44,8 @@ public final class Hooks {
     /** Whether the server charges ki and lowers the defence of a charging player instead of DBC. */
     public static final Hook<Boolean> OWN_COMBAT = add("OWN_COMBAT", false, false);
 
+    public static final Hook<KaiokenDrain> KAIOKEN_DRAIN = add("KAIOKEN_DRAIN", false, KaiokenDrain.DBC);
+
     public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);
 
     public static final Hook<UltraInstinctNames> ULTRA_INSTINCT_NAMES = add("ULTRA_INSTINCT_NAMES", false, new UltraInstinctNames.Stored());

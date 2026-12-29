@@ -2,6 +2,9 @@ package kamkeel.npcdbc.data.form;
 
 import JinRyuu.JRMCore.JRMCoreH;
 import kamkeel.npcdbc.api.form.IFormKaiokenStackables;
+import kamkeel.npcdbc.data.dbcdata.DBCData;
+import kamkeel.npcdbc.hook.KaiokenDrain;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 
 import java.util.Arrays;
@@ -21,6 +24,17 @@ public class FormKaiokenStackableData implements IFormKaiokenStackables {
 
     private final Form parent;
     private final FormStackable stackableParent;
+
+    /** For {@link kamkeel.npcdbc.hook.Hooks#KAIOKEN_DRAIN}. */
+    public static float drain(EntityPlayer player, int race, int state) {
+        Form form = DBCData.get(player).getForm();
+        if (form == null)
+            return KaiokenDrain.DBC.of(player, race, state);
+        FormKaiokenStackableData data = form.stackable.kaiokenData;
+        if (data.isMultiplyingCurrentFormDrain())
+            return data.getKaioDrain() * KaiokenDrain.DBC.of(player, race, state);
+        return data.getKaioDrain();
+    }
 
     public FormKaiokenStackableData(Form parent, FormStackable formStackable) {
         this.parent = parent;
