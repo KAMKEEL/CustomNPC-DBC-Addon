@@ -10,7 +10,6 @@ import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalByteRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import kamkeel.npcdbc.CommonProxy;
-import kamkeel.npcdbc.constants.DBCSettings;
 import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.DBCRace;
@@ -19,8 +18,7 @@ import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
-import kamkeel.npcdbc.scripted.DBCEventHooks;
-import kamkeel.npcdbc.scripted.DBCPlayerEvent;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcs.controllers.AttributeController;
 import kamkeel.npcs.controllers.data.attribute.tracker.PlayerAttributeTracker;
@@ -72,11 +70,9 @@ import static kamkeel.npcdbc.constants.DBCForm.UltraInstinct;
 public class MixinDBCPacketHandler {
 
 
-    @Inject(method = "handleDBCwish", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreHDBC;DBCgetConfigDeadInv()Z", shift = At.Shift.BEFORE), cancellable = true)
+    @Inject(method = "handleDBCwish", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreHDBC;DBCgetConfigDeadInv()Z", shift = At.Shift.BEFORE))
     public void injectReviveEvent(int id, String s, EntityPlayer p, CallbackInfo ci) {
-        DBCPlayerEvent.ReviveEvent reviveEvent = new DBCPlayerEvent.ReviveEvent(PlayerDataUtil.getIPlayer(p));
-        if (DBCEventHooks.onReviveEvent(reviveEvent))
-            ci.cancel();
+        Hooks.PLAYER_EVENTS.get().revived(p);
 
         DBCData dbcData = DBCData.get(p);
 
@@ -390,9 +386,7 @@ public class MixinDBCPacketHandler {
     @Redirect(method = "handleDBCdescend", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NBTTagCompound;setByte(Ljava/lang/String;B)V", remap = true), remap = false)
     public void DBCTransformEventDescend(NBTTagCompound instance, String key, byte value, @Local(argsOnly = true) EntityPlayer player) {
         if (key.equals("jrmcState")) {
-            int oldForm = DBCData.get(player).State;
-
-            if (DBCEventHooks.onFormChangeEvent(new DBCPlayerEvent.FormChangeEvent(PlayerDataUtil.getIPlayer(player), false, oldForm, false, value)))
+            if (Hooks.PLAYER_EVENTS.get().formChangeCanceled(player, Hooks.PLAYER_DATA.get().apply(player).State, value))
                 return;
         }
 

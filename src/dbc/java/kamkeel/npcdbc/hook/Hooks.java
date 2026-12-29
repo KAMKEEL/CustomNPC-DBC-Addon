@@ -25,6 +25,8 @@ public final class Hooks {
     /** With CustomNPC+ always the player's one {@code DBCData}. */
     public static final Hook<Function<EntityPlayer, DBCPlayerData>> PLAYER_DATA = add("PLAYER_DATA", false, DBCPlayerData::withoutCustomNpcs);
 
+    public static final Hook<PlayerEvents> PLAYER_EVENTS = add("PLAYER_EVENTS", false, PlayerEvents.NONE);
+
     public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);
 
     public static final Hook<UltraInstinctNames> ULTRA_INSTINCT_NAMES = add("ULTRA_INSTINCT_NAMES", false, new UltraInstinctNames.Stored());

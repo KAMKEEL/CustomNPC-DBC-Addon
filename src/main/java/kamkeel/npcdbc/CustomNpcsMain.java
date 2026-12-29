@@ -22,6 +22,7 @@ import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.CustomNpcsItemUse;
 import kamkeel.npcdbc.network.DBCAddonPermissions;
 import kamkeel.npcdbc.network.LegacyPackets;
+import kamkeel.npcdbc.scripted.ScriptPlayerEvents;
 import kamkeel.npcdbc.util.DBCUtilsUltraInstinctNames;
 import kamkeel.npcs.controllers.AbilityController;
 import kamkeel.npcs.controllers.EnergyController;
@@ -40,6 +41,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
     public void setHooks() {
         Hooks.MAY_REQUEST.set(DBCAddonPermissions::mayRequest);
         Hooks.PLAYER_DATA.set(DBCData::get);
+        Hooks.PLAYER_EVENTS.set(new ScriptPlayerEvents());
         Hooks.ITEM_USE.set(new CustomNpcsItemUse());
         Hooks.ULTRA_INSTINCT_NAMES.set(new DBCUtilsUltraInstinctNames(Hooks.ULTRA_INSTINCT_NAMES.get()));
     }

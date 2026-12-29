@@ -27,9 +27,8 @@ import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormKaiokenStackableData;
 import kamkeel.npcdbc.data.form.FormMastery;
 import kamkeel.npcdbc.data.npc.DBCStats;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.mixins.late.INPCStats;
-import kamkeel.npcdbc.scripted.DBCEventHooks;
-import kamkeel.npcdbc.scripted.DBCPlayerEvent;
 import kamkeel.npcdbc.util.DBCUtils;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcdbc.util.Utility;
@@ -499,7 +498,7 @@ public abstract class MixinJRMCoreH {
                     NBTTagCompound nbt = nbt(player, "pres");
                     byte state = nbt.getByte("jrmcState");
                     byte race = nbt.getByte("jrmcRace");
-                    if (!DBCEventHooks.onKnockoutEvent(new DBCPlayerEvent.KnockoutEvent(PlayerDataUtil.getIPlayer(player), lastSetDamage.source))) {
+                    if (!Hooks.PLAYER_EVENTS.get().knockoutCanceled(player, lastSetDamage.source)) {
                         newHealth = 20;
                         int koAmount = 6;
                         if (lastSetDamage.source != null && lastSetDamage.source.getSourceOfDamage() instanceof EntityNPCInterface) {

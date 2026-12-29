@@ -1,10 +1,7 @@
 package kamkeel.npcdbc.mixins.late.impl.dbc;
 
 import JinRyuu.JRMCore.server.JGPlayerMP;
-import kamkeel.npcdbc.data.dbcdata.DBCData;
-import kamkeel.npcdbc.scripted.DBCEventHooks;
-import kamkeel.npcdbc.scripted.DBCPlayerEvent;
-import kamkeel.npcdbc.util.PlayerDataUtil;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcs.controllers.AttributeController;
 import kamkeel.npcs.controllers.data.attribute.tracker.PlayerAttributeTracker;
 import net.minecraft.entity.player.EntityPlayer;
@@ -24,7 +21,7 @@ public class MixinJGPlayerMP {
 
     @Inject(method = "setState", at = @At("HEAD"), remap = false, cancellable = true)
     public void setState(int value, CallbackInfo ci) {
-        if (DBCEventHooks.onFormChangeEvent(new DBCPlayerEvent.FormChangeEvent(PlayerDataUtil.getIPlayer(player), false, DBCData.get(player).State, false, value)))
+        if (Hooks.PLAYER_EVENTS.get().formChangeCanceled(player, Hooks.PLAYER_DATA.get().apply(player).State, value))
             ci.cancel();
     }
 
@@ -38,7 +35,7 @@ public class MixinJGPlayerMP {
 
     @Inject(method = "setState2", at = @At("HEAD"), remap = false, cancellable = true)
     public void setState2(int value, CallbackInfo ci) {
-        if (DBCEventHooks.onFormChangeEvent(new DBCPlayerEvent.FormChangeEvent(PlayerDataUtil.getIPlayer(player), false, DBCData.get(player).State, false, value)))
+        if (Hooks.PLAYER_EVENTS.get().formChangeCanceled(player, Hooks.PLAYER_DATA.get().apply(player).State, value))
             ci.cancel();
     }
 
