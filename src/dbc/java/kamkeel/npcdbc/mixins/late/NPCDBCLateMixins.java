@@ -90,7 +90,7 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
         withCustomNpcs("dbc.MixinJRMCPacketHandlerServer");
         withCustomNpcs("dbc.MixinJRMCorePacHanS");
 
-        withCustomNpcs("dbc.MixinItemSenzu");
+        mixins.add("dbc.MixinItemSenzu");
 
         withCustomNpcs("npc.MixinDBCAddon");
         withCustomNpcs("npc.MixinDBCDisplay");
