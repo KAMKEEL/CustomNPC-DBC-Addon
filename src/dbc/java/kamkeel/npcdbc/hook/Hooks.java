@@ -22,6 +22,8 @@ public final class Hooks {
 
     public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);
 
+    public static final Hook<UltraInstinctNames> ULTRA_INSTINCT_NAMES = add("ULTRA_INSTINCT_NAMES", false, new UltraInstinctNames.Stored());
+
     private Hooks() {
     }
 

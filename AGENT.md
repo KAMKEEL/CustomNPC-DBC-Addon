@@ -40,6 +40,7 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - Items are registered in `dbc` whether CustomNPC+ is installed or not, always under the same names and config conditions. Forge deletes unregistered items from the world for good. What an item does goes through `Hooks.ITEM_USE`.
 - A public static field that other code may write stays in its class. Lower modules read it through a hook; a copy would miss their writes.
 - `NPCDBCLateMixins` lists a mixin from `main` with `withCustomNpcs`. Early mixins must all be in `dbc`, because they are chosen before the mod list exists.
+- A mixin that changes what DBC or we send or read goes into `dbc`: server and client need not both have CustomNPC+, and one side alone misreads the rest of the packet.
 - Resources all stay in `src/main/resources`. Mixins of both modules use the same configs, and the build merges their refmaps.
 
 ## Rules

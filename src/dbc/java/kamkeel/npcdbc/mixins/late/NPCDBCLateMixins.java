@@ -83,9 +83,10 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
         withCustomNpcs("dbc.MixinJRMCoreComTickH");
         withCustomNpcs("dbc.MixinJRMCoreEH");
         withCustomNpcs("dbc.MixinJRMCoreH");
+        mixins.add("dbc.MixinJRMCoreHConfigToClient");
         withCustomNpcs("dbc.MixinJRMCoreHDBC");
-        withCustomNpcs("dbc.MixinJGConfigUltraInstinct");
-        withCustomNpcs("dbc.MixinJRMCorePacHanC");
+        mixins.add("dbc.MixinJGConfigUltraInstinct");
+        mixins.add("dbc.MixinJRMCorePacHanC");
         withCustomNpcs("dbc.MixinJRMCPacketHandlerServer");
         withCustomNpcs("dbc.MixinJRMCorePacHanS");
 

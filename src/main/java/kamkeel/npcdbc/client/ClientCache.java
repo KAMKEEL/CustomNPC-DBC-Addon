@@ -18,7 +18,8 @@ public class ClientCache {
     public static boolean hasChargingDex = false;
     public static HashMap<Integer, Float> chargingDexValues = new HashMap<>();
 
-    public static boolean kiRevamp = true;
+    /** The server charges ki instead of DBC. Only one with CustomNPC+ does, and it says so at login. */
+    public static boolean kiRevamp;
 
     public static float divineMulti = 1.0f;
     public static HashMap<Integer, HashMap<String, Boolean>> divineApplicableForms = new HashMap<>();

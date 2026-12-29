@@ -1,6 +1,7 @@
 package kamkeel.npcdbc.mixins.late.impl.dbc;
 
 import JinRyuu.JRMCore.server.config.dbc.JGConfigUltraInstinct;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 import org.spongepowered.asm.mixin.Mixin;
@@ -8,9 +9,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import static kamkeel.npcdbc.util.DBCUtils.CONFIG_UI_NAME;
-import static kamkeel.npcdbc.util.DBCUtils.cCONFIG_UI_NAME;
 
 @Mixin(value = JGConfigUltraInstinct.class, remap = false)
 public class MixinJGConfigUltraInstinct {
@@ -23,8 +21,7 @@ public class MixinJGConfigUltraInstinct {
 
     @Inject(method = "init_form_ultra_instinct", at = @At("TAIL"))
     private static void disableRendering(Configuration config, CallbackInfo ci) {
-        CONFIG_UI_NAME = new String[CONFIG_UI_LEVELS];
-        cCONFIG_UI_NAME = new String[CONFIG_UI_LEVELS];
+        String[] names = new String[CONFIG_UI_LEVELS];
 
         for (int i = 0; i < CONFIG_UI_LEVELS; ++i) {
             int id = i + 1;
@@ -32,9 +29,10 @@ public class MixinJGConfigUltraInstinct {
             Property property = config.get("Ultra Instinct Level " + id, "Ultra Instinct Level Name", name);
             property.comment = "(CNPC+ DBC Addon) Server Sided! Set this level's name.";
 
-            cCONFIG_UI_NAME[i] = property.getString();
-            CONFIG_UI_NAME[i] = cCONFIG_UI_NAME[i];
+            names[i] = property.getString();
         }
+        Hooks.ULTRA_INSTINCT_NAMES.get().setOwn(names);
+        Hooks.ULTRA_INSTINCT_NAMES.get().setUsed(names.clone());
     }
 
 

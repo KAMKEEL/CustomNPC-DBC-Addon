@@ -229,6 +229,11 @@ public class ClientEventHandler {
     }
 
     @SubscribeEvent
+    public void connectEvent(FMLNetworkEvent.ClientConnectedToServerEvent event) {
+        ClientCache.kiRevamp = false;
+    }
+
+    @SubscribeEvent
     public void logoutEvent(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
         ClientCache.clientDataCache.clear();
         LargeAbstractPacket.clearReceived();

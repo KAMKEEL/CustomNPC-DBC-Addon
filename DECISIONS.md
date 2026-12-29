@@ -36,6 +36,13 @@ Our screens need a CrystalGUI newer than its last release, 0.0.1. We build it fr
 - b) Ask its authors for a release or a snapshot that holds this commit, and offer them our changes.
 - Pick: a until b exists.
 
+### A client with our mod on a DBC server without it
+DBC's config packet is read with our extra data that the server never wrote, so the client crashes while joining. 1.2.1 does the same.
+- a) Refuse such a server with a `@NetworkCheckHandler`: servers that have DBC but not this mod. Players see why instead of crashing.
+- b) Have the server's data say whether it carries our additions. It can't: DBC's packet has no room for that.
+- c) Leave it.
+- Pick: a, in its own change. Not done, because it changes which servers players can join.
+
 ## Settled
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
 - **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.
