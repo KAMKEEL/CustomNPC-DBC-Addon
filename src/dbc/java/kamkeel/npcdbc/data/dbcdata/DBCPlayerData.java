@@ -11,9 +11,12 @@ import kamkeel.npcdbc.data.PlayerBonus;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.player.DBCSetFlight;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.world.World;
+import net.minecraftforge.common.IExtendedEntityProperties;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -58,6 +61,8 @@ import static kamkeel.npcdbc.constants.DBCForm.UltraInstinct;
  * This class must not read, write or remove their tags: a player who plays without CustomNPC+ for a while would lose them.
  */
 public class DBCPlayerData {
+    private static final String KEPT = "npcdbc:playerData";
+
     public final Side side;
     public EntityPlayer player;
 
@@ -94,9 +99,14 @@ public class DBCPlayerData {
         this.side = player.worldObj.isRemote ? Side.CLIENT : Side.SERVER;
     }
 
-    /** For {@link kamkeel.npcdbc.hook.Hooks#PLAYER_DATA}. Empty on a client, because the server has no packet for it without CustomNPC+. */
+    /** For {@link kamkeel.npcdbc.hook.Hooks#PLAYER_DATA}. Always the same object for a player entity, on the server loaded again on each call. Empty on a client, because the server has no packet for it without CustomNPC+. */
     public static DBCPlayerData withoutCustomNpcs(EntityPlayer player) {
-        DBCPlayerData data = new DBCPlayerData(player);
+        IExtendedEntityProperties kept = player.getExtendedProperties(KEPT);
+        if (kept == null)
+            player.registerExtendedProperties(KEPT, kept = new Kept(new DBCPlayerData(player)));
+        DBCPlayerData data = ((Kept) kept).data;
+        // A player who leaves the End is a new entity with the old one's properties
+        data.player = player;
         if (data.side == Side.SERVER)
             data.loadNBTData(false);
         return data;
@@ -662,5 +672,26 @@ public class DBCPlayerData {
     /** Bonuses come from effects, scripts and items, which need CustomNPC+. */
     Map<String, PlayerBonus> serverBonuses() {
         return new HashMap<>();
+    }
+
+    /** Ties the object to its player entity. It saves nothing itself. */
+    private static final class Kept implements IExtendedEntityProperties {
+        private final DBCPlayerData data;
+
+        private Kept(DBCPlayerData data) {
+            this.data = data;
+        }
+
+        @Override
+        public void saveNBTData(NBTTagCompound compound) {
+        }
+
+        @Override
+        public void loadNBTData(NBTTagCompound compound) {
+        }
+
+        @Override
+        public void init(Entity entity, World world) {
+        }
     }
 }

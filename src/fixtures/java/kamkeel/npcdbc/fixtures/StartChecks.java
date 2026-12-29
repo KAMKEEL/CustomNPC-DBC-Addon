@@ -17,7 +17,9 @@ import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.management.ItemInWorldManager;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.WorldServer;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -79,6 +81,15 @@ final class StartChecks {
         DBCPlayerData data = Hooks.PLAYER_DATA.get().apply(player);
         check("max body from the stats: " + data.stats.getMaxBody(), data.stats.getMaxBody() > 0);
         data.bonus.calculateTotals();
+        DBCPlayerData other = Hooks.PLAYER_DATA.get().apply(player);
+        check("one object per player", data == other);
+        int points = data.TP;
+        other.TP = points + 5;
+        other.saveNBTData(false);
+        data.saveNBTData(false);
+        check("a second save keeps the first one's value", Hooks.PLAYER_DATA.get().apply(player).TP == points + 5);
+        data.TP = points;
+        data.saveNBTData(false);
         data.stats.applyNamekianRegen();
         data.saveNBTData(false);
         Map<String, String> after = NbtFiller.flatten(player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG));
@@ -87,6 +98,10 @@ final class StartChecks {
         check("loading and saving changes no value: " + before.size() + changes(before, after), before.equals(after));
         if (hasCustomNpcs())
             return;
+        EntityPlayerMP copy = new EntityPlayerMP(MinecraftServer.getServer(), (WorldServer) player.worldObj, player.getGameProfile(), new ItemInWorldManager(player.worldObj));
+        copy.clonePlayer(player, true);
+        check("leaving the End takes the object along", Hooks.PLAYER_DATA.get().apply(copy).player == copy);
+        Hooks.PLAYER_DATA.get().apply(player);
         NBTTagCompound fresh = (NBTTagCompound) saved.copy();
         for (String tag : CUSTOM_NPCS_TAGS)
             fresh.removeTag(tag);
