@@ -5,12 +5,10 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
 import cpw.mods.fml.relauncher.Side;
 import kamkeel.npcdbc.client.sound.SoundHandler;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.LargeAbstractPacket;
 
-/**
- * The client events that don't need CustomNPC+. With it, {@code ClientEventHandler} is registered instead.
- * Don't override an event method there: Forge drops one that doesn't repeat the annotation, and only prints an error.
- */
+/** The client events that don't need CustomNPC+. With it, {@code ClientEventHandler} is registered instead. */
 public class DBCClientEvents {
     private int soundTicks;
 
@@ -27,6 +25,7 @@ public class DBCClientEvents {
 
     protected void disconnected() {
         LargeAbstractPacket.clearReceived();
+        Hooks.SERVER_VALUES.get().disconnected();
     }
 
     protected void tickEnded() {

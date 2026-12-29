@@ -8,6 +8,9 @@ import java.util.HashMap;
 public interface ServerValues {
     void received(LoginInfo values);
 
+    default void disconnected() {
+    }
+
     float divineMulti();
 
     HashMap<Integer, HashMap<String, Boolean>> divineApplicableForms();
@@ -25,6 +28,13 @@ public interface ServerValues {
             divineMulti = values.divineMulti;
             divineApplicableForms = values.divineApplicableForms;
             discordURL = values.discordURL;
+        }
+
+        @Override
+        public void disconnected() {
+            divineMulti = 1;
+            divineApplicableForms = new HashMap<>();
+            discordURL = null;
         }
 
         @Override

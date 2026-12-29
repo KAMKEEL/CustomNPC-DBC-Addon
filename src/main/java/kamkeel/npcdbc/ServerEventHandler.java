@@ -25,9 +25,7 @@ import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import kamkeel.npcdbc.mixins.late.IPlayerDBCInfo;
 import kamkeel.npcdbc.network.DBCPacketHandler;
-import kamkeel.npcdbc.network.packets.get.CapsuleInfo;
 import kamkeel.npcdbc.network.packets.get.DBCInfoSyncPacket;
-import kamkeel.npcdbc.network.packets.player.LoginInfo;
 import kamkeel.npcdbc.data.ability.DBCAbilities;
 import kamkeel.npcdbc.util.DBCUtils;
 import kamkeel.npcdbc.util.PlayerDataUtil;
@@ -53,19 +51,12 @@ import noppes.npcs.util.ValueUtil;
 import java.util.Iterator;
 import java.util.Random;
 
-public class ServerEventHandler {
+public class ServerEventHandler extends DBCServerEvents {
 
-    @SubscribeEvent
-    public void loginEvent(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.player == null || event.player.worldObj == null || event.player.worldObj.isRemote || event.player instanceof FakePlayer)
-            return;
-        DBCData dbcData = DBCData.get(event.player);
-        dbcData.loadNBTData(true);
-        DBCPacketHandler.Instance.sendToPlayer(new CapsuleInfo(CapsuleInfo.InfoType.COOLDOWN), (EntityPlayerMP) event.player);
-        DBCPacketHandler.Instance.sendToPlayer(new CapsuleInfo(CapsuleInfo.InfoType.STRENGTH), (EntityPlayerMP) event.player);
-        DBCPacketHandler.Instance.sendToPlayer(new CapsuleInfo(CapsuleInfo.InfoType.EFFECT_TIME), (EntityPlayerMP) event.player);
-        DBCPacketHandler.Instance.sendToPlayer(new LoginInfo(), (EntityPlayerMP) event.player);
-        DBCAbilities.grantToggleAbilities(event.player);
+    @Override
+    protected void login(EntityPlayerMP player) {
+        super.login(player);
+        DBCAbilities.grantToggleAbilities(player);
     }
 
     @SubscribeEvent

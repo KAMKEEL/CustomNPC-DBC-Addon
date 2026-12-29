@@ -52,7 +52,7 @@ public final class LoginInfo extends AbstractPacket {
         this.kiProtectionValue = DBCConfig.ccnfKDd;
         this.kiFistValue = DBCConfig.ccnfKFd;
         this.kiRevamp = Hooks.OWN_COMBAT.get() && ConfigDBCGameplay.RevampKiCharging;
-        this.divineMulti = ConfigDBCEffects.getDivineMulti();
+        this.divineMulti = Hooks.OWN_COMBAT.get() ? ConfigDBCEffects.getDivineMulti() : 1;
         this.divineApplicableForms = ConfigDBCEffects.getDivineApplicableForms();
         this.maxAbsorptionLevel = JGConfigRaces.CONFIG_MAJIN_ABSORPTON_MAX_LEVEL;
         this.enhancedMovement = ConfigDBCGameplay.EnhancedMovement;

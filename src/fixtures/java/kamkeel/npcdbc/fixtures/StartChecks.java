@@ -9,6 +9,7 @@ import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.api.AbstractDBCAPI;
+import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.CapsuleController;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
@@ -71,6 +72,7 @@ final class StartChecks {
             check("items in a chest: " + chests.size(), !chests.isEmpty());
             check("items in the inventory: " + stacks(player.inventory, "").size(), !stacks(player.inventory, "").isEmpty());
             savesValues(player);
+            divineMultiplier();
             for (Map.Entry<String, String> value : NbtFiller.flatten(player.getEntityData().getCompoundTag("PlayerPersisted")).entrySet())
                 report.add("DATA  " + value.getKey() + " = " + value.getValue());
             if (!hasCustomNpcs()) {
@@ -82,6 +84,15 @@ final class StartChecks {
             e.printStackTrace();
             report.add("ERROR " + e);
         }
+    }
+
+    /** Only main multiplies, so a server without it must not tell clients to. */
+    private void divineMultiplier() {
+        float before = ConfigDBCEffects.getDivineMulti();
+        ReflectionHelper.setPrivateValue(ConfigDBCEffects.class, null, 3f, "divineMulti");
+        float sent = new LoginInfo().divineMulti;
+        ReflectionHelper.setPrivateValue(ConfigDBCEffects.class, null, before, "divineMulti");
+        check("divine multiplier sent for 3: " + sent, sent == (hasCustomNpcs() ? 3 : 1));
     }
 
     /** Without CustomNPC+ its tags must survive a save, and must not appear if the player has none. */

@@ -9,6 +9,7 @@ import kamkeel.npcdbc.client.KeyHandler;
 import kamkeel.npcdbc.client.sound.ClientSound;
 import kamkeel.npcdbc.client.sound.SoundHandler;
 import kamkeel.npcdbc.data.SoundSource;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.LargeAbstractPacket;
 import kamkeel.npcdbc.network.MessageAssembler;
 import net.minecraft.client.Minecraft;
@@ -106,6 +107,7 @@ public class StartRunner {
                 checks.check("one chat line per use, got " + refusals, server ? refusals > 0 : refusals == checks.uses);
             boolean formWheel = Arrays.stream(mc.gameSettings.keyBindings).anyMatch(key -> key == KeyHandler.FormWheelKey);
             checks.check("form wheel key is in the controls: " + formWheel, formWheel == StartChecks.hasCustomNpcs());
+            checks.check("the login values arrived", Hooks.SERVER_VALUES.get().discordURL() != null);
             checks.check("a finished sound is forgotten", !SoundHandler.playingSounds.containsKey(sound.key));
             checks.check("an unfinished message waits", unfinishedMessages() == 1);
             left = true;
@@ -141,8 +143,11 @@ public class StartRunner {
 
     private void finish(Minecraft mc) {
         finished = true;
-        if (left)
+        if (left) {
             checks.check("unfinished messages are dropped after leaving", unfinishedMessages() == 0);
+            if (!StartChecks.hasCustomNpcs())
+                checks.check("the login values are forgotten after leaving", Hooks.SERVER_VALUES.get().discordURL() == null);
+        }
         checks.loadedClasses();
         FixtureMod.finish(report, target + "-start");
         mc.shutdown();

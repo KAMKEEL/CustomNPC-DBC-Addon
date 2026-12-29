@@ -1,5 +1,6 @@
 package kamkeel.npcdbc;
 
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.items.ModItems;
@@ -12,6 +13,7 @@ interface CustomNpcsEntry {
     }
 
     default void registerEvents() {
+        FMLCommonHandler.instance().bus().register(new DBCServerEvents());
     }
 
     default CreativeTabs itemTab() {
