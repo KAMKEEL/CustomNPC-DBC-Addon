@@ -2,9 +2,11 @@ package kamkeel.npcdbc.hook;
 
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.DamageSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -35,6 +37,9 @@ public final class Hooks {
     /** Attributes of a player's items. They depend on the form, so call this when it changed. */
     public static final Hook<Consumer<EntityPlayer>> RECALCULATE_ATTRIBUTES = add("RECALCULATE_ATTRIBUTES", false, player -> {
     });
+
+    /** Seconds a player stays knocked out by an NPC, if the NPC sets its own time. */
+    public static final Hook<Function<DamageSource, OptionalInt>> NPC_KNOCKOUT_TIME = add("NPC_KNOCKOUT_TIME", false, source -> OptionalInt.empty());
 
     public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);
 

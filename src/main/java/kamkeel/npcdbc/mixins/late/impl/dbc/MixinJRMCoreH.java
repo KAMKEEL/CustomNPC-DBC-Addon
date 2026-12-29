@@ -25,9 +25,7 @@ import kamkeel.npcdbc.data.dbcdata.DBCDataBonus;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormKaiokenStackableData;
 import kamkeel.npcdbc.data.form.FormMastery;
-import kamkeel.npcdbc.data.npc.DBCStats;
 import kamkeel.npcdbc.hook.Hooks;
-import kamkeel.npcdbc.mixins.late.INPCStats;
 import kamkeel.npcdbc.util.DBCUtils;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcdbc.util.Utility;
@@ -36,7 +34,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.DamageSource;
-import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.util.ValueUtil;
 import org.spongepowered.asm.lib.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -499,14 +496,7 @@ public abstract class MixinJRMCoreH {
                     byte race = nbt.getByte("jrmcRace");
                     if (!Hooks.PLAYER_EVENTS.get().knockoutCanceled(player, lastSetDamage.source)) {
                         newHealth = 20;
-                        int koAmount = 6;
-                        if (lastSetDamage.source != null && lastSetDamage.source.getSourceOfDamage() instanceof EntityNPCInterface) {
-                            DBCStats inpcStats = ((INPCStats) ((EntityNPCInterface) lastSetDamage.source.getSourceOfDamage()).stats).getDBCStats();
-                            if (inpcStats.enabled && inpcStats.isFriendlyFist()) {
-                                koAmount = inpcStats.getFriendlyFistAmount();
-                            }
-                        }
-                        setInt(koAmount, player, "jrmcHar4va");
+                        setInt(Hooks.NPC_KNOCKOUT_TIME.get().apply(lastSetDamage.source).orElse(6), player, "jrmcHar4va");
                         setByte(race == 4 ? (state < 4 ? state : 4) : 0, player, "jrmcState");
                         setByte((int) 0, player, "jrmcState2");
                         setByte((int) 0, player, "jrmcRelease");

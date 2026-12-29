@@ -2,9 +2,13 @@ package kamkeel.npcdbc.data.npc;
 
 import kamkeel.npcdbc.api.npc.IDBCStats;
 import kamkeel.npcdbc.config.ConfigDBCGeneral;
+import kamkeel.npcdbc.mixins.late.INPCStats;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.DamageSource;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.util.ValueUtil;
+
+import java.util.OptionalInt;
 
 public class DBCStats implements IDBCStats {
     public boolean enabled = ConfigDBCGeneral.STATS_BY_DEFAULT;
@@ -119,6 +123,14 @@ public class DBCStats implements IDBCStats {
     @Override
     public void setFriendlyFist(boolean friendlyFist) {
         this.friendlyFist = friendlyFist;
+    }
+
+    /** Empty unless an NPC with a friendly fist did the damage. */
+    public static OptionalInt knockoutTime(DamageSource source) {
+        if (source == null || !(source.getSourceOfDamage() instanceof EntityNPCInterface))
+            return OptionalInt.empty();
+        DBCStats stats = ((INPCStats) ((EntityNPCInterface) source.getSourceOfDamage()).stats).getDBCStats();
+        return stats.enabled && stats.isFriendlyFist() ? OptionalInt.of(stats.getFriendlyFistAmount()) : OptionalInt.empty();
     }
 
     @Override

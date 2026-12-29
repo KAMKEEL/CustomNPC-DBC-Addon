@@ -18,6 +18,7 @@ import kamkeel.npcdbc.data.ability.DBCConditions;
 import kamkeel.npcdbc.data.attribute.DBCItemAttributes;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.energy.DBCEnergyExtender;
+import kamkeel.npcdbc.data.npc.DBCStats;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.CustomNpcsItemUse;
 import kamkeel.npcdbc.network.DBCAddonPermissions;
@@ -44,6 +45,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         Hooks.PLAYER_EVENTS.set(new ScriptPlayerEvents());
         Hooks.PLAYER_EFFECTS.set(DBCEffectController::getInstance);
         Hooks.RECALCULATE_ATTRIBUTES.set(DBCItemAttributes::recalculate);
+        Hooks.NPC_KNOCKOUT_TIME.set(DBCStats::knockoutTime);
         Hooks.ITEM_USE.set(new CustomNpcsItemUse());
         Hooks.ULTRA_INSTINCT_NAMES.set(new DBCUtilsUltraInstinctNames(Hooks.ULTRA_INSTINCT_NAMES.get()));
     }
