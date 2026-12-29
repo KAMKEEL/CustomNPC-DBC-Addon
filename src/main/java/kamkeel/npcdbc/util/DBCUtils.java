@@ -9,7 +9,6 @@ import JinRyuu.JRMCore.i.ExtendedPlayer;
 import JinRyuu.JRMCore.items.ItemVanity;
 import JinRyuu.JRMCore.mod_JRMCore;
 import JinRyuu.JRMCore.server.config.core.JGConfigSkills;
-import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigRaces;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigUltraInstinct;
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -19,6 +18,7 @@ import kamkeel.npcdbc.client.ClientCache;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.DBCAttribute;
 import kamkeel.npcdbc.constants.DBCDamageSource;
+import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.DBCSettings;
 import kamkeel.npcdbc.constants.DBCStatistics;
 import kamkeel.npcdbc.controllers.DBCEffectController;
@@ -160,10 +160,7 @@ public class DBCUtils {
     }
 
     public static double getMaxFormMasteryLvl(int st, int race) {
-        // int n = JRMCoreH.trans[JRMCoreH.Race].length - 1; // kk? n + 1 : mys? n + 2 :
-        // ui? n + 3: god? n + 4 : n;
-        String max = JGConfigDBCFormMastery.getString(race, st, JGConfigDBCFormMastery.DATA_ID_MAX_LEVEL, 0);
-        return Double.parseDouble(max);
+        return DBCForm.getMaxMastery(st, race);
     }
 
     public static double getFormMasteryValue(EntityPlayer p, int race, String formName) {

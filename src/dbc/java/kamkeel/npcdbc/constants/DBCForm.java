@@ -1,9 +1,10 @@
 package kamkeel.npcdbc.constants;
 
 import JinRyuu.JRMCore.JRMCoreH;
+import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigUltraInstinct;
-import kamkeel.npcdbc.data.dbcdata.DBCData;
-import kamkeel.npcdbc.util.DBCUtils;
+import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
+import kamkeel.npcdbc.hook.Hooks;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -108,7 +109,7 @@ public class DBCForm {
         return false;
     }
 
-    public static int getParent(int race, int form, DBCData data) {
+    public static int getParent(int race, int form, DBCPlayerData data) {
 
         int racialSkill = JRMCoreH.SklLvlX(1, data.RacialSkills) - 1;
         boolean shiftDown = data.player.isSneaking();
@@ -186,7 +187,7 @@ public class DBCForm {
         return -1;
     }
 
-    public static int getChild(int race, int form, DBCData data) {
+    public static int getChild(int race, int form, DBCPlayerData data) {
 
         int racialSkill = JRMCoreH.SklLvlX(1, data.RacialSkills) - 1;
         boolean shiftDown = data.player.isSneaking();
@@ -345,7 +346,7 @@ public class DBCForm {
 
         for (int i = 0; i < JGConfigUltraInstinct.CONFIG_UI_LEVELS; i++) {
             if (form == UltraInstinct + i) {
-                name = "§7" + DBCUtils.CONFIG_UI_NAME[i];
+                name = "§7" + Hooks.ULTRA_INSTINCT_NAMES.get().used()[i];
                 break;
             }
         }
@@ -451,6 +452,11 @@ public class DBCForm {
         int properFormID = DBCForm.getJRMCFormID(formID, race);
         if (properFormID < 0)
             return -1;
-        return DBCUtils.getMaxFormMasteryLvl(properFormID, race);
+        return getMaxMastery(properFormID, race);
+    }
+
+    /** By DBC's own form ID, see {@link #getJRMCFormID}. */
+    public static double getMaxMastery(int jrmcFormID, int race) {
+        return Double.parseDouble(JGConfigDBCFormMastery.getString(race, jrmcFormID, JGConfigDBCFormMastery.DATA_ID_MAX_LEVEL, 0));
     }
 }

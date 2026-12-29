@@ -2,9 +2,7 @@ package kamkeel.npcdbc.data.dbcdata;
 
 import JinRyuu.DragonBC.common.DBCKiTech;
 import JinRyuu.JRMCore.JRMCoreH;
-import JinRyuu.JRMCore.JRMCoreHDBC;
 import JinRyuu.JRMCore.entity.EntityCusPar;
-import JinRyuu.JRMCore.server.config.dbc.JGConfigUltraInstinct;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -33,7 +31,6 @@ import kamkeel.npcdbc.data.skill.CustomSkillContainer;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.player.*;
-import kamkeel.npcdbc.util.DBCUtils;
 import kamkeel.npcdbc.util.NBTHelper;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import net.minecraft.client.Minecraft;
@@ -54,39 +51,6 @@ import noppes.npcs.util.ValueUtil;
 
 import java.util.*;
 
-import static kamkeel.npcdbc.constants.DBCForm.ArcoGod;
-import static kamkeel.npcdbc.constants.DBCForm.BlueEvo;
-import static kamkeel.npcdbc.constants.DBCForm.Divine;
-import static kamkeel.npcdbc.constants.DBCForm.FinalForm;
-import static kamkeel.npcdbc.constants.DBCForm.FirstForm;
-import static kamkeel.npcdbc.constants.DBCForm.GodOfDestruction;
-import static kamkeel.npcdbc.constants.DBCForm.HumanBuffed;
-import static kamkeel.npcdbc.constants.DBCForm.HumanFullRelease;
-import static kamkeel.npcdbc.constants.DBCForm.HumanGod;
-import static kamkeel.npcdbc.constants.DBCForm.Kaioken;
-import static kamkeel.npcdbc.constants.DBCForm.MajinEvil;
-import static kamkeel.npcdbc.constants.DBCForm.MajinFullPower;
-import static kamkeel.npcdbc.constants.DBCForm.MajinGod;
-import static kamkeel.npcdbc.constants.DBCForm.MajinPure;
-import static kamkeel.npcdbc.constants.DBCForm.MasteredSuperSaiyan;
-import static kamkeel.npcdbc.constants.DBCForm.Minimal;
-import static kamkeel.npcdbc.constants.DBCForm.Mystic;
-import static kamkeel.npcdbc.constants.DBCForm.NamekFullRelease;
-import static kamkeel.npcdbc.constants.DBCForm.NamekGiant;
-import static kamkeel.npcdbc.constants.DBCForm.NamekGod;
-import static kamkeel.npcdbc.constants.DBCForm.SecondForm;
-import static kamkeel.npcdbc.constants.DBCForm.SuperForm;
-import static kamkeel.npcdbc.constants.DBCForm.SuperSaiyan;
-import static kamkeel.npcdbc.constants.DBCForm.SuperSaiyan2;
-import static kamkeel.npcdbc.constants.DBCForm.SuperSaiyan3;
-import static kamkeel.npcdbc.constants.DBCForm.SuperSaiyan4;
-import static kamkeel.npcdbc.constants.DBCForm.SuperSaiyanBlue;
-import static kamkeel.npcdbc.constants.DBCForm.SuperSaiyanG2;
-import static kamkeel.npcdbc.constants.DBCForm.SuperSaiyanG3;
-import static kamkeel.npcdbc.constants.DBCForm.SuperSaiyanGod;
-import static kamkeel.npcdbc.constants.DBCForm.ThirdForm;
-import static kamkeel.npcdbc.constants.DBCForm.UltimateForm;
-import static kamkeel.npcdbc.constants.DBCForm.UltraInstinct;
 import static kamkeel.npcdbc.controllers.DBCEffectController.DBC_EFFECT_INDEX;
 
 public class DBCData extends DBCDataUniversal implements IAuraData {
@@ -306,250 +270,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
     }
 
-    public boolean isForm(int dbcForm) {
-        switch (dbcForm) {
-            case DBCForm.Base:
-                return State == 0 && !isForm(DBCForm.Kaioken) && !isForm(DBCForm.UltraInstinct) && !isForm(DBCForm.GodOfDestruction) && !isForm(DBCForm.Mystic);
-            case DBCForm.Kaioken:
-                return State2 > 0 && JRMCoreH.StusEfcts(5, StatusEffects);
-            case DBCForm.UltraInstinct:
-                return State2 > 0 && JRMCoreH.StusEfcts(19, StatusEffects) && !JRMCoreH.StusEfcts(5, StatusEffects);
-            case DBCForm.MasteredUltraInstinct:
-                return isForm(DBCForm.UltraInstinct) && JGConfigUltraInstinct.CONFIG_UI_LEVELS >= State2 ? JGConfigUltraInstinct.CONFIG_UI_HAIR_WHITE[State2 - 1] : false;
-            case DBCForm.GodOfDestruction:
-                return JRMCoreH.StusEfcts(20, StatusEffects);
-            case DBCForm.Mystic:
-                return JRMCoreH.StusEfcts(13, StatusEffects);
-            //the following doesn't count as "forms" but they can be checked from this method as well
-            case DBCForm.Legendary:
-                return JRMCoreH.StusEfcts(14, StatusEffects);
-            case DBCForm.Divine:
-                return JRMCoreH.StusEfcts(17, StatusEffects);
-            case DBCForm.Majin:
-                return JRMCoreH.StusEfcts(12, StatusEffects);
-            default:
-                return false;
-        }
-    }
-
-    public boolean hasForm(int dbcForm) {
-        if (dbcForm == DBCForm.Kaioken)
-            return JRMCoreH.SklLvl(8) > 0;
-        if (dbcForm == DBCForm.UltraInstinct)
-            if (dbcForm == DBCForm.MasteredUltraInstinct)
-                return JRMCoreH.SklLvl(16) > 0;
-        if (dbcForm == DBCForm.GodOfDestruction)
-            return JRMCoreH.SklLvl(18) > 0;
-        if (dbcForm == DBCForm.Mystic)
-            return JRMCoreH.SklLvl(10) > 0;
-
-        int racialSkill = JRMCoreH.SklLvlX(Powertype, RacialSkills) - 1;
-        int godSkill = JRMCoreH.SklLvl(9);
-        switch (Race) {
-            case 0:
-                switch (dbcForm) {
-                    case HumanFullRelease:
-                        return racialSkill >= 1;
-                    case HumanBuffed:
-                        return racialSkill >= 2;
-                    case HumanGod:
-                        return racialSkill >= 2 && godSkill >= 1;
-                }
-                return false;
-
-            case 1:
-            case 2:
-                switch (dbcForm) {
-                    case SuperSaiyan:
-                        return racialSkill >= 1 && racialSkill < 4;
-                    case SuperSaiyanG2:
-                        return racialSkill >= 2;
-                    case SuperSaiyanG3:
-                        return racialSkill >= 3;
-                    case MasteredSuperSaiyan:
-                        return racialSkill >= 4;
-                    case SuperSaiyan2:
-                        return racialSkill >= 5;
-                    case SuperSaiyan3:
-                        return racialSkill >= 6;
-                    case SuperSaiyan4:
-                        return racialSkill >= 7 && hasSSJ4 > 0 && hasTail();
-
-                    case SuperSaiyanGod:
-                        return racialSkill >= 5 && godSkill >= 1;
-                    case SuperSaiyanBlue:
-                        return racialSkill >= 5 && godSkill >= 2;
-                    case BlueEvo:
-                        return racialSkill >= 5 && godSkill >= 3;
-                    default:
-                        return false;
-                }
-            case 3:
-                switch (dbcForm) {
-                    case NamekFullRelease:
-                        return racialSkill >= 1;
-                    case NamekGiant:
-                        return racialSkill >= 2;
-                    case NamekGod:
-                        return racialSkill >= 2 && godSkill >= 1;
-                }
-                return false;
-
-            case 4:
-                switch (dbcForm) {
-                    case Minimal:
-                    case FirstForm:
-                    case SecondForm:
-                    case ThirdForm:
-                    case FinalForm:
-                        return true;
-                    case SuperForm:
-                        return racialSkill >= 3;
-                    case UltimateForm:
-                        return racialSkill >= 6;
-                    case ArcoGod:
-                        return racialSkill >= 6 && godSkill >= 1;
-                }
-                return false;
-
-            case 5:
-                switch (dbcForm) {
-                    case MajinEvil:
-                        return racialSkill >= 2;
-                    case MajinFullPower:
-                        return racialSkill >= 3;
-                    case MajinPure:
-                        return racialSkill >= 5;
-                    case MajinGod:
-                        return racialSkill >= 5 && godSkill >= 1;
-                }
-                return false;
-
-            default:
-                return false;
-        }
-    }
-
-    public boolean isDBCFormUnlocked(int formID) {
-        return getUnlockedDBCFormsMap().containsKey(formID);
-    }
-
-    public HashMap<Integer, String> getUnlockedDBCFormsMap() {
-        HashMap<Integer, String> dbcForms = new LinkedHashMap<>();
-        int race = Race;
-        int racialSkill = JRMCoreH.SklLvlX(1, RacialSkills) - 1;
-        int godSkill = JRMCoreH.SklLvl(9);
-
-        if (race == DBCRace.HUMAN) {
-            if (racialSkill >= 1)
-                dbcForms.put(HumanBuffed, "§3Buffed");
-            if (racialSkill >= 2)
-                dbcForms.put(HumanFullRelease, "§4Full Release");
-
-            if (racialSkill >= 2 && godSkill >= 1)
-                dbcForms.put(HumanGod, "§cGod");
-        } else if (race == DBCRace.SAIYAN || race == DBCRace.HALFSAIYAN) {
-            if (racialSkill >= 1 && racialSkill < 4)
-                dbcForms.put(SuperSaiyan, "§eSuper Saiyan");
-            if (racialSkill >= 4)
-                dbcForms.put(MasteredSuperSaiyan, "§eSuper Saiyan (FP)");
-            if (racialSkill >= 2)
-                dbcForms.put(SuperSaiyanG2, "§eSuper Saiyan G2");
-            if (racialSkill >= 3)
-                dbcForms.put(SuperSaiyanG3, "§eSuper Saiyan G3");
-            if (racialSkill >= 5)
-                dbcForms.put(SuperSaiyan2, "§eSuper Saiyan 2");
-            if (racialSkill >= 6)
-                dbcForms.put(SuperSaiyan3, "§eSuper Saiyan 3");
-            if (racialSkill >= 7 && hasSSJ4 > 0 && hasTail())
-                dbcForms.put(SuperSaiyan4, "§4Super Saiyan 4");
-            if (racialSkill >= 5 && godSkill >= 1)
-                dbcForms.put(SuperSaiyanGod, "§cSuper Saiyan God");
-            if (racialSkill >= 5 && godSkill >= 2)
-                dbcForms.put(SuperSaiyanBlue, !isForm(Divine) ? "§bSuper Saiyan Blue" : "§5Super Saiyan Rosé");
-            if (racialSkill >= 5 && godSkill >= 3)
-                dbcForms.put(BlueEvo, !isForm(Divine) ? "§1Super Saiyan Blue Evo" : "§dSuper Saiyan Rosé Evo");
-        } else if (race == DBCRace.NAMEKIAN) {
-            if (racialSkill >= 1)
-                dbcForms.put(NamekGiant, "§2Giant");
-            if (racialSkill >= 2)
-                dbcForms.put(NamekFullRelease, "§aFull Release");
-            if (racialSkill >= 2 && godSkill >= 1)
-                dbcForms.put(NamekGod, "§cGod");
-        } else if (race == DBCRace.ARCOSIAN) {
-            dbcForms.put(FirstForm, "§5First Form");
-            dbcForms.put(SecondForm, "§5Second Form");
-            dbcForms.put(ThirdForm, "§5Third Form");
-            dbcForms.put(FinalForm, "§5Final Form");
-            if (racialSkill >= 3)
-                dbcForms.put(SuperForm, "§5Super Form");
-            if (racialSkill >= 6)
-                dbcForms.put(UltimateForm, "§6Ultimate Form");
-            if (racialSkill >= 6 && godSkill >= 1)
-                dbcForms.put(ArcoGod, "§cGod");
-        } else if (race == DBCRace.MAJIN) {
-            if (racialSkill >= 2)
-                dbcForms.put(MajinEvil, "§8Evil");
-            if (racialSkill >= 3)
-                dbcForms.put(MajinFullPower, "§5Full Power");
-            if (racialSkill >= 5)
-                dbcForms.put(MajinPure, "§dPure");
-            if (racialSkill >= 5 && godSkill >= 1)
-                dbcForms.put(MajinGod, "§cGod");
-        }
-        if (JRMCoreH.SklLvl(10) > 0)
-            dbcForms.put(Mystic, "Mystic");
-
-        int kaiokenSkill = JRMCoreH.SklLvl(8);
-        for (int i = 0; i < 6; i++) {
-            if (kaiokenSkill >= i + 1)
-                dbcForms.put(Kaioken + i, "§cKaioken " + JRMCoreH.TransKaiNms[i + 1]);
-        }
-
-        int uiSkill = JRMCoreH.SklLvl(16);
-        for (int i = 0; i < JGConfigUltraInstinct.CONFIG_UI_LEVELS; i++) {
-            if (uiSkill >= i + 1 && !JGConfigUltraInstinct.CONFIG_UI_SKIP[i])
-                dbcForms.put(UltraInstinct + i, "§7" + DBCUtils.CONFIG_UI_NAME[i]);
-        }
-
-        if (JRMCoreH.SklLvl(18) > 0)
-            dbcForms.put(GodOfDestruction, "§dGod of Destruction");
-
-        return dbcForms;
-    }
-
-    public String setForm(int dbcForm, boolean on) {
-
-        switch (dbcForm) {
-            case DBCForm.Kaioken:
-                StatusEffects = setSE(5, on);
-                State2 = (byte) (on ? 1 : 0);
-                getRawCompound().setByte("jrmcState2", State2);
-                break;
-            case DBCForm.UltraInstinct:
-                StatusEffects = setSE(19, on);
-                State2 = (byte) (on ? 1 : 0);
-                getRawCompound().setByte("jrmcState2", State2);
-                break;
-            case DBCForm.GodOfDestruction:
-                StatusEffects = setSE(20, on);
-                break;
-            case DBCForm.Mystic:
-                StatusEffects = setSE(13, on);
-                break;
-            case DBCForm.Legendary:
-                StatusEffects = setSE(14, on);
-                break;
-            case DBCForm.Divine:
-                StatusEffects = setSE(17, on);
-                break;
-            case DBCForm.Majin:
-                StatusEffects = setSE(12, on);
-                break;
-        }
-        return StatusEffects;
-    }
-
     public boolean hasSkill(String skillName) {
         DBCSkills skill = DBCSkills.byName(skillName);
         if (skill == null) {
@@ -650,31 +370,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         return container.getLevel();
     }
 
-    public boolean formSettingOn(int dbcForm) {
-        switch (dbcForm) {
-            case SuperSaiyanG2:
-                return settingIsValue(1, -1);
-            case SuperSaiyan2:
-                return settingIsValue(1, 0);
-            case SuperSaiyanGod:
-                return settingIsValue(1, 1);
-            case SuperSaiyanBlue:
-                return settingIsValue(1, 2);
-            case SuperSaiyan4:
-                return settingIsValue(1, 3);
-            case DBCForm.Kaioken:
-                return settingOn(0);
-            case DBCForm.UltraInstinct:
-                return settingOn(11);
-            case DBCForm.GodOfDestruction:
-                return settingOn(16);
-            case DBCForm.Mystic:
-                return settingOn(6);
-            default:
-                return false;
-        }
-    }
-
     public boolean isAuraOn() {
         return isTransforming() || containsSE(3) || containsSE(4) || containsSE(5) || containsSE(7);
     }
@@ -704,15 +399,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         } else {
             DBCKiTech.turbo = on;
         }
-    }
-
-    @Override
-    public boolean isInKaioken() {
-        return isForm(DBCForm.Kaioken);
-    }
-
-    public int getDBCColor() {
-        return JRMCoreHDBC.getPlayerColor2(2, JRMCoreH.Algnmnt_rc(Alignment), 1, Race, State, isForm(DBCForm.Divine), isForm(DBCForm.Legendary), isForm(DBCForm.UltraInstinct), isForm(DBCForm.GodOfDestruction));
     }
 
     public Aura getToggledAura() {
