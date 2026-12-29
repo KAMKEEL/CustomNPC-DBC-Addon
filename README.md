@@ -23,6 +23,8 @@
 
 Drop the DBC Addon jar into your mods folder alongside **CustomNPC+**, **Dragon Block C**, **JRMCore**, **JBRAClient**, and **UniMixins**. The addon hooks into both mods automatically via mixins.
 
+2.0, in development, also needs **CrystalGraphics** and **CrystalGUI**, at the `crystalVersion` in `gradle.properties`. It starts without CustomNPC+, but forms, auras, custom skills and its items still need it.
+
 > Please **backup your world** before installing. Report any bugs on the [issue tracker](https://github.com/KAMKEEL/CustomNPC-DBC-Addon/issues).
 
 ---
@@ -369,8 +371,11 @@ Gradle needs JDK 17 or newer to start, and downloads the JDKs it builds with on 
 ```bash
 git clone <repo-url>
 git submodule update --init --recursive
+./gradlew buildCrystal
 ./gradlew build
 ```
+
+`buildCrystal` is needed once, and again when the CrystalGUI commit or `crystal-patches` change. It builds the CrystalGraphics and CrystalGUI jars into `crystal/<version>/maven` in the Gradle user home.
 
 The CustomNPC+ submodule provides API sources. The build handles decompilation, compilation, mixin embedding, and `.d.ts` generation automatically.
 

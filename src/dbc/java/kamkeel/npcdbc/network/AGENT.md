@@ -15,7 +15,7 @@ Our own packets, used until Crystal's networking stops changing. The code is sti
 ## Large messages
 `LargeAbstractPacket` splits a message into pieces of 10,000 bytes and `MessageAssembler` joins them. Only the server sends them; all unfinished ones together may take 64 MB, and they are dropped on disconnect. To accept one from a client, give each player their own assembler with a much lower limit, and clear it when they leave.
 
-`MessageAssembler` has unit tests. The fixtures' dedicated server run sends two forged packets and checks that the server drops them.
+`MessageAssembler` has unit tests. The fixtures' dedicated server run sends forged packets; the report says what the server did with them.
 
 ## Known problems
 - Not every packet a client may send follows the first rule yet. Check each one when it is replaced.

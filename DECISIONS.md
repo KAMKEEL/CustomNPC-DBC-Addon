@@ -50,6 +50,12 @@ DBC's config packet is read with our extra data that the server never wrote, so 
 - c) Leave it.
 - Pick: c until the owner decides, because phase 4 keeps how the game plays.
 
+### What phase 4 left for phase 5
+In `main`, because they need forms, auras, custom skills, NPCs or `DBCUtils`: `DBCUtils` itself, DBC's form, ki and damage maths, ki charging, and the aura, bar and screen mixins. Without CustomNPC+ the divine multiplier, ki revamp and charging dex options therefore do nothing. The small interface in front of the packet code is not made either: `DBCPacketHandler.Instance` is still called directly.
+- a) Make the interface first in phase 5, and move the rest with the system it belongs to.
+- b) Leave the interface until the switch to Crystal's networking.
+- Pick: a.
+
 ## Settled
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
 - **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.
