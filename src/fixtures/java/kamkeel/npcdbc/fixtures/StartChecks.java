@@ -1,13 +1,20 @@
 package kamkeel.npcdbc.fixtures;
 
+import JinRyuu.DragonBC.common.Items.ItemsDBC;
+import JinRyuu.JRMCore.JRMCoreH;
+import JinRyuu.JRMCore.JRMCorePacHanS;
+import JinRyuu.JRMCore.p.DBC.DBCPacketHandlerServer;
+import JinRyuu.JRMCore.server.JGPlayerMP;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.api.AbstractDBCAPI;
+import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.CapsuleController;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.ItemPotara;
 import kamkeel.npcdbc.items.ModItems;
+import kamkeel.npcdbc.network.packets.player.LoginInfo;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.IInventory;
@@ -65,9 +72,11 @@ final class StartChecks {
             savesValues(player);
             for (Map.Entry<String, String> value : NbtFiller.flatten(player.getEntityData().getCompoundTag("PlayerPersisted")).entrySet())
                 report.add("DATA  " + value.getKey() + " = " + value.getValue());
-            if (!hasCustomNpcs())
+            if (!hasCustomNpcs()) {
                 for (ItemStack stack : chests)
                     refuses(stack, player);
+                dbcActions(player);
+            }
         } catch (Exception e) {
             e.printStackTrace();
             report.add("ERROR " + e);
@@ -263,5 +272,52 @@ final class StartChecks {
         String dotted = name.replace('/', '.').replaceAll("\\.class$", "");
         if (dotted.startsWith("noppes.") || dotted.startsWith("kamkeel.npcs."))
             names.add(dotted);
+    }
+
+    /** What our mixins in {@code dbc} let DBC do when no hook is set. */
+    private void dbcActions(EntityPlayerMP player) {
+        NBTTagCompound saved = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+        NBTTagCompound nbt = (NBTTagCompound) saved.copy();
+        player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, nbt);
+        nbt.setByte("jrmcRace", (byte) DBCRace.SAIYAN);
+        nbt.setInteger("jrmcIntI", 10000);
+        nbt.setString("jrmcSSlts", "EN3,KK5,");
+        nbt.setString("jrmcStatusEff", "");
+        nbt.setByte("jrmcState2", (byte) 0);
+
+        JGPlayerMP dbcPlayer = new JGPlayerMP(player);
+        dbcPlayer.setNBT(nbt);
+        dbcPlayer.setState(1);
+        check("DBC changes the form", nbt.getByte("jrmcState") == 1);
+        new DBCPacketHandlerServer().handleDBCdescend((byte) -1, player);
+        check("DBC leaves the form", nbt.getByte("jrmcState") == 0);
+
+        JRMCorePacHanS skills = new JRMCorePacHanS();
+        for (int action : new int[]{1, 3, 2}) {
+            nbt.setInteger("jrmcTpint", 1000000);
+            String before = nbt.getString("jrmcSSlts");
+            skills.handleStats3((byte) action, (byte) 1, (byte) 1, player);
+            check("skill action " + action + ": " + before + " -> " + nbt.getString("jrmcSSlts") + ", points " + nbt.getInteger("jrmcTpint"),
+                !before.equals(nbt.getString("jrmcSSlts")) && nbt.getInteger("jrmcTpint") < 1000000 == (action != 2));
+        }
+
+        nbt.setInteger("jrmcBdy", 1);
+        nbt.setInteger("jrmcHar4va", 0);
+        nbt.setInteger("jrmcSenzuCC", 0);
+        ItemStack senzu = new ItemStack(ItemsDBC.ItemSenzu, 2);
+        player.capabilities.isCreativeMode = false;
+        senzu.getItem().onPlayerStoppedUsing(senzu, player.worldObj, player, 0);
+        check("a senzu heals: " + nbt.getInteger("jrmcBdy"), nbt.getInteger("jrmcBdy") > 1);
+
+        nbt.setByte("jrmcState2", (byte) 1);
+        double cost = JRMCoreH.KaiKCost(player);
+        check("kaioken costs " + cost, cost > 0);
+        nbt.setByte("jrmcState2", (byte) 7);
+        check("a level DBC doesn't know costs nothing", JRMCoreH.KaiKCost(player) == 0);
+        check("broken masteries are skipped", JRMCoreH.convertFormMasteryToFormat("Base,1.5;broken;SS,2", "#.#").equals("Base,1.5;SS,2"));
+
+        LoginInfo login = new LoginInfo();
+        check("DBC keeps charging ki itself", !login.kiRevamp && !login.chargeDex);
+        player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, saved);
     }
 }
