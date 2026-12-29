@@ -21,7 +21,7 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 | `join` | Joins a server on this computer, given its port instead of a world: `join:25577` |
 
 ## Combat
-Run `combat` on a copy of the base world before and after a change to `DBCData`, `DBCUtils` or the damage hooks, and compare the two reports. They must be equal, except for a change you meant to make. The report records today's behaviour, right or wrong.
+Run `combat` on a copy of the base world before and after a change to `DBCData`, `DBCUtils`, the damage hooks or the mixins in DBC's packet handlers, and compare the two reports. They must be equal, except for a change you meant to make. The report records today's behaviour, right or wrong.
 
 - `CombatSteps` holds the cases. Each one resets the player, does one thing and lists the events in order, then every value that changed. A whole case runs in one tick, so nothing else changes the player meanwhile.
 - `CombatRecorder` writes the events down. `script` is the call to the player's scripts, `bus` the post to `NpcAPI.EVENT_BUS`, `forge` the last listener on the Forge bus. It also changes or cancels an event, as a script would.

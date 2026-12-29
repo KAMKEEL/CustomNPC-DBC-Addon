@@ -1,15 +1,21 @@
 package kamkeel.npcdbc.fixtures;
 
 import JinRyuu.DragonBC.common.Items.ItemsDBC;
+import JinRyuu.DragonBC.common.DBCConfig;
 import JinRyuu.JRMCore.Ds;
 import JinRyuu.JRMCore.JRMCoreH;
+import JinRyuu.JRMCore.JRMCorePacHanS;
 import JinRyuu.JRMCore.entity.EntityEnergyAtt;
 import JinRyuu.JRMCore.i.ExtendedPlayer;
+import JinRyuu.JRMCore.p.DBC.DBCPacketHandlerServer;
+import JinRyuu.JRMCore.server.JGPlayerMP;
 import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import io.netty.channel.embedded.EmbeddedChannel;
+import kamkeel.npcdbc.api.event.IDBCEvent;
 import kamkeel.npcdbc.api.skill.ICustomSkill;
+import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.constants.DBCSettings;
 import kamkeel.npcdbc.constants.Effects;
 import kamkeel.npcdbc.constants.enums.EnumHealthCapsules;
@@ -136,6 +142,7 @@ public class CombatSteps {
         add("capsules", this::capsules);
         add("fruit and senzu", this::food);
         add("potara", this::potara);
+        add("DBC forms, skills and revival", this::dbcActions);
         add("combat ended", () -> {
             reset();
             recorder.remove();
@@ -552,12 +559,7 @@ public class CombatSteps {
             character("jrmcPwrtyp", 0);
         });
         conditions.put("critical sword", () -> {
-            ItemStack sword = new ItemStack(Items.diamond_sword);
-            AttributeItemUtil.applyAttribute(sword, CustomAttributes.CRITICAL_CHANCE_KEY, 100);
-            AttributeItemUtil.applyAttribute(sword, CustomAttributes.CRITICAL_DAMAGE_KEY, 50);
-            AttributeItemUtil.applyAttribute(sword, "dbc.Strength", 100);
-            AttributeItemUtil.applyAttribute(sword, "dbc.Dexterity.Multi", 20);
-            player.inventory.mainInventory[0] = sword;
+            holdCriticalSword();
             AttributeController.getTracker(player).recalcAttributes(player);
         });
     }
@@ -576,6 +578,15 @@ public class CombatSteps {
     private void inForm() {
         PlayerDataUtil.getDBCInfo(player).currentForm = form().id;
         DBCData.get(player).saveNBTData(false);
+    }
+
+    private void holdCriticalSword() {
+        ItemStack sword = new ItemStack(Items.diamond_sword);
+        AttributeItemUtil.applyAttribute(sword, CustomAttributes.CRITICAL_CHANCE_KEY, 100);
+        AttributeItemUtil.applyAttribute(sword, CustomAttributes.CRITICAL_DAMAGE_KEY, 50);
+        AttributeItemUtil.applyAttribute(sword, "dbc.Strength", 100);
+        AttributeItemUtil.applyAttribute(sword, "dbc.Dexterity.Multi", 20);
+        player.inventory.mainInventory[0] = sword;
     }
 
     private void bonus(byte type, float amount) {
@@ -1012,6 +1023,68 @@ public class CombatSteps {
                 result("bloated after " + (i + 1), DBCEffectController.getInstance().hasEffect(player, Effects.BLOATED));
             }
         });
+    }
+
+    /** What DBC does with its own packets, called directly. */
+    private void dbcActions() {
+        Map<String, Runnable> forms = new LinkedHashMap<>();
+        forms.put("state 1", () -> dbcPlayer().setState(1));
+        forms.put("state2 1", () -> dbcPlayer().setState2(1));
+        forms.put("descend", () -> new DBCPacketHandlerServer().handleDBCdescend((byte) -1, player));
+        Runnable transformed = () -> {
+            holdCriticalSword();
+            character("jrmcState", 2);
+        };
+        // The sword counts only once the attributes are calculated again
+        forms.forEach((name, form) -> {
+            Runnable action = () -> {
+                form.run();
+                result("critical chance", AttributeController.getTracker(player).getAttributeValue(CustomAttributes.CRITICAL_CHANCE));
+            };
+            run(name, transformed, action);
+            run(name + " canceled", transformed, action, DBCPlayerEvent.FormChangeEvent.class, event -> event.setCanceled(true));
+        });
+
+        // 1 learns a skill by ID, 2 unlearns and 3 upgrades one by its place in the player's list. 100 is the racial skill.
+        for (byte[] skill : new byte[][]{{1, 1}, {2, 4}, {3, 2}, {3, 100}}) {
+            Runnable click = () -> new JRMCorePacHanS().handleStats3(skill[0], skill[1], (byte) 1, player);
+            String name = "skill action " + skill[0] + " on " + skill[1];
+            Runnable before = () -> {
+                character("jrmcTpint", 1000000);
+                character("jrmcIntI", 10000);
+            };
+            run(name, before, click);
+            run(name + " canceled", before, click, DBCPlayerEvent.SkillEvent.class, event -> event.setCanceled(true));
+            for (int cost : new int[]{5, 2000000}) {
+                run(name + ", cost " + cost, before, click, DBCPlayerEvent.SkillEvent.class, event -> {
+                    if (event instanceof IDBCEvent.SkillEvent.Learn)
+                        ((IDBCEvent.SkillEvent.Learn) event).setCost(cost);
+                    if (event instanceof IDBCEvent.SkillEvent.Upgrade)
+                        ((IDBCEvent.SkillEvent.Upgrade) event).setCost(cost);
+                });
+            }
+        }
+
+        // An other world that doesn't exist stops the revival with an exception right before the player would leave this world
+        Runnable revive = () -> {
+            int dimension = player.dimension, otherWorld = DBCConfig.otherWorld;
+            player.dimension = DBCConfig.otherWorld = 12345;
+            try {
+                new DBCPacketHandlerServer().handleDBCwish(1, "100", player);
+            } finally {
+                player.dimension = dimension;
+                DBCConfig.otherWorld = otherWorld;
+            }
+        };
+        for (int race : new int[]{DBCRace.HUMAN, DBCRace.SAIYAN, DBCRace.HALFSAIYAN})
+            run("revival of race " + race, () -> character("jrmcRace", race), revive);
+        run("revival while exhausted", () -> DBCEffectController.getInstance().applyEffect(player, Effects.EXHAUSTED, 600), revive);
+    }
+
+    private JGPlayerMP dbcPlayer() {
+        JGPlayerMP dbcPlayer = new JGPlayerMP(player);
+        dbcPlayer.setNBT(JRMCoreH.nbt(player, "pres"));
+        return dbcPlayer;
     }
 
     @SuppressWarnings("unchecked")
