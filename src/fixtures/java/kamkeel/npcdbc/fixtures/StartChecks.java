@@ -1,0 +1,210 @@
+package kamkeel.npcdbc.fixtures;
+
+import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.relauncher.ReflectionHelper;
+import kamkeel.npcdbc.api.AbstractDBCAPI;
+import kamkeel.npcdbc.controllers.CapsuleController;
+import kamkeel.npcdbc.items.ItemPotara;
+import kamkeel.npcdbc.items.ModItems;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.launchwrapper.Launch;
+import net.minecraft.launchwrapper.LaunchClassLoader;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.tileentity.TileEntity;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+
+/**
+ * What must be the same with and without CustomNPC+: our items and the player's DBC values. Without it, also that nothing
+ * looked for its classes.
+ */
+final class StartChecks {
+    private final List<String> report;
+    int uses;
+
+    StartChecks(List<String> report) {
+        this.report = report;
+    }
+
+    static boolean hasCustomNpcs() {
+        return Loader.isModLoaded("customnpcs");
+    }
+
+    void check(String what, boolean met) {
+        report.add((met ? "OK    " : "ERROR ") + what);
+    }
+
+    void player(MinecraftServer server) {
+        try {
+            EntityPlayerMP player = (EntityPlayerMP) server.getConfigurationManager().playerEntityList.get(0);
+            List<ItemStack> chests = chests(player);
+            if (stacks(player.inventory, "").isEmpty())
+                for (ItemStack stack : chests)
+                    player.inventory.addItemStackToInventory(stack.copy());
+            report.addAll(new TreeSet<>(lines(player)));
+            check("items in a chest: " + chests.size(), !chests.isEmpty());
+            check("items in the inventory: " + stacks(player.inventory, "").size(), !stacks(player.inventory, "").isEmpty());
+            for (Map.Entry<String, String> value : NbtFiller.flatten(player.getEntityData().getCompoundTag("PlayerPersisted")).entrySet())
+                report.add("DATA  " + value.getKey() + " = " + value.getValue());
+            if (!hasCustomNpcs())
+                for (ItemStack stack : chests)
+                    refuses(stack, player);
+        } catch (Exception e) {
+            e.printStackTrace();
+            report.add("ERROR " + e);
+        }
+    }
+
+    private List<ItemStack> chests(EntityPlayer player) {
+        List<ItemStack> result = new ArrayList<>();
+        for (Object tile : player.worldObj.loadedTileEntityList)
+            if (tile instanceof IInventory)
+                for (int i = 0; i < ((IInventory) tile).getSizeInventory(); i++)
+                    if (isOurs(((IInventory) tile).getStackInSlot(i)))
+                        result.add(((IInventory) tile).getStackInSlot(i));
+        return result;
+    }
+
+    private List<String> lines(EntityPlayer player) {
+        List<String> result = stacks(player.inventory, "inventory");
+        for (Object tile : player.worldObj.loadedTileEntityList)
+            if (tile instanceof IInventory)
+                result.addAll(stacks((IInventory) tile, "chest " + ((TileEntity) tile).xCoord + " " + ((TileEntity) tile).yCoord + " " + ((TileEntity) tile).zCoord));
+        return result;
+    }
+
+    /** By registry name, because the numeric ID may differ from start to start. */
+    private static List<String> stacks(IInventory inventory, String where) {
+        List<String> result = new ArrayList<>();
+        for (int i = 0; i < inventory.getSizeInventory(); i++) {
+            ItemStack stack = inventory.getStackInSlot(i);
+            if (isOurs(stack))
+                result.add("ITEM  " + where + String.format(" slot %02d ", i) + name(stack) + ":" + stack.getItemDamage() + " x" + stack.stackSize + " " + stack.getTagCompound());
+        }
+        return result;
+    }
+
+    private static boolean isOurs(ItemStack stack) {
+        return stack != null && name(stack).startsWith("npcdbc:");
+    }
+
+    private static String name(ItemStack stack) {
+        return String.valueOf(Item.itemRegistry.getNameForObject(stack.getItem()));
+    }
+
+    private void refuses(ItemStack kind, EntityPlayer player) {
+        InventoryState before = new InventoryState(player);
+        ItemStack held = kind.copy();
+        player.inventory.mainInventory[player.inventory.currentItem] = held;
+        InventoryState holding = new InventoryState(player);
+        held.getItem().onItemRightClick(held, player.worldObj, player);
+        uses++;
+        if (player.isUsingItem())
+            held.getItem().onEaten(held, player.worldObj, player);
+        if (held.getItem() instanceof ItemPotara)
+            held.getItem().itemInteractionForEntity(held, player, player);
+        player.clearItemInUse();
+        boolean unchanged = holding.equals(new InventoryState(player));
+        before.restore(player);
+        String name = held.getUnlocalizedName() + " " + held.getTagCompound();
+        check("not consumed: " + name, unchanged);
+        if (held.getItem() != ModItems.FruitOfMight && held.getItem() != ModItems.Potaras)
+            check("no cooldown: " + name, cooldown(held, player.getUniqueID()) <= 0);
+    }
+
+    private static long cooldown(ItemStack capsule, UUID player) {
+        Item item = capsule.getItem();
+        int tier = capsule.getItemDamage();
+        if (item == ModItems.KiCapsules)
+            return CapsuleController.canUseKiCapsule(player, tier);
+        if (item == ModItems.HealthCapsules)
+            return CapsuleController.canUseHealthCapsule(player, tier);
+        if (item == ModItems.StaminaCapsules)
+            return CapsuleController.canUseStaminaCapsule(player, tier);
+        if (item == ModItems.RegenCapsules)
+            return CapsuleController.canUseRegenCapsule(player, tier);
+        if (item == ModItems.MiscCapsules)
+            return CapsuleController.canUseMiscCapsule(player, tier);
+        throw new IllegalArgumentException("Not a capsule: " + name(capsule));
+    }
+
+    private static final class InventoryState {
+        private final ItemStack[] stacks;
+
+        InventoryState(EntityPlayer player) {
+            stacks = new ItemStack[player.inventory.mainInventory.length];
+            for (int i = 0; i < stacks.length; i++)
+                stacks[i] = ItemStack.copyItemStack(player.inventory.mainInventory[i]);
+        }
+
+        void restore(EntityPlayer player) {
+            System.arraycopy(stacks, 0, player.inventory.mainInventory, 0, stacks.length);
+        }
+
+        boolean equals(InventoryState other) {
+            for (int i = 0; i < stacks.length; i++)
+                if (!ItemStack.areItemStacksEqual(stacks[i], other.stacks[i]))
+                    return false;
+            return true;
+        }
+    }
+
+    /**
+     * Reads the class loader's own lists, because a failed lookup is often caught and never logged. Only covers code that ran.
+     */
+    void loadedClasses() {
+        // Otherwise a CustomNPC+ that loads by mistake would skip every check below.
+        check("CustomNPC+ is " + (hasCustomNpcs() ? "there" : "missing") + ", as the build says", hasCustomNpcs() != Boolean.getBoolean("npcdbc.withoutCNPC"));
+        if (hasCustomNpcs())
+            return;
+        LaunchClassLoader loader = Launch.classLoader;
+        Set<String> missing = new TreeSet<>();
+        for (String name : ReflectionHelper.<Set<String>, LaunchClassLoader>getPrivateValue(LaunchClassLoader.class, loader, "invalidClasses"))
+            addCustomNpcs(missing, name);
+        for (String name : ReflectionHelper.<Set<String>, LaunchClassLoader>getPrivateValue(LaunchClassLoader.class, loader, "negativeResourceCache"))
+            addCustomNpcs(missing, name);
+        for (String name : missing)
+            report.add("ERROR looked for " + name);
+        for (String name : loadedFromMain())
+            report.add("ERROR loaded from main: " + name);
+        apiIsNull();
+        check("a class of main is noticed", loadedFromMain().contains(AbstractDBCAPI.class.getName()));
+    }
+
+    private static Set<String> loadedFromMain() {
+        Set<String> result = new TreeSet<>();
+        String[] folders = System.getProperty("npcdbc.mainClasses").split(File.pathSeparator);
+        Map<String, Class<?>> loaded = ReflectionHelper.getPrivateValue(LaunchClassLoader.class, Launch.classLoader, "cachedClasses");
+        for (String name : new ArrayList<>(loaded.keySet()))
+            for (String folder : folders)
+                if (new File(folder, name.replace('.', '/') + ".class").isFile())
+                    result.add(name);
+        return result;
+    }
+
+    /** Last, because it loads a class of {@code main}: addons ask for the API this way. */
+    private void apiIsNull() {
+        try {
+            check("no script API", AbstractDBCAPI.Instance() == null);
+        } catch (LinkageError e) {
+            report.add("ERROR asking for the script API: " + e);
+        }
+    }
+
+    private static void addCustomNpcs(Set<String> names, String name) {
+        String dotted = name.replace('/', '.').replaceAll("\\.class$", "");
+        if (dotted.startsWith("noppes.") || dotted.startsWith("kamkeel.npcs."))
+            names.add(dotted);
+    }
+}

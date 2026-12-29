@@ -3,11 +3,13 @@ package kamkeel.npcdbc.fixtures;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
+import net.minecraftforge.common.MinecraftForge;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -20,12 +22,31 @@ public class FixtureMod {
     public void postInit(FMLPostInitializationEvent event) {
         // mode:world,mode:world
         String entries = System.getProperty("npcdbc.fixtures", "");
+        if (entries.startsWith("start")) {
+            // The other runners need CustomNPC+, so none of their classes may load here.
+            if (event.getSide().isClient())
+                registerStartRunner(entries.substring("start:".length()));
+            else
+                FMLCommonHandler.instance().bus().register(new StartServerRunner());
+            return;
+        }
         if (entries.isEmpty())
             return;
         if (event.getSide().isClient())
             FMLCommonHandler.instance().bus().register(new ClientRunner(Arrays.asList(entries.split(","))));
         else
             FMLCommonHandler.instance().bus().register(new DedicatedRunner());
+    }
+
+    private static void registerStartRunner(String target) {
+        StartRunner runner = new StartRunner(target);
+        FMLCommonHandler.instance().bus().register(runner);
+        MinecraftForge.EVENT_BUS.register(runner);
+    }
+
+    /** Replaces the report of an earlier run, which would hide a crash. */
+    static void started(String name) {
+        write(Collections.singletonList("ERROR the game stopped early"), name);
     }
 
     /**

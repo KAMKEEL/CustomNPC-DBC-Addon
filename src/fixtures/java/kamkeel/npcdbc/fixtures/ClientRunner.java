@@ -1,21 +1,13 @@
 package kamkeel.npcdbc.fixtures;
 
-import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.fixtures.crystal.ScreenTrial;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiMainMenu;
-import net.minecraft.client.multiplayer.GuiConnecting;
-import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.network.NetworkManager;
 import net.minecraft.network.NetworkSystem;
-import net.minecraft.util.ChatComponentText;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.WorldSettings;
-import net.minecraft.world.WorldType;
 import noppes.npcs.config.ConfigMain;
 
 import java.util.ArrayDeque;
@@ -30,13 +22,13 @@ import java.util.List;
 public class ClientRunner {
     private static final int STEP_DELAY = 20;
     private static final int JOIN_TIMEOUT = 20 * 60;
-    private static final int RETRY_CONNECT = 20 * 15;
 
     private final Deque<String> queue = new ArrayDeque<>();
+    private final GameClient client = new GameClient();
     private String mode, world;
     private List<String> report;
     private List<FixtureSteps.Step> steps;
-    private int written, connectingTicks, stepIndex, serverTicks, clientTicks, menuTicks;
+    private int written, stepIndex, serverTicks, clientTicks, menuTicks;
     private boolean running;
     private volatile boolean done;
     private volatile ScreenTrial screenTrial;
@@ -55,12 +47,7 @@ public class ClientRunner {
                 report.add("ERROR the player never joined, screen: " + mc.currentScreen + ", connections of the server: " + serverConnections());
                 finish();
             }
-            connectingTicks = mc.currentScreen instanceof GuiConnecting ? connectingTicks + 1 : 0;
-            if (connectingTicks == RETRY_CONNECT) {
-                report.add("      no answer to the login, connecting again");
-                closeConnection((GuiConnecting) mc.currentScreen);
-                connect();
-            }
+            client.retryConnecting(world, report);
             if (mode.equals("join") && mc.thePlayer != null && screenTrial == null && ++serverTicks > 60)
                 screenTrial = new ScreenTrial(report, this::connect);
             if (mode.equals("join") && !done && screenTrial != null && screenTrial.isDone())
@@ -72,17 +59,11 @@ public class ClientRunner {
             if (done) {
                 running = false;
                 menuTicks = 0;
-                if (mc.theWorld != null)
-                    mc.theWorld.sendQuittingDisconnectingPacket();
-                mc.loadWorld(null);
-                mc.displayGuiScreen(new GuiMainMenu());
+                GameClient.leave();
             }
             return;
         }
-        if (!(mc.currentScreen instanceof GuiMainMenu) || ++menuTicks < 60)
-            return;
-        MinecraftServer server = MinecraftServer.getServer();
-        if (server != null && !server.isServerStopped())
+        if (!GameClient.isInMenu() || ++menuTicks < 60)
             return;
         if (queue.isEmpty()) {
             mc.shutdown();
@@ -103,7 +84,7 @@ public class ClientRunner {
             return;
         }
         ConfigMain.DatFormat = mode.equals("datreload");
-        mc.launchIntegratedServer(world, world, new WorldSettings(1212121L, WorldSettings.GameType.CREATIVE, false, false, WorldType.FLAT).enableCommands());
+        GameClient.openWorld(world);
     }
 
     @SubscribeEvent
@@ -130,19 +111,8 @@ public class ClientRunner {
         steps.get(stepIndex++).run(report);
     }
 
-    /**
-     * Replacing the screen leaves its connection open, and the server could still log the player in through it.
-     */
-    private static void closeConnection(GuiConnecting screen) {
-        NetworkManager connection = ReflectionHelper.getPrivateValue(GuiConnecting.class, screen, "networkManager", "field_146371_g");
-        if (connection != null)
-            connection.closeChannel(new ChatComponentText("Connecting again"));
-    }
-
     private void connect() {
-        connectingTicks = 0;
-        FMLClientHandler.instance().setupServerList();
-        FMLClientHandler.instance().connectToServer(new GuiMainMenu(), new ServerData("fixture", "localhost:" + world));
+        client.connect(world);
     }
 
     private void finish() {

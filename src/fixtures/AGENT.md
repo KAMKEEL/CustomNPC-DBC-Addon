@@ -17,6 +17,7 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 | `stack` | Stacks a form in game, then deletes the linked form. Changes the world, so use a copy |
 | `combat` | Records damage, script events, saved values and items, see below. Changes the world, so use a copy |
 | `screen` | Tries CrystalGUI, see [`crystal/AGENT.md`](java/kamkeel/npcdbc/fixtures/crystal/AGENT.md) |
+| `start` | Alone in the list. Checks that the game starts, see below. The only mode that works with `-PwithoutCNPC` |
 | `join` | Joins a server on this computer, given its port instead of a world: `join:25577` |
 
 ## Combat
@@ -30,6 +31,14 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - The rival is a `FakePlayer`, which can't be hurt. It attacks and fuses, but damage to a second player is not covered.
 - Not covered: ultra instinct and god of destruction (they roll dice), a ki blast's flight and explosion, where a dodge lands, losing the tail, sounds, chat messages, everything that happens over several ticks (regeneration, effects running out, a fusion ending by time), attacks by abilities other than the damage call, every other packet to the client, and what the client does with them.
 - DBC gives training points at random, so the characters have the maximum, which also hides a change in how points are given. Times show as `<time>`.
+
+## Start
+`start:<world>` plays in a world and `start:<port>` on a server, where `runServer -Pfixtures=start` checks the player who joins. It opens DBC's stat screen, and the report lists our items (`ITEM`) and the player's DBC values (`DATA`).
+
+- With `-PwithoutCNPC` it also uses every item, which must refuse without being consumed or starting a cooldown. The report names every CustomNPC+ class something looked for, even if the error was caught, and every class of `main` that loaded.
+- **Only on a copy of a world:** `-PwithoutCNPC` answers Forge's question about missing blocks and items, which deletes CustomNPC+'s for good.
+- To test that a world survives, run it on the same copy with, without and again with CustomNPC+, keep the three reports and compare their `ITEM` and `DATA` lines.
+- `StartRunner`, `StartServerRunner` and `StartChecks` may not use `main` or CustomNPC+. The one exception is `AbstractDBCAPI`, asked for after the class check: it must be null.
 
 ## Dedicated server
 `./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first says `Done`. The client uses the CrystalGUI screen, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit, or after 6 minutes.
@@ -49,7 +58,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - The worlds and what each one is for: [`src/test/resources/fixtures/1.2.1/README.md`](../test/resources/fixtures/1.2.1/README.md).
 
 ## Traps
-- Only `ClientRunner` and `ScreenTrial` may use client classes. `FormKeysPage` uses only Crystal, and the server never runs it. Everything else here also loads on a dedicated server.
+- Only `ClientRunner`, `StartRunner`, `GameClient` and `ScreenTrial` may use client classes. `FormKeysPage` uses only Crystal, and the server never runs it. Everything else here also loads on a dedicated server.
 - In single-player the client and server share the controllers. When the login data arrives, seconds after joining, the client replaces every form, aura and outline object, and a record made in between is lost. Look records up again instead of keeping them.
 - Minecraft closes every screen while the player stands in a portal.
 - CustomNPC+ saves player files on another thread. Restore a config you changed one step later, or the save sees the restored value.

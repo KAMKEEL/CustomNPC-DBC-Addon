@@ -16,5 +16,9 @@ tasks.named("compileFixturesJava").configure {
         dependsOn "fixturesClasses"
         classpath += sourceSets.fixtures.output
         extraJvmArgs.add("-Dnpcdbc.fixtures=${project.property("fixtures")}")
+        extraJvmArgs.add("-Dnpcdbc.mainClasses=${sourceSets.main.output.classesDirs.asPath}")
+        // Removes CNPC+'s blocks and items from the world for good, instead of waiting for an answer.
+        if (project.hasProperty("withoutCNPC"))
+            extraJvmArgs.addAll("-Dfml.queryResult=confirm", "-Dnpcdbc.withoutCNPC=true")
     }
 }
