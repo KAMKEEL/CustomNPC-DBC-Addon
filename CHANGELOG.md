@@ -4,7 +4,7 @@
 - The game starts without CustomNPC+. Forms, auras, custom skills and using our items still need it.
 - Network errors of this mod are now in the normal game log instead of `CustomNPCs-latest.log`.
 - For mods built on ours: `AbstractPacket` no longer has `npc`, `setNPC`, `needsNPC` and `getPermission`.
-- For mods built on ours: `DBCForm.getParent` and `getChild` take a `DBCPlayerData`. Compile again; the source needs no change.
+- For mods built on ours: `DBCForm.getParent` and `getChild` and the constructors of `DBCDataStats` and `DBCDataBonus` take a `DBCPlayerData`. Compile again; the source needs no change.
 - Needs a newer CrystalGUI and CrystalGraphics than 0.0.1.
 
 # DBC Addon 1.2 Changelog

@@ -3,7 +3,6 @@ package kamkeel.npcdbc.data.dbcdata;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import kamkeel.npcdbc.constants.DBCAttribute;
-import kamkeel.npcdbc.controllers.BonusController;
 import kamkeel.npcdbc.data.PlayerBonus;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -13,9 +12,9 @@ import java.util.Map;
 
 public class DBCDataBonus {
     private static final int ATTRIBUTE_COUNT = 5;
-    private final DBCData data;
+    private final DBCPlayerData data;
 
-    public DBCDataBonus(DBCData dbcData) {
+    public DBCDataBonus(DBCPlayerData dbcData) {
         this.data = dbcData;
     }
 
@@ -26,7 +25,7 @@ public class DBCDataBonus {
             return data.currentBonuses;
         }
 
-        return BonusController.getInstance().getPlayerBonus(data.player);
+        return data.serverBonuses();
     }
 
     public BonusTotals calculateTotals() {

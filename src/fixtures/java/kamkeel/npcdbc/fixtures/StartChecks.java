@@ -4,6 +4,7 @@ import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.api.AbstractDBCAPI;
 import kamkeel.npcdbc.controllers.CapsuleController;
+import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.ItemPotara;
 import kamkeel.npcdbc.items.ModItems;
@@ -75,7 +76,11 @@ final class StartChecks {
     private void savesValues(EntityPlayer player) {
         NBTTagCompound saved = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
         Map<String, String> before = NbtFiller.flatten(saved);
-        Hooks.PLAYER_DATA.get().apply(player).saveNBTData(false);
+        DBCPlayerData data = Hooks.PLAYER_DATA.get().apply(player);
+        check("max body from the stats: " + data.stats.getMaxBody(), data.stats.getMaxBody() > 0);
+        data.bonus.calculateTotals();
+        data.stats.applyNamekianRegen();
+        data.saveNBTData(false);
         Map<String, String> after = NbtFiller.flatten(player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG));
         for (String tag : CUSTOM_NPCS_TAGS)
             check("the player has " + tag, saved.hasKey(tag));

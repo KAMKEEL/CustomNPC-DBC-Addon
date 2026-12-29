@@ -13,6 +13,10 @@ public final class ValueUtil {
         return given < min ? min : Math.min(given, max);
     }
 
+    public static double clamp(double given, double min, double max) {
+        return given < min ? min : Math.min(given, max);
+    }
+
     public static byte clamp(byte given, byte min, byte max) {
         return (byte) clamp((int) given, min, max);
     }

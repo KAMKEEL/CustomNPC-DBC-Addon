@@ -4,8 +4,10 @@ import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.JRMCoreHDBC;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigUltraInstinct;
 import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.DBCRace;
+import kamkeel.npcdbc.data.PlayerBonus;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.packets.player.DBCSetFlight;
@@ -15,6 +17,7 @@ import net.minecraft.nbt.NBTTagCompound;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static kamkeel.npcdbc.constants.DBCForm.ArcoGod;
 import static kamkeel.npcdbc.constants.DBCForm.BlueEvo;
@@ -69,6 +72,17 @@ public class DBCPlayerData {
     public int flightSpeedRelease = 100;
     public boolean isFlying, flightEnabled = true, flightGravity = true;
     public boolean isFnPressed;
+
+    /**
+     * Client-side bonus store. Needed for proper Battle Power calculations on the client.
+     * <p>
+     * Server-side stores them in BonusController
+     */
+    @SideOnly(Side.CLIENT)
+    public Map<String, PlayerBonus> currentBonuses;
+
+    public DBCDataStats stats = new DBCDataStats(this);
+    public DBCDataBonus bonus = new DBCDataBonus(this);
 
     protected DBCPlayerData() {
         this.side = Side.SERVER;
@@ -551,6 +565,10 @@ public class DBCPlayerData {
         return JRMCoreHDBC.getPlayerColor2(2, JRMCoreH.Algnmnt_rc(Alignment), 1, Race, State, isForm(DBCForm.Divine), isForm(DBCForm.Legendary), isForm(DBCForm.UltraInstinct), isForm(DBCForm.GodOfDestruction));
     }
 
+    public boolean isFusionSpectator() {
+        return stats.isFusionSpectator();
+    }
+
     public boolean settingOn(int id) {
         return JRMCoreH.PlyrSettingsB(getRawCompound(), id);
     }
@@ -639,5 +657,14 @@ public class DBCPlayerData {
     /** What forms and custom skills take from the player's mind, as a negative number. */
     public int calculateMindBonuses() {
         return 0;
+    }
+
+    /** Bonuses come from effects, scripts and items, which need CustomNPC+. */
+    Map<String, PlayerBonus> serverBonuses() {
+        return new HashMap<>();
+    }
+
+    /** An effect, so it needs CustomNPC+. */
+    void startNamekianRegen() {
     }
 }

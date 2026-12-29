@@ -8,11 +8,10 @@ import JinRyuu.JRMCore.server.config.dbc.JGConfigUltraInstinct;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.DBCRace;
-import kamkeel.npcdbc.constants.Effects;
-import kamkeel.npcdbc.controllers.DBCEffectController;
+import kamkeel.npcdbc.hook.Hooks;
+import kamkeel.npcdbc.util.ValueUtil;
 import net.minecraft.entity.player.EntityPlayer;
-import noppes.npcs.NoppesUtilServer;
-import noppes.npcs.util.ValueUtil;
+import net.minecraft.server.MinecraftServer;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -21,9 +20,9 @@ import static JinRyuu.JRMCore.JRMCoreH.getMajinAbsorptionValueS;
 import static JinRyuu.JRMCore.JRMCoreH.nbt;
 
 public class DBCDataStats {
-    private final DBCData data;
+    private final DBCPlayerData data;
 
-    public DBCDataStats(DBCData dbcData) {
+    public DBCDataStats(DBCPlayerData dbcData) {
         this.data = dbcData;
     }
 
@@ -38,7 +37,7 @@ public class DBCDataStats {
         if (applyFusion && isFused()) {
             EntityPlayer partner = getFusionPartner();
             if (partner != null) {
-                DBCData partnerData = DBCData.get(partner);
+                DBCPlayerData partnerData = Hooks.PLAYER_DATA.get().apply(partner);
                 int[] partnerAttrs = new int[]{partnerData.STR, partnerData.DEX, partnerData.CON, partnerData.WIL, partnerData.MND, partnerData.SPI};
 
                 // Apply fusion formula: min(p1, p2) * fusionAttributeMultis[i]
@@ -147,7 +146,7 @@ public class DBCDataStats {
         if (isFused()) {
             EntityPlayer spectator = getSpectatorEntity();
             if (spectator != null) {
-                DBCData specData = DBCData.get(spectator);
+                DBCPlayerData specData = Hooks.PLAYER_DATA.get().apply(spectator);
                 con = Math.min(data.CON, specData.CON) * 2;
             }
         }
@@ -159,7 +158,7 @@ public class DBCDataStats {
         if (isFused()) {
             EntityPlayer spectator = getSpectatorEntity();
             if (spectator != null) {
-                DBCData specData = DBCData.get(spectator);
+                DBCPlayerData specData = Hooks.PLAYER_DATA.get().apply(spectator);
                 con = Math.min(data.CON, specData.CON) * 2;
             }
         }
@@ -171,7 +170,7 @@ public class DBCDataStats {
         if (isFused()) {
             EntityPlayer spectator = getSpectatorEntity();
             if (spectator != null) {
-                DBCData specData = DBCData.get(spectator);
+                DBCPlayerData specData = Hooks.PLAYER_DATA.get().apply(spectator);
                 spi = Math.min(data.SPI, specData.SPI) * 2;
             }
         }
@@ -337,13 +336,7 @@ public class DBCDataStats {
         if (isFused() && !isFusionSpectator()) {
             String spectator = getSpectatorName();
             if (!spectator.isEmpty()) {
-                EntityPlayer specEntity = null;
-                if (data.player.worldObj.isRemote) {
-                    specEntity = data.player.worldObj.getPlayerEntityByName(spectator);
-                } else {
-                    specEntity = NoppesUtilServer.getPlayerByName(spectator);
-                }
-                return specEntity;
+                return playerByName(spectator);
             }
         }
         return null;
@@ -362,15 +355,17 @@ public class DBCDataStats {
                 // If we're the spectator, get the controller; otherwise get the spectator
                 String partnerName = isFusionSpectator() ? fusionMembers[0] : fusionMembers[1];
                 if (!partnerName.isEmpty()) {
-                    if (data.player.worldObj.isRemote) {
-                        return data.player.worldObj.getPlayerEntityByName(partnerName);
-                    } else {
-                        return NoppesUtilServer.getPlayerByName(partnerName);
-                    }
+                    return playerByName(partnerName);
                 }
             }
         }
         return null;
+    }
+
+    private EntityPlayer playerByName(String name) {
+        if (data.player.worldObj.isRemote)
+            return data.player.worldObj.getPlayerEntityByName(name);
+        return MinecraftServer.getServer().getConfigurationManager().func_152612_a(name);
     }
 
     public boolean isChargingKiAttack() {
@@ -387,11 +382,8 @@ public class DBCDataStats {
         if (data.player == null)
             return;
 
-        if (getCurrentBodyPercentage() < ConfigDBCGameplay.NamekianRegenMin) {
-            if (!DBCEffectController.getInstance().hasEffect(data.player, Effects.NAMEK_REGEN)) {
-                DBCEffectController.getInstance().applyEffect(data.player, Effects.NAMEK_REGEN, -100);
-            }
-        }
+        if (getCurrentBodyPercentage() < ConfigDBCGameplay.NamekianRegenMin)
+            data.startNamekianRegen();
     }
 
     public byte getPotentialUnlockLevel() {

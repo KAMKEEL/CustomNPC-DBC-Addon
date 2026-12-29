@@ -13,6 +13,8 @@ import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.client.utils.SimplifiedDBCData;
 import kamkeel.npcdbc.constants.*;
 import kamkeel.npcdbc.controllers.AuraController;
+import kamkeel.npcdbc.controllers.BonusController;
+import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.controllers.SkillController;
@@ -80,22 +82,11 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
     public EntityLivingBase LockOn;
 
-    /**
-     * Client-side bonus store. Needed for proper Battle Power calculations on the client.
-     * <p>
-     * Server-side stores them in BonusController
-     */
-    @SideOnly(Side.CLIENT)
-    public Map<String, PlayerBonus> currentBonuses;
-
     @SideOnly(Side.CLIENT)
     public byte potaraFusionLevel;
 
     @SideOnly(Side.CLIENT)
     public FormDisplay.BodyColor currentCustomizedColors;
-
-    public DBCDataStats stats = new DBCDataStats(this);
-    public DBCDataBonus bonus = new DBCDataBonus(this);
 
     /**
      * ALL overlay chains that were drawn this tick, forms and everything
@@ -372,11 +363,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
     public boolean isAuraOn() {
         return isTransforming() || containsSE(3) || containsSE(4) || containsSE(5) || containsSE(7);
-    }
-
-    @Override
-    public boolean isFusionSpectator() {
-        return stats.isFusionSpectator();
     }
 
     @Override
@@ -766,5 +752,16 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         }
 
         DBCPacketHandler.Instance.sendTracking(new PingFormColorPacket(this, dataNeededOnClient), player);
+    }
+
+    @Override
+    Map<String, PlayerBonus> serverBonuses() {
+        return BonusController.getInstance().getPlayerBonus(player);
+    }
+
+    @Override
+    void startNamekianRegen() {
+        if (!DBCEffectController.getInstance().hasEffect(player, Effects.NAMEK_REGEN))
+            DBCEffectController.getInstance().applyEffect(player, Effects.NAMEK_REGEN, -100);
     }
 }

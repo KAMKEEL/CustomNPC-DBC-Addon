@@ -48,5 +48,5 @@ DBC's config packet is read with our extra data that the server never wrote, so 
 - **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.
 - **CustomNPC+ is never in our jar.**
 - **`AbstractPacket` lost `npc`, `setNPC`, `needsNPC` and `getPermission`.** Their types belong to CustomNPC+, and no packet of ours used them. A packet from another mod that overrides `getPermission` or `needsNPC` is no longer checked for it and must do so in `receiveData`.
-- **`DBCForm.getParent` and `getChild` take a `DBCPlayerData`**, the class above `DBCData` that works without CustomNPC+. Scripts and source code that pass a `DBCData` still work, a compiled mod that calls them must be compiled again.
+- **`DBCForm.getParent` and `getChild` and the constructors of `DBCDataStats` and `DBCDataBonus` take a `DBCPlayerData`**, the class above `DBCData` that works without CustomNPC+. Scripts and source code that pass a `DBCData` still work, a compiled mod that calls them must be compiled again.
 - **Networking and saving stay our own** until a Crystal release contains its networking. The packet code is to sit behind a small interface, so switching later is easy.
