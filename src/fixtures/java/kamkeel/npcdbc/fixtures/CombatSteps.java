@@ -107,15 +107,16 @@ public class CombatSteps {
     private static final int HIT = 15000;
     private static final Pattern SECONDS = Pattern.compile("\\b1[789]\\d{8}\\b");
 
-    private final EntityPlayerMP player;
-    private final WorldServer world;
+    static final String MARKER = "fixture";
+    final EntityPlayerMP player;
+    final WorldServer world;
     private final List<String> report;
     private final CombatRecorder recorder = new CombatRecorder();
     private final List<FixtureSteps.Step> steps = new ArrayList<>();
     private final Map<String, Runnable> conditions = new LinkedHashMap<>();
     private final Map<String, Runnable> hits = new LinkedHashMap<>();
-    private FakePlayer rival;
-    private EntityCustomNpc npc;
+    FakePlayer rival;
+    EntityCustomNpc npc;
     private NBTTagCompound character, records;
     private double x, y, z;
     private ICustomSkill deleted;
@@ -145,6 +146,7 @@ public class CombatSteps {
         add("fruit and senzu", this::food);
         add("potara", this::potara);
         add("DBC forms, skills and revival", this::dbcActions);
+        add("ticks and login", () -> new TickCases(this).run());
         add("combat ended", () -> {
             reset();
             recorder.remove();
@@ -321,7 +323,7 @@ public class CombatSteps {
 
     // Cases
 
-    private void run(String name, Runnable before, Runnable action) {
+    void run(String name, Runnable before, Runnable action) {
         run(name, before, action, null, null);
     }
 
@@ -370,8 +372,9 @@ public class CombatSteps {
 
     private static String at(Throwable t) {
         for (StackTraceElement element : t.getStackTrace())
+            // A lambda's number changes with every new lambda in the file
             if (element.getClassName().startsWith("kamkeel.npcdbc"))
-                return " at " + element.getClassName() + "." + element.getMethodName();
+                return " at " + element.getClassName() + "." + element.getMethodName().replaceAll("\\$\\d+$", "");
         return "";
     }
 
@@ -445,7 +448,11 @@ public class CombatSteps {
         return value == null ? null : SECONDS.matcher(value).replaceAll("<time>");
     }
 
-    private void result(String name, Object value) {
+    void line(String line) {
+        recorder.line(line);
+    }
+
+    void result(String name, Object value) {
         recorder.line(name + " = " + (value instanceof DBCDamageCalc ? calc((DBCDamageCalc) value) : value));
     }
 
@@ -573,11 +580,11 @@ public class CombatSteps {
     }
 
     /** Not kept: in single-player the client's copy replaces it when the login data arrives, which can take seconds. */
-    private static Form form() {
+    static Form form() {
         return (Form) FormController.getInstance().get("fx_default");
     }
 
-    private void inForm() {
+    void inForm() {
         PlayerDataUtil.getDBCInfo(player).currentForm = form().id;
         DBCData.get(player).saveNBTData(false);
     }
@@ -591,16 +598,16 @@ public class CombatSteps {
         player.inventory.mainInventory[0] = sword;
     }
 
-    private void bonus(byte type, float amount) {
+    void bonus(byte type, float amount) {
         BonusController.getInstance().applyBonus(player, new PlayerBonus("fx_combat", type, amount, amount, amount, amount, amount));
     }
 
-    private void status(int id) {
+    void status(int id) {
         DBCData.get(player).setSE(id, true);
         DBCData.get(player).loadNBTData(false);
     }
 
-    private void character(String key, int value) {
+    void character(String key, int value) {
         NBTTagCompound nbt = player.getEntityData().getCompoundTag(PERSISTED);
         if (nbt.getTag(key) != null && nbt.func_150299_b(key) == 3 || Arrays.asList("jrmcHar4va", "jrmcBdy").contains(key))
             nbt.setInteger(key, value);
@@ -914,9 +921,10 @@ public class CombatSteps {
     }
 
     /** In single-player the client shares the controllers, so a packet it handles late could undo a change. */
-    private void waitForClient() {
-        String marker = "fixture" + ++markers;
+    void waitForClient() {
+        String marker = MARKER + ++markers;
         NBTTagCompound values = new NBTTagCompound();
+        values.setBoolean(MARKER, true);
         values.setBoolean(marker, true);
         DBCPacketHandler.Instance.sendToPlayer(new PingPacket(DBCData.getData(player), values), player);
         for (int i = 0; recorder.pingsWith(marker).isEmpty(); i++) {
@@ -1185,7 +1193,7 @@ public class CombatSteps {
         }
     }
 
-    private void earrings(int tier, String rivalSide, boolean fusionOn) {
+    void earrings(int tier, String rivalSide, boolean fusionOn) {
         for (EntityPlayer each : new EntityPlayer[]{player, rival}) {
             ItemStack earring = new ItemStack(ModItems.Potaras, 1, tier);
             earring.setTagCompound(new NBTTagCompound());

@@ -24,12 +24,13 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 Run `combat` on a copy of the base world before and after a change to `DBCData`, `DBCUtils`, the damage hooks or the mixins in DBC's packet handlers, and compare the two reports. They must be equal, except for a change you meant to make. The report records today's behaviour, right or wrong.
 
 - `CombatSteps` holds the cases. Each one resets the player, does one thing and lists the events in order, then every value that changed. A whole case runs in one tick, so nothing else changes the player meanwhile.
+- `TickCases` calls our own listeners for a player's tick, login, profile change and death and for an NPC's tick. It lists the listeners it found, so one that is missing or registered twice shows. `SentPackets` records what the player is sent, in order. `with X = 1, in the end 2` means that the value changed after that packet was built.
 - `CombatRecorder` writes the events down. `script` is the call to the player's scripts, `bus` the post to `NpcAPI.EVENT_BUS`, `forge` the last listener on the Forge bus. It also changes or cancels an event, as a script would.
 - Values starting with `memory` are the simple fields (numbers, booleans, strings) of the player's `DBCData` object, read without loading them again. A case also fails if a player has more than one such object. Add every new way to get one to `oneObject`.
 - In single-player the client shares the controllers and handles packets on its own thread. After a change that is sent to it, call `waitForClient` before relying on the controllers.
-- `every value sent` is the `PingPacket` that reached the client.
+- In `CombatSteps`, `every value sent` is the `PingPacket` that reached the client.
 - The rival is a `FakePlayer`, which can't be hurt. It attacks and fuses, but damage to a second player is not covered.
-- Not covered: ultra instinct and god of destruction (they roll dice), a ki blast's flight and explosion, where a dodge lands, losing the tail, sounds, chat messages, everything that happens over several ticks (regeneration, effects running out, a fusion ending by time), attacks by abilities other than the damage call, every other packet to the client, and what the client does with them.
+- Not covered: ultra instinct and god of destruction (they roll dice), a ki blast's flight and explosion, where a dodge lands, losing the tail, sounds, chat messages, what effects do over time (regeneration, running out, a fusion ending), attacks by abilities other than the damage call, the packets of a hit or an item, the content of most packets, what the client does with them, and auras removed when someone enters a world.
 - DBC gives training points at random, so the characters have the maximum, which also hides a change in how points are given. Times show as `<time>`.
 
 ## Start
