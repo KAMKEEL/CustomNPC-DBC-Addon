@@ -5,6 +5,7 @@ import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.JRMCorePacHanS;
 import JinRyuu.JRMCore.p.DBC.DBCPacketHandlerServer;
 import JinRyuu.JRMCore.server.JGPlayerMP;
+import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.api.AbstractDBCAPI;
@@ -305,8 +306,10 @@ final class StartChecks {
         nbt.setInteger("jrmcHar4va", 0);
         nbt.setInteger("jrmcSenzuCC", 0);
         ItemStack senzu = new ItemStack(ItemsDBC.ItemSenzu, 2);
+        boolean creative = player.capabilities.isCreativeMode;
         player.capabilities.isCreativeMode = false;
         senzu.getItem().onPlayerStoppedUsing(senzu, player.worldObj, player, 0);
+        player.capabilities.isCreativeMode = creative;
         check("a senzu heals: " + nbt.getInteger("jrmcBdy"), nbt.getInteger("jrmcBdy") > 1);
 
         nbt.setByte("jrmcState2", (byte) 1);
@@ -315,6 +318,21 @@ final class StartChecks {
         nbt.setByte("jrmcState2", (byte) 7);
         check("a level DBC doesn't know costs nothing", JRMCoreH.KaiKCost(player) == 0);
         check("broken masteries are skipped", JRMCoreH.convertFormMasteryToFormat("Base,1.5;broken;SS,2", "#.#").equals("Base,1.5;SS,2"));
+
+        String racial = JRMCoreH.getNBTFormMasteryRacialKey(DBCRace.SAIYAN), other = JRMCoreH.getNBTFormMasteryRacialKey(DBCRace.HUMAN);
+        nbt.setString(racial, "Base,100;broken");
+        nbt.setString(other, "Base,5");
+        nbt.setString("jrmcSSlts", "EN3,");
+        Object[] unlocks = JGConfigDBCFormMastery.FormMasteries[DBCRace.SAIYAN][0].data.get(JGConfigDBCFormMastery.DATA_ID_AUTO_LEARN_ON_LEVEL);
+        Object unlock = unlocks[0];
+        unlocks[0] = "JP,3,30";
+        JRMCoreH.autoLearnFormMastery(player, DBCRace.SAIYAN);
+        unlocks[0] = unlock;
+        check("a mastery teaches a skill: " + nbt.getString("jrmcSSlts"), nbt.getString("jrmcSSlts").equals("EN3,JP2,"));
+        JRMCoreH.resetChar(player, true, true, true, 1);
+        check("a reset can keep the masteries", nbt.hasKey(other));
+        JRMCoreH.resetChar(player, true, true, false, 1);
+        check("a reset deletes the masteries of every race", !nbt.hasKey(other));
 
         LoginInfo login = new LoginInfo();
         check("DBC keeps charging ki itself", !login.kiRevamp && !login.chargeDex);
