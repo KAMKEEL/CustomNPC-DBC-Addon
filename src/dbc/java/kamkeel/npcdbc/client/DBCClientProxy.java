@@ -1,6 +1,7 @@
 package kamkeel.npcdbc.client;
 
 import cpw.mods.fml.client.registry.RenderingRegistry;
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -44,6 +45,7 @@ public class DBCClientProxy extends CommonProxy {
     }
 
     protected void registerEvents() {
+        FMLCommonHandler.instance().bus().register(new DBCClientEvents());
     }
 
     protected void registerRenderers() {

@@ -29,7 +29,6 @@ import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.mixins.late.IEntityAura;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
-import kamkeel.npcdbc.network.LargeAbstractPacket;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcdbc.util.Utility;
 import net.minecraft.client.Minecraft;
@@ -43,7 +42,7 @@ import noppes.npcs.entity.EntityNPCInterface;
 
 import static noppes.npcs.NoppesStringUtils.translate;
 
-public class ClientEventHandler {
+public class ClientEventHandler extends DBCClientEvents {
 
     public static int ticks;
 
@@ -233,21 +232,16 @@ public class ClientEventHandler {
         ClientCache.kiRevamp = false;
     }
 
-    @SubscribeEvent
-    public void logoutEvent(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
+    @Override
+    protected void disconnected() {
         ClientCache.clientDataCache.clear();
-        LargeAbstractPacket.clearReceived();
+        super.disconnected();
     }
 
-    @SubscribeEvent
-    public void handleSounds(TickEvent.ClientTickEvent event) {
-        if (event.side == Side.CLIENT && event.phase == TickEvent.Phase.END) {
-            if (ticks % 5 == 0) {
-                SoundHandler.verifySounds();
-            }
-
-            ticks++;
-        }
+    @Override
+    protected void tickEnded() {
+        super.tickEnded();
+        ticks++;
     }
 
     // DBC Ability Hotbar HUD removed - now handled by CustomNPC+ AbilityHotbarComponent

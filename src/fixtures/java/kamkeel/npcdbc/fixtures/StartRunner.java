@@ -3,16 +3,26 @@ package kamkeel.npcdbc.fixtures;
 import JinRyuu.JRMCore.JRMCoreGuiScreen;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import cpw.mods.fml.relauncher.ReflectionHelper;
+import io.netty.buffer.Unpooled;
 import kamkeel.npcdbc.client.KeyHandler;
+import kamkeel.npcdbc.client.sound.ClientSound;
+import kamkeel.npcdbc.client.sound.SoundHandler;
+import kamkeel.npcdbc.data.SoundSource;
+import kamkeel.npcdbc.network.LargeAbstractPacket;
+import kamkeel.npcdbc.network.MessageAssembler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /** Plays 10 seconds in a world, or on a server if given a port, and opens DBC's stat screen. */
 public class StartRunner {
@@ -25,6 +35,7 @@ public class StartRunner {
     private final boolean server;
     private int menuTicks, ticks, playedTicks, refusals;
     private boolean entered, left, finished;
+    private SoundSource sound;
     private volatile boolean checked;
 
     StartRunner(String target) {
@@ -73,6 +84,12 @@ public class StartRunner {
         if (mc.thePlayer == null)
             return;
         playedTicks++;
+        if (playedTicks == 100) {
+            sound = new SoundSource("random.click", mc.thePlayer);
+            new ClientSound(sound).play(false);
+            checks.check("a sound is remembered", SoundHandler.playingSounds.containsKey(sound.key));
+            startMessage();
+        }
         if (playedTicks == 200)
             mc.displayGuiScreen(new JRMCoreGuiScreen(0));
         if (playedTicks == 240) {
@@ -89,6 +106,8 @@ public class StartRunner {
                 checks.check("one chat line per use, got " + refusals, server ? refusals > 0 : refusals == checks.uses);
             boolean formWheel = Arrays.stream(mc.gameSettings.keyBindings).anyMatch(key -> key == KeyHandler.FormWheelKey);
             checks.check("form wheel key is in the controls: " + formWheel, formWheel == StartChecks.hasCustomNpcs());
+            checks.check("a finished sound is forgotten", !SoundHandler.playingSounds.containsKey(sound.key));
+            checks.check("an unfinished message waits", unfinishedMessages() == 1);
             left = true;
             GameClient.leave();
         }
@@ -103,8 +122,27 @@ public class StartRunner {
             GameClient.openWorld(target);
     }
 
+    /** The first of two pieces. */
+    private static void startMessage() {
+        try {
+            received().add(UUID.randomUUID(), 20000, 0, Unpooled.buffer().writeZero(10000));
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static int unfinishedMessages() {
+        return ReflectionHelper.<Map<?, ?>, MessageAssembler>getPrivateValue(MessageAssembler.class, received(), "messages").size();
+    }
+
+    private static MessageAssembler received() {
+        return ReflectionHelper.getPrivateValue(LargeAbstractPacket.class, null, "RECEIVED");
+    }
+
     private void finish(Minecraft mc) {
         finished = true;
+        if (left)
+            checks.check("unfinished messages are dropped after leaving", unfinishedMessages() == 0);
         checks.loadedClasses();
         FixtureMod.finish(report, target + "-start");
         mc.shutdown();
