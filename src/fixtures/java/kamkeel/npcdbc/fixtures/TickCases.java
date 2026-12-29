@@ -1,12 +1,16 @@
 package kamkeel.npcdbc.fixtures;
 
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.eventhandler.ASMEventHandler;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.EventBus;
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.IEventListener;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
+import kamkeel.npcdbc.config.ConfigDBCEffects;
+import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.Effects;
 import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
@@ -62,6 +66,8 @@ class TickCases {
             form();
             charging();
             earrings();
+            switchedOff();
+            fakePlayer();
             others();
         } finally {
             sent.remove();
@@ -78,28 +84,39 @@ class TickCases {
         run("tick with a bonus", () -> combat.bonus((byte) 1, 500), () -> tick(EVERYTHING));
         run("tick after the form changed", () -> PlayerDataUtil.getDBCInfo(player).updateClient(), () -> tick(NOTHING));
         for (int body : new int[]{1, 20000})
-            run("tick of a namekian, body " + body, () -> {
-                combat.character("jrmcRace", 3);
-                combat.character("jrmcBdy", body);
-            }, () -> tick(EVERYTHING));
-        Runnable hurtHuman = () -> {
-            combat.character("jrmcRace", 0);
-            DBCEffectController.getInstance().recordDamage(player, 1000000);
-        };
-        run("tick of a human after much damage", hurtHuman, () -> tick(EVERYTHING));
+            run("tick of a namekian, body " + body, () -> namekian(body), () -> tick(EVERYTHING));
+        run("tick of a human after much damage", this::hurtHuman, () -> tick(EVERYTHING));
+        run("tick " + NOTHING + " of a namekian, body 1", () -> namekian(1), () -> tick(NOTHING));
+        run("tick " + NOTHING + " of a human after much damage", this::hurtHuman, () -> tick(NOTHING));
         run("tick of an exhausted human after much damage", () -> {
-            hurtHuman.run();
+            hurtHuman();
             DBCEffectController.getInstance().applyEffect(player, Effects.EXHAUSTED, 600);
         }, () -> tick(EVERYTHING));
         for (int tick : new int[]{EVERYTHING, NOTHING})
-            run("tick " + tick + " after three senzus", () -> {
-                for (int i = 0; i < 3; i++)
-                    DBCEffectController.getInstance().allowSenzuConsumption(player);
-            }, () -> {
+            run("tick " + tick + " after three senzus", this::eatSenzus, () -> {
                 tick(tick);
-                Map<UUID, SenzuConsumptionData> eaten = ReflectionHelper.getPrivateValue(DBCEffectController.class, DBCEffectController.getInstance(), "playerSenzuConsumption");
-                combat.result("senzus counted", eaten.get(player.getUniqueID()).getCurrentConsumption());
+                countSenzus();
             });
+    }
+
+    private void eatSenzus() {
+        for (int i = 0; i < 3; i++)
+            DBCEffectController.getInstance().allowSenzuConsumption(player);
+    }
+
+    private void countSenzus() {
+        Map<UUID, SenzuConsumptionData> eaten = ReflectionHelper.getPrivateValue(DBCEffectController.class, DBCEffectController.getInstance(), "playerSenzuConsumption");
+        combat.result("senzus counted", eaten.get(player.getUniqueID()).getCurrentConsumption());
+    }
+
+    private void namekian(int body) {
+        combat.character("jrmcRace", 3);
+        combat.character("jrmcBdy", body);
+    }
+
+    private void hurtHuman() {
+        combat.character("jrmcRace", 0);
+        DBCEffectController.getInstance().recordDamage(player, 1000000);
     }
 
     private void form() {
@@ -188,16 +205,17 @@ class TickCases {
 
     private void earrings() {
         earrings("worn", () -> {
-        });
-        earrings("worn, partner sneaks", () -> combat.rival.setSneaking(true));
+        }, EVERYTHING);
+        earrings("worn, partner sneaks", () -> combat.rival.setSneaking(true), EVERYTHING);
+        earrings("worn, partner sneaks, tick " + EVERY_20, () -> combat.rival.setSneaking(true), EVERY_20);
         earrings("worn, no fusion yet", () -> {
             combat.rival.setSneaking(true);
             raw().setString("jrmcFuzion", "100");
-        });
+        }, EVERYTHING);
         combat.rival.setSneaking(false);
     }
 
-    private void earrings(String name, Runnable before) {
+    private void earrings(String name, Runnable before, int tick) {
         run("tick with earrings " + name, () -> {
             combat.earrings(0, "RIGHT", true);
             for (EntityPlayer each : new EntityPlayer[]{player, combat.rival}) {
@@ -209,11 +227,56 @@ class TickCases {
             Chunk chunk = combat.world.getChunkFromBlockCoords((int) Math.floor(combat.rival.posX), (int) Math.floor(combat.rival.posZ));
             chunk.addEntity(combat.rival);
             try {
-                tick(EVERYTHING);
+                tick(tick);
             } finally {
                 chunk.removeEntity(combat.rival);
             }
         });
+    }
+
+    private void switchedOff() {
+        boolean bloated = ConfigDBCEffects.AUTO_BLOATED, earrings = ConfigDBCGameplay.WearableEarrings, namekian = ConfigDBCGameplay.EnableNamekianRegen;
+        boolean human = ConfigDBCGameplay.EnableHumanSpirit, charging = ConfigDBCGameplay.RevampKiCharging;
+        run("tick, all switched off, namekian who ate senzus and charges", () -> {
+            namekian(1);
+            combat.status(4);
+            eatSenzus();
+            switches(false, false, false, false, false);
+        }, () -> {
+            tick(EVERYTHING);
+            countSenzus();
+        });
+        switches(bloated, earrings, namekian, human, charging);
+        run("tick, all switched off, hurt human", () -> {
+            hurtHuman();
+            switches(false, false, false, false, false);
+        }, () -> tick(EVERYTHING));
+        switches(bloated, earrings, namekian, human, charging);
+        earrings("worn, partner sneaks, all switched off", () -> {
+            combat.rival.setSneaking(true);
+            switches(false, false, false, false, false);
+        }, EVERYTHING);
+        combat.rival.setSneaking(false);
+        switches(bloated, earrings, namekian, human, charging);
+    }
+
+    private static void switches(boolean bloated, boolean earrings, boolean namekian, boolean human, boolean charging) {
+        ConfigDBCEffects.AUTO_BLOATED = bloated;
+        ConfigDBCGameplay.WearableEarrings = earrings;
+        ConfigDBCGameplay.EnableNamekianRegen = namekian;
+        ConfigDBCGameplay.EnableHumanSpirit = human;
+        ConfigDBCGameplay.RevampKiCharging = charging;
+    }
+
+    /** Our listeners must leave one alone: neither the heat may fall nor the new body value be loaded. */
+    private void fakePlayer() {
+        Runnable changed = () -> {
+            NBTTagCompound values = combat.rival.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+            values.setFloat("addonCurrentHeat", 42);
+            values.setInteger("jrmcBdy", 777);
+        };
+        run("tick of a fake player", changed, () -> tick(combat.rival, EVERYTHING));
+        run("login of a fake player", changed, () -> post(FMLCommonHandler.instance().bus(), new PlayerLoggedInEvent(combat.rival)));
     }
 
     private void others() {
@@ -257,6 +320,7 @@ class TickCases {
     }
 
     private void npcTicks(int count) {
+        list(ours(MinecraftForge.EVENT_BUS, new LivingEvent.LivingUpdateEvent(combat.npc)));
         String last = "";
         for (int i = 1; i <= count; i++) {
             for (IEventListener listener : ours(MinecraftForge.EVENT_BUS, new LivingEvent.LivingUpdateEvent(combat.npc)))
@@ -293,6 +357,10 @@ class TickCases {
     }
 
     private void tick(int ticksExisted) {
+        tick(player, ticksExisted);
+    }
+
+    private void tick(EntityPlayer player, int ticksExisted) {
         int before = player.ticksExisted;
         player.ticksExisted = ticksExisted;
         try {
@@ -304,10 +372,14 @@ class TickCases {
 
     private void post(EventBus bus, Event event) {
         IEventListener[] ours = ours(bus, event);
-        // A listener registered twice, or not at all, shows here even if it changes nothing
-        combat.line("listeners " + Arrays.toString(Arrays.stream(ours).map(TickCases::method).sorted().toArray()));
+        list(ours);
         for (IEventListener listener : ours)
             listener.invoke(event);
+    }
+
+    /** A listener registered twice, or not at all, shows here even if it changes nothing. */
+    private void list(IEventListener[] ours) {
+        combat.line("listeners " + Arrays.toString(Arrays.stream(ours).map(TickCases::method).sorted().toArray()));
     }
 
     private static IEventListener[] ours(EventBus bus, Event event) {
@@ -317,9 +389,10 @@ class TickCases {
             .toArray(IEventListener[]::new);
     }
 
-    /** From "ASM: object method(event)" */
+    /** From "ASM: object method(event)", with the priority if it isn't the usual one */
     private static String method(IEventListener listener) {
         String[] words = listener.toString().split(" ");
-        return words[words.length - 1].replaceAll("\\(.*", "");
+        EventPriority priority = ((ASMEventHandler) listener).getPriority();
+        return words[words.length - 1].replaceAll("\\(.*", "") + (priority == EventPriority.NORMAL ? "" : " " + priority);
     }
 }
