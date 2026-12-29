@@ -3,12 +3,14 @@ package kamkeel.npcdbc.fixtures;
 import JinRyuu.JRMCore.JRMCoreGuiScreen;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import kamkeel.npcdbc.client.KeyHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -85,6 +87,8 @@ public class StartRunner {
                 checks.check("items were checked", checked);
             if (!StartChecks.hasCustomNpcs())
                 checks.check("one chat line per use, got " + refusals, server ? refusals > 0 : refusals == checks.uses);
+            boolean formWheel = Arrays.stream(mc.gameSettings.keyBindings).anyMatch(key -> key == KeyHandler.FormWheelKey);
+            checks.check("form wheel key is in the controls: " + formWheel, formWheel == StartChecks.hasCustomNpcs());
             left = true;
             GameClient.leave();
         }

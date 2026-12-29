@@ -46,6 +46,7 @@ public class ClientProxy extends DBCClientProxy {
 
     @Override
     protected void registerRenderers() {
+        KeyHandler.registerKeys();
         // Register DBC ability field providers for GUI tab injection
         AbilityController.Instance.registerFieldProvider(new DBCAbilityFieldProvider());
         RenderingRegistry.registerEntityRenderingHandler(EntityAura.class, new AuraRenderer());

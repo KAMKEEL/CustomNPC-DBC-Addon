@@ -32,7 +32,6 @@ public class DBCClientProxy extends CommonProxy {
     public void init(FMLInitializationEvent ev) {
         super.init(ev);
         registerEvents();
-        KeyHandler.registerKeys();
         registerRenderers();
         MinecraftForgeClient.registerItemRenderer(ModItems.Potaras, new PotaraItemRenderer());
         ShaderHelper.loadShaders(false);
