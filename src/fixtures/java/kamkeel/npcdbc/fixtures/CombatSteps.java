@@ -3,12 +3,14 @@ package kamkeel.npcdbc.fixtures;
 import JinRyuu.DragonBC.common.Items.ItemsDBC;
 import JinRyuu.DragonBC.common.DBCConfig;
 import JinRyuu.JRMCore.Ds;
+import JinRyuu.JRMCore.JRMCoreConfig;
 import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.JRMCorePacHanS;
 import JinRyuu.JRMCore.entity.EntityEnergyAtt;
 import JinRyuu.JRMCore.i.ExtendedPlayer;
 import JinRyuu.JRMCore.p.DBC.DBCPacketHandlerServer;
 import JinRyuu.JRMCore.server.JGPlayerMP;
+import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.relauncher.ReflectionHelper;
@@ -1084,6 +1086,9 @@ public class CombatSteps {
 
     private void kaiokenAndMasteries() {
         boolean multiplies = form().stackable.kaiokenData.kaiokenMultipliesCurrentFormDrain;
+        // By default every form of a saiyan has 1 here, which hides whether it is multiplied
+        float[] drains = JRMCoreConfig.KaiokenFormHealthCost[DBCRace.SAIYAN];
+        float drain = drains[1];
         Map<String, Runnable> forms = new LinkedHashMap<>();
         forms.put("no form", () -> {
         });
@@ -1096,12 +1101,14 @@ public class CombatSteps {
         forms.forEach((name, form) -> run("kaioken cost, " + name, () -> {
             character("jrmcState", 1);
             form.run();
+            drains[1] = 2;
             form().stackable.kaiokenData.kaiokenDrainMulti = 3;
         }, () -> {
             for (int level : new int[]{0, 1, 6, 7}) {
                 character("jrmcState2", level);
                 result("cost at level " + level, JRMCoreH.KaiKCost(player));
             }
+            drains[1] = drain;
             form().stackable.kaiokenData.kaiokenMultipliesCurrentFormDrain = multiplies;
             form().stackable.kaiokenData.kaiokenDrainMulti = 1;
         }));
@@ -1112,8 +1119,17 @@ public class CombatSteps {
                 result(text, JRMCoreH.convertFormMasteryToFormat(text, "#.#"));
         });
         String racial = JRMCoreH.getNBTFormMasteryRacialKey(DBCRace.SAIYAN), other = JRMCoreH.getNBTFormMasteryRacialKey(DBCRace.HUMAN);
-        for (String text : new String[]{"Base,100;broken;SS,100", "Base,100;SS,100"})
-            run("skills learned from " + text, () -> player.getEntityData().getCompoundTag(PERSISTED).setString(racial, text), () -> JRMCoreH.autoLearnFormMastery(player, DBCRace.SAIYAN));
+        // Skill, level and the mastery it takes. The player has no jump, but kaioken 5.
+        Object[] unlocks = JGConfigDBCFormMastery.FormMasteries[DBCRace.SAIYAN][0].data.get(JGConfigDBCFormMastery.DATA_ID_AUTO_LEARN_ON_LEVEL);
+        Object unlock = unlocks[0];
+        for (String text : new String[]{"Base,100;broken;SS,100", "Base,40;SS,100"})
+            run("skills learned from " + text, () -> {
+                player.getEntityData().getCompoundTag(PERSISTED).setString(racial, text);
+                unlocks[0] = "JP,3,30;KK,8,50";
+            }, () -> {
+                JRMCoreH.autoLearnFormMastery(player, DBCRace.SAIYAN);
+                unlocks[0] = unlock;
+            });
         for (boolean keep : new boolean[]{false, true})
             run("character reset, masteries kept: " + keep, () -> {
                 for (String key : new String[]{racial, other, "jrmcFormMasteryNonRacial"})
