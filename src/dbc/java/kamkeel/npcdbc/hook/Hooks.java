@@ -1,9 +1,11 @@
 package kamkeel.npcdbc.hook;
 
+import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import net.minecraft.entity.player.EntityPlayer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -19,6 +21,9 @@ public final class Hooks {
 
     /** Whether a player may use the REQUEST channel at all. */
     public static final Hook<Predicate<EntityPlayer>> MAY_REQUEST = add("MAY_REQUEST", false, player -> false);
+
+    /** With CustomNPC+ always the player's one {@code DBCData}. */
+    public static final Hook<Function<EntityPlayer, DBCPlayerData>> PLAYER_DATA = add("PLAYER_DATA", false, DBCPlayerData::withoutCustomNpcs);
 
     public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);
 

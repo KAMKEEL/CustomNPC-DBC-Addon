@@ -4,6 +4,7 @@ import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.api.AbstractDBCAPI;
 import kamkeel.npcdbc.controllers.CapsuleController;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.ItemPotara;
 import kamkeel.npcdbc.items.ModItems;
 import net.minecraft.entity.player.EntityPlayer;
@@ -21,6 +22,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -30,6 +32,8 @@ import java.util.UUID;
  * looked for its classes.
  */
 final class StartChecks {
+    private static final String[] CUSTOM_NPCS_TAGS = {"customSkills", "addonFormID", "addonFormLevel", "addonCurrentHeat", "auraID", "outlineID"};
+
     private final List<String> report;
     int uses;
 
@@ -55,6 +59,7 @@ final class StartChecks {
             report.addAll(new TreeSet<>(lines(player)));
             check("items in a chest: " + chests.size(), !chests.isEmpty());
             check("items in the inventory: " + stacks(player.inventory, "").size(), !stacks(player.inventory, "").isEmpty());
+            savesValues(player);
             for (Map.Entry<String, String> value : NbtFiller.flatten(player.getEntityData().getCompoundTag("PlayerPersisted")).entrySet())
                 report.add("DATA  " + value.getKey() + " = " + value.getValue());
             if (!hasCustomNpcs())
@@ -64,6 +69,38 @@ final class StartChecks {
             e.printStackTrace();
             report.add("ERROR " + e);
         }
+    }
+
+    /** Without CustomNPC+ its tags must survive a save, and must not appear if the player has none. */
+    private void savesValues(EntityPlayer player) {
+        NBTTagCompound saved = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+        Map<String, String> before = NbtFiller.flatten(saved);
+        Hooks.PLAYER_DATA.get().apply(player).saveNBTData(false);
+        Map<String, String> after = NbtFiller.flatten(player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG));
+        for (String tag : CUSTOM_NPCS_TAGS)
+            check("the player has " + tag, saved.hasKey(tag));
+        check("loading and saving changes no value: " + before.size() + changes(before, after), before.equals(after));
+        if (hasCustomNpcs())
+            return;
+        NBTTagCompound fresh = (NBTTagCompound) saved.copy();
+        for (String tag : CUSTOM_NPCS_TAGS)
+            fresh.removeTag(tag);
+        player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, fresh);
+        Hooks.PLAYER_DATA.get().apply(player).saveNBTData(false);
+        fresh = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+        for (String tag : CUSTOM_NPCS_TAGS)
+            check("not written: " + tag, !fresh.hasKey(tag));
+        player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, saved);
+    }
+
+    private static String changes(Map<String, String> before, Map<String, String> after) {
+        StringBuilder result = new StringBuilder();
+        Set<String> names = new TreeSet<>(before.keySet());
+        names.addAll(after.keySet());
+        for (String name : names)
+            if (!Objects.equals(before.get(name), after.get(name)))
+                result.append(", ").append(name).append(": ").append(before.get(name)).append(" -> ").append(after.get(name));
+        return result.toString();
     }
 
     private List<ItemStack> chests(EntityPlayer player) {

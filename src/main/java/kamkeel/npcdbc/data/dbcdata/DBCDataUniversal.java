@@ -13,7 +13,14 @@ import net.minecraft.entity.player.EntityPlayer;
 import noppes.npcs.config.ConfigClient;
 import noppes.npcs.util.CacheHashMap;
 
-public class DBCDataUniversal {
+public class DBCDataUniversal extends DBCPlayerData {
+    public DBCDataUniversal() {
+    }
+
+    protected DBCDataUniversal(EntityPlayer player) {
+        super(player);
+    }
+
 
     /**
      * Data is cleared after 10 minutes

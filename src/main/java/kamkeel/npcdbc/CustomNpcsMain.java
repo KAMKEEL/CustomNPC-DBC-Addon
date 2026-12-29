@@ -39,6 +39,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
     @Override
     public void setHooks() {
         Hooks.MAY_REQUEST.set(DBCAddonPermissions::mayRequest);
+        Hooks.PLAYER_DATA.set(DBCData::get);
         Hooks.ITEM_USE.set(new CustomNpcsItemUse());
         Hooks.ULTRA_INSTINCT_NAMES.set(new DBCUtilsUltraInstinctNames(Hooks.ULTRA_INSTINCT_NAMES.get()));
     }

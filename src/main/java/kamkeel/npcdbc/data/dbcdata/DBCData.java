@@ -92,14 +92,11 @@ import static kamkeel.npcdbc.controllers.DBCEffectController.DBC_EFFECT_INDEX;
 public class DBCData extends DBCDataUniversal implements IAuraData {
 
     public static String DBCPersisted = "PlayerPersisted";
-    public final Side side;
-    public EntityPlayer player;
 
-    // Original DBC
-    public int STR, DEX, CON, WIL, MND, SPI, TP, Body, Ki, Stamina, KOforXSeconds, Rage, Heat, Pain, AuraColor, ArcReserve, hasSSJ4;
-    public byte Class, Race, Powertype, Accept, State, State2, Release, Alignment, Tail;
-    public boolean Alive, isKO;
-    public String Skills = "", RacialSkills = "", StatusEffects = "", Settings = "", FormMasteryRacial = "", FormMasteryNR = "", DNS = "", DNSHair = "", MajinAbsorptionData = "", Fusion = "";
+    @Override
+    protected String persistedTag() {
+        return DBCPersisted;
+    }
 
     // Custom Form / Custom Aura
     public int addonFormID = -1, auraID = -1, outlineID = -1;
@@ -133,12 +130,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     @SideOnly(Side.CLIENT)
     public FormDisplay.BodyColor currentCustomizedColors;
 
-    // NON VANILLA DBC
-    public float baseFlightSpeed = 1.0f, dynamicFlightSpeed = 1.0f, sprintSpeed = 1.0f;
-    public int flightSpeedRelease = 100;
-    public boolean isFlying, flightEnabled = true, flightGravity = true;
-    public boolean isFnPressed;
-
     public DBCDataStats stats = new DBCDataStats(this);
     public DBCDataBonus bonus = new DBCDataBonus(this);
 
@@ -164,12 +155,10 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     public final SimplifiedDBCData simplifiedDBCData = new SimplifiedDBCData(this);
 
     public DBCData() {
-        this.side = Side.SERVER;
     }
 
     public DBCData(EntityPlayer player) {
-        this.player = player;
-        this.side = player.worldObj.isRemote ? Side.CLIENT : Side.SERVER;
+        super(player);
 
         if (side == Side.SERVER)
             loadNBTData(true);
@@ -177,64 +166,17 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             potaraFusionLevel = -1;
     }
 
+    @Override
     public NBTTagCompound saveFromNBT(NBTTagCompound comp) {
 //        SkillController.Instance.getSkill(1).teachPlayerSkill(PlayerDataUtil.getIPlayer(player));
 
-        comp.setInteger("jrmcStrI", STR);
-        comp.setInteger("jrmcDexI", DEX);
-        comp.setInteger("jrmcCnsI", CON);
-        comp.setInteger("jrmcWilI", WIL);
-        comp.setInteger("jrmcIntI", MND);
-        comp.setInteger("jrmcCncI", SPI);
-        comp.setInteger("jrmcEnrgy", Ki);
-        comp.setInteger("jrmcStamina", Stamina);
-        comp.setInteger("jrmcBdy", Body);
-        comp.setInteger("jrmcHar4va", KOforXSeconds);
-        comp.setInteger("jrmcSaiRg", Rage);
-        comp.setInteger("jrmcEf8slc", Heat);
-        comp.setInteger("jrmcGyJ7dp", Pain);
-        comp.setInteger("jrmcAuraColor", AuraColor);
-        comp.setInteger("jrmcArcRsrv", ArcReserve);
-        comp.setInteger("jrmcAfGFtStFT", hasSSJ4);
-        comp.setInteger("jrmcTpint", TP);
-
-        comp.setByte("jrmcState", State);
-        comp.setByte("jrmcState2", State2);
-        comp.setByte("jrmcRelease", Release);
-        comp.setByte("jrmcPwrtyp", Powertype);
-        comp.setByte("jrmcRace", Race);
-        comp.setByte("jrmcClass", Class);
-        comp.setByte("jrmcAccept", Accept);
-        comp.setByte("jrmcAlign", Alignment);
-        comp.setByte("jrmcTlmd", Tail);
-
-        comp.setString("jrmcStatusEff", StatusEffects);
-        comp.setString("jrmcSSltX", RacialSkills);
-        comp.setString("jrmcSSlts", Skills);
-        comp.setString("jrmcSettings", Settings);
-        comp.setString("jrmcFormMasteryRacial_" + JRMCoreH.Races[Race], FormMasteryRacial);
-        comp.setString("jrmcFormMasteryNonRacial", FormMasteryNR);
-        comp.setString("jrmcDNS", DNS);
-        comp.setString("jrmcDNSH", DNSHair);
-        comp.setString("jrmcMajinAbsorptionData", MajinAbsorptionData);
-        comp.setString("jrmcFuzion", Fusion);
-        // DBC Addon
+        super.saveFromNBT(comp);
         comp.setInteger("addonFormID", addonFormID);
         comp.setInteger("auraID", auraID);
         comp.setInteger("outlineID", outlineID);
 
         comp.setFloat("addonFormLevel", addonFormLevel);
         comp.setFloat("addonCurrentHeat", addonCurrentHeat);
-
-        comp.setFloat("DBCBaseFlightSpeed", baseFlightSpeed);
-        comp.setFloat("DBCDynamicFlightSpeed", dynamicFlightSpeed);
-        comp.setFloat("DBCSprintSpeed", sprintSpeed);
-        comp.setInteger("DBCFlightSpeedRelease", flightSpeedRelease);
-        comp.setBoolean("DBCisFlying", isFlying);
-        comp.setBoolean("DBCFlightEnabled", flightEnabled);
-        comp.setBoolean("DBCFlightGravity", flightGravity);
-
-        comp.setBoolean("DBCIsFnPressed", isFnPressed);
 
         NBTTagList skillList = NBTHelper.nbtIntegerObjectMap(this.customSkills, skill -> skill.writeToNBT(new NBTTagCompound()), (i, skill) -> SkillController.Instance.getSkill(i) != null);
         // A skill whose file is missing keeps its level for when the file returns.
@@ -246,50 +188,10 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         return comp;
     }
 
+    @Override
     public void loadFromNBT(NBTTagCompound c) {
-        STR = c.getInteger("jrmcStrI");
-        DEX = c.getInteger("jrmcDexI");
-        CON = c.getInteger("jrmcCnsI");
-        WIL = c.getInteger("jrmcWilI");
-        MND = c.getInteger("jrmcIntI");
-        SPI = c.getInteger("jrmcCncI");
-        Ki = c.getInteger("jrmcEnrgy");
-        Stamina = c.getInteger("jrmcStamina");
-        Body = c.getInteger("jrmcBdy");
-        KOforXSeconds = c.getInteger("jrmcHar4va");
-        Rage = c.getInteger("jrmcSaiRg");
-        Heat = c.getInteger("jrmcEf8slc");
-        Pain = c.getInteger("jrmcGyJ7dp");
-        isKO = c.getInteger("jrmcHar4va") > 0;
-        hasSSJ4 = c.getInteger("jrmcAfGFtStFT");
-        AuraColor = c.getInteger("jrmcAuraColor");
-        ArcReserve = c.getInteger("jrmcArcRsrv");
-        TP = c.getInteger("jrmcTpint");
+        super.loadFromNBT(c);
 
-        State = c.getByte("jrmcState");
-        State2 = c.getByte("jrmcState2");
-        Release = c.getByte("jrmcRelease");
-        Powertype = c.getByte("jrmcPwrtyp");
-        Race = c.getByte("jrmcRace");
-        Class = c.getByte("jrmcClass");
-        Accept = c.getByte("jrmcAccept");
-        Alignment = c.getByte("jrmcAlign");
-        Tail = c.getByte("jrmcTlmd");
-
-        StatusEffects = c.getString("jrmcStatusEff");
-        RacialSkills = c.getString("jrmcSSltX");
-        Skills = c.getString("jrmcSSlts");
-        Settings = c.getString("jrmcSettings");
-        FormMasteryRacial = c.getString("jrmcFormMasteryRacial_" + JRMCoreH.Races[Race]);
-        FormMasteryNR = c.getString("jrmcFormMasteryNonRacial");
-        DNS = c.getString("jrmcDNS");
-        DNSHair = c.getString("jrmcDNSH");
-        MajinAbsorptionData = c.getString("jrmcMajinAbsorptionData");
-        Fusion = c.getString("jrmcFuzion");
-
-        isFlying = c.getBoolean("DBCisFlying");
-
-        // DBC Addon
         if (!c.hasKey("addonFormID"))
             c.setInteger("addonFormID", addonFormID);
         addonFormID = c.getInteger("addonFormID");
@@ -305,58 +207,8 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             c.setInteger("outlineID", outlineID);
         outlineID = c.getInteger("outlineID");
 
-        if (!c.hasKey("DBCBaseFlightSpeed"))
-            c.setFloat("DBCBaseFlightSpeed", baseFlightSpeed);
-        baseFlightSpeed = c.getFloat("DBCBaseFlightSpeed");
-
-        if (!c.hasKey("DBCDynamicFlightSpeed"))
-            c.setFloat("DBCDynamicFlightSpeed", dynamicFlightSpeed);
-        dynamicFlightSpeed = c.getFloat("DBCDynamicFlightSpeed");
-
-        if (!c.hasKey("DBCSprintSpeed"))
-            c.setFloat("DBCSprintSpeed", sprintSpeed);
-        sprintSpeed = c.getFloat("DBCSprintSpeed");
-
-        if (!c.hasKey("DBCFlightSpeedRelease"))
-            c.setInteger("DBCFlightSpeedRelease", flightSpeedRelease);
-        flightSpeedRelease = c.getInteger("DBCFlightSpeedRelease");
-
-        if (!c.hasKey("DBCFlightEnabled"))
-            c.setBoolean("DBCFlightEnabled", flightEnabled);
-        flightEnabled = c.getBoolean("DBCFlightEnabled");
-
-        if (!c.hasKey("DBCFlightGravity"))
-            c.setBoolean("DBCFlightGravity", flightGravity);
-        flightGravity = c.getBoolean("DBCFlightGravity");
-
-        if (!c.hasKey("DBCIsFnPressed"))
-            c.setBoolean("DBCIsFnPressed", isFnPressed);
-        isFnPressed = c.getBoolean("DBCIsFnPressed");
-
         if (c.hasKey("customSkills"))
             this.customSkills = NBTHelper.javaIntegerObjectMap(c.getTagList("customSkills", Constants.NBT.TAG_COMPOUND), tag -> CustomSkillContainer.fromNBT(this, tag), (id, skill) -> skill != null);
-    }
-
-    /**
-     * Sync a mirrored Java field from the raw NBT compound after a packet update.
-     * Called by DBCSetValPacket.receiveData to keep Java fields in sync with NBT.
-     */
-    public void syncFieldFromNBT(String tag) {
-        NBTTagCompound c = getRawCompound();
-        switch (tag) {
-            case "DBCisFlying":
-                isFlying = c.getBoolean("DBCisFlying");
-                break;
-            case "DBCIsFnPressed":
-                isFnPressed = c.getBoolean("DBCIsFnPressed");
-                break;
-            case "DBCFlightEnabled":
-                flightEnabled = c.getBoolean("DBCFlightEnabled");
-                break;
-            case "DBCFlightGravity":
-                flightGravity = c.getBoolean("DBCFlightGravity");
-                break;
-        }
     }
 
     public List<OverlayChain> getOverlayChains() {
@@ -398,8 +250,9 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         }
     }
 
+    @Override
     public void saveNBTData(boolean syncTracking) {
-        NBTTagCompound nbt = this.saveFromNBT(this.player.getEntityData().getCompoundTag(DBCPersisted));
+        NBTTagCompound nbt = this.saveFromNBT(getRawCompound());
 
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
         addonFormID = formData.currentForm;
@@ -417,8 +270,9 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             syncTracking();
     }
 
+    @Override
     public void loadNBTData(boolean syncALL) {
-        NBTTagCompound dbc = this.player.getEntityData().getCompoundTag(DBCPersisted);
+        NBTTagCompound dbc = getRawCompound();
 
         // Save the DBC Addon tags to PlayerPersisted before loading it to fields
         PlayerDBCInfo formData = PlayerDataUtil.getDBCInfo(player);
@@ -430,14 +284,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             syncTracking();
     }
 
-    // Get all Necessary Charging Information
-    public void loadCharging() {
-        NBTTagCompound dbc = this.player.getEntityData().getCompoundTag(DBCPersisted);
-        Skills = dbc.getString("jrmcSSlts");
-        Release = dbc.getByte("jrmcRelease");
-        isFnPressed = dbc.getBoolean("DBCIsFnPressed");
-    }
-
+    @Override
     public void syncTracking() {
         NBTTagCompound dataNeededOnClient = new NBTTagCompound();
 
@@ -457,10 +304,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
         DBCPacketHandler.Instance.sendTracking(new PingPacket(this, dataNeededOnClient), player);
 
-    }
-
-    public NBTTagCompound getRawCompound() {
-        return this.player.getEntityData().getCompoundTag(DBCPersisted);
     }
 
     public boolean isForm(int dbcForm) {
@@ -675,14 +518,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         return dbcForms;
     }
 
-    public boolean containsSE(int id) {
-        return JRMCoreH.StusEfcts(id, StatusEffects);
-    }
-
-    public String setSE(int id, boolean bo) {
-        return JRMCoreH.StusEfcts(id, StatusEffects, getRawCompound(), bo);
-    }
-
     public String setForm(int dbcForm, boolean on) {
 
         switch (dbcForm) {
@@ -815,18 +650,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         return container.getLevel();
     }
 
-    public boolean settingOn(int id) {
-        return JRMCoreH.PlyrSettingsB(getRawCompound(), id);
-    }
-
-    public boolean settingIsValue(int id, int value) {
-        return JRMCoreH.PlyrSettingsI(getRawCompound(), id, value);
-    }
-
-    public void setSetting(int id, int value) {
-        JRMCoreH.PlyrSettingsSet(getRawCompound(), id, value);
-    }
-
     public boolean formSettingOn(int dbcForm) {
         switch (dbcForm) {
             case SuperSaiyanG2:
@@ -873,10 +696,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         return containsSE(1);
     }
 
-    public boolean isChargingKi() {
-        return containsSE(4);
-    }
-
     public void setTurboState(boolean on) {
         StatusEffects = setSE(3, on);
 
@@ -900,15 +719,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         if (!isAuraOn() && !isTransforming())
             return null;
         return getAura();
-    }
-
-    public boolean hasTail() {
-        if (DBCRace.isSaiyan(Race))
-            return Tail == -1 || Tail == 0 || Tail == 1;
-        else if (Race == DBCRace.ARCOSIAN)
-            return true;
-
-        return false;
     }
 
     public Aura getAura() {
@@ -1002,10 +812,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
     public void setOutline(int outlineID) {
         getRawCompound().setInteger("outlineID", outlineID);
-    }
-
-    public void setFlight(boolean flightOn) {
-        DBCPacketHandler.Instance.sendToPlayer(new DBCSetFlight(flightOn), (EntityPlayerMP) player);
     }
 
     public float getBaseFlightSpeed() {
@@ -1127,33 +933,8 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     }
 
     @Override
-    public int getAuraColor() {
-        return AuraColor > 0 ? AuraColor : JRMCoreH.Algnmnt_rc(Alignment);
-    }
-
-    @Override
-    public byte getRace() {
-        return Race;
-    }
-
-    @Override
     public int getFormID() {
         return addonFormID;
-    }
-
-    @Override
-    public byte getRelease() {
-        return Release;
-    }
-
-    @Override
-    public byte getState() {
-        return State;
-    }
-
-    @Override
-    public byte getState2() {
-        return State2;
     }
 
     /**
@@ -1215,38 +996,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         activeAuraColor = color;
     }
 
-    public int getPlayerLevel() {
-        return JRMCoreH.getPlayerLevel(STR + DEX + CON + WIL + MND + SPI);
-    }
-
-    public int getUsedMind() {
-        int[][] rSklsMR = (int[][]) null;
-        int[][] cSklsMR = (int[][]) null;
-        String[] cSkls;
-        String[] skls;
-        int[][] sklsMR;
-
-
-        if (JRMCoreH.isPowerTypeChakra(this.Powertype)) {
-            cSkls = JRMCoreH.ncCSkls;
-            cSklsMR = JRMCoreH.NCRacialSkillMindCost;
-            skls = JRMCoreH.NCSkillIDs;
-            sklsMR = JRMCoreH.NCSkillMindCost;
-        } else {
-            rSklsMR = JRMCoreH.DBCRacialSkillMindCost;
-            cSkls = JRMCoreH.vlblCSkls;
-            skls = JRMCoreH.DBCSkillsIDs;
-            sklsMR = JRMCoreH.DBCSkillMindCost;
-        }
-
-        int mindSpentOnSkills = JRMCoreH.skillSlot_SpentMindRequirement(this.Skills.split(","), skls, sklsMR);
-        int mindSpentOnRacialForms = JRMCoreH.skillSlot_SpentMindRequirement_X(this.RacialSkills, this.Race, rSklsMR);
-        int raceStuff = JRMCoreH.skillSlot_SpentMindRequirement(this.getRawCompound().getString("jrmcSSltY"), cSkls, cSklsMR);
-        int addonTakenAwayMind = calculateMindBonuses();
-
-        return mindSpentOnSkills + mindSpentOnRacialForms + raceStuff - addonTakenAwayMind;
-    }
-
+    @Override
     public int calculateMindBonuses() {
         int mindBonus = 0;
         // TODO: Think of a nice way to implement mind bonuses / penalties.
@@ -1267,10 +1017,6 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         }
 
         return mindBonus;
-    }
-
-    public int getAvailableMind() {
-        return this.MND - this.getUsedMind();
     }
 
     public FormDisplay.BodyColor getCurrentFormColorCustomization() {
