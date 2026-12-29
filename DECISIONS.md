@@ -43,6 +43,13 @@ DBC's config packet is read with our extra data that the server never wrote, so 
 - c) Leave it.
 - Pick: a, in its own change. Not done, because it changes which servers players can join.
 
+### Learning a DBC skill costs no TP
+`SkillEvent.Learn` never stores the cost it is given, so the event carries 0 and the player pays nothing. 1.2.2 does the same. Without CustomNPC+ there is no event, so the real cost is paid there.
+- a) Fix it in 2.0, in its own commit with a changelog line.
+- b) Fix it in 2.0 and in 1.2.2.
+- c) Leave it.
+- Pick: c until the owner decides, because phase 4 keeps how the game plays.
+
 ## Settled
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
 - **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.
