@@ -1079,6 +1079,46 @@ public class CombatSteps {
         for (int race : new int[]{DBCRace.HUMAN, DBCRace.SAIYAN, DBCRace.HALFSAIYAN})
             run("revival of race " + race, () -> character("jrmcRace", race), revive);
         run("revival while exhausted", () -> DBCEffectController.getInstance().applyEffect(player, Effects.EXHAUSTED, 600), revive);
+        kaiokenAndMasteries();
+    }
+
+    private void kaiokenAndMasteries() {
+        boolean multiplies = form().stackable.kaiokenData.kaiokenMultipliesCurrentFormDrain;
+        Map<String, Runnable> forms = new LinkedHashMap<>();
+        forms.put("no form", () -> {
+        });
+        forms.put("a form", this::inForm);
+        forms.put("a form that multiplies the drain", () -> {
+            inForm();
+            form().stackable.kaiokenData.kaiokenMultipliesCurrentFormDrain = true;
+        });
+        // DBC's own table ends at level 6
+        forms.forEach((name, form) -> run("kaioken cost, " + name, () -> {
+            character("jrmcState", 1);
+            form.run();
+            form().stackable.kaiokenData.kaiokenDrainMulti = 3;
+        }, () -> {
+            for (int level : new int[]{0, 1, 6, 7}) {
+                character("jrmcState2", level);
+                result("cost at level " + level, JRMCoreH.KaiKCost(player));
+            }
+            form().stackable.kaiokenData.kaiokenMultipliesCurrentFormDrain = multiplies;
+            form().stackable.kaiokenData.kaiokenDrainMulti = 1;
+        }));
+
+        run("mastery text", () -> {
+        }, () -> {
+            for (String text : new String[]{"Base,1.256;SS,20.0", "Base,1.256;broken;SS,20.0", "broken"})
+                result(text, JRMCoreH.convertFormMasteryToFormat(text, "#.#"));
+        });
+        String racial = JRMCoreH.getNBTFormMasteryRacialKey(DBCRace.SAIYAN), other = JRMCoreH.getNBTFormMasteryRacialKey(DBCRace.HUMAN);
+        for (String text : new String[]{"Base,100;broken;SS,100", "Base,100;SS,100"})
+            run("skills learned from " + text, () -> player.getEntityData().getCompoundTag(PERSISTED).setString(racial, text), () -> JRMCoreH.autoLearnFormMastery(player, DBCRace.SAIYAN));
+        for (boolean keep : new boolean[]{false, true})
+            run("character reset, masteries kept: " + keep, () -> {
+                for (String key : new String[]{racial, other, "jrmcFormMasteryNonRacial"})
+                    player.getEntityData().getCompoundTag(PERSISTED).setString(key, "Base,5");
+            }, () -> JRMCoreH.resetChar(player, true, true, keep, 1));
     }
 
     private JGPlayerMP dbcPlayer() {
