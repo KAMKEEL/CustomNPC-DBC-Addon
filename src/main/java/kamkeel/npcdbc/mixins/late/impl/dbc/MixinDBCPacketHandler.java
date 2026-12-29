@@ -385,7 +385,7 @@ public class MixinDBCPacketHandler {
     @Redirect(method = "handleDBCdescend", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NBTTagCompound;setByte(Ljava/lang/String;B)V", remap = true), remap = false)
     public void DBCTransformEventDescend(NBTTagCompound instance, String key, byte value, @Local(argsOnly = true) EntityPlayer player) {
         if (key.equals("jrmcState")) {
-            if (Hooks.PLAYER_EVENTS.get().formChangeCanceled(player, Hooks.PLAYER_DATA.get().apply(player).State, value))
+            if (Hooks.PLAYER_EVENTS.get().formChangeCanceled(player, value))
                 return;
         }
 

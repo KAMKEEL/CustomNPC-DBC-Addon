@@ -79,7 +79,7 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
         mixins.add("dbc.MixinEntityEnergyAttLifecycle");
         withCustomNpcs("dbc.MixinEntityEnergyAttBarrier");
         mixins.add("dbc.IEntityEnergyAttAccessor");
-        withCustomNpcs("dbc.MixinJGPlayerMP");
+        mixins.add("dbc.MixinJGPlayerMP");
         withCustomNpcs("dbc.MixinJRMCoreComTickH");
         withCustomNpcs("dbc.MixinJRMCoreEH");
         withCustomNpcs("dbc.MixinJRMCoreH");

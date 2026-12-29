@@ -18,7 +18,7 @@ public class MixinJGPlayerMP {
 
     @Inject(method = "setState", at = @At("HEAD"), remap = false, cancellable = true)
     public void setState(int value, CallbackInfo ci) {
-        if (Hooks.PLAYER_EVENTS.get().formChangeCanceled(player, Hooks.PLAYER_DATA.get().apply(player).State, value))
+        if (Hooks.PLAYER_EVENTS.get().formChangeCanceled(player, value))
             ci.cancel();
     }
 
@@ -30,7 +30,7 @@ public class MixinJGPlayerMP {
 
     @Inject(method = "setState2", at = @At("HEAD"), remap = false, cancellable = true)
     public void setState2(int value, CallbackInfo ci) {
-        if (Hooks.PLAYER_EVENTS.get().formChangeCanceled(player, Hooks.PLAYER_DATA.get().apply(player).State, value))
+        if (Hooks.PLAYER_EVENTS.get().formChangeCanceled(player, value))
             ci.cancel();
     }
 

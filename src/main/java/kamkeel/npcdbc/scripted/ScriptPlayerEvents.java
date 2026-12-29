@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.scripted;
 
+import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.hook.PlayerEvents;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import net.minecraft.entity.player.EntityPlayer;
@@ -9,8 +10,8 @@ import java.util.OptionalInt;
 
 public final class ScriptPlayerEvents implements PlayerEvents {
     @Override
-    public boolean formChangeCanceled(EntityPlayer player, int before, int after) {
-        return DBCEventHooks.onFormChangeEvent(new DBCPlayerEvent.FormChangeEvent(PlayerDataUtil.getIPlayer(player), false, before, false, after));
+    public boolean formChangeCanceled(EntityPlayer player, int after) {
+        return DBCEventHooks.onFormChangeEvent(new DBCPlayerEvent.FormChangeEvent(PlayerDataUtil.getIPlayer(player), false, DBCData.get(player).State, false, after));
     }
 
     @Override

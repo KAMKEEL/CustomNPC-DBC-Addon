@@ -9,7 +9,7 @@ import java.util.OptionalInt;
 public interface PlayerEvents {
     PlayerEvents NONE = new PlayerEvents() {
         @Override
-        public boolean formChangeCanceled(EntityPlayer player, int before, int after) {
+        public boolean formChangeCanceled(EntityPlayer player, int after) {
             return false;
         }
 
@@ -43,8 +43,8 @@ public interface PlayerEvents {
         }
     };
 
-    /** Only for DBC's own forms. */
-    boolean formChangeCanceled(EntityPlayer player, int before, int after);
+    /** Only for DBC's own forms, before the change. */
+    boolean formChangeCanceled(EntityPlayer player, int after);
 
     boolean senzuCanceled(EntityPlayer player);
 
