@@ -10,16 +10,10 @@ import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalByteRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import kamkeel.npcdbc.CommonProxy;
-import kamkeel.npcdbc.config.ConfigDBCEffects;
-import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.DBCRace;
-import kamkeel.npcdbc.constants.Effects;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
-import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import kamkeel.npcdbc.data.form.Form;
-import kamkeel.npcdbc.hook.Hooks;
-import kamkeel.npcdbc.hook.PlayerEffects;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -67,29 +61,6 @@ import static kamkeel.npcdbc.constants.DBCForm.UltraInstinct;
 @Mixin(value = DBCPacketHandlerServer.class, remap = false)
 public class MixinDBCPacketHandler {
 
-
-    @Inject(method = "handleDBCwish", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreHDBC;DBCgetConfigDeadInv()Z", shift = At.Shift.BEFORE))
-    public void injectReviveEvent(int id, String s, EntityPlayer p, CallbackInfo ci) {
-        Hooks.PLAYER_EVENTS.get().revived(p);
-
-        DBCPlayerData dbcData = Hooks.PLAYER_DATA.get().apply(p);
-        PlayerEffects effects = Hooks.PLAYER_EFFECTS.get().get();
-
-        if (effects.hasEffect(p, Effects.EXHAUSTED))
-            return;
-
-        if ((ConfigDBCGameplay.SaiyanZenkai && dbcData.Race == DBCRace.SAIYAN) || (ConfigDBCGameplay.HalfSaiyanZenkai && dbcData.Race == DBCRace.HALFSAIYAN)) {
-            if (ConfigDBCEffects.EXHAUST_ZENKAI && effects.hasEffect(p, Effects.EXHAUSTED)) {
-                return;
-            }
-
-            if (dbcData.Race == DBCRace.SAIYAN) {
-                effects.applyEffect(p, Effects.ZENKAI, ConfigDBCEffects.ZenkaiSaiyanLength);
-            } else {
-                effects.applyEffect(p, Effects.ZENKAI);
-            }
-        }
-    }
 
     @Inject(method = "handleDBCascend", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;isRaceSaiyan(I)Z", ordinal = 1), cancellable = true)
     public void fixEnergy10xKi(byte dbcascend, EntityPlayer p, CallbackInfo ci, @Local(name = "isInBaseForm") LocalBooleanRef isInBaseForm, @Local(name = "StE") LocalRef<String> StE, @Local(name = "st") LocalByteRef st, @Local(name = "statusKaiokenOn") LocalBooleanRef statusKaiokenOn, @Local(name = "statusMysticOn") LocalBooleanRef statusMysticOn, @Local(name = "statusUltraInstinctOn") LocalBooleanRef statusUltraInstinctOn, @Local(name = "statusGodOfDestructionOn") LocalBooleanRef statusGodOfDestructionOn, @Local(name = "st2") LocalByteRef st2, @Local(name = "isKaiokenAvailable") LocalBooleanRef isKaiokenAvailable, @Local(name = "isUIAvailable") LocalBooleanRef isUIAvailable, @Local(name = "isGoDAvailable") LocalBooleanRef isGoDAvailable, @Local(name = "isMysticAvailable") LocalBooleanRef isMysticAvailable, @Local(name = "playerAscendNormal") LocalBooleanRef playerAscendNormal, @Local(name = "playerAscendGod") LocalBooleanRef playerAscendGod, @Local(name = "playerAscendBlue") LocalBooleanRef playerAscendBlue, @Local(name = "playerAscendSS4") LocalBooleanRef playerAscendSS4) {
@@ -382,15 +353,4 @@ public class MixinDBCPacketHandler {
         JRMCoreH.setInt(s, Player, string);
     }
 
-    @Redirect(method = "handleDBCdescend", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NBTTagCompound;setByte(Ljava/lang/String;B)V", remap = true), remap = false)
-    public void DBCTransformEventDescend(NBTTagCompound instance, String key, byte value, @Local(argsOnly = true) EntityPlayer player) {
-        if (key.equals("jrmcState")) {
-            if (Hooks.PLAYER_EVENTS.get().formChangeCanceled(player, value))
-                return;
-        }
-
-        instance.setByte(key, value);
-
-        Hooks.RECALCULATE_ATTRIBUTES.get().accept(player);
-    }
 }
