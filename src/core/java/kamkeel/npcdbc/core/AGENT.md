@@ -5,7 +5,7 @@
 Stricter than the `core` module it is in, which may use Minecraft types. The build can't check this: import only `java.*` and `kamkeel.npcdbc.core`. No Minecraft, Forge, DBC, CustomNPC+ or old addon types, and no NBT. That is what lets it be unit tested without the game and reused for other versions.
 
 ## key
-`ResourceKey` replaces 1.2.1's int IDs. 2.0 saves will hold keys only.
+`ResourceKey` replaces 1.2.1's int IDs. 2.0 saves will point to a permanent ID of each record, not to its key (`docs/plan/record-rules.md`).
 
 - Format `namespace:path`, lowercase. User-made content is `npcdbc:custom/<name>`, built-ins are `npcdbc:<name>`, other mods use their own namespace.
 - A key never changes after creation. Renaming changes the display name.

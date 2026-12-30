@@ -1,0 +1,19 @@
+# Crystal's assets and our records
+
+Read on 2026-12-29 from the pinned commit (`crystalCommit` in `gradle.properties`); nothing of it has been run here. `./gradlew buildCrystal` puts the source under `<Gradle user home>/crystal/<version>/source`.
+
+There is no class `CgAsset`. It is the package `com.crystalgraphics.asset` in CrystalGraphics' `core`; read its `CLAUDE.md` and `docs/vfx/assets.md`. The class that works like a prefab is `asset.tree.CgAssetData`. Crystal's asset kind "prefab" is something else: a 3D model of parts.
+
+## Matches our rules
+- One `parent` of the same kind, resolved first; a file holds only what it changes.
+- Maps merge by key; lists of elements merge by permanent `id`, with `after`, `before` and `remove`.
+- Every resolved value knows its origin (`CgOrigin`): default, inherited, overridden, added, removed.
+- Edits change the child's file and return their inverse; reset returns a value to the parent's.
+- It takes plain maps and any `CgType` we declare at init, so data can come from a world folder.
+
+## Missing
+- Its registry and loader only scan its own built-in kinds (`CgAssetKinds.all()`): we would load our files ourselves.
+- A record's ID is its path, so it has no permanent ID of the kind we need.
+- Inline `children` are variants of one record, not one record held inside another. Nothing like embedding was seen.
+- No handling of deleting a parent.
+- Crystal is unreleased, and this API can change.

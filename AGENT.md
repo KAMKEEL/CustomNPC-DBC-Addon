@@ -4,6 +4,17 @@ Internal notes for whoever changes this code, agents included. User documentatio
 
 **What this is:** the CustomNPC+ DBC Addon for Minecraft 1.7.10, being rewritten as NPCDBC 2.0 on `rewrite/2.0`, branched from `main` (1.2.1). Old and new code live side by side until each part is replaced. The `ressurrection` and `race` branches are sources of ideas and are never merged.
 
+## Start here
+If you have no context: read this file, then [`docs/plan/README.md`](docs/plan/README.md) (where the work stands and what to take), then [`DECISIONS.md`](DECISIONS.md). Before changing code, read the `AGENT.md` of its package.
+
+| For | Read |
+| --- | --- |
+| The plan and its items | [`docs/plan/`](docs/plan/README.md) |
+| 1.2.1's data, for compatibility and migration | [`docs/data-model.md`](docs/data-model.md) |
+| Testing in the real game | [`tools/testing/`](tools/testing/README.md) |
+
+At most 2 agents work on a step, one building and one reviewing, unless the owner allows more. Several people and AI clients work here: what one needs to know goes into the repository, not a chat.
+
 ## Where notes go
 - This file: rules and routing for the whole repository.
 - An `AGENT.md` in a package: what that package is for, its rules and its traps. Change it in the same commit as the code it describes.
@@ -60,7 +71,7 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - `./gradlew build` checks the release jar (`gradle.checks.gradle`): only files listed there, and no development names of Minecraft members, and no use of a member that only CustomNPC+'s access transformer opens. In development all three work, so only this check or a real game finds them.
 - `standaloneTest` (part of `build`) loads every class of `api`, `core` and `dbc` without `main`, CustomNPC+ and Janino, and applies the mixins of `dbc`, except the OptiFine ones, to the real classes. It runs none of our code, so types used only inside a method body are left to the compiler and the game.
 - `./gradlew compareApi -Pold=<jar>` lists public and protected members that changed since an older release jar. It only prints; every difference needs a reason in the commit.
-- `./gradlew test` runs the unit tests; `./gradlew runClient -Pfixtures=...` checks in the real game.
+- `./gradlew test` runs the unit tests; `./gradlew runClient -Pfixtures=...` checks in the real game, and `tools/testing/` runs those checks together.
 - CrystalGUI and CrystalGraphics are built from a pinned commit, because the last release is too old for our screens. Run `./gradlew buildCrystal` once: about 12 minutes, 2 GB of disk plus downloads. Other tasks stop with a message until then. The result is in the Gradle user home, so all worktrees share it. The pinned commit is on no branch any more, so GitHub may drop it; the project owner keeps an archive of the sources.
 - That build includes our changes from `crystal-patches`, so the mod needs exactly these jars and refuses the released ones.
 - To move to another commit, set `crystalCommit` and `crystalVersion` in `gradle.properties` and the two versions in `@Mod`.

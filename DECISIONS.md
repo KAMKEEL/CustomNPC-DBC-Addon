@@ -4,57 +4,34 @@ What was decided for 2.0 and why, and what is still open. An open entry has opti
 
 ## Open
 
-### Capsules, fruit and potara without CustomNPC+
-Regeneration and exhausted capsules and the Fruit of Might need CustomNPC+'s effect system, potaras need our fusion code. The other capsules only change DBC values.
-- a) All refuse to be used for now and are not consumed. The simple capsules work again once the DBC code is free of CustomNPC+, the rest after the effect rewrite.
-- b) As a, and items that don't work are hidden from the creative tab.
-- c) NPCDBC gets an effect system of its own now.
+### Learning a custom skill twice
+The owner reported it; it has not been reproduced. See `docs/plan/T4-skills.md`.
+- a) Find the path that does it and fix it in 2.0 now.
+- b) Leave it to the skill rebuild in phase 5D.
 - Pick: a.
 
-### Static fields of `DBCUtils`
-Scripts and our mixins write the same public static fields, for example `lastSetDamage`. If the rules move out of `DBCUtils`, scripts can't reach a moved field, because Nashorn doesn't see inherited ones.
-- a) Move them. Scripts that use them break.
-- b) Keep them on `DBCUtils` and let the new code reach them through an interface.
-- c) Leave `DBCUtils` where it is until forms are rewritten.
-- Pick: c, with b for a single field if a mixin needs it.
+## Decided by the owner, 2026-12
+- **Without CustomNPC+,** capsules, Fruit of Might and potara refuse to be used and are not consumed, until the code they need is free of CustomNPC+. We write no effect system of our own: the parent mod's gets hooked up.
+- **CustomNPC+ or Scribe will be a dependency at release** and handles permissions. Until then, a stub that asks CustomNPC+ and refuses without it.
+- **Things that don't work without CustomNPC+** are fine for now, as long as old data migrates properly or the code is built for Scribe's return. Old data is never lost.
+- **Scripts that use internal classes** such as `DBCUtils` are unsupported, so their static fields may move.
+- **`lib/CustomNPC-Plus.jar`** may be deleted.
+- **1.2.2 gets no further fixes** for now; fixes go into 2.0.
+- **2.0 stays a development release.** Testers get the CrystalGUI jars we build; its authors allowed it.
+- **A DBC server without our mod is refused** with a `@NetworkCheckHandler`, instead of crashing the client while joining.
+- **Learning a DBC skill costs TP again** (1.2.1 charges nothing with CustomNPC+).
+- **Phase 5 starts with the packet interface.** Outlines ask the outline permission.
+- **Starting the game, on Java 8 and 17, comes first.** Other untested areas are tested later.
+- **NPCs use forms only for their looks;** their saved form level stays ignored.
+- **The save format of the `ressurrection` branch is not migrated.**
+- **Records have a permanent ID** besides their key, and saved data points to the ID. **Player data is our own file** behind a storage interface.
 
-### `lib/CustomNPC-Plus.jar`
-It holds the same classes as the submodule and nothing uses it any more.
-- a) Delete it.
-- b) Keep it, for example for a quick look with a decompiler.
-- Pick: a. Not done, because it is the owner's file.
-
-### The deleted skill crash in 1.2.2
-A player who learned a custom skill that was deleted, or whose file is missing, crashes the game or can't join. 1.2.1 and 1.2.2 have this, 2.0 is fixed. The level stays in the player's file in case the skill comes back.
-- a) Put the same fix into 1.2.2 before its release.
-- b) Leave 1.2.2 as it is.
-- Pick: a. Not done, because 1.2.2 is ready for release and the owner decides what goes in.
-
+## Picked, until the owner says otherwise
 ### Which CrystalGUI players install
 Our screens need a CrystalGUI newer than its last release, 0.0.1. We build it from a commit, with small changes of our own (`crystal-patches`).
 - a) Ship our jars next to the mod, with their source, as the LGPL asks. Another mod that needs a different CrystalGUI can't be installed beside ours.
 - b) Ask its authors for a release or a snapshot that holds this commit, and offer them our changes.
 - Pick: a until b exists.
-
-### A client with our mod on a DBC server without it
-DBC's config packet is read with our extra data that the server never wrote, so the client crashes while joining. 1.2.1 does the same.
-- a) Refuse such a server with a `@NetworkCheckHandler`: servers that have DBC but not this mod. Players see why instead of crashing.
-- b) Have the server's data say whether it carries our additions. It can't: DBC's packet has no room for that.
-- c) Leave it.
-- Pick: a, in its own change. Not done, because it changes which servers players can join.
-
-### Learning a DBC skill costs no TP
-`SkillEvent.Learn` never stores the cost it is given, so the event carries 0 and the player pays nothing. 1.2.2 does the same. Without CustomNPC+ there is no event, so the real cost is paid there.
-- a) Fix it in 2.0, in its own commit with a changelog line.
-- b) Fix it in 2.0 and in 1.2.2.
-- c) Leave it.
-- Pick: c until the owner decides, because phase 4 keeps how the game plays.
-
-### What phase 4 left for phase 5
-In `main`, because they need forms, auras, custom skills, NPCs or `DBCUtils`: `DBCUtils` itself, DBC's form, ki and damage maths, ki charging, and the aura, bar and screen mixins. Without CustomNPC+ the divine multiplier, ki revamp and charging dex options therefore do nothing. The small interface in front of the packet code is not made either: `DBCPacketHandler.Instance` is still called directly.
-- a) Make the interface first in phase 5, and move the rest with the system it belongs to.
-- b) Leave the interface until the switch to Crystal's networking.
-- Pick: a.
 
 ## Settled
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
