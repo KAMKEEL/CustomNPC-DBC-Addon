@@ -30,7 +30,7 @@ import kamkeel.npcdbc.data.overlay.OverlayChain;
 import kamkeel.npcdbc.data.overlay.OverlayManager;
 import kamkeel.npcdbc.data.skill.CustomSkillContainer;
 import kamkeel.npcdbc.entity.EntityAura;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.*;
 import kamkeel.npcdbc.util.NBTHelper;
 import kamkeel.npcdbc.util.PlayerDataUtil;
@@ -256,7 +256,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             dataNeededOnClient.setTag("CustomFormColors", colorCompound);
         }
 
-        DBCPacketHandler.Instance.sendTracking(new PingPacket(this, dataNeededOnClient), player);
+        DBCNetwork.sendTracking(new PingPacket(this, dataNeededOnClient), player);
 
     }
 
@@ -380,7 +380,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         StatusEffects = setSE(3, on);
 
         if (FMLCommonHandler.instance().getEffectiveSide() == Side.SERVER) {
-            DBCPacketHandler.Instance.sendToPlayer(new TurboPacket(on), (EntityPlayerMP) player);
+            DBCNetwork.sendToPlayer(new TurboPacket(on), (EntityPlayerMP) player);
         } else {
             DBCKiTech.turbo = on;
         }
@@ -622,7 +622,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             } else {
                 packet = new DBCLockOn.Update(lockOnTarget.getEntityId());
             }
-            DBCPacketHandler.Instance.sendToPlayer(packet, (EntityPlayerMP) player);
+            DBCNetwork.sendToPlayer(packet, (EntityPlayerMP) player);
             return;
         }
 
@@ -750,7 +750,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             dataNeededOnClient.setTag("CustomFormColors", colorCompound);
         }
 
-        DBCPacketHandler.Instance.sendTracking(new PingFormColorPacket(this, dataNeededOnClient), player);
+        DBCNetwork.sendTracking(new PingFormColorPacket(this, dataNeededOnClient), player);
     }
 
     @Override

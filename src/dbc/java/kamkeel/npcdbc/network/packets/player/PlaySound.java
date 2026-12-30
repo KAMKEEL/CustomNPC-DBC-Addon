@@ -6,6 +6,7 @@ import io.netty.buffer.ByteBuf;
 import kamkeel.npcdbc.client.sound.ClientSound;
 import kamkeel.npcdbc.data.SoundSource;
 import kamkeel.npcdbc.network.AbstractPacket;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.PacketChannel;
 import kamkeel.npcdbc.network.packets.EnumPacketPlayer;
@@ -62,14 +63,14 @@ public final class PlaySound extends AbstractPacket {
         if (sound == null || sound.entity == null)
             return;
 
-        DBCPacketHandler.Instance.sendTracking(new PlaySound(sound), sound.entity);
+        DBCNetwork.sendTracking(new PlaySound(sound), sound.entity);
     }
 
     public static void play(Entity entity, String soundDir) {
         if (entity == null)
             return;
         SoundSource sound = new SoundSource(soundDir, entity);
-        DBCPacketHandler.Instance.sendTracking(new PlaySound(sound), sound.entity);
+        DBCNetwork.sendTracking(new PlaySound(sound), sound.entity);
     }
 
     @SideOnly(Side.CLIENT)

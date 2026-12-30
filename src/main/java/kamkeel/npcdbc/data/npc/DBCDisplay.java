@@ -29,7 +29,7 @@ import kamkeel.npcdbc.data.overlay.OverlayManager;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import kamkeel.npcdbc.mixins.late.INPCStats;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.NPCUpdateForcedColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
@@ -975,7 +975,7 @@ public class DBCDisplay implements IDBCDisplay, IAuraData {
             dataNeededOnClient.setTag("CustomFormColors", colorCompound);
         }
 
-        DBCPacketHandler.Instance.sendTracking(new NPCUpdateForcedColors(npc, dataNeededOnClient), npc);
+        DBCNetwork.sendTracking(new NPCUpdateForcedColors(npc, dataNeededOnClient), npc);
     }
 
     @SideOnly(Side.CLIENT)

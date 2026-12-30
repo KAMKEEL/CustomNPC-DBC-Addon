@@ -9,7 +9,7 @@ import noppes.npcs.controllers.data.Category;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.get.outline.DBCGetOutline;
 import kamkeel.npcdbc.network.packets.request.category.DBCCategoryMoveItem;
 import kamkeel.npcdbc.network.packets.request.category.DBCCategoryRemove;
@@ -61,27 +61,27 @@ public class GuiOutlineDirectory extends GuiDirectoryCategorized implements IOut
 
     @Override
     protected void requestCategoryList() {
-        DBCPacketHandler.Instance.sendToServer(new DBCRequestCategories(DBCSyncType.OUTLINE));
+        DBCNetwork.sendToServer(new DBCRequestCategories(DBCSyncType.OUTLINE));
     }
 
     @Override
     protected void requestItemsInCategory(int catId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCRequestCategoryItems(DBCSyncType.OUTLINE, catId));
+        DBCNetwork.sendToServer(new DBCRequestCategoryItems(DBCSyncType.OUTLINE, catId));
     }
 
     @Override
     protected void requestItemData(int itemId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCGetOutline(itemId));
+        DBCNetwork.sendToServer(new DBCGetOutline(itemId));
     }
 
     @Override
     protected void onSaveCategory(Category cat) {
-        DBCPacketHandler.Instance.sendToServer(new DBCCategorySave(DBCSyncType.OUTLINE, cat.writeNBT(new NBTTagCompound())));
+        DBCNetwork.sendToServer(new DBCCategorySave(DBCSyncType.OUTLINE, cat.writeNBT(new NBTTagCompound())));
     }
 
     @Override
     protected void onRemoveCategory(int catId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCCategoryRemove(DBCSyncType.OUTLINE, catId));
+        DBCNetwork.sendToServer(new DBCCategoryRemove(DBCSyncType.OUTLINE, catId));
     }
 
     @Override
@@ -90,12 +90,12 @@ public class GuiOutlineDirectory extends GuiDirectoryCategorized implements IOut
         while (itemData.containsKey(name)) name += "_";
         Outline newOutline = new Outline();
         newOutline.name = name;
-        DBCPacketHandler.Instance.sendToServer(new DBCSaveOutline(newOutline.writeToNBT(), name));
+        DBCNetwork.sendToServer(new DBCSaveOutline(newOutline.writeToNBT(), name));
     }
 
     @Override
     protected void onRemoveItem(int itemId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCRemoveOutline(itemId));
+        DBCNetwork.sendToServer(new DBCRemoveOutline(itemId));
         outline = new Outline();
         visualDisplay.outlineID = -1;
     }
@@ -110,7 +110,7 @@ public class GuiOutlineDirectory extends GuiDirectoryCategorized implements IOut
     @Override
     protected void onCloneItem() {
         if (outline != null && outline.id >= 0) {
-            DBCPacketHandler.Instance.sendToServer(new DBCCloneOutline(outline.id));
+            DBCNetwork.sendToServer(new DBCCloneOutline(outline.id));
         }
     }
 
@@ -137,7 +137,7 @@ public class GuiOutlineDirectory extends GuiDirectoryCategorized implements IOut
 
     @Override
     protected void sendMovePacket(int itemId, int destCatId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCCategoryMoveItem(DBCSyncType.OUTLINE, itemId, destCatId));
+        DBCNetwork.sendToServer(new DBCCategoryMoveItem(DBCSyncType.OUTLINE, itemId, destCatId));
     }
 
     @Override
@@ -180,7 +180,7 @@ public class GuiOutlineDirectory extends GuiDirectoryCategorized implements IOut
     @Override
     protected void saveCurrentItem() {
         if (outline != null && outline.id >= 0 && prevItemName != null && !prevItemName.isEmpty()) {
-            DBCPacketHandler.Instance.sendToServer(new DBCSaveOutline(outline.writeToNBT(), prevItemName));
+            DBCNetwork.sendToServer(new DBCSaveOutline(outline.writeToNBT(), prevItemName));
             prevItemName = outline.name;
         }
     }

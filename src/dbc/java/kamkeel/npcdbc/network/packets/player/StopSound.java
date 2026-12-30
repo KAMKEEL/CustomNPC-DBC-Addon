@@ -6,6 +6,7 @@ import io.netty.buffer.ByteBuf;
 import kamkeel.npcdbc.client.sound.SoundHandler;
 import kamkeel.npcdbc.data.SoundSource;
 import kamkeel.npcdbc.network.AbstractPacket;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.PacketChannel;
 import kamkeel.npcdbc.network.packets.EnumPacketPlayer;
@@ -59,7 +60,7 @@ public final class StopSound extends AbstractPacket {
     public static void stop(SoundSource sound) {
         if (sound == null || sound.entity == null)
             return;
-        DBCPacketHandler.Instance.sendTracking(new StopSound(sound), sound.entity);
+        DBCNetwork.sendTracking(new StopSound(sound), sound.entity);
     }
 
 

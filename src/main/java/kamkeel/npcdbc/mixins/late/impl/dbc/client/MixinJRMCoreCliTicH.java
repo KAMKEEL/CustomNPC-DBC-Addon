@@ -3,7 +3,7 @@ package kamkeel.npcdbc.mixins.late.impl.dbc.client;
 import JinRyuu.JRMCore.JRMCoreCliTicH;
 import kamkeel.npcdbc.network.packets.player.DBCLockOn;
 import org.spongepowered.asm.lib.Opcodes;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import net.minecraft.entity.EntityLivingBase;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -28,6 +28,6 @@ public abstract class MixinJRMCoreCliTicH {
         DBCLockOn.Sync packet = value == null
             ? new DBCLockOn.Sync()
             : new DBCLockOn.Sync(value.getEntityId());
-        DBCPacketHandler.Instance.sendToServer(packet);
+        DBCNetwork.sendToServer(packet);
     }
 }

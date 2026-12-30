@@ -11,7 +11,7 @@ import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.get.form.DBCGetForm;
 import kamkeel.npcdbc.network.packets.request.category.DBCCategoryMoveItem;
 import kamkeel.npcdbc.network.packets.request.category.DBCCategoryRemove;
@@ -72,27 +72,27 @@ public class GuiFormDirectory extends GuiDirectoryCategorized implements IFormMa
 
     @Override
     protected void requestCategoryList() {
-        DBCPacketHandler.Instance.sendToServer(new DBCRequestCategories(DBCSyncType.FORM));
+        DBCNetwork.sendToServer(new DBCRequestCategories(DBCSyncType.FORM));
     }
 
     @Override
     protected void requestItemsInCategory(int catId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCRequestCategoryItems(DBCSyncType.FORM, catId));
+        DBCNetwork.sendToServer(new DBCRequestCategoryItems(DBCSyncType.FORM, catId));
     }
 
     @Override
     protected void requestItemData(int itemId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCGetForm(itemId));
+        DBCNetwork.sendToServer(new DBCGetForm(itemId));
     }
 
     @Override
     protected void onSaveCategory(Category cat) {
-        DBCPacketHandler.Instance.sendToServer(new DBCCategorySave(DBCSyncType.FORM, cat.writeNBT(new NBTTagCompound())));
+        DBCNetwork.sendToServer(new DBCCategorySave(DBCSyncType.FORM, cat.writeNBT(new NBTTagCompound())));
     }
 
     @Override
     protected void onRemoveCategory(int catId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCCategoryRemove(DBCSyncType.FORM, catId));
+        DBCNetwork.sendToServer(new DBCCategoryRemove(DBCSyncType.FORM, catId));
     }
 
     @Override
@@ -100,12 +100,12 @@ public class GuiFormDirectory extends GuiDirectoryCategorized implements IFormMa
         String name = "New";
         while (itemData.containsKey(name)) name += "_";
         Form newForm = new Form(-1, name);
-        DBCPacketHandler.Instance.sendToServer(new DBCSaveForm(newForm.writeToNBT(), name));
+        DBCNetwork.sendToServer(new DBCSaveForm(newForm.writeToNBT(), name));
     }
 
     @Override
     protected void onRemoveItem(int itemId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCRemoveForm(itemId));
+        DBCNetwork.sendToServer(new DBCRemoveForm(itemId));
         form = new Form();
         visualDisplay.formID = -1;
     }
@@ -120,7 +120,7 @@ public class GuiFormDirectory extends GuiDirectoryCategorized implements IFormMa
     @Override
     protected void onCloneItem() {
         if (form != null && form.id >= 0) {
-            DBCPacketHandler.Instance.sendToServer(new DBCCloneForm(form.id));
+            DBCNetwork.sendToServer(new DBCCloneForm(form.id));
         }
     }
 
@@ -159,7 +159,7 @@ public class GuiFormDirectory extends GuiDirectoryCategorized implements IFormMa
 
     @Override
     protected void sendMovePacket(int itemId, int destCatId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCCategoryMoveItem(DBCSyncType.FORM, itemId, destCatId));
+        DBCNetwork.sendToServer(new DBCCategoryMoveItem(DBCSyncType.FORM, itemId, destCatId));
     }
 
     @Override
@@ -294,7 +294,7 @@ public class GuiFormDirectory extends GuiDirectoryCategorized implements IFormMa
     @Override
     protected void saveCurrentItem() {
         if (form != null && form.id >= 0 && prevItemName != null && !prevItemName.isEmpty()) {
-            DBCPacketHandler.Instance.sendToServer(new DBCSaveForm(form.writeToNBT(), prevItemName));
+            DBCNetwork.sendToServer(new DBCSaveForm(form.writeToNBT(), prevItemName));
             prevItemName = form.name;
         }
     }

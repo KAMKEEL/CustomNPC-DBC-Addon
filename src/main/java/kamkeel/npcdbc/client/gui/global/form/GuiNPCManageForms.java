@@ -8,7 +8,7 @@ import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import net.minecraft.client.Minecraft;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.get.form.DBCGetForm;
 import kamkeel.npcdbc.network.packets.player.form.DBCRequestForm;
 import kamkeel.npcdbc.network.packets.request.form.DBCRemoveForm;
@@ -87,7 +87,7 @@ public class GuiNPCManageForms extends GuiNPCInterface2 implements ICustomScroll
 
         this.display = form.display;
 
-        DBCPacketHandler.Instance.sendToServer(new DBCRequestForm(-1, false, false));
+        DBCNetwork.sendToServer(new DBCRequestForm(-1, false, false));
     }
 
     public void initGui() {
@@ -135,7 +135,7 @@ public class GuiNPCManageForms extends GuiNPCInterface2 implements ICustomScroll
             while (data.containsKey(name))
                 name += "_";
             Form form = new Form(-1, name);
-            DBCPacketHandler.Instance.sendToServer(new DBCSaveForm(form.writeToNBT(), name));
+            DBCNetwork.sendToServer(new DBCSaveForm(form.writeToNBT(), name));
         }
         if (button.id == 1) {
             if (data.containsKey(scrollForms.getSelected())) {
@@ -156,7 +156,7 @@ public class GuiNPCManageForms extends GuiNPCInterface2 implements ICustomScroll
             Form form = (Form) this.form.clone();
             while (data.containsKey(form.name))
                 form.name += "_";
-            DBCPacketHandler.Instance.sendToServer(new DBCSaveForm(form.writeToNBT(), form.name));
+            DBCNetwork.sendToServer(new DBCSaveForm(form.writeToNBT(), form.name));
         }
 
     }
@@ -439,7 +439,7 @@ public class GuiNPCManageForms extends GuiNPCInterface2 implements ICustomScroll
             save();
             selected = scrollForms.getSelected();
             if (selected != null && !selected.isEmpty())
-                DBCPacketHandler.Instance.sendToServer(new DBCGetForm(data.get(selected)));
+                DBCNetwork.sendToServer(new DBCGetForm(data.get(selected)));
         }
     }
 
@@ -497,7 +497,7 @@ public class GuiNPCManageForms extends GuiNPCInterface2 implements ICustomScroll
             return;
         if (id == 1) {
             if (data.containsKey(scrollForms.getSelected())) {
-                DBCPacketHandler.Instance.sendToServer(new DBCRemoveForm(data.get(scrollForms.getSelected())));
+                DBCNetwork.sendToServer(new DBCRemoveForm(data.get(scrollForms.getSelected())));
                 scrollForms.clear();
                 form = new Form();
 

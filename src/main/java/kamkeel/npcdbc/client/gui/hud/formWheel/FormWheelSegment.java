@@ -9,7 +9,7 @@ import kamkeel.npcdbc.data.FormWheelData;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormStackable;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.form.DBCSaveFormWheel;
 import kamkeel.npcdbc.network.packets.player.form.DBCSelectForm;
 import net.minecraft.client.Minecraft;
@@ -38,7 +38,7 @@ class FormWheelSegment extends WheelSegment {
     }
 
     public void selectForm() {
-        DBCPacketHandler.Instance.sendToServer(new DBCSelectForm(data.formID, data.isDBC));
+        DBCNetwork.sendToServer(new DBCSelectForm(data.formID, data.isDBC));
     }
 
     public void setForm(int formID, boolean isDBC, boolean updateServer) {
@@ -46,7 +46,7 @@ class FormWheelSegment extends WheelSegment {
         data.isDBC = isDBC;
         form = !data.isDBC ? (Form) FormController.getInstance().get(data.formID) : null;
         if (updateServer)
-            DBCPacketHandler.Instance.sendToServer(new DBCSaveFormWheel(index, data));
+            DBCNetwork.sendToServer(new DBCSaveFormWheel(index, data));
         icon = form != null ? new FormIcon(parent, form) : new FormIcon(parent, data.formID);
     }
 
@@ -54,14 +54,14 @@ class FormWheelSegment extends WheelSegment {
         this.data = data;
         form = !data.isDBC ? (Form) FormController.getInstance().get(data.formID) : null;
         if (updateServer)
-            DBCPacketHandler.Instance.sendToServer(new DBCSaveFormWheel(index, data));
+            DBCNetwork.sendToServer(new DBCSaveFormWheel(index, data));
         icon = form != null ? new FormIcon(parent, form) : new FormIcon(parent, data.formID);
     }
 
     public void removeForm() {
         data.reset();
         form = null;
-        DBCPacketHandler.Instance.sendToServer(new DBCSaveFormWheel(index, data));
+        DBCNetwork.sendToServer(new DBCSaveFormWheel(index, data));
         if (parent.hoveredSlot == index)
             parent.selectSlot(-1);
 

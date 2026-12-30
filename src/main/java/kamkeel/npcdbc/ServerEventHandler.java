@@ -24,7 +24,7 @@ import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
 import kamkeel.npcdbc.mixins.late.IPlayerDBCInfo;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.get.DBCInfoSyncPacket;
 import kamkeel.npcdbc.data.ability.DBCAbilities;
 import kamkeel.npcdbc.util.DBCUtils;
@@ -101,7 +101,7 @@ public class ServerEventHandler extends DBCServerEvents {
                 if (((IPlayerDBCInfo) playerData).getDBCInfoUpdate()) {
                     NBTTagCompound formCompound = new NBTTagCompound();
                     playerData.getDBCSync(formCompound);
-                    DBCPacketHandler.Instance.sendToPlayer(new DBCInfoSyncPacket(DBCSyncType.PLAYERDATA, EnumSyncAction.RELOAD, -1, formCompound), (EntityPlayerMP) player);
+                    DBCNetwork.sendToPlayer(new DBCInfoSyncPacket(DBCSyncType.PLAYERDATA, EnumSyncAction.RELOAD, -1, formCompound), (EntityPlayerMP) player);
                     ((IPlayerDBCInfo) playerData).endDBCInfo();
                 }
             }

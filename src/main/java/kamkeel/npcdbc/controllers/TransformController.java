@@ -16,7 +16,7 @@ import kamkeel.npcdbc.data.form.FormCustomStackable;
 import kamkeel.npcdbc.data.form.FormStack;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.NetworkUtility;
 import kamkeel.npcdbc.network.packets.player.DBCSetValPacket;
 import kamkeel.npcdbc.network.packets.player.PlaySound;
@@ -64,7 +64,7 @@ public class TransformController {
         rageValue = getRageMeterIncrementation(form, formLevel);
         rage += rageValue;
         JRMCoreH.TransSaiCurRg = (byte) rage;
-        DBCPacketHandler.Instance.sendToServer(new DBCSetValPacket(CustomNpcPlusDBC.proxy.getClientPlayer(), EnumNBTType.INT, "jrmcSaiRg", (int) rage));
+        DBCNetwork.sendToServer(new DBCSetValPacket(CustomNpcPlusDBC.proxy.getClientPlayer(), EnumNBTType.INT, "jrmcSaiRg", (int) rage));
 
         //DUMBASS FEATURE WHY DOES THIS EXIST
 //        if (time >= 6) { //increments rage meter and drain ki cost every 6 ticks
@@ -84,7 +84,7 @@ public class TransformController {
             releaseTime = 0;
         }
         if (rage >= 100) { //transform when rage meter reaches 100 (max)
-            DBCPacketHandler.Instance.sendToServer(new TransformPacket(form.getID(), true));
+            DBCNetwork.sendToServer(new TransformPacket(form.getID(), true));
             resetTimers();
             cantTransform = true;
             transformed = true;
@@ -114,7 +114,7 @@ public class TransformController {
             setAscending(false);
 
         JRMCoreH.TransSaiCurRg = (byte) rage;
-        DBCPacketHandler.Instance.sendToServer(new DBCSetValPacket(CustomNpcPlusDBC.proxy.getClientPlayer(), EnumNBTType.INT, "jrmcSaiRg", (int) rage));
+        DBCNetwork.sendToServer(new DBCSetValPacket(CustomNpcPlusDBC.proxy.getClientPlayer(), EnumNBTType.INT, "jrmcSaiRg", (int) rage));
     }
 
     @SideOnly(Side.CLIENT)

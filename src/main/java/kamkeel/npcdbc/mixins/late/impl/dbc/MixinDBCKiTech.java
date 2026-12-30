@@ -21,7 +21,7 @@ import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.mixins.late.IEntityAura;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.DBCSetValPacket;
 import kamkeel.npcdbc.network.packets.player.TransformPacket;
 import kamkeel.npcdbc.util.PlayerDataUtil;
@@ -70,7 +70,7 @@ public abstract class MixinDBCKiTech {
         boolean FnPressed = JRMCoreKeyHandler.Fn.getIsKeyPressed();
         if (DBCData.getClient().isFnPressed != FnPressed) {
             DBCData.getClient().isFnPressed = FnPressed;
-            DBCPacketHandler.Instance.sendToServer(new DBCSetValPacket(DBCData.getClient().player, EnumNBTType.BOOLEAN, "DBCIsFnPressed", FnPressed));
+            DBCNetwork.sendToServer(new DBCSetValPacket(DBCData.getClient().player, EnumNBTType.BOOLEAN, "DBCIsFnPressed", FnPressed));
 
         }
 
@@ -116,7 +116,7 @@ public abstract class MixinDBCKiTech {
     private static void isFlying(KeyBinding kiFlight, KeyBinding keyBindJump, KeyBinding keyBindSneak, CallbackInfo ci) {
         if (DBCData.getClient().isFlying != DBCKiTech.floating) {
             DBCData.getClient().isFlying = DBCKiTech.floating;
-            DBCPacketHandler.Instance.sendToServer(new DBCSetValPacket(DBCData.getClient().player, EnumNBTType.BOOLEAN, "DBCisFlying", DBCKiTech.floating));
+            DBCNetwork.sendToServer(new DBCSetValPacket(DBCData.getClient().player, EnumNBTType.BOOLEAN, "DBCisFlying", DBCKiTech.floating));
         }
     }
 
@@ -311,7 +311,7 @@ public abstract class MixinDBCKiTech {
 
 
             if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL))
-                DBCPacketHandler.Instance.sendToServer(new TransformPacket(-10, false));
+                DBCNetwork.sendToServer(new TransformPacket(-10, false));
             else {
                 if (form.requiredForm.containsKey((int) JRMCoreH.Race)) {
                     int id = dbcData.stats.getJRMCPlayerID();
@@ -319,7 +319,7 @@ public abstract class MixinDBCKiTech {
                     JRMCoreH.data2[id] = JRMCoreH.State + ";" + JRMCoreH.data2[id].split(";")[1];
                 }
 
-                DBCPacketHandler.Instance.sendToServer(new TransformPacket(-1, false));
+                DBCNetwork.sendToServer(new TransformPacket(-1, false));
             }
             ci.cancel();
 

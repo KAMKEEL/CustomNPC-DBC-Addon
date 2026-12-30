@@ -13,7 +13,7 @@ import noppes.npcs.controllers.data.Category;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.get.aura.DBCGetAura;
 import kamkeel.npcdbc.network.packets.request.aura.DBCRemoveAura;
 import kamkeel.npcdbc.network.packets.request.aura.DBCCloneAura;
@@ -74,27 +74,27 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
 
     @Override
     protected void requestCategoryList() {
-        DBCPacketHandler.Instance.sendToServer(new DBCRequestCategories(DBCSyncType.AURA));
+        DBCNetwork.sendToServer(new DBCRequestCategories(DBCSyncType.AURA));
     }
 
     @Override
     protected void requestItemsInCategory(int catId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCRequestCategoryItems(DBCSyncType.AURA, catId));
+        DBCNetwork.sendToServer(new DBCRequestCategoryItems(DBCSyncType.AURA, catId));
     }
 
     @Override
     protected void requestItemData(int itemId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCGetAura(itemId));
+        DBCNetwork.sendToServer(new DBCGetAura(itemId));
     }
 
     @Override
     protected void onSaveCategory(Category cat) {
-        DBCPacketHandler.Instance.sendToServer(new DBCCategorySave(DBCSyncType.AURA, cat.writeNBT(new NBTTagCompound())));
+        DBCNetwork.sendToServer(new DBCCategorySave(DBCSyncType.AURA, cat.writeNBT(new NBTTagCompound())));
     }
 
     @Override
     protected void onRemoveCategory(int catId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCCategoryRemove(DBCSyncType.AURA, catId));
+        DBCNetwork.sendToServer(new DBCCategoryRemove(DBCSyncType.AURA, catId));
     }
 
     @Override
@@ -103,12 +103,12 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
         while (itemData.containsKey(name)) name += "_";
         Aura newAura = new Aura();
         newAura.name = name;
-        DBCPacketHandler.Instance.sendToServer(new DBCSaveAura(newAura.writeToNBT(), name));
+        DBCNetwork.sendToServer(new DBCSaveAura(newAura.writeToNBT(), name));
     }
 
     @Override
     protected void onRemoveItem(int itemId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCRemoveAura(itemId));
+        DBCNetwork.sendToServer(new DBCRemoveAura(itemId));
         aura = new Aura();
         visualDisplay.auraOn = false;
         visualDisplay.auraID = -1;
@@ -126,7 +126,7 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
     @Override
     protected void onCloneItem() {
         if (aura != null && aura.id >= 0) {
-            DBCPacketHandler.Instance.sendToServer(new DBCCloneAura(aura.id));
+            DBCNetwork.sendToServer(new DBCCloneAura(aura.id));
         }
     }
 
@@ -163,7 +163,7 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
 
     @Override
     protected void sendMovePacket(int itemId, int destCatId) {
-        DBCPacketHandler.Instance.sendToServer(new DBCCategoryMoveItem(DBCSyncType.AURA, itemId, destCatId));
+        DBCNetwork.sendToServer(new DBCCategoryMoveItem(DBCSyncType.AURA, itemId, destCatId));
     }
 
     @Override
@@ -315,7 +315,7 @@ public class GuiAuraDirectory extends GuiDirectoryCategorized implements IAuraMa
     @Override
     protected void saveCurrentItem() {
         if (aura != null && aura.id >= 0 && prevItemName != null && !prevItemName.isEmpty()) {
-            DBCPacketHandler.Instance.sendToServer(new DBCSaveAura(aura.writeToNBT(), prevItemName));
+            DBCNetwork.sendToServer(new DBCSaveAura(aura.writeToNBT(), prevItemName));
             prevItemName = aura.name;
         }
     }

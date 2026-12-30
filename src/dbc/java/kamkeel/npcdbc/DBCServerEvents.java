@@ -3,7 +3,7 @@ package kamkeel.npcdbc;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
 import kamkeel.npcdbc.hook.Hooks;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.get.CapsuleInfo;
 import kamkeel.npcdbc.network.packets.player.LoginInfo;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -20,9 +20,9 @@ public class DBCServerEvents {
 
     protected void login(EntityPlayerMP player) {
         Hooks.PLAYER_DATA.get().apply(player).loadNBTData(true);
-        DBCPacketHandler.Instance.sendToPlayer(new CapsuleInfo(CapsuleInfo.InfoType.COOLDOWN), player);
-        DBCPacketHandler.Instance.sendToPlayer(new CapsuleInfo(CapsuleInfo.InfoType.STRENGTH), player);
-        DBCPacketHandler.Instance.sendToPlayer(new CapsuleInfo(CapsuleInfo.InfoType.EFFECT_TIME), player);
-        DBCPacketHandler.Instance.sendToPlayer(new LoginInfo(), player);
+        DBCNetwork.sendToPlayer(new CapsuleInfo(CapsuleInfo.InfoType.COOLDOWN), player);
+        DBCNetwork.sendToPlayer(new CapsuleInfo(CapsuleInfo.InfoType.STRENGTH), player);
+        DBCNetwork.sendToPlayer(new CapsuleInfo(CapsuleInfo.InfoType.EFFECT_TIME), player);
+        DBCNetwork.sendToPlayer(new LoginInfo(), player);
     }
 }

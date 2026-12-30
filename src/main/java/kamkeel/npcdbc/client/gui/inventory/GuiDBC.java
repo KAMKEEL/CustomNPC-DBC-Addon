@@ -6,7 +6,7 @@ import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.get.aura.DBCGetAura;
 import kamkeel.npcdbc.network.packets.get.form.DBCGetForm;
 import kamkeel.npcdbc.network.packets.player.aura.DBCRequestAura;
@@ -68,9 +68,9 @@ public class GuiDBC extends GuiCNPCInventory implements IGuiData, ICustomScrollL
         this.drawDefaultBackground = false;
         title = "";
         if (activePage == 0)
-            DBCPacketHandler.Instance.sendToServer(new DBCRequestForm(-1, true, false));
+            DBCNetwork.sendToServer(new DBCRequestForm(-1, true, false));
         else
-            DBCPacketHandler.Instance.sendToServer(new DBCRequestAura(-1, true));
+            DBCNetwork.sendToServer(new DBCRequestAura(-1, true));
 
         this.dbcInfo = PlayerDataUtil.getClientDBCInfo();
         if (dbcInfo != null) {
@@ -285,12 +285,12 @@ public class GuiDBC extends GuiCNPCInventory implements IGuiData, ICustomScrollL
         }
         if (guibutton.id == 40 && activePage != 0) {
             activePage = 0;
-            DBCPacketHandler.Instance.sendToServer(new DBCRequestForm(-1, true, false));
+            DBCNetwork.sendToServer(new DBCRequestForm(-1, true, false));
             loaded = false;
         }
         if (guibutton.id == 41 && activePage != 1) {
             activePage = 1;
-            DBCPacketHandler.Instance.sendToServer(new DBCRequestAura(-1, true));
+            DBCNetwork.sendToServer(new DBCRequestAura(-1, true));
             loaded = false;
         }
 
@@ -299,12 +299,12 @@ public class GuiDBC extends GuiCNPCInventory implements IGuiData, ICustomScrollL
                 if (selected != null) {
                     if (loadedData.containsKey(selected)) {
                         int formID = loadedData.get(selected);
-                        DBCPacketHandler.Instance.sendToServer(new DBCSelectForm(formID, false));
+                        DBCNetwork.sendToServer(new DBCSelectForm(formID, false));
                         loaded = false;
                     }
                 }
             } else if (guibutton.id == 2) {
-                DBCPacketHandler.Instance.sendToServer(new DBCSelectForm(-1, false));
+                DBCNetwork.sendToServer(new DBCSelectForm(-1, false));
                 selected = null;
                 guiScroll.selected = -1;
                 loaded = false;
@@ -314,14 +314,14 @@ public class GuiDBC extends GuiCNPCInventory implements IGuiData, ICustomScrollL
                 if (selected != null) {
                     if (loadedData.containsKey(selected)) {
                         int auraID = loadedData.get(selected);
-                        DBCPacketHandler.Instance.sendToServer(new DBCSelectAura(auraID));
+                        DBCNetwork.sendToServer(new DBCSelectAura(auraID));
                         currentAura = auraID;
                         showingAura = 0;
                         loaded = false;
                     }
                 }
             } else if (guibutton.id == 2) {
-                DBCPacketHandler.Instance.sendToServer(new DBCSelectAura(-1));
+                DBCNetwork.sendToServer(new DBCSelectAura(-1));
                 selected = null;
                 guiScroll.selected = -1;
                 currentAura = -1;
@@ -471,7 +471,7 @@ public class GuiDBC extends GuiCNPCInventory implements IGuiData, ICustomScrollL
                     return;
                 }
                 selected = guiScroll.getSelected();
-                DBCPacketHandler.Instance.sendToServer(new DBCGetForm(loadedData.get(selected)));
+                DBCNetwork.sendToServer(new DBCGetForm(loadedData.get(selected)));
             } else {
                 if (selected != null && selected.equals(guiScroll.getSelected())) {
                     selected = "";
@@ -480,7 +480,7 @@ public class GuiDBC extends GuiCNPCInventory implements IGuiData, ICustomScrollL
                     return;
                 }
                 selected = guiScroll.getSelected();
-                DBCPacketHandler.Instance.sendToServer(new DBCGetAura(loadedData.get(selected)));
+                DBCNetwork.sendToServer(new DBCGetAura(loadedData.get(selected)));
             }
         }
     }
@@ -491,7 +491,7 @@ public class GuiDBC extends GuiCNPCInventory implements IGuiData, ICustomScrollL
 
     public void close() {
         if (prevAura != currentAura)
-            DBCPacketHandler.Instance.sendToServer(new DBCSetAura(currentAura));
+            DBCNetwork.sendToServer(new DBCSetAura(currentAura));
         super.close();
     }
 

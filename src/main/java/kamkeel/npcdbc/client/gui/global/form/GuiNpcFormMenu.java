@@ -1,7 +1,7 @@
 package kamkeel.npcdbc.client.gui.global.form;
 
 import kamkeel.npcdbc.data.form.Form;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.request.form.DBCSaveForm;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -86,7 +86,7 @@ public class GuiNpcFormMenu {
     }
 
     public void save() {
-        DBCPacketHandler.Instance.sendToServer(new DBCSaveForm(form.writeToNBT(), this.originalName));
+        DBCNetwork.sendToServer(new DBCSaveForm(form.writeToNBT(), this.originalName));
     }
 
     public void mouseClicked(int i, int j, int k) {

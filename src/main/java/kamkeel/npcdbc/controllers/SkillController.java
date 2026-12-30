@@ -4,7 +4,7 @@ import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.api.skill.ISkillHandler;
 import kamkeel.npcdbc.constants.DBCSyncType;
 import kamkeel.npcdbc.data.skill.CustomSkill;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.get.DBCInfoSyncPacket;
 import kamkeel.npcs.network.enums.EnumSyncAction;
 import net.minecraft.nbt.CompressedStreamTools;
@@ -63,7 +63,7 @@ public class SkillController implements ISkillHandler {
                     continue;
                 if (file.getName().equals(skill.stringLiteralId + ".json")) {
                     file.delete();
-                    DBCPacketHandler.Instance.sendToAll(new DBCInfoSyncPacket(DBCSyncType.SKILL, EnumSyncAction.REMOVE, skill.getId(), new NBTTagCompound()));
+                    DBCNetwork.sendToAll(new DBCInfoSyncPacket(DBCSyncType.SKILL, EnumSyncAction.REMOVE, skill.getId(), new NBTTagCompound()));
                     break;
                 }
             }
@@ -218,7 +218,7 @@ public class SkillController implements ISkillHandler {
             if (file2.exists())
                 file2.delete();
             file.renameTo(file2);
-            DBCPacketHandler.Instance.sendToAll(new DBCInfoSyncPacket(DBCSyncType.SKILL, EnumSyncAction.UPDATE, -1, nbtTagCompound));
+            DBCNetwork.sendToAll(new DBCInfoSyncPacket(DBCSyncType.SKILL, EnumSyncAction.UPDATE, -1, nbtTagCompound));
         } catch (Exception e) {
             LogWriter.except(e);
         }

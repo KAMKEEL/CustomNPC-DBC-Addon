@@ -1,6 +1,6 @@
 package kamkeel.npcdbc.client.gui.component;
 
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.outline.DBCRequestOutline;
 import net.minecraft.client.gui.GuiButton;
 import noppes.npcs.client.gui.util.GuiCustomScroll;
@@ -33,7 +33,7 @@ public class SubGuiSelectOutline extends SubGuiInterface implements IScrollData,
         xSize = 256;
         this.setBackground("menubg.png");
 
-        DBCPacketHandler.Instance.sendToServer(new DBCRequestOutline(-1));
+        DBCNetwork.sendToServer(new DBCRequestOutline(-1));
     }
 
     @Override

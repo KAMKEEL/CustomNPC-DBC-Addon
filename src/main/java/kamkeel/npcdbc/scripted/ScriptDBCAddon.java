@@ -24,7 +24,7 @@ import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.DBCSetAllowFlight;
 import kamkeel.npcdbc.util.DBCSettingsUtil;
 import kamkeel.npcdbc.util.PlayerDataUtil;
@@ -655,7 +655,7 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
         }
 
         // Sync flightEnabled to client
-        DBCPacketHandler.Instance.sendToPlayer(
+        DBCNetwork.sendToPlayer(
             new DBCSetAllowFlight(allowFlight),
             (EntityPlayerMP) player
         );
@@ -696,7 +696,7 @@ public class ScriptDBCAddon<T extends EntityPlayerMP> extends ScriptDBCPlayer<T>
         dbcData.flightGravity = true;
 
         // Sync flightEnabled to client
-        DBCPacketHandler.Instance.sendToPlayer(
+        DBCNetwork.sendToPlayer(
             new DBCSetAllowFlight(true),
             (EntityPlayerMP) player
         );

@@ -5,7 +5,7 @@ import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.mixins.late.INPCDisplay;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.get.outline.DBCGetOutline;
 import kamkeel.npcdbc.network.packets.player.outline.DBCRequestOutline;
 import kamkeel.npcdbc.network.packets.request.outline.DBCRemoveOutline;
@@ -68,7 +68,7 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
         visualDisplay.auraOn = false;
         visualDisplay.formID = -1;
 
-        DBCPacketHandler.Instance.sendToServer(new DBCRequestOutline(-1));
+        DBCNetwork.sendToServer(new DBCRequestOutline(-1));
     }
 
     public void initGui() {
@@ -119,7 +119,7 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
             while (data.containsKey(name))
                 name += "_";
             Outline outline = new Outline(-1, name);
-            DBCPacketHandler.Instance.sendToServer(new DBCSaveOutline(outline.writeToNBT(), ""));
+            DBCNetwork.sendToServer(new DBCSaveOutline(outline.writeToNBT(), ""));
         }
 
         if (button.id == 1) {
@@ -132,7 +132,7 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
             Outline outline = (Outline) this.outline.clone();
             while (data.containsKey(outline.name))
                 outline.name += "_";
-            DBCPacketHandler.Instance.sendToServer(new DBCSaveOutline(outline.writeToNBT(), ""));
+            DBCNetwork.sendToServer(new DBCSaveOutline(outline.writeToNBT(), ""));
         }
 
         if (button.id == 3) {
@@ -328,7 +328,7 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
             selected = scrollOutlines.getSelected();
             originalName = scrollOutlines.getSelected();
             if (selected != null && !selected.isEmpty()) {
-                DBCPacketHandler.Instance.sendToServer(new DBCGetOutline(data.get(selected)));
+                DBCNetwork.sendToServer(new DBCGetOutline(data.get(selected)));
             }
         }
     }
@@ -341,7 +341,7 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
     @Override
     public void save() {
         if (this.selected != null && this.data.containsKey(this.selected) && this.outline != null) {
-            DBCPacketHandler.Instance.sendToServer(new DBCSaveOutline(outline.writeToNBT(), originalName));
+            DBCNetwork.sendToServer(new DBCSaveOutline(outline.writeToNBT(), originalName));
         }
     }
 
@@ -379,7 +379,7 @@ public class GuiNPCManageOutlines extends GuiNPCInterface2 implements ICustomScr
             return;
         if (id == 1) {
             if (data.containsKey(scrollOutlines.getSelected())) {
-                DBCPacketHandler.Instance.sendToServer(new DBCRemoveOutline(data.get(scrollOutlines.getSelected())));
+                DBCNetwork.sendToServer(new DBCRemoveOutline(data.get(scrollOutlines.getSelected())));
                 scrollOutlines.clear();
                 outline = new Outline();
 

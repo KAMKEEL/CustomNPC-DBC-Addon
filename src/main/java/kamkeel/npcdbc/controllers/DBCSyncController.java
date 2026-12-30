@@ -5,7 +5,7 @@ import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.data.skill.CustomSkill;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.get.DBCInfoSyncPacket;
 import kamkeel.npcdbc.util.NBTHelper;
 import kamkeel.npcs.network.enums.EnumSyncAction;
@@ -25,7 +25,7 @@ public class DBCSyncController {
         }
         NBTTagCompound compound = new NBTTagCompound();
         compound.setTag("Data", list);
-        DBCPacketHandler.Instance.sendToPlayer(new DBCInfoSyncPacket(DBCSyncType.FORM, EnumSyncAction.RELOAD, -1, compound), player);
+        DBCNetwork.sendToPlayer(new DBCInfoSyncPacket(DBCSyncType.FORM, EnumSyncAction.RELOAD, -1, compound), player);
 
         // Sync All Custom Auras
         list = new NBTTagList();
@@ -34,7 +34,7 @@ public class DBCSyncController {
             list.appendTag(aura.writeToNBT());
         }
         compound.setTag("Data", list);
-        DBCPacketHandler.Instance.sendToPlayer(new DBCInfoSyncPacket(DBCSyncType.AURA, EnumSyncAction.RELOAD, -1, compound), player);
+        DBCNetwork.sendToPlayer(new DBCInfoSyncPacket(DBCSyncType.AURA, EnumSyncAction.RELOAD, -1, compound), player);
 
         // Sync All Custom Outlines
         list = new NBTTagList();
@@ -43,12 +43,12 @@ public class DBCSyncController {
             list.appendTag(outline.writeToNBT());
         }
         compound.setTag("Data", list);
-        DBCPacketHandler.Instance.sendToPlayer(new DBCInfoSyncPacket(DBCSyncType.OUTLINE, EnumSyncAction.RELOAD, -1, compound), player);
+        DBCNetwork.sendToPlayer(new DBCInfoSyncPacket(DBCSyncType.OUTLINE, EnumSyncAction.RELOAD, -1, compound), player);
 
         list = NBTHelper.nbtIntegerObjectMap(SkillController.Instance.customSkills, s -> s.writeToNBT());
         compound = new NBTTagCompound();
         compound.setTag("Data", list);
-        DBCPacketHandler.Instance.sendToPlayer(new DBCInfoSyncPacket(DBCSyncType.SKILL, EnumSyncAction.RELOAD, -1, compound), player);
+        DBCNetwork.sendToPlayer(new DBCInfoSyncPacket(DBCSyncType.SKILL, EnumSyncAction.RELOAD, -1, compound), player);
     }
 
     public static void clientSync(int synctype, NBTTagCompound compound) {

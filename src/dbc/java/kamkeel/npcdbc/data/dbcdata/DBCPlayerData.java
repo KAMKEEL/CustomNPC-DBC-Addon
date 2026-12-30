@@ -9,7 +9,7 @@ import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.data.PlayerBonus;
 import kamkeel.npcdbc.hook.Hooks;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.DBCSetFlight;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -605,7 +605,7 @@ public class DBCPlayerData {
     }
 
     public void setFlight(boolean flightOn) {
-        DBCPacketHandler.Instance.sendToPlayer(new DBCSetFlight(flightOn), (EntityPlayerMP) player);
+        DBCNetwork.sendToPlayer(new DBCSetFlight(flightOn), (EntityPlayerMP) player);
     }
 
     public byte getRace() {

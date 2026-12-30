@@ -28,7 +28,7 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 
-public class DBCPacketHandler {
+public class DBCPacketHandler implements PacketSender {
     public static DBCPacketHandler Instance;
 
     public Map<EnumChannelType, FMLEventChannel> channels = new Hashtable<>();
@@ -148,6 +148,7 @@ public class DBCPacketHandler {
     }
 
 
+    @Override
     public void sendToPlayer(AbstractPacket packet, EntityPlayerMP player) {
         FMLEventChannel eventChannel = getEventChannel(packet);
         if (eventChannel == null) {
@@ -157,6 +158,7 @@ public class DBCPacketHandler {
         sendAllPackets(packet, p -> eventChannel.sendTo(p, player));
     }
 
+    @Override
     public void sendToServer(AbstractPacket packet) {
         FMLEventChannel eventChannel = getEventChannel(packet);
         if (eventChannel == null) {
@@ -166,6 +168,7 @@ public class DBCPacketHandler {
         sendAllPackets(packet, eventChannel::sendToServer);
     }
 
+    @Override
     public void sendToAll(AbstractPacket packet) {
         FMLEventChannel eventChannel = getEventChannel(packet);
         if (eventChannel == null) {
@@ -175,6 +178,7 @@ public class DBCPacketHandler {
         sendAllPackets(packet, eventChannel::sendToAll);
     }
 
+    @Override
     public void sendToDimension(AbstractPacket packet, final int dimensionId) {
         FMLEventChannel eventChannel = getEventChannel(packet);
         if (eventChannel == null) {
@@ -184,6 +188,7 @@ public class DBCPacketHandler {
         sendAllPackets(packet, p -> eventChannel.sendToDimension(p, dimensionId));
     }
 
+    @Override
     public void sendTracking(AbstractPacket packet, final Entity entity) {
         FMLEventChannel eventChannel = getEventChannel(packet);
         if (eventChannel == null) {

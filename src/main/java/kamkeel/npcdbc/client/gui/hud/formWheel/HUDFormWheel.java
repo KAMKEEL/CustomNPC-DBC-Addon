@@ -13,7 +13,7 @@ import kamkeel.npcdbc.data.FormWheelData;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.form.DBCRequestFormWheel;
 import kamkeel.npcdbc.network.packets.player.form.DBCSelectForm;
 import kamkeel.npcdbc.util.PlayerDataUtil;
@@ -87,7 +87,7 @@ public class HUDFormWheel extends GuiNPCInterface implements ISubGuiListener, Bl
             wheelSlot[i] = new FormWheelSegment(this, i);
             wheelSlot[i].setForm(dbcInfo.formWheel[i], false);
         }
-        DBCPacketHandler.Instance.sendToServer(new DBCRequestFormWheel());
+        DBCNetwork.sendToServer(new DBCRequestFormWheel());
 
         // Stops the GUI from un-pressing all keys for you.
         mc.inGameHasFocus = false;
@@ -348,7 +348,7 @@ public class HUDFormWheel extends GuiNPCInterface implements ISubGuiListener, Bl
                     mc.mouseHelper.grabMouseCursor();
                 }
             } else {
-                DBCPacketHandler.Instance.sendToServer(new DBCSelectForm(-1, false));
+                DBCNetwork.sendToServer(new DBCSelectForm(-1, false));
                 close();
             }
         } else {

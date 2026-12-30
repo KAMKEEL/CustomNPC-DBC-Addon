@@ -1,7 +1,7 @@
 package kamkeel.npcdbc.combat;
 
 import kamkeel.npcdbc.data.SoundSource;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.PlaySound;
 import net.minecraft.entity.Entity;
 
@@ -21,7 +21,7 @@ public class Dodge {
             int random1 = new Random().nextInt(3) + 1;
             SoundSource soundSource = new SoundSource("jinryuudragonbc:DBC4.dodge" + random1,
                 p);
-            DBCPacketHandler.Instance.sendTracking(new PlaySound(soundSource),
+            DBCNetwork.sendTracking(new PlaySound(soundSource),
                 soundSource.entity);
             return true;
         }

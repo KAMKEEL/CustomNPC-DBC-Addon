@@ -6,6 +6,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
 import kamkeel.npcdbc.mixins.late.impl.dbc.IEntityEnergyAttAccessor;
 import kamkeel.npcdbc.network.AbstractPacket;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.PacketChannel;
 import kamkeel.npcdbc.network.packets.EnumPacketPlayer;
@@ -73,7 +74,7 @@ public final class KiAttackColorSyncPacket extends AbstractPacket {
 
     public static void sendToTracking(Entity kiAttack, int color, int color2) {
         if (kiAttack == null) return;
-        DBCPacketHandler.Instance.sendTracking(
+        DBCNetwork.sendTracking(
             new KiAttackColorSyncPacket(kiAttack.getEntityId(), color, color2),
             kiAttack
         );

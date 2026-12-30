@@ -2,6 +2,9 @@
 
 Our own packets, used until Crystal's networking stops changing. The code is still from 1.2.1.
 
+## Sending
+The mod's code sends through `DBCNetwork`, not `DBCPacketHandler.Instance` (the test fixtures still do). `DBCPacketHandler` is the one `PacketSender`; another network library goes behind that interface. Packet classes and receiving are still tied to our handler.
+
 ## Rules
 - **Never trust a client.** Take the player from the connection, not from the packet, and check every size, ID and permission on the server.
 - **The REQUEST channel edits content.** `Hooks.MAY_REQUEST` decides who may use it, and without the hook nobody may. A packet that changes content must also ask `Hooks.MAY_EDIT` in `receiveData`, which leaves the answer to CustomNPC+ (later Scribe) and refuses without it.

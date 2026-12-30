@@ -12,7 +12,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.constants.enums.EnumNBTType;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
-import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.DBCSetValPacket;
 import net.minecraft.block.Block;
 import net.minecraft.client.settings.KeyBinding;
@@ -490,7 +490,7 @@ public class DBCMoveHelper {
     private static void syncIsFlying() {
         if (DBCData.getClient().isFlying != DBCKiTech.floating) {
             DBCData.getClient().isFlying = DBCKiTech.floating;
-            DBCPacketHandler.Instance.sendToServer(new DBCSetValPacket(DBCData.getClient().player, EnumNBTType.BOOLEAN, "DBCisFlying", DBCKiTech.floating));
+            DBCNetwork.sendToServer(new DBCSetValPacket(DBCData.getClient().player, EnumNBTType.BOOLEAN, "DBCisFlying", DBCKiTech.floating));
         }
     }
 }

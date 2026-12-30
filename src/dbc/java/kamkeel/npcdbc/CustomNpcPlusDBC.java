@@ -14,6 +14,7 @@ import kamkeel.npcdbc.config.LoadConfiguration;
 import kamkeel.npcdbc.controllers.CapsuleController;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.ModItems;
+import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 
 import java.io.File;
@@ -94,6 +95,7 @@ public class CustomNpcPlusDBC {
         proxy.postInit(event);
 
         DBCPacketHandler.Instance = new DBCPacketHandler();
+        DBCNetwork.setSender(DBCPacketHandler.Instance);
         customNpcs.registerPackets();
         DBCPacketHandler.Instance.registerChannels();
     }
