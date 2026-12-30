@@ -1,6 +1,7 @@
 package kamkeel.npcdbc.core;
 
 import kamkeel.npcdbc.core.player.PlayerStore;
+import kamkeel.npcdbc.core.record.InheritingResolver;
 import kamkeel.npcdbc.core.record.RecordMirror;
 import kamkeel.npcdbc.core.record.RecordStore;
 import kamkeel.npcdbc.core.record.Resolver;
@@ -9,6 +10,7 @@ import kamkeel.npcdbc.core.record.Resolver;
 public final class Content {
     /** The client's copy. It lives as long as the game. */
     public static final RecordMirror CLIENT = new RecordMirror();
+    public static final Resolver CLIENT_RESOLVER = new InheritingResolver(CLIENT);
 
     private static RecordStore records;
     private static PlayerStore players;

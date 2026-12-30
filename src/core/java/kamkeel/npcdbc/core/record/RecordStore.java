@@ -3,13 +3,17 @@ package kamkeel.npcdbc.core.record;
 import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.core.key.ResourceKey;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * The server's records. In memory as it is; storage extends it, overrides {@link #save}, {@link #erase}
@@ -91,21 +95,37 @@ public class RecordStore implements RecordSource {
         if (sameKey != null && !sameKey.id().equals(record.id()))
             throw refuse(record, "another record has its key");
 
-        RecordId next = record.parent();
-        for (int steps = 0; next != null && steps <= records.size(); steps++) {
-            if (next.equals(record.id()))
-                throw refuse(record, "it would be its own parent");
-            ContentRecord parent = records.get(next);
-            if (parent == null)
-                break;
-            if (parent.kind() != record.kind())
-                throw refuse(record, "its parent is of another kind");
-            next = parent.parent();
-        }
+        ContentRecord parent = records.get(record.parent());
+        if (parent != null && parent.kind() != record.kind())
+            throw refuse(record, "its parent is of another kind");
+        if (holdsItself(record))
+            throw refuse(record, "it would inherit from or contain itself");
         for (ContentRecord child : children(record.id())) {
             if (child.kind() != record.kind())
                 throw refuse(record, "a child of it is of another kind");
         }
+    }
+
+    private boolean holdsItself(ContentRecord record) {
+        Deque<RecordId> next = new ArrayDeque<>();
+        Set<RecordId> seen = new HashSet<>();
+        addHeld(record, next);
+        while (!next.isEmpty()) {
+            RecordId id = next.pop();
+            if (id.equals(record.id()))
+                return true;
+            ContentRecord held = seen.add(id) ? records.get(id) : null;
+            if (held != null)
+                addHeld(held, next);
+        }
+        return false;
+    }
+
+    /** What resolving the record reads: its parent and everything it embeds. */
+    private static void addHeld(ContentRecord record, Collection<RecordId> to) {
+        if (record.parent() != null)
+            to.add(record.parent());
+        record.fields().addEmbedded(to);
     }
 
     private static IllegalArgumentException refuse(ContentRecord record, String why) {

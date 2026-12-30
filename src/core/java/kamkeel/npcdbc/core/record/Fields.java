@@ -1,6 +1,7 @@
 package kamkeel.npcdbc.core.record;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -55,6 +56,17 @@ public final class Fields {
         for (Map.Entry<String, Embed> embed : later.embeds.entrySet())
             builder.embeds.merge(embed.getKey(), embed.getValue(), Embed::then);
         return builder.build();
+    }
+
+    /** Adds every embed target in here, also those inside list entries and overrides. */
+    void addEmbedded(Collection<RecordId> to) {
+        for (List<EntryChange> list : lists.values())
+            list.forEach(change -> change.fields().addEmbedded(to));
+        for (Embed embed : embeds.values()) {
+            if (embed.target() != null)
+                to.add(embed.target());
+            embed.overrides().addEmbedded(to);
+        }
     }
 
     public static final class Builder {
