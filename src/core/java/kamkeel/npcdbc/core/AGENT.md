@@ -27,7 +27,7 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/plan/recor
 | `Resolver` | `OwnFieldsResolver`, no inheritance | `InheritingResolver` |
 | `RecordReceiver` (sync) | `RecordMirror` | 5C: a sender that writes packets; the client keeps a `RecordMirror` |
 
-- Feature code reads a record as a typed object, never by name from `Resolved`. Its class declares a `Field` per value and one `RecordType`, and `resolved.as(TYPE)` builds it once. A value that doesn't fit gives the default, or the closest limit, and joins `problems()`. `skill/Skill` is the example. Lists and embedded records have no `Field` yet: add it with the first type that needs one.
+- Feature code reads a record as a typed object, never by name from `Resolved`. Its class declares a `Field` per value and one `RecordType`, and `resolved.as(TYPE)` builds it once. A value that doesn't fit gives the default, or the closest limit, and joins `problems()`. `skill/Skill` is the example. An embedded record is read with `Field.embed`. Lists have no `Field` yet: add it with the first type that needs one.
 - `RecordCodec`'s tree is both the file and the packet content. A change to it needs a new `FORMAT` and code that reads the old one.
 - A `ContentRecord` holds only its own changes. Editing means building a new one and `put`ting it; keeping the old one is enough to undo.
 - A list is a list of operations applied in order to the inherited one, so `Fields.then` can join two records' changes by appending. A resolver applies each operation as `EntryChange` documents it, and skips and reports one whose entry is gone instead of failing the record.
@@ -57,12 +57,15 @@ Skill records (kind `SKILL`, no parent) and each player's level in them.
 ```
 
 ## outline
-Outline records (kind `OUTLINE`). `OutlineBook` keeps what a player has and the selected one (slot `outline`). `OutlineLook` is what drawing needs; the old `data/outline/Outline` in `main` satisfies it too. Settings, defaults and limits are those of `RecordOutline`, as in 1.2.1 without the alphas, which the shader ignores.
+Outline records (kind `OUTLINE`), selected in the player's slot `outline`. `OutlineLook` is what drawing needs; the old `data/outline/Outline` in `main` satisfies it too. Settings, defaults and limits are those of `RecordOutline`, as in 1.2.1 without the alphas, which the shader ignores.
+
+## aura
+Aura records (kind `AURA`), selected in the player's slot `aura`. `RecordAura` holds every setting of a 1.2.1 aura under its old name, except `outlineID` and `secondaryAuraID`: the outline is embedded (`outline`), the second aura a reference (`secondaryAura`). An unset value is that of a new aura. A 1.2.1 file without `copyDBCSuperformColors` means true and one without `type` means "" (no 3D aura, unlike an unknown name), so the migrator must write both.
 
 ## A new visible record type
-Auras and overlays follow outlines:
-- In `core`: the record with a `Field` per value, a book like `OutlineBook`, and an interface the old class satisfies too, so drawing exists once.
-- In `dbc`: a command extending `RecordCommand` (who may do what, reload, and delete with confirmation are there), and the drawing.
+Follow outlines and auras:
+- In `core`: a record that is `Identified`, with a `Field` per value, a `RecordType` and, if players select one, a `SelectableBook.Shelf`. `SelectableBook` then keeps who has what.
+- In `dbc`: register `SelectableRecordCommand` with the shelf (who may do what, reload, and delete with confirmation are there), and write the drawing. An interface that the old class satisfies too lets drawing exist once.
 - Records are live only if `ContentSystem.usesRecords()`. What is drawn then comes from `Content.CLIENT_PLAYERS` and `Content.CLIENT_RESOLVER`, never from the old controllers.
 
 ## legacy

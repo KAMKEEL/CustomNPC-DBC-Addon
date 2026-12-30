@@ -16,12 +16,12 @@ import kamkeel.npcdbc.controllers.CapsuleController;
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.core.key.ResourceKey;
-import kamkeel.npcdbc.core.outline.OutlineBook;
 import kamkeel.npcdbc.core.outline.RecordOutline;
 import kamkeel.npcdbc.core.record.ChildPolicy;
 import kamkeel.npcdbc.core.record.ContentRecord;
 import kamkeel.npcdbc.core.record.Fields;
 import kamkeel.npcdbc.core.record.RecordId;
+import kamkeel.npcdbc.core.record.SelectableBook;
 import kamkeel.npcdbc.core.record.Value;
 import kamkeel.npcdbc.core.skill.SkillBook;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
@@ -103,7 +103,7 @@ final class StartChecks {
 
     /** Selects an outline for the client to draw, see {@link StartRunner}. */
     private void outline(EntityPlayerMP player) {
-        OutlineBook book = OutlineBook.server();
+        SelectableBook<RecordOutline> book = new SelectableBook<>(RecordOutline.SHELF, Content.records(), Content.resolver(), Content.players());
         if (book.find("fixture") == null)
             Content.records().put(new ContentRecord(RecordId.random(), ContentKind.OUTLINE, ResourceKey.custom("fixture"), null,
                 Fields.builder().set("innerColor", Value.color(0xff00ff)).set("outerColor", Value.color(0xff00ff)).build()));

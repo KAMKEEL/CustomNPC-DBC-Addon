@@ -120,16 +120,20 @@ public final class Resolved {
     }
 
     public static final class Embedded {
-        private final RecordId target;
+        private final ContentRecord record;
         private final Node node;
 
-        public Embedded(RecordId target, Node node) {
-            this.target = target;
+        public Embedded(ContentRecord record, Node node) {
+            this.record = record;
             this.node = node;
         }
 
+        public ContentRecord record() {
+            return record;
+        }
+
         public RecordId target() {
-            return target;
+            return record.id();
         }
 
         public Node node() {
