@@ -1,8 +1,8 @@
 package kamkeel.npcdbc.client.model.part;
 
+import kamkeel.npcdbc.client.render.Stencil;
 import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.client.model.ModelDBCPartInterface;
-import kamkeel.npcdbc.client.render.RenderEventHandler;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormDisplay;
@@ -14,7 +14,7 @@ import noppes.npcs.entity.data.ModelData;
 import noppes.npcs.entity.data.ModelPartData;
 import org.lwjgl.opengl.GL11;
 
-import static kamkeel.npcdbc.client.render.RenderEventHandler.disableStencilWriting;
+import static kamkeel.npcdbc.client.render.Stencil.disableStencilWriting;
 
 public class DBCBody extends ModelDBCPartInterface {
 
@@ -61,7 +61,7 @@ public class DBCBody extends ModelDBCPartInterface {
             return;
 
         if (!ClientConstants.renderingOutline && display.outlineID != -1)
-            RenderEventHandler.enableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256);
+            Stencil.enableStencilWriting((entity.getEntityId() + Stencil.TAIL_STENCIL_ID) % 256);
 
         GL11.glPushMatrix();
         float spike1RotX = 0;
@@ -70,7 +70,7 @@ public class DBCBody extends ModelDBCPartInterface {
             GL11.glTranslatef(0.015f, -0.02f, 0);
             GL11.glScaled(1.02, 1.02, 0.95);
             backSpike1.rotationPointX = -1.4f;
-            disableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256, false);
+            disableStencilWriting((entity.getEntityId() + Stencil.TAIL_STENCIL_ID) % 256, false);
         }
 
         if (display.useSkin) {
@@ -97,7 +97,7 @@ public class DBCBody extends ModelDBCPartInterface {
         }
         GL11.glPopMatrix();
         if (!ClientConstants.renderingOutline && display.outlineID != -1)
-            RenderEventHandler.enableStencilWriting(entity.getEntityId() % 256);
+            Stencil.enableStencilWriting(entity.getEntityId() % 256);
 
         if (ClientConstants.renderingOutline) {
             disableStencilWriting((entity.getEntityId()) % 256, false);

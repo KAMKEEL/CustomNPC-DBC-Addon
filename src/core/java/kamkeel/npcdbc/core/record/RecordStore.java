@@ -42,6 +42,27 @@ public class RecordStore implements RecordSource {
         return null;
     }
 
+    /** By key, or by the name of a custom one. Null if there is none. */
+    public ContentRecord findTyped(ContentKind kind, String typed) {
+        ResourceKey key = ResourceKey.parse(typed);
+        if (key == null)
+            key = ResourceKey.parse(ResourceKey.NAMESPACE + ":" + ResourceKey.CUSTOM_PREFIX + typed);
+        return key == null ? null : find(kind, key);
+    }
+
+    /** The records that embed this one, also inside their lists and overrides. */
+    public List<ContentRecord> embedding(RecordId id) {
+        List<ContentRecord> embedding = new ArrayList<>();
+        List<RecordId> held = new ArrayList<>();
+        for (ContentRecord record : records.values()) {
+            held.clear();
+            record.fields().addEmbedded(held);
+            if (held.contains(id))
+                embedding.add(record);
+        }
+        return embedding;
+    }
+
     /**
      * Adds or replaces a record. A missing parent is allowed, because files load in any order.
      *

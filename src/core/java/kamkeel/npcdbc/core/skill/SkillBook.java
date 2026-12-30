@@ -2,7 +2,6 @@ package kamkeel.npcdbc.core.skill;
 
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.core.key.ContentKind;
-import kamkeel.npcdbc.core.key.ResourceKey;
 import kamkeel.npcdbc.core.player.PlayerRecords;
 import kamkeel.npcdbc.core.player.PlayerStore;
 import kamkeel.npcdbc.core.record.ContentRecord;
@@ -61,10 +60,7 @@ public final class SkillBook {
 
     /** By key, or by the name of a custom one. Null if there is none. */
     public Skill find(String typed) {
-        ResourceKey key = ResourceKey.parse(typed);
-        if (key == null)
-            key = ResourceKey.parse(ResourceKey.NAMESPACE + ":" + ResourceKey.CUSTOM_PREFIX + typed);
-        ContentRecord record = key == null ? null : records.find(ContentKind.SKILL, key);
+        ContentRecord record = records.findTyped(ContentKind.SKILL, typed);
         return record == null ? null : skill(record.id());
     }
 

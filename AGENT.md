@@ -26,6 +26,7 @@ At most 2 agents work on a step, one building and one reviewing, unless the owne
 | --- | --- |
 | [`src/core/java/kamkeel/npcdbc/core/AGENT.md`](src/core/java/kamkeel/npcdbc/core/AGENT.md) | New 2.0 code that knows nothing of Minecraft |
 | [`src/core/java/kamkeel/npcdbc/storage/AGENT.md`](src/core/java/kamkeel/npcdbc/storage/AGENT.md) | Record and player files in the world folder |
+| [`src/dbc/java/kamkeel/npcdbc/client/render/AGENT.md`](src/dbc/java/kamkeel/npcdbc/client/render/AGENT.md) | Drawing players with and without CustomNPC+ |
 | [`src/dbc/java/kamkeel/npcdbc/network/AGENT.md`](src/dbc/java/kamkeel/npcdbc/network/AGENT.md) | Packets: what the server may trust, and size limits |
 | [`DECISIONS.md`](DECISIONS.md) | Choices already made, and those the owner still has to make |
 | [`src/fixtures/AGENT.md`](src/fixtures/AGENT.md) | Running the game unattended, and the 1.2.1 fixture worlds |

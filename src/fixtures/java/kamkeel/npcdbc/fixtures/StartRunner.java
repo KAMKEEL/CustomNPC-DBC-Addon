@@ -5,9 +5,13 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import io.netty.buffer.Unpooled;
+import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.KeyHandler;
+import kamkeel.npcdbc.client.render.PlayerOutlines;
 import kamkeel.npcdbc.client.sound.ClientSound;
 import kamkeel.npcdbc.client.sound.SoundHandler;
+import kamkeel.npcdbc.core.Content;
+import kamkeel.npcdbc.core.outline.OutlineBook;
 import kamkeel.npcdbc.data.SoundSource;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.LargeAbstractPacket;
@@ -15,6 +19,7 @@ import kamkeel.npcdbc.network.MessageAssembler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ScreenShotHelper;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 
 import java.io.IOException;
@@ -90,6 +95,25 @@ public class StartRunner {
             new ClientSound(sound).play(false);
             checks.check("a sound is remembered", SoundHandler.playingSounds.containsKey(sound.key));
             startMessage();
+        }
+        // Seen from the front, so that the whole outline is in the picture.
+        if (playedTicks == 120) {
+            mc.displayGuiScreen(null);
+            mc.gameSettings.hideGUI = true;
+            mc.gameSettings.thirdPersonView = 2;
+        }
+        if (playedTicks == 180) {
+            // On a server, either of the two shows that it uses records: then both must have arrived.
+            boolean expected = server ? ContentSystem.usesRecords() || Content.CLIENT_PLAYERS.own().selected(OutlineBook.SLOT) != null
+                : !StartChecks.hasCustomNpcs() || ContentSystem.configured();
+            if (expected) {
+                checks.check("records are live", ContentSystem.usesRecords());
+                checks.check("the selected outline arrived", PlayerOutlines.selected(mc.thePlayer) != null);
+                checks.check("the outline was drawn: " + PlayerOutlines.drawn(), PlayerOutlines.drawn() > 0);
+                ScreenShotHelper.saveScreenshot(mc.mcDataDir, "outline.png", mc.displayWidth, mc.displayHeight, mc.getFramebuffer());
+            }
+            mc.gameSettings.thirdPersonView = 0;
+            mc.gameSettings.hideGUI = false;
         }
         if (playedTicks == 200)
             mc.displayGuiScreen(new JRMCoreGuiScreen(0));

@@ -13,6 +13,7 @@ import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.client.ColorMode;
 import kamkeel.npcdbc.client.model.part.hair.DBCHair;
 import kamkeel.npcdbc.client.render.RenderEventHandler;
+import kamkeel.npcdbc.client.render.Stencil;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.DBCRace;
@@ -104,14 +105,14 @@ public class MixinModelBipedDBC extends ModelBipedBody {
 
     @Inject(method = "renderHairs(FLjava/lang/String;Ljava/lang/String;)Ljava/lang/String;", at = @At("TAIL"), cancellable = true)
     public void tailStencil(float par1, String hair, String anim, CallbackInfoReturnable<String> ci) {
-        if (!ClientConstants.renderingOutline && (hair.contains("SJT") || hair.contains("FR") || hair.equals("N")))
-            RenderEventHandler.enableStencilWriting(ClientEventHandler.renderingPlayer.getEntityId() % 256);
+        if (!ClientConstants.renderingOutline && Stencil.isTailOrEars(hair))
+            Stencil.enableStencilWriting(ClientEventHandler.renderingPlayer.getEntityId() % 256);
     }
 
     @Inject(method = "renderHairs(FLjava/lang/String;Ljava/lang/String;)Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
     public void formRendering(float par1, String hair, String anim, CallbackInfoReturnable<String> ci, @Local(ordinal = 0) LocalRef<String> Hair) {
-        if (!ClientConstants.renderingOutline && (hair.contains("SJT") || hair.contains("FR") || hair.equals("N")))
-            RenderEventHandler.enableStencilWriting((ClientEventHandler.renderingPlayer.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256);
+        if (!ClientConstants.renderingOutline && Stencil.isTailOrEars(hair))
+            Stencil.enableStencilWriting((ClientEventHandler.renderingPlayer.getEntityId() + Stencil.TAIL_STENCIL_ID) % 256);
 
 
         if (ClientEventHandler.renderingPlayer != null) {

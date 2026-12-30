@@ -4,6 +4,7 @@ import JinRyuu.DragonBC.common.DBCConfig;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigRaces;
 import cpw.mods.fml.common.network.ByteBufUtils;
 import io.netty.buffer.ByteBuf;
+import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.config.ConfigDBCGeneral;
@@ -42,6 +43,7 @@ public final class LoginInfo extends AbstractPacket {
     public float speedModifierTurboFlight;
     public float flightVerticalDamping;
     public String discordURL;
+    private boolean usesRecords;
 
     public LoginInfo() {
         this.chargeDex = Hooks.OWN_COMBAT.get() && ConfigDBCGameplay.EnableChargingDex;
@@ -60,6 +62,7 @@ public final class LoginInfo extends AbstractPacket {
         this.speedModifierTurboFlight = ConfigDBCGameplay.SpeedModifierTurboFlight;
         this.flightVerticalDamping = ConfigDBCGameplay.FlightVerticalDamping;
         this.discordURL = ConfigDBCGeneral.getDiscordURL();
+        this.usesRecords = ContentSystem.configured();
     }
 
     @Override
@@ -74,6 +77,7 @@ public final class LoginInfo extends AbstractPacket {
 
     @Override
     public void sendData(ByteBuf out) throws IOException {
+        out.writeBoolean(this.usesRecords);
         out.writeBoolean(this.chargeDex);
         out.writeFloat(this.martialArtistCharge);
         out.writeFloat(this.spiritualistCharge);
@@ -115,6 +119,7 @@ public final class LoginInfo extends AbstractPacket {
     @Override
     public void receiveData(ByteBuf in, EntityPlayer player) throws IOException {
         if (player.worldObj.isRemote) {
+            ContentSystem.received(in.readBoolean());
             chargeDex = in.readBoolean();
             martialArtistCharge = in.readFloat();
             spiritualistCharge = in.readFloat();

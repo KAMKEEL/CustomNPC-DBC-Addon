@@ -1,9 +1,9 @@
 package kamkeel.npcdbc.client.model.part;
 
+import kamkeel.npcdbc.client.render.Stencil;
 import JinRyuu.JRMCore.JRMCoreH;
 import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.client.model.ModelDBCPartInterface;
-import kamkeel.npcdbc.client.render.RenderEventHandler;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormDisplay;
@@ -17,7 +17,7 @@ import noppes.npcs.entity.data.ModelPartData;
 import noppes.npcs.util.ValueUtil;
 import org.lwjgl.opengl.GL11;
 
-import static kamkeel.npcdbc.client.render.RenderEventHandler.disableStencilWriting;
+import static kamkeel.npcdbc.client.render.Stencil.disableStencilWriting;
 
 public class DBCHorns extends ModelDBCPartInterface {
     // First Form
@@ -172,8 +172,8 @@ public class DBCHorns extends ModelDBCPartInterface {
             return;
 
         if (!ClientConstants.renderingOutline && display.outlineID != -1) {
-            int id = !ThirdFormBigHead.isHidden ? 0 : RenderEventHandler.TAIL_STENCIL_ID;
-            RenderEventHandler.enableStencilWriting((entity.getEntityId() + id) % 256);
+            int id = !ThirdFormBigHead.isHidden ? 0 : Stencil.TAIL_STENCIL_ID;
+            Stencil.enableStencilWriting((entity.getEntityId() + id) % 256);
         }
 
         boolean isArco = display.race == DBCRace.ARCOSIAN;
@@ -186,7 +186,7 @@ public class DBCHorns extends ModelDBCPartInterface {
                 GL11.glTranslatef(0.00f, 0.01f, 0.015f);
                 GL11.glScaled(1.03, 0.99, 1.03);
             }
-            int id = !ThirdFormBigHead.isHidden ? 0 : RenderEventHandler.TAIL_STENCIL_ID;
+            int id = !ThirdFormBigHead.isHidden ? 0 : Stencil.TAIL_STENCIL_ID;
             disableStencilWriting((entity.getEntityId() + id) % 256, false);
         }
         if (display.useSkin) {
@@ -259,7 +259,7 @@ public class DBCHorns extends ModelDBCPartInterface {
 
             }
             if (!ClientConstants.renderingOutline && display.outlineID != -1)
-                RenderEventHandler.enableStencilWriting(entity.getEntityId() % 256);
+                Stencil.enableStencilWriting(entity.getEntityId() % 256);
 
             if (ClientConstants.renderingOutline) {
                 disableStencilWriting((entity.getEntityId()) % 256, false);

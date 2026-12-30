@@ -56,6 +56,8 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
             withCustomNpcs("dbc.client.MixinJRMCoreHJBRA");
             withCustomNpcs("dbc.client.MixinGiTurtleBase");
             mixins.add("dbc.client.MixinModelBipedBody");
+            withoutCustomNpcs("dbc.client.MixinRenderPlayerJBRAOutline");
+            withoutCustomNpcs("dbc.client.MixinModelBipedDBCOutline");
 
             mixins.add("dbc.recolor.MixinJRMCoreGuiButtons");
             mixins.add("dbc.recolor.MixinJRMCoreGuiScreenColor");
@@ -112,6 +114,12 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
     /** For a mixin in {@code main}. */
     private void withCustomNpcs(String mixin) {
         if (customNpcs)
+            mixins.add(mixin);
+    }
+
+    /** For what a mixin in {@code main} does with CustomNPC+. */
+    private void withoutCustomNpcs(String mixin) {
+        if (!customNpcs)
             mixins.add(mixin);
     }
 }

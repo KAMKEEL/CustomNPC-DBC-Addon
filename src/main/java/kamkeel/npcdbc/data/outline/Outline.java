@@ -3,6 +3,7 @@ package kamkeel.npcdbc.data.outline;
 import kamkeel.npcdbc.api.Color;
 import kamkeel.npcdbc.api.outline.IOutline;
 import kamkeel.npcdbc.controllers.OutlineController;
+import kamkeel.npcdbc.core.outline.OutlineLook;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.controllers.TagController;
 import noppes.npcs.util.ValueUtil;
@@ -10,7 +11,7 @@ import noppes.npcs.util.ValueUtil;
 import java.util.HashSet;
 import java.util.UUID;
 
-public class Outline implements IOutline {
+public class Outline implements IOutline, OutlineLook {
     public int id = -1;
     public String name = "", menuName = "§aNEW";
 
@@ -64,6 +65,46 @@ public class Outline implements IOutline {
         outerColor.readFromNBT(compound, "outer");
 
         tagUUIDs = TagController.readTagUUIDs(compound, "TagUUIDs");
+    }
+
+    @Override
+    public int innerColor() {
+        return innerColor.color;
+    }
+
+    @Override
+    public int outerColor() {
+        return outerColor.color;
+    }
+
+    @Override
+    public float size() {
+        return size;
+    }
+
+    @Override
+    public float speed() {
+        return speed;
+    }
+
+    @Override
+    public float noiseSize() {
+        return noiseSize;
+    }
+
+    @Override
+    public float colorSmoothness() {
+        return colorSmoothness;
+    }
+
+    @Override
+    public float colorInterpolation() {
+        return colorInterpolation;
+    }
+
+    @Override
+    public float pulsingSpeed() {
+        return pulsingSpeed;
     }
 
     @Override

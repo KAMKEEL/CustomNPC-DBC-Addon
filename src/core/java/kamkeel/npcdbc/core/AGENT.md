@@ -56,6 +56,15 @@ Skill records (kind `SKILL`, no parent) and each player's level in them.
   "tpCost.1": {"constant": 100}, "mindCost.1": {"constant": 10}}}}
 ```
 
+## outline
+Outline records (kind `OUTLINE`). `OutlineBook` keeps what a player has and the selected one (slot `outline`). `OutlineLook` is what drawing needs; the old `data/outline/Outline` in `main` satisfies it too. Settings, defaults and limits are those of `RecordOutline`, as in 1.2.1 without the alphas, which the shader ignores.
+
+## A new visible record type
+Auras and overlays follow outlines:
+- In `core`: the record with a `Field` per value, a book like `OutlineBook`, and an interface the old class satisfies too, so drawing exists once.
+- In `dbc`: a command extending `RecordCommand` (who may do what, reload, and delete with confirmation are there), and the drawing.
+- Records are live only if `ContentSystem.usesRecords()`. What is drawn then comes from `Content.CLIENT_PLAYERS` and `Content.CLIENT_RESOLVER`, never from the old controllers.
+
 ## legacy
 `LegacyKeys` gives the 1.2.1 entries of one kind their keys and says which entry each old int ID meant. It works on names and IDs only; reading the files is the caller's job.
 
