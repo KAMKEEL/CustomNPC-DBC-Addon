@@ -1,6 +1,6 @@
 # T2 Team setup
 
-**Status:** In progress.
+**Status:** In progress. IntelliJ: the Gradle JVM must be a JDK 25; with its own Java 21 every task fails. With JDK 25 the owner's sync and `1. Run Client` work. `Run Client (IJ Native)` is untried.
 **Depends on:** nothing
 **Branch:** `phase-4`
 

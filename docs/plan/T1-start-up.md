@@ -1,6 +1,7 @@
 # T1 Start-up
 
-**Status:** Not started. Nobody has taken it.
+**Status:** Java 8 works, Java 17 not tried. Seen on the owner's computer on 2026-12-29 with `1. Run Client`: black window, then the Mojang logo without bars, then CrystalGraphics' loading screen, then the menu, about 2 minutes in all. Nothing was broken: Forge's splash screen is off (`run/config/splash.properties`), and the first start compiles shaders, which `run/crystalgraphics/cache` keeps.
+**Noticed:** `aura.vert` and `aura.frag` declare `clippingPos` with different types, so that shader fails to link on AMD. It is so in 1.2.1, and nothing that runs uses it.
 **Depends on:** nothing
 **Branch:** `phase-4`
 
