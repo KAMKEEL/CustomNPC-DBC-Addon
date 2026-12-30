@@ -1,6 +1,6 @@
 # T4 Skill cost and learning twice
 
-**Status:** Committed, final test run pending. DBC skills cost TP again; teaching by script or command stays free. `tryToProgressLevel` of a custom skill raises the level. "Learned twice": no path keeps two entries of a skill, and DBC refuses a known one. The likely cause, found by review, is fixed: a script handling `SkillEvent.Upgrade` that read the player reloaded their skills, so the TP was taken and the level stayed. Ask the owner whether that is what they saw.
+**Status:** Done, tested 2026-12-29. DBC skills cost TP again; teaching by script or command stays free. `tryToProgressLevel` of a custom skill raises the level. "Learned twice": no path keeps two entries of a skill, and DBC refuses a known one. The likely cause, found by review, is fixed: a script handling `SkillEvent.Upgrade` that read the player reloaded their skills, so the TP was taken and the level stayed. Ask the owner whether that is what they saw.
 **Noticed:** `DBCSkills.tryToProgressLevel` returns true when a script cancels, and `doesPlayerHaveSkill` of a DBC skill asks for the exact level. Both as in 1.2.1, not changed.
 **Depends on:** nothing
 **Branch:** `phase-4`

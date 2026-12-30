@@ -8,7 +8,7 @@ NPCDBC 2.0 rewrites the addon on Minecraft 1.7.10, with full migration of 1.2.1 
 | Phase | What | State |
 | --- | --- | --- |
 | 1 to 3 | Build update, 1.2.1 test worlds, Crystal trial, record keys | Done, on `rewrite/2.0` |
-| 4 | Modules `api <- core <- dbc <- main`, start without CustomNPC+ | Done on `phase-4`, touchups in final testing |
+| 4 | Modules `api <- core <- dbc <- main`, start without CustomNPC+ | Done on `rewrite/2.0`, touchups merged, waiting for the owner's review |
 | 5 | Prefab model: records that inherit | Planned here |
 | 6 | Migration of 1.2.1 data | Later, see [`data-model.md`](../data-model.md) |
 | 7 to 9 | Races, in-game editors, CustomNPC+/Scribe integration | Later |
@@ -46,7 +46,7 @@ Take one item, set its status to "In progress" with your name, and keep its file
 The owner reviews after T6, after 5.0, after 5A to 5D, after 5E and after 5F. Don't start past a review without their go.
 
 ## Branches and review
-- Touchups go on `phase-4`, one commit a topic. When all are done it merges into `rewrite/2.0`.
+- The touchups were made on `phase-4` and merged into `rewrite/2.0`. Later fixes to them go on `rewrite/2.0`.
 - Phase 5 has the branch `phase-5`, off `rewrite/2.0`. Each item works on `p5/<item>` and merges into `phase-5`.
 - Nothing is committed without review by a second agent or person. No attribution lines.
 - At most 2 agents work on a step (one builds, one reviews), unless the owner allows more.

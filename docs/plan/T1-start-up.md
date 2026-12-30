@@ -4,7 +4,7 @@
 **Java 17 is blocked:** `./gradlew runClient17` fails on 2026-12-29 because Windows Defender quarantines its download `com.github.GTNewHorizons:GTNHExtLib:1.0.4` as `Trojan:Win32/Egairtigado!rfn`. It may well be a false positive, but nobody has checked. Don't add a Defender exclusion or fetch the file another way without the owner's yes. To test without it, use the release jar in a normal launcher instance set up for Java 17 (lwjgl3ify).
 **Noticed:** `aura.vert` and `aura.frag` declare `clippingPos` with different types, so that shader fails to link on AMD. It is so in 1.2.1, and nothing that runs uses it.
 **Depends on:** nothing
-**Branch:** `phase-4`
+**Branch:** `rewrite/2.0`
 
 ## Goal
 The game starts to the menu and into a world on Java 8 and Java 17.
