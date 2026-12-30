@@ -20,6 +20,8 @@ NPCDBC 2.0 rewrites the addon on Minecraft 1.7.10, with full migration of 1.2.1 
 - [`crystal-assets.md`](crystal-assets.md): what Crystal offers for it.
 - [`tools/testing/README.md`](../../tools/testing/README.md): testing in the real game.
 
+Phase 5 has started: its current plan and item states are on the branch `phase-5`. Read them there.
+
 ## Items
 Take one item, set its status to "In progress" with your name, and keep its file up to date. An item can start when the items it depends on are merged.
 
