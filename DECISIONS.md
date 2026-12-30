@@ -51,6 +51,12 @@ They are the old `SkillEvent`, whose ID is a number, and records have none.
 - b) New events of their own, later with the scripting work (phase 9).
 - Pick: a.
 
+### How aura records are drawn without CustomNPC+
+DBC's own aura takes the record's settings. The "Revamp Aura" renderer, a client option that is off by default, and what is particles of our own stay with CustomNPC+.
+- a) Leave it so.
+- b) Move the revamp renderer and the particles out of CustomNPC+ too, about 1,900 lines.
+- Pick: a, until the owner decides.
+
 ### A damaged player file is not replaced by its backup on its own
 The player reads as having no records and nothing is saved for them, until the file is fixed or removed.
 - a) Leave it to the admin, who finds the version before it in `.bak`.

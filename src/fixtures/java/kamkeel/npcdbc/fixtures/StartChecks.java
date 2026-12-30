@@ -14,6 +14,7 @@ import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.CapsuleController;
 import kamkeel.npcdbc.core.Content;
+import kamkeel.npcdbc.core.aura.RecordAura;
 import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.core.key.ResourceKey;
 import kamkeel.npcdbc.core.outline.RecordOutline;
@@ -93,8 +94,10 @@ final class StartChecks {
                 dbcActions(player);
                 skillRecords(player);
             }
-            if (!hasCustomNpcs() || ContentSystem.configured())
+            if (!hasCustomNpcs() || ContentSystem.configured()) {
                 outline(player);
+                aura(player);
+            }
         } catch (Exception e) {
             e.printStackTrace();
             report.add("ERROR " + e);
@@ -110,6 +113,19 @@ final class StartChecks {
         RecordOutline outline = book.find("fixture");
         book.give(player.getUniqueID(), outline);
         check("an outline is selected", book.select(player.getUniqueID(), outline));
+    }
+
+    /** Selects an aura and switches DBC's on, for the client to draw. */
+    private void aura(EntityPlayerMP player) {
+        SelectableBook<RecordAura> book = new SelectableBook<>(RecordAura.SHELF, Content.records(), Content.resolver(), Content.players());
+        if (book.find("fixture") == null)
+            Content.records().put(new ContentRecord(RecordId.random(), ContentKind.AURA, ResourceKey.custom("fixture"), null,
+                Fields.builder().set("color1", Value.color(0x00ff00)).set("size", Value.constant(1.5))
+                    .set("hasLightning", Value.constant(true)).build()));
+        RecordAura aura = book.find("fixture");
+        book.give(player.getUniqueID(), aura);
+        check("an aura is selected", book.select(player.getUniqueID(), aura));
+        Hooks.PLAYER_DATA.get().apply(player).setSE(4, true);
     }
 
     /** Only main multiplies, so a server without it must not tell clients to. */

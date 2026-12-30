@@ -22,6 +22,7 @@ import kamkeel.npcdbc.data.IAuraData;
 import kamkeel.npcdbc.data.PlayerBonus;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.aura.Aura;
+import kamkeel.npcdbc.data.aura.RecordBackedAura;
 import kamkeel.npcdbc.data.form.FacePartData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormDisplay;
@@ -400,9 +401,11 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         Aura aura = null;
 
 
-        if (form != null && form.display.hasAura())
+        if (ContentSystem.usesRecords())
+            aura = RecordBackedAura.selected(player);
+        else if (form != null && form.display.hasAura())
             aura = form.display.getAur();
-        else if (aura == null)
+        else
             aura = (Aura) AuraController.Instance.get(auraID);
 
         if (aura != null) {
@@ -442,7 +445,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
     /** The outline to draw: the selected record, or {@link #getOutline()} while the old content is live. */
     public OutlineLook getOutlineLook() {
-        return ContentSystem.usesRecords() ? PlayerOutlines.selected(player) : getOutline();
+        return ContentSystem.usesRecords() ? PlayerOutlines.selected(player, getToggledAura() != null) : getOutline();
     }
 
     /**

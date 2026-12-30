@@ -8,6 +8,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.InputEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
+import kamkeel.npcdbc.client.render.AuraPresets;
 import kamkeel.npcdbc.client.gui.global.auras.SubGuiAuraDisplay;
 import kamkeel.npcdbc.client.gui.hud.formWheel.HUDFormWheel;
 import kamkeel.npcdbc.client.sound.AuraSound;
@@ -356,99 +357,7 @@ public class ClientEventHandler extends DBCClientEvents {
         int mimicColor = EnumAuraTypes3D.getManualAuraColor(aura.display.type, false);
         if (mimicColor != -1)
             formColor = mimicColor;
-        boolean has2D = aura.display.type2D != EnumAuraTypes2D.None;
-
-        if (aura.display.type == EnumAuraTypes3D.SaiyanGod) {
-            aur.setAlp(0.2F);
-            aur.setTex("aurai");
-            aur.setTexL2("aurai2");
-            aur.setColL2(16747301);
-            if (has2D)
-                aur.setBol6(0);
-        } else if (aura.display.type == EnumAuraTypes3D.SaiyanBlue) {
-            aur.setSpd(40);
-            aur.setAlp(0.5F);
-            aur.setTex("aurag");
-            aur.setColL3(15727354);
-            aur.setTexL3("auragb");
-            if (has2D)
-                aur.setBol6(1);
-        } else if (aura.display.type == EnumAuraTypes3D.SaiyanBlueEvo) {
-            aur.setSpd(40);
-            aur.setAlp(0.5F);
-            aur.setTex("aurag");
-            aur.setColL3(12310271);
-            aur.setTexL3("auragb");
-            if (has2D)
-                aur.setBol6(2);
-        } else if (aura.display.type == EnumAuraTypes3D.SaiyanRose) {
-            aur.setSpd(30);
-            aur.setAlp(0.2F);
-            aur.setTex("aurai");
-            aur.setTexL2("aurai2");
-            aur.setColL2(7872713);
-            if (has2D)
-                aur.setBol6(3);
-        } else if (aura.display.type == EnumAuraTypes3D.SaiyanRoseEvo) {
-            aur.setSpd(30);
-            aur.setAlp(0.2F);
-            aur.setTex("aurai");
-            aur.setTexL2("aurai2");
-            aur.setColL2(8592109);
-            if (has2D)
-                aur.setBol6(5);
-        } else if (aura.display.type == EnumAuraTypes3D.UI) {
-            aur.setSpd(100);
-            aur.setAlp(0.15F);
-            aur.setTex("auras");
-            aur.setCol(15790320);
-            aur.setColL3(4746495);
-            aur.setTexL3("auragb");
-            if (has2D) {
-                aur.setBol4(true);
-                aur.setBol4a(true);
-            }
-        } else if (aura.display.type == EnumAuraTypes3D.GoD) {
-            aur.setSpd(100);
-            aur.setAlp(0.2F);
-            aur.setTex("aurag");
-            aur.setTexL3("auragb");
-            aur.setColL3(12464847);
-            if (has2D)
-                aur.setBol6(6);
-        } else if (aura.display.type == EnumAuraTypes3D.UltimateArco) {
-            aur.setAlp(0.5F);
-            aur.setTex("aurau");
-            aur.setTexL2("aurau2");
-            aur.setColL2(16776724);
-            if (has2D)
-                aur.setBol6(4);
-        }
-
-        if (aura.display.type2D == EnumAuraTypes2D.None) {
-            aur.setBol6(-10);
-        } else if (aura.display.type2D == EnumAuraTypes2D.SaiyanGod) {
-            aur.setBol6(0);
-        } else if (aura.display.type2D == EnumAuraTypes2D.SaiyanBlue) {
-            aur.setBol6(1);
-        } else if (aura.display.type2D == EnumAuraTypes2D.SaiyanBlueEvo) {
-            aur.setBol6(2);
-        } else if (aura.display.type2D == EnumAuraTypes2D.SaiyanRose) {
-            aur.setBol6(3);
-        } else if (aura.display.type2D == EnumAuraTypes2D.SaiyanRoseEvo) {
-            aur.setBol6(5);
-        } else if (aura.display.type2D == EnumAuraTypes2D.UI) {
-            aur.setBol4(true);
-        } else if (aura.display.type2D == EnumAuraTypes2D.MasteredUI) {
-            aur.setBol4(true);
-            aur.setBol4a(true);
-        } else if (aura.display.type2D == EnumAuraTypes2D.GoD) {
-            aur.setBol6(6);
-        } else if (aura.display.type2D == EnumAuraTypes2D.UltimateArco) {
-            aur.setBol6(4);
-        } else if (aura.display.type2D != EnumAuraTypes2D.Default && aura.display.type2D != EnumAuraTypes2D.Base) {
-            aur.setBol6(-2);
-        }
+        AuraPresets.apply(aur, aura.display.type.getName(), aura.display.type2D.getName());
 
         ((IEntityAura) aur).setType2D(aura.display.type2D);
 

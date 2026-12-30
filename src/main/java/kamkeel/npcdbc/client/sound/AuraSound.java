@@ -21,15 +21,8 @@ public class AuraSound extends ClientSound {
 
     public AuraSound(Aura aura, SoundSource soundSource) {
         super(soundSource);
-        volume = 0.01f;
-        soundSource.maxVolume = 0.5f;
-        soundSource.fadeIn = true;
-        soundSource.range = 32;
+        AuraLoop.setUp(this);
         this.aura = aura;
-
-        soundSource.onlyOneCanExist = true;
-        soundSource.fadeFactor = 0.02f;
-        soundSource.key += ":AURA";
     }
 
     @Override
