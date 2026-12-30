@@ -61,6 +61,7 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 
 ## Rules
 - Few comments, only for what the code can't show. English only. No column alignment. No duplicated logic.
+- Write new and touched code with records, `var`, `switch` expressions and pattern matching where they make it clearer, without breaking what scripts, addons or mixins use. The library stays Java 8's, and `api` has the limits under Build.
 - `kamkeel.npcdbc.api` is used by other people's scripts. Never remove or change a method: add the new one, mark the old one `@Deprecated` and have it delegate.
 - Every world saved by 1.2.1 must load in 2.0 with the same values. Older versions go through 1.2.1 first.
 - One topic per commit, reviewed by a second agent, without attribution lines.
