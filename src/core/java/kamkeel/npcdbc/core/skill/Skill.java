@@ -6,8 +6,11 @@ import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.RecordType;
 import kamkeel.npcdbc.core.record.RecordValues;
 
-/** A skill record's settings. */
-public final class Skill {
+import java.util.Objects;
+
+/** A skill record's settings. The description is null without one. */
+public record Skill(RecordId id, ResourceKey key, String name, String description, int maxLevel,
+                    int[] tpCosts, int[] mindCosts) {
     /** As in 1.2.1. */
     public static final int MAX_LEVEL = 10;
 
@@ -20,52 +23,32 @@ public final class Skill {
 
     static final RecordType<Skill> TYPE = RecordType.of(Skill::new, NAME, DESCRIPTION, LEVELS, TP_COST, MIND_COST);
 
-    private final RecordId id;
-    private final ResourceKey key;
-    private final String name;
-    private final String description;
-    private final int maxLevel;
-    private final int[] tpCost;
-    private final int[] mindCost;
+    public Skill {
+        tpCosts = tpCosts.clone();
+        mindCosts = mindCosts.clone();
+    }
 
     private Skill(RecordValues values) {
-        id = values.id();
-        key = values.key();
-        String named = values.get(NAME);
-        name = named != null ? named : key.toString();
-        description = values.get(DESCRIPTION);
-        maxLevel = values.get(LEVELS);
-        tpCost = values.get(TP_COST);
-        mindCost = values.get(MIND_COST);
+        this(values.id(), values.key(), Objects.toString(values.get(NAME), values.key().toString()),
+            values.get(DESCRIPTION), values.get(LEVELS), values.get(TP_COST), values.get(MIND_COST));
     }
 
-    public RecordId id() {
-        return id;
+    @Override
+    public int[] tpCosts() {
+        return tpCosts.clone();
     }
 
-    public ResourceKey key() {
-        return key;
-    }
-
-    public String name() {
-        return name;
-    }
-
-    /** Null without one. */
-    public String description() {
-        return description;
-    }
-
-    public int maxLevel() {
-        return maxLevel;
+    @Override
+    public int[] mindCosts() {
+        return mindCosts.clone();
     }
 
     public int tpCost(int level) {
-        return tpCost[index(level)];
+        return tpCosts[index(level)];
     }
 
     public int mindCost(int level) {
-        return mindCost[index(level)];
+        return mindCosts[index(level)];
     }
 
     public int totalMindCost(int level) {
