@@ -12,7 +12,6 @@ import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.RecordStore;
 import kamkeel.npcdbc.core.record.Resolver;
 import kamkeel.npcdbc.core.record.Value;
-import kamkeel.npcdbc.core.skill.Skill;
 import kamkeel.npcdbc.core.skill.SkillBook;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayer;
@@ -33,9 +32,9 @@ final class MemorySkills implements AutoCloseable {
 
     void add() {
         Fields fields = Fields.builder()
-            .set(Skill.MAX_LEVEL_VALUE, Value.constant(3))
-            .set(Skill.TP_COST + 1, Value.constant(100))
-            .set(Skill.MIND_COST + 1, Value.constant(10))
+            .set("maxLevel", Value.constant(3))
+            .set("tpCost.1", Value.constant(100))
+            .set("mindCost.1", Value.constant(10))
             .build();
         records.put(new ContentRecord(RecordId.random(), ContentKind.SKILL, ResourceKey.custom("fx_record"), null, fields));
     }

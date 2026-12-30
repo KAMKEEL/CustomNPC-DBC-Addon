@@ -1,0 +1,97 @@
+package kamkeel.npcdbc.core.record;
+
+import java.util.List;
+import java.util.function.Function;
+
+/**
+ * One value of a record type: its name in the file, its type and its default. A value that doesn't fit gives the
+ * default, or the closest limit, and adds a problem.
+ */
+public final class Field<T> {
+    private interface Reader<T> {
+        T read(Resolved.Node node, List<String> problems);
+    }
+
+    private final String name;
+    private final Reader<T> reader;
+
+    private Field(String name, Reader<T> reader) {
+        this.name = name;
+        this.reader = reader;
+    }
+
+    public static Field<Integer> integer(String name, int fallback, int min, int max) {
+        return new Field<>(name, (node, problems) -> {
+            Number number = constant(node, name, Number.class, "a number", problems);
+            if (number == null)
+                return fallback;
+            long value = number.longValue();
+            if (value < min || value > max)
+                problems.add(name + ": " + value + " is not from " + min + " to " + max);
+            return (int) Math.max(min, Math.min(value, max));
+        });
+    }
+
+    /** Null if unset. */
+    public static Field<String> text(String name) {
+        return new Field<>(name, (node, problems) -> constant(node, name, String.class, "text", problems));
+    }
+
+    public static Field<Integer> color(String name, int fallback) {
+        return new Field<>(name, (node, problems) -> {
+            Long rgb = of(node, name, Value.Kind.COLOR, "a color", Long.class::cast, problems);
+            return rgb == null ? fallback : rgb.intValue();
+        });
+    }
+
+    /** Null if unset. Whether the target still exists is for whoever follows it. */
+    public static Field<RecordId> reference(String name) {
+        return new Field<>(name, (node, problems) ->
+            of(node, name, Value.Kind.REFERENCE, "a reference", RecordId.class::cast, problems));
+    }
+
+    /**
+     * The values {@code name.1} to {@code name.<levels>}, none negative. A level without one takes the closest lower
+     * one, and {@code fallback} without any.
+     */
+    public static Field<int[]> perLevel(String name, int levels, int fallback) {
+        return new Field<>(name, (node, problems) -> {
+            int[] values = new int[levels];
+            int last = fallback;
+            for (int level = 1; level <= levels; level++) {
+                String each = name + "." + level;
+                Number number = constant(node, each, Number.class, "a number", problems);
+                if (number != null && number.longValue() < 0)
+                    problems.add(each + ": " + number + " is negative");
+                else if (number != null)
+                    last = (int) Math.min(number.longValue(), Integer.MAX_VALUE);
+                values[level - 1] = last;
+            }
+            return values;
+        });
+    }
+
+    public String name() {
+        return name;
+    }
+
+    T read(Resolved.Node node, List<String> problems) {
+        return reader.read(node, problems);
+    }
+
+    private static <D> D constant(Resolved.Node node, String name, Class<D> type, String wanted, List<String> problems) {
+        return of(node, name, Value.Kind.CONSTANT, wanted, data -> type.isInstance(data) ? type.cast(data) : null, problems);
+    }
+
+    /** Null if unset or not what is wanted. */
+    private static <D> D of(Resolved.Node node, String name, Value.Kind kind, String wanted,
+                            Function<Object, D> cast, List<String> problems) {
+        Value value = node.get(name);
+        if (value == null)
+            return null;
+        D data = value.kind() == kind ? cast.apply(value.data()) : null;
+        if (data == null)
+            problems.add(name + ": " + value + " is not " + wanted);
+        return data;
+    }
+}

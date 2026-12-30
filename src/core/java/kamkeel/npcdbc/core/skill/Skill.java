@@ -1,84 +1,81 @@
 package kamkeel.npcdbc.core.skill;
 
 import kamkeel.npcdbc.core.key.ResourceKey;
+import kamkeel.npcdbc.core.record.Field;
 import kamkeel.npcdbc.core.record.RecordId;
-import kamkeel.npcdbc.core.record.Resolved;
-import kamkeel.npcdbc.core.record.Value;
+import kamkeel.npcdbc.core.record.RecordType;
+import kamkeel.npcdbc.core.record.RecordValues;
 
-/** A skill record's settings. A value of the wrong type counts as not set. */
+/** A skill record's settings. */
 public final class Skill {
     /** As in 1.2.1. */
     public static final int MAX_LEVEL = 10;
 
-    public static final String NAME = "name";
-    public static final String DESCRIPTION = "description";
-    public static final String MAX_LEVEL_VALUE = "maxLevel";
-    /** Followed by the level, such as {@code tpCost.1}. */
-    public static final String TP_COST = "tpCost.";
-    public static final String MIND_COST = "mindCost.";
+    static final Field<String> NAME = Field.text("name");
+    static final Field<String> DESCRIPTION = Field.text("description");
+    static final Field<Integer> LEVELS = Field.integer("maxLevel", 1, 1, MAX_LEVEL);
+    /** What reaching each level from the one below costs. A level without a cost repeats the last, as in 1.2.1. */
+    static final Field<int[]> TP_COST = Field.perLevel("tpCost", MAX_LEVEL, 0);
+    static final Field<int[]> MIND_COST = Field.perLevel("mindCost", MAX_LEVEL, 0);
 
-    private final Resolved resolved;
+    static final RecordType<Skill> TYPE = RecordType.of(Skill::new, NAME, DESCRIPTION, LEVELS, TP_COST, MIND_COST);
 
-    Skill(Resolved resolved) {
-        this.resolved = resolved;
+    private final RecordId id;
+    private final ResourceKey key;
+    private final String name;
+    private final String description;
+    private final int maxLevel;
+    private final int[] tpCost;
+    private final int[] mindCost;
+
+    private Skill(RecordValues values) {
+        id = values.id();
+        key = values.key();
+        String named = values.get(NAME);
+        name = named != null ? named : key.toString();
+        description = values.get(DESCRIPTION);
+        maxLevel = values.get(LEVELS);
+        tpCost = values.get(TP_COST);
+        mindCost = values.get(MIND_COST);
     }
 
     public RecordId id() {
-        return resolved.record().id();
+        return id;
     }
 
     public ResourceKey key() {
-        return resolved.record().key();
+        return key;
     }
 
     public String name() {
-        Object name = data(NAME);
-        return name instanceof String ? (String) name : key().toString();
+        return name;
     }
 
     /** Null without one. */
     public String description() {
-        Object description = data(DESCRIPTION);
-        return description instanceof String ? (String) description : null;
+        return description;
     }
 
     public int maxLevel() {
-        return Math.max(1, Math.min(number(MAX_LEVEL_VALUE, 1), MAX_LEVEL));
+        return maxLevel;
     }
 
-    /** What reaching this level from the one below costs. */
     public int tpCost(int level) {
-        return cost(TP_COST, level);
+        return tpCost[index(level)];
     }
 
     public int mindCost(int level) {
-        return cost(MIND_COST, level);
+        return mindCost[index(level)];
     }
 
     public int totalMindCost(int level) {
         long sum = 0;
-        for (int i = 1; i <= Math.min(level, maxLevel()); i++)
+        for (int i = 1; i <= Math.min(level, maxLevel); i++)
             sum += mindCost(i);
         return (int) Math.min(sum, Integer.MAX_VALUE);
     }
 
-    /** A level without a cost of its own takes the one of the closest level below, as 1.2.1 repeats the last. */
-    private int cost(String prefix, int level) {
-        for (int i = Math.max(1, Math.min(level, maxLevel())); i > 0; i--) {
-            int cost = number(prefix + i, -1);
-            if (cost >= 0)
-                return cost;
-        }
-        return 0;
-    }
-
-    private int number(String name, int fallback) {
-        Object data = data(name);
-        return data instanceof Number ? (int) Math.min(((Number) data).longValue(), Integer.MAX_VALUE) : fallback;
-    }
-
-    private Object data(String name) {
-        Value value = resolved.root().get(name);
-        return value == null || value.kind() != Value.Kind.CONSTANT ? null : value.data();
+    private int index(int level) {
+        return Math.max(1, Math.min(level, maxLevel)) - 1;
     }
 }
