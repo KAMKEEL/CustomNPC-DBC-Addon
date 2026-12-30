@@ -27,6 +27,7 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/plan/recor
 | `Resolver` | `OwnFieldsResolver`, no inheritance | `InheritingResolver` |
 | `RecordReceiver` (sync) | `RecordMirror` | 5C: a sender that writes packets; the client keeps a `RecordMirror` |
 
+- Feature code reads a record as a typed object, never by name from `Resolved`. Its class declares a `Field` per value and one `RecordType`, and `resolved.as(TYPE)` builds it once. A value that doesn't fit gives the default, or the closest limit, and joins `problems()`. `skill/Skill` is the example. Lists and embedded records have no `Field` yet: add it with the first type that needs one.
 - `RecordCodec`'s tree is both the file and the packet content. A change to it needs a new `FORMAT` and code that reads the old one.
 - A `ContentRecord` holds only its own changes. Editing means building a new one and `put`ting it; keeping the old one is enough to undo.
 - A list is a list of operations applied in order to the inherited one, so `Fields.then` can join two records' changes by appending. A resolver applies each operation as `EntryChange` documents it, and skips and reports one whose entry is gone instead of failing the record.

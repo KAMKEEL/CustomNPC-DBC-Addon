@@ -82,9 +82,9 @@ public class SkillBookTest {
 
     private Skill skill(String name, int maxLevel, int tp, int mind) {
         Fields fields = Fields.builder()
-            .set(Skill.MAX_LEVEL_VALUE, Value.constant(maxLevel))
-            .set(Skill.TP_COST + 1, Value.constant(tp))
-            .set(Skill.MIND_COST + 1, Value.constant(mind))
+            .set(Skill.LEVELS.name(), Value.constant(maxLevel))
+            .set("tpCost.1", Value.constant(tp))
+            .set("mindCost.1", Value.constant(mind))
             .build();
         ContentRecord record = new ContentRecord(RecordId.random(), ContentKind.SKILL, ResourceKey.custom(name), null, fields);
         records.put(record);
@@ -179,7 +179,7 @@ public class SkillBookTest {
     public void aLevelAboveTheMaximumCountsAsTheMaximumAndIsKept() {
         Skill skill = skill("fly", 5, 0, 1);
         book.teach(player, skill, 5);
-        records.put(records.get(skill.id()).withFields(Fields.builder().set(Skill.MAX_LEVEL_VALUE, Value.constant(2)).build()));
+        records.put(records.get(skill.id()).withFields(Fields.builder().set(Skill.LEVELS.name(), Value.constant(2)).build()));
 
         assertEquals(2, book.level(player.uuid, book.skill(skill.id())));
         assertEquals(Value.constant(5), players.load(player.uuid).get(skill.id(), SkillBook.LEVEL));
@@ -189,7 +189,7 @@ public class SkillBookTest {
     public void aLevelWithoutACostTakesTheOneBelow() {
         Skill skill = skill("fly", 4, 100, 10);
         records.put(records.get(skill.id()).withFields(records.get(skill.id()).fields()
-            .then(Fields.builder().set(Skill.TP_COST + 3, Value.constant(300)).build())));
+            .then(Fields.builder().set("tpCost.3", Value.constant(300)).build())));
         skill = book.skill(skill.id());
 
         assertEquals(100, skill.tpCost(2));

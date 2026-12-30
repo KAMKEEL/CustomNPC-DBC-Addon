@@ -2,6 +2,7 @@ package kamkeel.npcdbc.core.record;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,11 +13,12 @@ public final class Resolved {
     private final boolean enabled;
     private final List<String> problems;
     private final Node root;
+    private final Map<RecordType<?>, Object> typed = new HashMap<>();
 
     public Resolved(ContentRecord record, boolean enabled, List<String> problems, Node root) {
         this.record = record;
         this.enabled = enabled;
-        this.problems = Collections.unmodifiableList(new ArrayList<>(problems));
+        this.problems = new ArrayList<>(problems);
         this.root = root;
     }
 
@@ -31,11 +33,22 @@ public final class Resolved {
 
     /** For whoever repairs content: what was skipped, and why it is disabled. */
     public List<String> problems() {
-        return problems;
+        return Collections.unmodifiableList(problems);
     }
 
     public Node root() {
         return root;
+    }
+
+    /** This record as a typed object, made on first use and kept. Values that don't fit join {@link #problems}. */
+    public <T> T as(RecordType<T> type) {
+        @SuppressWarnings("unchecked")
+        T object = (T) typed.get(type);
+        if (object == null) {
+            object = type.create(new RecordValues(record, root, type, problems));
+            typed.put(type, object);
+        }
+        return object;
     }
 
     /** A record, a list entry or an embedded record. A resolver fills it and it is only read afterwards. */

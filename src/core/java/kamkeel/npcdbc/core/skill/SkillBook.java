@@ -46,7 +46,7 @@ public final class SkillBook {
     /** Null if there is no such skill, or it is disabled. */
     public Skill skill(RecordId id) {
         Resolved resolved = resolver.resolve(id);
-        return resolved == null || !resolved.enabled() || resolved.record().kind() != ContentKind.SKILL ? null : new Skill(resolved);
+        return resolved == null || !resolved.enabled() || resolved.record().kind() != ContentKind.SKILL ? null : resolved.as(Skill.TYPE);
     }
 
     public List<Skill> skills() {
