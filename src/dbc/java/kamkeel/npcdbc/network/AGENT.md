@@ -15,6 +15,9 @@ The mod's code sends through `DBCNetwork`, not `DBCPacketHandler.Instance` (the 
 - **Never reserve memory from a claimed size** without a limit.
 - **Forge pads packets with zeros**, because it sends the buffer's whole array. Read lengths from the packet, not `readableBytes()`.
 
+## Records
+`RecordSync` sends `Content.records()` at login, before anything that could refer to a record, then each change to everyone. The client keeps them in `Content.CLIENT`, emptied on every connect. `RecordMessages` (core) is the content of the messages; the client only reads it.
+
 ## Large messages
 `LargeAbstractPacket` splits a message into pieces of 10,000 bytes and `MessageAssembler` joins them. Only the server sends them; all unfinished ones together may take 64 MB, and they are dropped on disconnect. To accept one from a client, give each player their own assembler with a much lower limit, and clear it when they leave.
 

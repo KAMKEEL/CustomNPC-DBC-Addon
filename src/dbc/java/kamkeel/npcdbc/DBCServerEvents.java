@@ -4,6 +4,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.DBCNetwork;
+import kamkeel.npcdbc.network.RecordSync;
 import kamkeel.npcdbc.network.packets.get.CapsuleInfo;
 import kamkeel.npcdbc.network.packets.player.LoginInfo;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -15,6 +16,8 @@ public class DBCServerEvents {
     public void loginEvent(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.player == null || event.player.worldObj == null || event.player.worldObj.isRemote || event.player instanceof FakePlayer)
             return;
+        // Records first: what follows may refer to them.
+        RecordSync.join((EntityPlayerMP) event.player);
         login((EntityPlayerMP) event.player);
     }
 

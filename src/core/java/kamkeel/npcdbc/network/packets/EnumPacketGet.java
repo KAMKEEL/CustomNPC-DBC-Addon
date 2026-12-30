@@ -6,5 +6,6 @@ public enum EnumPacketGet {
     Form,
     Outline,
     CapsuleInfo,
-    InfoSync
+    InfoSync,
+    Records
 }

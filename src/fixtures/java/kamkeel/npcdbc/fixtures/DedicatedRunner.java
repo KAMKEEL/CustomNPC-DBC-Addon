@@ -30,6 +30,7 @@ public class DedicatedRunner {
     private int highestRage;
     private final ForgedPackets forged = new ForgedPackets();
     private AdminPackets admin;
+    private final SyncedRecords records = new SyncedRecords();
 
     @SubscribeEvent
     public void login(PlayerEvent.PlayerLoggedInEvent event) {
@@ -60,6 +61,7 @@ public class DedicatedRunner {
         // Replaces the report of an earlier run.
         if (ticks == 1) {
             forged.listen();
+            records.create();
             ConfigMain.OpsOnly = true;
             FixtureMod.write(Collections.singletonList("ERROR no player stayed long enough"), "dedicated");
             // Differs from the defaults the client has, so it only matches if it was sent.
@@ -70,7 +72,10 @@ public class DedicatedRunner {
                 step.run(report);
             admin = new AdminPackets();
             admin.listen();
+            // The player has had everything by now, so these arrive as single changes.
+            records.change();
             content = SyncedContent.describe();
+            check("records among the content", content.stream().anyMatch(line -> line.startsWith("SYNC record")));
             report.addAll(content);
             memory = usedMemory();
             DBCData.get((EntityPlayerMP) players.get(0)).getRawCompound().setInteger("jrmcSaiRg", 0);
