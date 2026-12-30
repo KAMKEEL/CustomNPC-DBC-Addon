@@ -1,0 +1,72 @@
+import xyz.wagyourtail.jvmdg.gradle.task.files.DowngradeFiles
+
+// We write modern Java and ship Java 8: JDK 25 compiles, jvmdowngrader rewrites the classes before anything runs them.
+// javac does not check the library any more, so only Java 8 methods may be used.
+
+jvmdg {
+    // FML 1.7.10 can't read the newer copies under META-INF/versions.
+    multiReleaseOriginal = false
+    multiReleaseVersions = [] as Set
+}
+
+// CNPC+ uses Nashorn, which newer JDKs don't have.
+tasks.named("compileCnpcJava", JavaCompile) {
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(8) }
+    sourceCompatibility = "1.8"
+    targetCompatibility = "1.8"
+}
+
+ext.java8Launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
+// What downgraded class folders need at run time. The jar holds its own copy.
+ext.java8Stubs = files({ jvmdg.getDowngradedApi(JavaVersion.VERSION_1_8) })
+
+/** A task that writes Java 8 copies of class folders. */
+ext.downgradeDirs = { String name, FileCollection dirs, FileCollection needs ->
+    tasks.register(name, DowngradeFiles) {
+        inputCollection = dirs
+        classpath = needs
+        downgradeTo = JavaVersion.VERSION_1_8
+        multiReleaseOriginal = false
+        multiReleaseVersions = [] as Set
+    }
+}
+
+def moduleSets = [sourceSets.api, sourceSets.core, sourceSets.dbc]
+def moduleDirs = files(moduleSets*.output*.classesDirs)
+def testedDirs = files(moduleDirs, sourceSets.standaloneTest.output.classesDirs)
+def downgradeModules = downgradeDirs("downgradeModuleClasses", testedDirs, sourceSets.standaloneTest.compileClasspath)
+downgradeModules.configure { dependsOn moduleSets*.classesTaskName, "standaloneTestClasses" }
+def downgraded = { FileCollection dirs -> files({ dirs.files.collect { downgradeModules.get().forInputs([it] as Set) } }) }
+
+def standaloneTest = tasks.register("standaloneTest", Test) {
+    description = "Loads api, core and dbc without main, CNPC+ and Janino, on Java 8"
+    def tests = downgraded(files(sourceSets.standaloneTest.output.classesDirs))
+    def modules = downgraded(moduleDirs)
+    dependsOn downgradeModules
+    testClassesDirs = tests
+    classpath = tests + modules + (sourceSets.standaloneTest.runtimeClasspath - testedDirs) + java8Stubs
+    javaLauncher = java8Launcher
+    workingDir = temporaryDir
+    // MixinTest starts LaunchWrapper, which leaves its state behind.
+    forkEvery = 1
+    doFirst { systemProperty "npcdbc.modules", modules.asPath }
+}
+tasks.named("check") { dependsOn standaloneTest }
+
+// The convention plugin downgrades main and test only, and rewrites the classpath of test.
+afterEvaluate {
+    tasks.named("test", Test) {
+        dependsOn downgradeModules
+        javaLauncher = java8Launcher
+        classpath = downgraded(moduleDirs) + (classpath - moduleDirs) + java8Stubs
+    }
+}
+
+// Javadoc is still JDK 11's, which the theme and its script are written for. It can't read newer classes, so it gets
+// the Java 8 copies. The first record in api needs a newer Javadoc, since 11 can't parse one.
+tasks.named("javadoc", Javadoc) {
+    dependsOn downgradeModules, "downgradeMainClasses"
+    def raw = files(moduleDirs, sourceSets.main.output.classesDirs)
+    def copies = downgraded(moduleDirs) + project.tasks.getByName("downgradeMainClasses").outputCollection
+    classpath = copies + (sourceSets.main.compileClasspath - raw) + sourceSets.main.output.filter { !raw.contains(it) } + java8Stubs
+}

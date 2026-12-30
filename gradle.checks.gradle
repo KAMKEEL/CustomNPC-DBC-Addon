@@ -69,9 +69,15 @@ def transformerMembers = { File file ->
     file.readLines()*.replaceAll("#.*", "")*.trim()*.split(" ").findAll { it.length > 2 }.collect { it[2].replaceAll("\\(.*", "") } as Set
 }
 
+// Java 8 stand-ins our jar may hold. A new name here means code uses something Java 8 lacks: check it is meant.
+def standIns = [
+    "j16/stub/java_base/J_L_Record",
+    "j9/stub/java_base/J_N_Buffer",
+] as Set
+
 def reobf = tasks.named("reobfJar", ReobfuscatedJar)
 def checkJar = tasks.register("checkJar") {
-    description = "Fails if our release jar holds a file it shouldn't, a development name of a Minecraft member, or a use of one that only CNPC+ opens"
+    description = "Fails if our release jar holds a file it shouldn't, a class newer than Java 8, an unlisted stand-in, a development name of a Minecraft member, or a use of one that only CNPC+ opens"
     def ours = files(reobf)
     def srg = reobf.flatMap { it.srg }
     def known = sourceSets.main.output + sourceSets.main.compileClasspath
@@ -84,10 +90,24 @@ def checkJar = tasks.register("checkJar") {
         zipTree(ours.singleFile).matching {
             exclude "assets/npcdbc/**", "META-INF/MANIFEST.MF", "META-INF/npcdbc_at.cfg", "mcmod.info"
             exclude "mixins.npcdbc.json", "mixins.npcdbc.late.json", "mixins.npcdbc.refmap.json"
+            exclude "npcdbc/xyz/wagyourtail/jvmdg/**"
             exclude { it.path.startsWith("kamkeel/npcdbc/") && !it.path.startsWith("kamkeel/npcdbc/fixtures/") }
         }.visit { if (!it.directory) foreign << it.path }
         if (foreign)
             throw new GradleException("These files don't belong in our jar:\n" + foreign.take(20).join("\n"))
+
+        def newer = [], unlisted = []
+        zipTree(ours.singleFile).matching { include "**/*.class" }.visit {
+            if (it.directory) return
+            def major = it.file.bytes[7] & 0xFF
+            if (major > 52) newer << "$it.path (class version $major)".toString()
+            def standIn = it.path - "npcdbc/xyz/wagyourtail/jvmdg/" - ".class"
+            if (it.path.startsWith("npcdbc/") && !(standIn.tokenize('$')[0] in standIns)) unlisted << standIn
+        }
+        if (newer)
+            throw new GradleException("Newer than Java 8:\n" + newer.take(20).join("\n"))
+        if (unlisted)
+            throw new GradleException("Stand-ins not listed in gradle.checks.gradle:\n" + unlisted.join("\n"))
 
         new URLClassLoader(known.files*.toURI()*.toURL() as URL[], (ClassLoader) null).withCloseable { loader ->
             def names = new DevNames(srg.get().asFile, loader, transformerMembers(cnpcTransformer) - transformerMembers(ourTransformer))

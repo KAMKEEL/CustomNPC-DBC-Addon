@@ -38,6 +38,12 @@ Our screens need a CrystalGUI newer than its last release, 0.0.1. We build it fr
 - b) Ask its authors for a release or a snapshot that holds this commit, and offer them our changes.
 - Pick: a until b exists.
 
+### Java syntax
+We compile with JDK 25 and jvmdowngrader rewrites the jar to Java 8 (T7). The library stays Java 8's.
+- a) Modern syntax in all our modules, `api` included, where only new types become records.
+- b) Keep `api` on a real JDK 8 compiler.
+- Pick: a (somehussar, 2026-12-30).
+
 ### Script events of skill records
 They are the old `SkillEvent`, whose ID is a number, and records have none.
 - a) ID -1 and a new `getSkillKey()`. A script that looks the ID up finds nothing.
