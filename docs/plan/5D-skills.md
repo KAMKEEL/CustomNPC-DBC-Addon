@@ -1,6 +1,6 @@
 # 5D Skills
 
-**Status:** Not started. Nobody has taken it.
+**Status:** In progress: somehussar, since 2026-12-30.
 **Depends on:** 5.0
 **Branch:** `p5/skills`
 
