@@ -97,7 +97,9 @@ public final class CustomSkillPacket extends AbstractPacket {
                     return;
 
                 cost = upgradeEvent.getCost();
-                if (cost > data.TP)
+                // A script that read the player loaded their skills again
+                container = data.customSkills.get(skillID);
+                if (container == null || cost > data.TP)
                     return;
                 data.TP -= Math.max(0, cost);
                 container.setLevel(newLevel);

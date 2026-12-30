@@ -1081,13 +1081,17 @@ public class CombatSteps {
             character("jrmcTpint", 1000000);
             character("jrmcIntI", 10000);
         };
-        run("custom skill, level up by script", () -> {
+        Runnable learned = () -> {
             rich.run();
             custom.teachPlayerSkill(PlayerDataUtil.getIPlayer(player), 1);
-        }, () -> {
+        };
+        Runnable levelUp = () -> {
             result("progressed", custom.tryToProgressLevel(PlayerDataUtil.getIPlayer(player), true));
             result("level", custom.getLevel(PlayerDataUtil.getIPlayer(player)));
-        });
+        };
+        run("custom skill, level up by script", learned, levelUp);
+        run("custom skill, level up while a script reads the player", learned, levelUp,
+            DBCPlayerEvent.SkillEvent.class, event -> DBCData.get(player));
         run("DBC skill, learned by script with its cost", rich,
             () -> result("progressed", DBCSkills.byIndex(1).tryToProgressLevel(PlayerDataUtil.getIPlayer(player), true)));
 

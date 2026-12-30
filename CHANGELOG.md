@@ -2,6 +2,7 @@
 
 - Fixed: a player who had learned a custom skill that was later deleted crashed the game or could not join. The level is kept in case the skill comes back.
 - Fixed: with CustomNPC+, learning a DBC skill cost no TP, and `SkillEvent.Learn` always reported a cost of 0.
+- Fixed: upgrading a custom skill could take the TP without raising the level, if a script handling the upgrade read the player. The same level could then be bought again.
 - Fixed: `tryToProgressLevel` of a custom skill, for scripts, unlearned the skill instead of raising its level.
 - Saving, cloning and removing outlines asks for the outline permission, not the aura one.
 - The game starts without CustomNPC+. Forms, auras, custom skills and using our items still need it.

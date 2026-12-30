@@ -100,11 +100,13 @@ public class CustomSkillContainer implements ICustomSkillContainer {
         if (postEvent && DBCEventHooks.onSkillEvent(event))
             return false;
 
-        if (data.TP < event.getCost())
+        // A script that read the player loaded their skills again, so this container may be an old one
+        CustomSkillContainer current = data.customSkills.get(getSkillID());
+        if (current == null || data.TP < event.getCost())
             return false;
 
         data.TP -= event.getCost();
-        level = newLevel;
+        current.level = level = newLevel;
 
         if (finishedSettingUp && data.side == Side.SERVER)
             data.saveNBTData(false);
