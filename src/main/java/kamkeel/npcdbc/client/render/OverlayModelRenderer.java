@@ -1,12 +1,10 @@
 package kamkeel.npcdbc.client.render;
 
-import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.entity.ModelBipedBody;
 import kamkeel.npcdbc.api.client.overlay.IOverlay;
 import kamkeel.npcdbc.api.client.overlay.IOverlay.RenderFunction;
 import kamkeel.npcdbc.api.client.overlay.IOverlay.Type;
 import kamkeel.npcdbc.data.overlay.OverlayContext;
-import net.minecraft.util.MathHelper;
 import noppes.npcs.constants.EnumAnimation;
 import org.lwjgl.opengl.GL11;
 
@@ -27,9 +25,7 @@ public final class OverlayModelRenderer {
             return;
 
         GL11.glPushMatrix();
-        float faceScale = 1.00205f;
-        GL11.glScalef(faceScale, faceScale, faceScale);
-        GL11.glTranslatef(0, 0.00001f, 0); //Must be this precise
+        PlayerOverlayParts.scaleHead();
 
         if (ctx.isNPC) {
             if (ctx.female()) {
@@ -37,24 +33,7 @@ public final class OverlayModelRenderer {
             }
             ctx.mpm().renderHead(ctx.npc, SCALE);
         } else {
-            float a = ctx.age();
-            float scaleXZ = (0.5F + 0.5F / a) * (ctx.female() ? 0.85F : 1.0F);
-
-            float adjust;
-            if (a >= 1.5F && a <= 2.0F) {
-                adjust = (2.0F - a) / 2.5F;
-            } else if (a < 1.5F && a >= 1.0F) {
-                adjust = (a * 2.0F - 2.0F) * 0.2F;
-            } else {
-                adjust = 0.0F;
-            }
-            float translateY = (a - 1.0F) / a * (2.0F - adjust);
-
-            GL11.glPushMatrix();
-            GL11.glScalef(scaleXZ, 0.5F + 0.5F / a, scaleXZ);
-            GL11.glTranslatef(0.0F, translateY, 0.0F);
-            ctx.model.bipedHead.render(SCALE);
-            GL11.glPopMatrix();
+            PlayerOverlayParts.head(ctx.model);
         }
         GL11.glPopMatrix();
     }
@@ -94,25 +73,7 @@ public final class OverlayModelRenderer {
                 ctx.mpm().bipedLeftArm.render(SCALE);
             GL11.glPopMatrix();
         } else {
-            float scaleXZ = ctx.inverseAge() * (ctx.female() ? 0.7F : 1.0F);
-
-            GL11.glPushMatrix();
-            GL11.glScalef(scaleXZ, ctx.inverseAge(), scaleXZ);
-            GL11.glTranslatef(0.0F, (ctx.age() - 1.0F) * 1.5F, 0.0F);
-
-            if (ctx.female()) {
-                if (right)
-                    ctx.model.Brightarm.render(SCALE);
-                else
-                    ctx.model.Bleftarm.render(SCALE);
-            } else {
-                if (right)
-                    ctx.model.bipedRightArm.render(SCALE);
-                else
-                    ctx.model.bipedLeftArm.render(SCALE);
-            }
-
-            GL11.glPopMatrix();
+            PlayerOverlayParts.arm(ctx.model, right);
         }
     }
 
@@ -126,28 +87,7 @@ public final class OverlayModelRenderer {
             else
                 ctx.mpm().bipedLeftLeg.render(SCALE);
         } else {
-            float scaleX = ctx.inverseAge() * (ctx.female() ? 0.85F : 1.0F);
-            float scaleZ = ctx.inverseAge() * (ctx.female() ? 0.775F : 1.0F);
-            float translateX = ctx.female() ? right ? -0.015F : 0.015F : 0;
-            float translateY = ctx.female() ? ctx.model.isSneak ? 0 : -0.015F : 0;
-
-            GL11.glPushMatrix();
-            GL11.glScalef(scaleX, ctx.inverseAge(), scaleZ);
-            GL11.glTranslatef(translateX, (ctx.age() - 1.0F) * 1.5F, translateY);
-
-            if (ctx.female()) {
-                if (right)
-                    ctx.model.rightleg.render(SCALE);
-                else
-                    ctx.model.leftleg.render(SCALE);
-            } else {
-                if (right)
-                    ctx.model.bipedRightLeg.render(SCALE);
-                else
-                    ctx.model.bipedLeftLeg.render(SCALE);
-            }
-
-            GL11.glPopMatrix();
+            PlayerOverlayParts.leg(ctx.model, right);
         }
     }
 
@@ -163,10 +103,7 @@ public final class OverlayModelRenderer {
                 ctx.mpm().renderBody(ctx.npc, SCALE);
             }
         } else {
-            if (!ctx.female())
-                renderMaleBody(ctx);
-            else
-                renderFemaleBody(ctx);
+            PlayerOverlayParts.body(ctx.model);
         }
     }
 
@@ -213,103 +150,6 @@ public final class OverlayModelRenderer {
         ctx.modelNpc.DBCFemaleBody.Bbreast2.render(SCALE);
         GL11.glPopMatrix();
 
-        GL11.glPopMatrix();
-    }
-
-    private static void renderMaleBody(OverlayContext ctx) {
-        GL11.glPushMatrix();
-        GL11.glScalef(ctx.inverseAge(), ctx.inverseAge(), ctx.inverseAge());
-        GL11.glTranslatef(0.0F, (ctx.age() - 1.0F) * 1.5F, 0.0F);
-        ctx.model.bipedBody.render(SCALE);
-        GL11.glPopMatrix();
-    }
-
-    private static void renderFemaleBody(OverlayContext ctx) {
-        ModelBipedBody model = ctx.model;
-
-        float a = ctx.age();
-        int g = ctx.gender();
-        int p = ctx.pregnant();
-
-        float invA = 1.0F / a;
-        boolean female = g > 1;
-
-        /* ───────── Breast offsets / physics ───────── */
-        String[] s = JRMCoreH.data(model.Entity.getCommandSenderName(), 1, "0;0;0;0;0;0;0;0;0").split(";");
-
-        int b = JRMCoreH.dnsBreast(s[1]);
-        float scale = b * 0.03F;
-
-        float br = 0.4235988F + scale;
-        float bs = 0.8F + scale;
-        float bsY = 0.85F + scale * 0.5F;
-        float bt = 0.1F * scale;
-
-        boolean bounce = model.Entity.onGround || model.Entity.isInWater();
-        float speed = model.Entity.isSprinting() ? 1.5F : model.Entity.isSneaking() ? 0.5F : 1.0F;
-
-        float bbY = bounce ? MathHelper.sin(model.rot1 * 0.6662F * speed * 1.5F + (float) Math.PI) * model.rot2 * 0.03F * b * 0.1119F : 0.0F;
-
-        /* ───────── Breast rotations ───────── */
-        model.breast.rotateAngleX = -br;
-        model.breast.rotateAngleY = model.breast.rotateAngleZ = 0;
-
-        model.breast2.rotateAngleX = br;
-        model.breast2.rotateAngleY = 3.141593F;
-        model.breast2.rotateAngleZ = 0;
-
-        if (bounce) {
-            float wave = MathHelper.cos(model.rot1 * 0.6662F * speed + (float) Math.PI) * model.rot2 * 0.05F * b * 0.1119F;
-
-            model.breast.rotateAngleX += -wave;
-            model.breast.rotateAngleY += wave * 0.4F;
-
-            model.breast2.rotateAngleX += wave;
-            model.breast2.rotateAngleY += wave * 0.4F;
-        }
-
-        /* ───────── Breast Up ───────── */
-        GL11.glPushMatrix();
-        GL11.glScalef(invA * (female ? 0.675F : 1.0F), invA, invA * (female ? 0.8F : 1.0F));
-        GL11.glTranslatef(0.0F, (a - 1.0F) * 1.5F + bbY, 0.015F + bt);
-        GL11.glScalef(1.0F, bsY, bs);
-        model.Bbreast.render(SCALE);
-        GL11.glPopMatrix();
-
-        /* ───────── Breast Down ───────── */
-        GL11.glPushMatrix();
-        GL11.glScalef(invA * (female ? 0.675F : 1.0F) - 0.001F, invA, invA * (female ? 0.8F : 1.0F) - 0.001F);
-        GL11.glTranslatef(0.0F, (a - 1.0F) * 1.5F + 0.001F + bbY, 0.015F + bt);
-        GL11.glScalef(1.0F, bsY, bs);
-        model.Bbreast2.render(SCALE);
-        GL11.glPopMatrix();
-
-        /* ───────── Core body ───────── */
-        GL11.glPushMatrix();
-        GL11.glScalef(invA * (female ? 0.7F : 1.0F), invA, invA * (female ? 0.7F : 1.0F));
-        GL11.glTranslatef(0.0F, (a - 1.0F) * 1.5F, 0.0F);
-        model.body.render(SCALE);
-        GL11.glPopMatrix();
-
-        /* ───────── Waist ───────── */
-        GL11.glPushMatrix();
-        GL11.glScalef(invA * (female ? 0.65F : 1.0F), invA, invA * (female ? 0.65F : 1.0F) * (1.0F + 0.001F * p));
-        GL11.glTranslatef(0.0F, (a - 1.0F) * 1.5F, model.isSneak ? 0.0F : -0.04F - 1.0E-4F * p);
-        model.waist.render(SCALE);
-        GL11.glPopMatrix();
-
-        /* ───────── Hip ───────── */
-        GL11.glPushMatrix();
-        GL11.glScalef(invA * (female ? 0.75F : 1.0F), invA, invA * (female ? 0.75F : 1.0F) * (1.0F + 0.005F * p));
-        GL11.glTranslatef(0.0F, (a - 1.0F) * 1.5F, model.isSneak ? 0.0F : -0.02F - 5.0E-4F * p);
-        model.hip.render(SCALE);
-        GL11.glPopMatrix();
-
-        /* ───────── Bottom ───────── */
-        GL11.glPushMatrix();
-        GL11.glScalef(invA * (female ? 0.85F : 1.0F), invA, invA * (female ? 0.85F : 1.0F) * (1.0F + 0.005F * p));
-        GL11.glTranslatef(0.0F, (a - 1.0F) * 1.5F, -5.0E-4F * p);
-        model.bottom.render(SCALE);
         GL11.glPopMatrix();
     }
 
