@@ -33,6 +33,7 @@ import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.controllers.FusionHandler;
 import kamkeel.npcdbc.controllers.OutlineController;
+import kamkeel.npcdbc.constants.DBCSkills;
 import kamkeel.npcdbc.controllers.SkillController;
 import kamkeel.npcdbc.data.DBCDamageCalc;
 import kamkeel.npcdbc.data.PlayerBonus;
@@ -1074,6 +1075,21 @@ public class CombatSteps {
                 });
             }
         }
+
+        ICustomSkill custom = SkillController.Instance.getSkill("fx_full");
+        Runnable rich = () -> {
+            character("jrmcTpint", 1000000);
+            character("jrmcIntI", 10000);
+        };
+        run("custom skill, level up by script", () -> {
+            rich.run();
+            custom.teachPlayerSkill(PlayerDataUtil.getIPlayer(player), 1);
+        }, () -> {
+            result("progressed", custom.tryToProgressLevel(PlayerDataUtil.getIPlayer(player), true));
+            result("level", custom.getLevel(PlayerDataUtil.getIPlayer(player)));
+        });
+        run("DBC skill, learned by script with its cost", rich,
+            () -> result("progressed", DBCSkills.byIndex(1).tryToProgressLevel(PlayerDataUtil.getIPlayer(player), true)));
 
         // An other world that doesn't exist stops the revival with an exception right before the player would leave this world
         Runnable revive = () -> {

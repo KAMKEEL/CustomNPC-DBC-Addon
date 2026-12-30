@@ -1,6 +1,8 @@
 # NPCDBC 2.0 (in development)
 
 - Fixed: a player who had learned a custom skill that was later deleted crashed the game or could not join. The level is kept in case the skill comes back.
+- Fixed: with CustomNPC+, learning a DBC skill cost no TP, and `SkillEvent.Learn` always reported a cost of 0.
+- Fixed: `tryToProgressLevel` of a custom skill, for scripts, unlearned the skill instead of raising its level.
 - The game starts without CustomNPC+. Forms, auras, custom skills and using our items still need it.
 - A client without CustomNPC+ can't join a server that has it. The other way round works.
 - Fixed: joining a server that has Dragon Block C but not this mod crashed the game. It is now refused with a message.
