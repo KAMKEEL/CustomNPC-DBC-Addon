@@ -26,6 +26,10 @@ Player data goes into our own file, behind an interface Scribe can take over.
 ## Done when
 - Write, restart, read gives the same values; damaged files cost nothing else.
 
+## From 5C (sync)
+- Start a new store for each server, before players join, and reload it with `unload` and `load`. `network/RecordSync` listens to a store from the first join, so a second `Content.start` while players are online reaches nobody.
+- The fixtures' `SyncedRecords` puts `fx_` records into whatever store the dedicated test server has; with your store they are saved into that test world.
+
 ## Design note (from 5.0)
 - Records: extend `core/record/RecordStore`, override `save`, `erase` and `saveDeletion`, and read with `load` and `restoreDeletion`, deletions first. `load` throws for a record that breaks a rule or has an ID that is loaded already (a copied file): report it and leave its file alone. A reload is `unload` for all, then `load`.
 - A deletion file holds the whole `Deletion`: write its `fields` through a `ContentRecord` and `RecordCodec`.
