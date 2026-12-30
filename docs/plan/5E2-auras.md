@@ -1,6 +1,6 @@
 # 5E2 Auras
 
-**Status:** In progress (somehussar).
+**Status:** Built and merged into `phase-5` (somehussar); the owner has not reviewed it.
 **Depends on:** 5E1
 **Branch:** `p5/auras`
 
