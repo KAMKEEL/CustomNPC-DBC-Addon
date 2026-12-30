@@ -4,7 +4,7 @@ Our own packets, used until Crystal's networking stops changing. The code is sti
 
 ## Rules
 - **Never trust a client.** Take the player from the connection, not from the packet, and check every size, ID and permission on the server.
-- **The REQUEST channel edits content.** `Hooks.MAY_REQUEST` decides who may use it, and without the hook nobody may. A packet that changes content must also check its CustomNPC+ permission in `receiveData`.
+- **The REQUEST channel edits content.** `Hooks.MAY_REQUEST` decides who may use it, and without the hook nobody may. A packet that changes content must also ask `Hooks.MAY_EDIT` in `receiveData`, which leaves the answer to CustomNPC+ (later Scribe) and refuses without it.
 - **Packet IDs are the ordinals of the `EnumPacket...` enums.** Only add at the end. `DBCPacketHandler` registers packets free of CustomNPC+, `LegacyPackets` in `main` the rest.
 - **Register packets only the server sends** with `registerClientOnly`. The server then drops them unread. Checking the direction in `receiveData` is too late.
 - `DBCSetValPacket` accepts three values from clients, always for the sender. Add new ones there one by one.

@@ -2,7 +2,9 @@ package kamkeel.npcdbc.network.packets.request.form;
 
 import io.netty.buffer.ByteBuf;
 import kamkeel.npcdbc.controllers.FormController;
+import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.AbstractPacket;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.NetworkUtility;
@@ -11,11 +13,8 @@ import kamkeel.npcdbc.network.packets.EnumPacketRequest;
 import kamkeel.npcs.network.packets.data.large.GuiDataPacket;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import noppes.npcs.CustomNpcsPermissions;
 
 import java.io.IOException;
-
-import static kamkeel.npcdbc.network.DBCAddonPermissions.GLOBAL_DBCFORM;
 
 public class DBCCloneForm extends AbstractPacket {
     public static final String packetName = "NPC|CloneForm";
@@ -46,7 +45,7 @@ public class DBCCloneForm extends AbstractPacket {
 
     @Override
     public void receiveData(ByteBuf in, EntityPlayer player) throws IOException {
-        if (!CustomNpcsPermissions.hasPermission(player, GLOBAL_DBCFORM))
+        if (!Hooks.MAY_EDIT.get().test(player, ContentKind.FORM))
             return;
 
         int formId = in.readInt();

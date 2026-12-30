@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.hook;
 
+import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
@@ -7,6 +8,7 @@ import net.minecraft.util.DamageSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -25,6 +27,9 @@ public final class Hooks {
 
     /** Whether a player may use the REQUEST channel at all. */
     public static final Hook<Predicate<EntityPlayer>> MAY_REQUEST = add("MAY_REQUEST", false, player -> false);
+
+    /** Whether a player may create, change or delete this kind of content. */
+    public static final Hook<BiPredicate<EntityPlayer, ContentKind>> MAY_EDIT = add("MAY_EDIT", false, (player, kind) -> false);
 
     /** With CustomNPC+ always the player's one {@code DBCData}. */
     public static final Hook<Function<EntityPlayer, DBCPlayerData>> PLAYER_DATA = add("PLAYER_DATA", false, DBCPlayerData::withoutCustomNpcs);

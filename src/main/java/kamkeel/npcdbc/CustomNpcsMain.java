@@ -42,6 +42,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
     @Override
     public void setHooks() {
         Hooks.MAY_REQUEST.set(DBCAddonPermissions::mayRequest);
+        Hooks.MAY_EDIT.set(DBCAddonPermissions::mayEdit);
         Hooks.PLAYER_DATA.set(DBCData::get);
         Hooks.PLAYER_EVENTS.set(new ScriptPlayerEvents());
         Hooks.PLAYER_EFFECTS.set(DBCEffectController::getInstance);

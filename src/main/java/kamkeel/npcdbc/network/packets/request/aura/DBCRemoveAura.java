@@ -2,7 +2,9 @@ package kamkeel.npcdbc.network.packets.request.aura;
 
 import io.netty.buffer.ByteBuf;
 import kamkeel.npcdbc.controllers.AuraController;
+import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.data.aura.Aura;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.AbstractPacket;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.NetworkUtility;
@@ -12,11 +14,8 @@ import kamkeel.npcs.network.packets.data.large.GuiDataPacket;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
-import noppes.npcs.CustomNpcsPermissions;
 
 import java.io.IOException;
-
-import static kamkeel.npcdbc.network.DBCAddonPermissions.GLOBAL_DBCAURA;
 
 public class DBCRemoveAura extends AbstractPacket {
     public static final String packetName = "NPC|RemAura";
@@ -48,7 +47,7 @@ public class DBCRemoveAura extends AbstractPacket {
 
     @Override
     public void receiveData(ByteBuf in, EntityPlayer player) throws IOException {
-        if (!CustomNpcsPermissions.hasPermission(player, GLOBAL_DBCAURA))
+        if (!Hooks.MAY_EDIT.get().test(player, ContentKind.AURA))
             return;
 
         int auraID = in.readInt();

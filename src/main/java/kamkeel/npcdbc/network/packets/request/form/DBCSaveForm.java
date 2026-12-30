@@ -3,7 +3,9 @@ package kamkeel.npcdbc.network.packets.request.form;
 import io.netty.buffer.ByteBuf;
 import kamkeel.npcdbc.api.form.IForm;
 import kamkeel.npcdbc.controllers.FormController;
+import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.AbstractPacket;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.NetworkUtility;
@@ -14,11 +16,8 @@ import kamkeel.npcs.util.ByteBufUtils;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
-import noppes.npcs.CustomNpcsPermissions;
 
 import java.io.IOException;
-
-import static kamkeel.npcdbc.network.DBCAddonPermissions.GLOBAL_DBCFORM;
 
 public class DBCSaveForm extends AbstractPacket {
     public static final String packetName = "NPC|SaveForm";
@@ -53,13 +52,12 @@ public class DBCSaveForm extends AbstractPacket {
 
     @Override
     public void receiveData(ByteBuf in, EntityPlayer player) throws IOException {
-        if (!CustomNpcsPermissions.hasPermission(player, GLOBAL_DBCFORM))
+        if (!Hooks.MAY_EDIT.get().test(player, ContentKind.FORM))
             return;
         String prevName = ByteBufUtils.readString(in);
 
         Form form = new Form();
         form.readFromNBT(ByteBufUtils.readNBT(in));
-
 
         int oldParentForm = -1;
         int oldChildForm = -1;

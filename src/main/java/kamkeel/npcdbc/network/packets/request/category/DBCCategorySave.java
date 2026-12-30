@@ -6,6 +6,8 @@ import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.constants.DBCSyncType;
 import noppes.npcs.controllers.data.Category;
+import kamkeel.npcdbc.core.key.ContentKind;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.AbstractPacket;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 import kamkeel.npcdbc.network.PacketChannel;
@@ -15,13 +17,10 @@ import kamkeel.npcs.util.ByteBufUtils;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
-import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.constants.EnumScrollData;
 
 import java.io.IOException;
 import java.util.Map;
-
-import static kamkeel.npcdbc.network.DBCAddonPermissions.*;
 
 public class DBCCategorySave extends AbstractPacket {
     public static final String packetName = "NPC|CatSave";
@@ -99,9 +98,9 @@ public class DBCCategorySave extends AbstractPacket {
 
     static boolean hasPermission(EntityPlayer player, int type) {
         switch (type) {
-            case DBCSyncType.FORM: return CustomNpcsPermissions.hasPermission(player, GLOBAL_DBCFORM);
-            case DBCSyncType.AURA: return CustomNpcsPermissions.hasPermission(player, GLOBAL_DBCAURA);
-            case DBCSyncType.OUTLINE: return CustomNpcsPermissions.hasPermission(player, GLOBAL_DBCOUTLINE);
+            case DBCSyncType.FORM: return Hooks.MAY_EDIT.get().test(player, ContentKind.FORM);
+            case DBCSyncType.AURA: return Hooks.MAY_EDIT.get().test(player, ContentKind.AURA);
+            case DBCSyncType.OUTLINE: return Hooks.MAY_EDIT.get().test(player, ContentKind.OUTLINE);
         }
         return false;
     }

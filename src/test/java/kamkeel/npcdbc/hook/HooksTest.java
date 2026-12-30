@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.hook;
 
+import kamkeel.npcdbc.core.key.ContentKind;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -17,6 +18,11 @@ public class HooksTest {
     @Test
     public void nobodyMayRequestWithoutHook() {
         assertFalse(Hooks.MAY_REQUEST.get().test(null));
+    }
+
+    @Test
+    public void nobodyMayEditWithoutHook() {
+        assertFalse(Hooks.MAY_EDIT.get().test(null, ContentKind.FORM));
     }
 
     @Test
