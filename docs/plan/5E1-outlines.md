@@ -1,7 +1,7 @@
 # 5E1 Outlines
 
-**Status:** Not started. Nobody has taken it.
-**Depends on:** 5A, 5B, 5C
+**Status:** Claimed (somehussar), starts when 5E0 is built.
+**Depends on:** 5A, 5B, 5C, 5E0
 **Branch:** `p5/outlines`
 
 ## Goal
@@ -16,15 +16,9 @@ The smallest record type: it sets the pattern for auras, overlays and forms.
 
 ## Work
 - One interface that old and new outlines satisfy, so drawing code is not copied.
-- Record, commands to reload, list, give, select and delete. Deleting a parent asks for confirmation first (`record-rules.md`), and also says what embeds the record, because that loses it; 5E2, 5E3 and 5F follow the same pattern.
+- Record, commands to reload, list, give, take, select and delete. Deleting a parent asks for confirmation first (`record-rules.md`), and also says what embeds the record, because that loses it; 5E2, 5E3 and 5F follow the same pattern.
 - The server setting that picks the old or new system (the first item to need it).
 - Move the renderer to `dbc` as far as it needs no CustomNPC+.
-
-## Open before this item: player data on clients
-Found after 5D. 5C sends records only; nothing sends what a player owns or has selected (`PlayerRecords`), and no item covers it.
-- This item needs it: others have to see a player's chosen outline.
-- 5D needs it too, for a skill menu and for DBC's mind display on the client.
-- Plan it here or as an item of its own before this one. It adds packets: see `src/dbc/java/kamkeel/npcdbc/network/AGENT.md`, and ask the owner before taking anything a client sends.
 
 ## Test
 - `combat.sh` and `suite.sh` unchanged with the old system.

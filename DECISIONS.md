@@ -26,6 +26,7 @@ What was decided for 2.0 and why, and what is still open. An open entry has opti
 - **The save format of the `ressurrection` branch is not migrated.**
 - **Records have a permanent ID** besides their key, and saved data points to the ID. **Player data is our own file** behind a storage interface.
 - **Skill record commands** (5D): everyone may list, upgrade and unlearn their own, only operators give and take, until real permissions exist.
+- **Outline record commands** (5E1) follow them: everyone lists and selects their own; only operators give, take, reload and delete.
 
 ## Decided by the owner on 2026-12-30, after 5.0
 - **Records are resolved by our own code and saved as JSON,** not by Crystal's `CgAssetData`: it can't move an inherited list entry, and editing a parent's list can break or silently change a child ([`docs/plan/crystal-assets.md`](docs/plan/crystal-assets.md)). The resolver is behind an interface, so Crystal's stays possible.

@@ -1,6 +1,6 @@
 # 5A Resolver
 
-**Status:** Built and merged into `phase-5`. The owner reviews it with 5B to 5D.
+**Status:** Built and merged into `phase-5`. Reviewed (approved 2026-12-30).
 **Depends on:** 5.0
 **Branch:** `p5/resolver`
 

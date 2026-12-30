@@ -9,7 +9,7 @@ NPCDBC 2.0 rewrites the addon on Minecraft 1.7.10, with full migration of 1.2.1 
 | --- | --- | --- |
 | 1 to 3 | Build update, 1.2.1 test worlds, Crystal trial, record keys | Done, on `rewrite/2.0` |
 | 4 | Modules `api <- core <- dbc <- main`, start without CustomNPC+ | Done on `rewrite/2.0`, touchups merged and reviewed |
-| 5 | Prefab model: records that inherit | 5.0 done; 5A to 5D merged, waiting for the owner's review |
+| 5 | Prefab model: records that inherit | 5A to 5D reviewed; player sync (5E0) and outlines (5E1) in progress |
 | 6 | Migration of 1.2.1 data | Later, see [`data-model.md`](../data-model.md) |
 | 7 to 9 | Races, in-game editors, CustomNPC+/Scribe integration | Later |
 | Sweep | Port existing code to modern Java ([T7](T7-modern-java.md#the-sweep-a-new-phase)) | `core` after T7; `main` after phase 9 |
@@ -38,7 +38,8 @@ Take one item: check out `phase-5`, set the item's status to "In progress" with 
 | [5C](5C-sync.md) | Sending records to clients | 5.0 |
 | [5D](5D-skills.md) | Custom skills as records | 5.0 |
 | [T7](T7-modern-java.md) | Write modern Java, ship Java 8 | 5.0; wanted before 5E1 |
-| [5E1](5E1-outlines.md) | Outlines | 5A, 5B, 5C |
+| [5E0](5E0-player-sync.md) | Sending player data to clients | 5A to 5D |
+| [5E1](5E1-outlines.md) | Outlines | 5A, 5B, 5C, 5E0 |
 | [5E2](5E2-auras.md) | Auras | 5E1 |
 | [5E3](5E3-overlays.md) | Overlays | 5E1 |
 | [5F1](5F1-form-rules.md) | Form rules and maths | 5E2, 5E3 |
@@ -60,6 +61,9 @@ They need only the 5.0 contracts (`core/AGENT.md`), not each other.
 - Files several items touch: `CustomNpcPlusDBC`, `hook/Hooks`, `DECISIONS.md` and this page. Keep those changes small.
 - Packet IDs are enum ordinals: add at the end, and after merging check that yours still follow everyone else's.
 - Before merging into `phase-5`, merge `phase-5` into your branch and run the build again.
+
+## Later, in no item yet
+- **Rendering still has to move to CrystalGraphics.** 5E1 changes the data model and moves the existing drawing code as it is. At the least, our frame buffers need depth and stencil as a **texture**, not a renderbuffer (today: `client/shader/FrameBuffer.java` and `PostProcessing.java` in `dbc`).
 
 ## What phase 5 ends with
 - Forms, auras, outlines, overlays and custom skills exist as record files that can inherit from each other.

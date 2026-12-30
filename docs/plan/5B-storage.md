@@ -1,6 +1,6 @@
 # 5B Storage
 
-**Status:** Built and checked by Claude Code on 2026-12-30, merged into `phase-5`, waiting for the owner's review.
+**Status:** Built and checked by Claude Code on 2026-12-30, merged into `phase-5`, reviewed (approved 2026-12-30).
 **Depends on:** 5.0
 **Branch:** `p5/storage`
 
