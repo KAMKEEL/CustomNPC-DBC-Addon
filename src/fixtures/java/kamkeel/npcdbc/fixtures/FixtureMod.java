@@ -22,6 +22,8 @@ public class FixtureMod {
     public void postInit(FMLPostInitializationEvent event) {
         // mode:world,mode:world
         String entries = System.getProperty("npcdbc.fixtures", "");
+        if (!entries.isEmpty() && event.getSide().isClient())
+            GameClient.turnDownVolume();
         if (entries.startsWith("start")) {
             // The other runners need CustomNPC+, so none of their classes may load here.
             if (event.getSide().isClient())
