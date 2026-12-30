@@ -1,6 +1,6 @@
 # 5D Skills
 
-**Status:** In progress: somehussar, since 2026-12-30. Built, waiting for review.
+**Status:** Built by somehussar with Claude Code on 2026-12-30, merged into `phase-5`, waiting for the owner's review.
 **Depends on:** 5.0
 **Branch:** `p5/skills`
 
