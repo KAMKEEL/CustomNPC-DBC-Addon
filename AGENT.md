@@ -61,6 +61,7 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 
 ## Rules
 - Few comments, only for what the code can't show. English only. No column alignment. No duplicated logic.
+- Write new and touched code with records, `var`, `switch` expressions and pattern matching where they make it clearer, without breaking what scripts, addons or mixins use. The library stays Java 8's, and `api` has the limits under Build.
 - `kamkeel.npcdbc.api` is used by other people's scripts. Never remove or change a method: add the new one, mark the old one `@Deprecated` and have it delegate.
 - Every world saved by 1.2.1 must load in 2.0 with the same values. Older versions go through 1.2.1 first.
 - One topic per commit, reviewed by a second agent, without attribution lines.
@@ -68,13 +69,15 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - `run/` holds the developer's own worlds. Test in a separate worktree.
 
 ## Build
-- Gradle runs on JDK 25. The mod is Java 8, both syntax and library.
+- Gradle runs on JDK 25. We write modern Java and ship Java 8 (`gradle.java8.gradle`): records, `var` and `switch` expressions are fine, but the library is Java 8's. javac doesn't check that: a newer method compiles, and works only if jvmdowngrader has a stand-in. `checkJar` fails on a stand-in it doesn't list, but one with no stand-in passes the build and fails only when it runs on Java 8. In `api` only new types become records, and `api` sources must stay readable for JDK 11's Javadoc (`var` is fine; records, `switch` expressions, pattern matching and text blocks are not, and only the publish workflow notices). Using them there needs a newer Javadoc first.
+- Run the game through the Gradle tasks. IntelliJ's "IJ Native" run configurations and hotswap put modern classes into a Java 8 game.
+- A JDK 8 is needed too: the CustomNPC+ source and the tests use it.
 - The CustomNPC+ source in the `CustomNPC-Plus` submodule is a source set of its own and never enters our jar. Development runs load it as a separate jar, and `-PwithoutCNPC` leaves it out.
 - `runObfClient` and `runObfServer` have no CustomNPC+. Test the release jar in a separate instance with the published CustomNPC+ jar.
 - `./gradlew build` checks the release jar (`gradle.checks.gradle`): only files listed there, and no development names of Minecraft members, and no use of a member that only CustomNPC+'s access transformer opens. In development all three work, so only this check or a real game finds them.
-- `standaloneTest` (part of `build`) loads every class of `api`, `core` and `dbc` without `main`, CustomNPC+ and Janino, and applies the mixins of `dbc`, except the OptiFine ones, to the real classes. It runs none of our code, so types used only inside a method body are left to the compiler and the game.
+- `standaloneTest` (part of `build`, on Java 8 with the downgraded classes) loads every class of `api`, `core` and `dbc` without `main`, CustomNPC+ and Janino, and applies the mixins of `dbc`, except the OptiFine ones, to the real classes. It runs none of our code, so types used only inside a method body are left to the compiler and the game.
 - `./gradlew compareApi -Pold=<jar>` lists public and protected members that changed since an older release jar. It only prints; every difference needs a reason in the commit.
-- `./gradlew test` runs the unit tests; `./gradlew runClient -Pfixtures=...` checks in the real game, and `tools/testing/` runs those checks together.
+- `./gradlew test` runs the unit tests, also on Java 8; `./gradlew runClient -Pfixtures=...` checks in the real game, and `tools/testing/` runs those checks together.
 - CrystalGUI and CrystalGraphics are built from a pinned commit, because the last release is too old for our screens. Run `./gradlew buildCrystal` once: about 12 minutes, 2 GB of disk plus downloads. Other tasks stop with a message until then. The result is in the Gradle user home, so all worktrees share it. The pinned commit is on no branch any more, so GitHub may drop it; the project owner keeps an archive of the sources.
 - That build includes our changes from `crystal-patches`, so the mod needs exactly these jars and refuses the released ones.
 - To move to another commit, set `crystalCommit` and `crystalVersion` in `gradle.properties` and the two versions in `@Mod`.

@@ -5,6 +5,7 @@ plugins {
 }
 
 apply from: "gradle.modules.gradle"
+apply from: "gradle.java8.gradle"
 apply from: "gradle.checks.gradle"
 apply from: "gradle.crystal.gradle"
 

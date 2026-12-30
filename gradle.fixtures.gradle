@@ -11,10 +11,14 @@ tasks.named("compileFixturesJava").configure {
     options.encoding = "UTF-8"
 }
 
+def downgradeFixtures = downgradeDirs("downgradeFixturesClasses", files(sourceSets.fixtures.output.classesDirs), sourceSets.fixtures.compileClasspath)
+downgradeFixtures.configure { dependsOn "fixturesClasses" }
+
 ["runClient", "runServer"].each {
     tasks.named(it).configure {
-        dependsOn "fixturesClasses"
-        classpath += sourceSets.fixtures.output
+        dependsOn downgradeFixtures
+        classpath(files({ downgradeFixtures.get().outputCollection }), sourceSets.fixtures.output.resourcesDir)
+        classpath(java8Stubs)
         extraJvmArgs.add("-Dnpcdbc.fixtures=${project.property("fixtures")}")
         extraJvmArgs.add("-Dnpcdbc.mainClasses=${sourceSets.main.output.classesDirs.asPath}")
         // Removes CNPC+'s blocks and items from the world for good, instead of waiting for an answer.

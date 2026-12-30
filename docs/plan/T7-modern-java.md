@@ -1,10 +1,10 @@
 # T7: write modern Java, ship Java 8
 
-**Status:** In progress (somehussar). Approved by the user on 2026-12-30. It changes a rule in `AGENT.md` ("The mod is Java 8, both syntax and library").
+**Status:** Built on `p5/t7` (somehussar), not merged; the Java 17 start is not checked. Approved by the user on 2026-12-30. It changes a rule in `AGENT.md` ("The mod is Java 8, both syntax and library").
 
 **Depends on:** 5.0. **Branch:** `p5/t7`.
 
-**Goal:** records, `var` and `switch` expressions in `api`, `core`, `dbc` and `main`; the released jar stays Java 8 class files. Wanted before 5E1, so the new record types start as records.
+**Goal:** records, `var` and `switch` expressions in `core`, `dbc` and `main`, and in `api` what JDK 11's Javadoc can read, until it is upgraded; the released jar stays Java 8 class files. Wanted before 5E1, so the new record types start as records.
 
 **How:** `enableModernJavaSyntax = jvmDowngrader` with `jvmDowngraderStubsProvider = shade`, as CrystalGraphics' 1.7.10 build does. The build compiles with JDK 25 and rewrites the jar down to Java 8 before reobfuscating it.
 
@@ -21,12 +21,12 @@ Steps 1 to 7 are one commit, since a half-switched build doesn't work. Steps 8 a
 
 1. `gradle.properties`: the two properties above.
 2. `jvmdg { multiReleaseOriginal = false; multiReleaseVersions = [] as Set }`. Without it the jar gets `META-INF/versions/21`, which FML 1.7.10 can't read. The `gradle.properties` setting for it is not enough.
-3. `compileCnpcJava` on the JDK 8 toolchain. The Javadoc tool, now JDK 11, moves to 16 or newer to read records: in `build.gradle`, with its API link and theme, and in `.github/workflows/javadoc.yml`. Running that workflow can publish the site, so test it without the publish job, and only with a yes (see T2).
+3. `compileCnpcJava` on the JDK 8 toolchain. Javadoc stays on JDK 11, whose footer script the docs theme needs, and reads the downgraded copies. The first record, `switch` expression, pattern match or text block in `api` needs 16 or newer: in `build.gradle`, with its API link and theme, and in `.github/workflows/javadoc.yml`. Running that workflow can publish the site, so test it without the publish job, and only with a yes (see T2).
 4. `checkJar`: allow `npcdbc/xyz/wagyourtail/**`, and also fail on a class above version 52, on `META-INF/versions`, and on a stand-in outside a short list. The list makes a newer library method visible.
 5. `standaloneTest` and `test`: downgrade `api`, `core`, `dbc` and the test classes with `DowngradeFiles` (the plugin already downgrades `main`), add the stub jar, launch on Java 8.
 6. Fixtures: downgrade them for `runClient` and `runServer`, and add the stub jar with its own `classpath(...)` call. They must still compile with JDK 25.
 7. `AGENT.md`: the Java rule, `standaloneTest`, and that IntelliJ's native run configurations no longer work. In `DECISIONS.md`, record the change of the Java rule under "Picked, until the owner says otherwise".
-8. Writing guides: tell whoever writes code to use the newer syntax. In the root `AGENT.md`, a rule such as "New code in `api`, `core`, `dbc` and `main` uses records, `var`, `switch` expressions and pattern matching where they make it clearer; in `api` only new types become records; library calls stay Java 8". Check every package `AGENT.md` for lines and examples that say otherwise.
+8. Writing guides: tell whoever writes code to use the newer syntax. In the root `AGENT.md`, a rule such as "New code in `api`, `core`, `dbc` and `main` uses records, `var`, `switch` expressions and pattern matching where they make it clearer; in `api` only new types become records, and nothing JDK 11's Javadoc can't read until it is upgraded; library calls stay Java 8". Check every package `AGENT.md` for lines and examples that say otherwise.
 9. `docs/plan/README.md`: add the sweep below as a phase of its own.
 
 ## The sweep: a new phase
@@ -53,18 +53,20 @@ Then start the sweep with `core`: most accessors there are already named like re
 - javac no longer checks the library calls of any downgraded module. The tests on Java 8 and `release.sh` have to.
 - A record in `api` shows a stand-in superclass to addons.
 
-## Tried, on 2026-12-30, in a separate worktree
+## Checked on 2026-12-30
 | What | Result |
 | --- | --- |
-| Release jar with a record and a `switch` expression | All class files Java 8, no `META-INF/versions`, `checkJar` passes with the exception |
-| `standaloneTest` and the unit tests on Java 8 with downgraded classes | Pass (overriding the tasks, not yet written into the build files) |
-| Downgraded fixtures | Built; the game has not loaded them yet |
-| `runClient` | `api`, `core`, `dbc` and `main` come from the downgraded dev jar; only the fixtures were raw |
+| `build`, with the old outputs removed | Passes; `test` (119) and `standaloneTest` ran on Java 8 |
+| `javadoc` on JDK 11 | Passes locally |
+| `compareApi` against the jar from before | No differences |
+| Combat, world test, suite | 0 errors; only random record IDs and clock values differ from before |
+| `release.sh` on Java 8 with CustomNPC+ 1.11.1 and a temporary record | Passes in all five setups; the record ran in every game process. The server-only setup logs `NullPointerException`s in CustomNPC+'s own logout code (not compared with a run without T7) |
+
+A record needs the stand-in `J_L_Record`.
 
 ## Not checked
-- The Javadoc workflow with a newer tool.
-- An addon or a script using a downgraded record from `api`.
-- A record running in a real Java 8 game.
+- The release jar on Java 17 with lwjgl3ify.
 - `runClient17`, `21` and `25`.
-- Whether the TypeScript generator reads records in `core`, `dbc` and `main`.
-- Whether downgrading changes anything in mixin classes beyond what `MixinTest` covers.
+- The Javadoc workflow itself.
+- Whether the TypeScript generator reads records.
+- An addon or a script using a downgraded record from `api`.
