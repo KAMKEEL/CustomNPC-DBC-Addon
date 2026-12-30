@@ -1,6 +1,6 @@
 # 5E2 Auras
 
-**Status:** Not started. Nobody has taken it.
+**Status:** In progress (somehussar).
 **Depends on:** 5E1
 **Branch:** `p5/auras`
 
