@@ -171,9 +171,16 @@ public interface IDBCEvent extends IPlayerEvent {
         /**
          * Only works for normal &amp; custom skills
          *
-         * @return numeric ID of a skill.
+         * @return numeric ID of a skill, -1 for a skill record.
          */
         int getSkillID();
+
+        /**
+         * @return the key of a skill record, such as npcdbc:custom/fly, or null for other skills.
+         */
+        default String getSkillKey() {
+            return null;
+        }
 
         interface Learn extends SkillEvent {
             void setCost(int cost);

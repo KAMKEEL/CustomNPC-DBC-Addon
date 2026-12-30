@@ -1,6 +1,6 @@
 # 5D Skills
 
-**Status:** In progress: somehussar, since 2026-12-30.
+**Status:** In progress: somehussar, since 2026-12-30. Built, waiting for review.
 **Depends on:** 5.0
 **Branch:** `p5/skills`
 
@@ -31,3 +31,15 @@ A replacement skill must not inherit the old one's levels.
 - A player's level is `PlayerRecords.set(skillId, "level", Value.constant(n))`; unlearning is `remove(skillId)`. Keeping one entry per ID is what rules out learning twice.
 - Read and write through `PlayerStore.load` and `save`, from `core/Content.players()`; test with `MemoryPlayerStore` and `RecordStore`.
 - Resolve through the `Resolver` interface, so 5A's inheritance applies without changes here.
+
+## Result
+- `core/skill`: the rules, described in the core [`AGENT.md`](../../src/core/java/kamkeel/npcdbc/core/AGENT.md), with 8 unit tests in `SkillBookTest`.
+- `/npcdbcskill list | upgrade | unlearn` for your own skills, `give` and `take` for operators (`dbcskill` is DBC's command).
+- Script events: `SkillEvent` with skill type 2, ID -1 and `getSkillKey()`.
+- Crystal at the pinned commit has nothing for progression; its command package serves its own `/cg`.
+
+## Left for later
+- DBC's own skill learning and mind display don't count the mind of skill records, so it can be spent twice. The owner chose to leave it: it takes the mixin on DBC's skill packet, and the client needs the player's records.
+- No menu on the client: players use the commands.
+- With CustomNPC+ these skills exist beside the old ones; 5E1 adds the setting that picks one.
+- Skill files are read when the server starts; there is no reload command yet (5E1).

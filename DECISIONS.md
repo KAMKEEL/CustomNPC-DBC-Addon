@@ -25,6 +25,7 @@ What was decided for 2.0 and why, and what is still open. An open entry has opti
 - **NPCs use forms only for their looks;** their saved form level stays ignored.
 - **The save format of the `ressurrection` branch is not migrated.**
 - **Records have a permanent ID** besides their key, and saved data points to the ID. **Player data is our own file** behind a storage interface.
+- **Skill record commands** (5D): everyone may list, upgrade and unlearn their own, only operators give and take, until real permissions exist.
 
 ## Decided by the owner on 2026-12-30, after 5.0
 - **Records are resolved by our own code and saved as JSON,** not by Crystal's `CgAssetData`: it can't move an inherited list entry, and editing a parent's list can break or silently change a child ([`docs/plan/crystal-assets.md`](docs/plan/crystal-assets.md)). The resolver is behind an interface, so Crystal's stays possible.
@@ -36,6 +37,12 @@ Our screens need a CrystalGUI newer than its last release, 0.0.1. We build it fr
 - a) Ship our jars next to the mod, with their source, as the LGPL asks. Another mod that needs a different CrystalGUI can't be installed beside ours.
 - b) Ask its authors for a release or a snapshot that holds this commit, and offer them our changes.
 - Pick: a until b exists.
+
+### Script events of skill records
+They are the old `SkillEvent`, whose ID is a number, and records have none.
+- a) ID -1 and a new `getSkillKey()`. A script that looks the ID up finds nothing.
+- b) New events of their own, later with the scripting work (phase 9).
+- Pick: a.
 
 ### A damaged player file is not replaced by its backup on its own
 The player reads as having no records and nothing is saved for them, until the file is fixed or removed.

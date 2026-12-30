@@ -12,6 +12,8 @@ import kamkeel.npcdbc.api.AbstractDBCAPI;
 import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.CapsuleController;
+import kamkeel.npcdbc.core.record.ChildPolicy;
+import kamkeel.npcdbc.core.skill.SkillBook;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.ItemPotara;
@@ -79,6 +81,7 @@ final class StartChecks {
                 for (ItemStack stack : chests)
                     refuses(stack, player);
                 dbcActions(player);
+                skillRecords(player);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -284,6 +287,26 @@ final class StartChecks {
         String dotted = name.replace('/', '.').replaceAll("\\.class$", "");
         if (dotted.startsWith("noppes.") || dotted.startsWith("kamkeel.npcs."))
             names.add(dotted);
+    }
+
+    /** Skill records work by command without CustomNPC+. */
+    private void skillRecords(EntityPlayerMP player) {
+        NBTTagCompound saved = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+        NBTTagCompound nbt = (NBTTagCompound) saved.copy();
+        player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, nbt);
+        nbt.setInteger("jrmcIntI", 10000);
+        nbt.setInteger("jrmcTpint", 1000);
+        try (MemorySkills skills = new MemorySkills()) {
+            MemorySkills.command(MinecraftServer.getServer(), "give " + player.getCommandSenderName() + " fx_record");
+            check("a skill record is given by command", skills.level(player) == 1);
+            MemorySkills.command(player, "upgrade fx_record");
+            nbt = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+            check("and upgraded for TP: level " + skills.level(player) + ", TP " + nbt.getInteger("jrmcTpint"), skills.level(player) == 2 && nbt.getInteger("jrmcTpint") == 900);
+            skills.records.delete(SkillBook.server().find("fx_record").id(), ChildPolicy.CASCADE);
+            skills.add();
+            check("a new skill under a deleted one's name is not learned", skills.level(player) == 0);
+        }
+        player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, saved);
     }
 
     /** What our mixins in {@code dbc} let DBC do when no hook is set. */

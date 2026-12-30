@@ -1036,6 +1036,50 @@ public class CombatSteps {
         });
     }
 
+    /** Skill records, taught and raised by command. */
+    private void recordSkills(Runnable rich) {
+        String give = "give " + player.getCommandSenderName() + " fx_record";
+        String take = "take " + player.getCommandSenderName() + " fx_record";
+        Map<String, Consumer<Event>> scripts = new LinkedHashMap<>();
+        scripts.put("", event -> {
+        });
+        scripts.put(", canceled", event -> event.setCanceled(true));
+        scripts.put(", cost 5", event -> {
+            if (event instanceof IDBCEvent.SkillEvent.Upgrade)
+                ((IDBCEvent.SkillEvent.Upgrade) event).setCost(5);
+        });
+        scripts.put(", a script reads the player", event -> DBCData.get(player));
+        try (MemorySkills skills = new MemorySkills()) {
+            Runnable unknown = () -> {
+                rich.run();
+                MemorySkills.command(player.mcServer, take);
+            };
+            Runnable known = () -> {
+                unknown.run();
+                MemorySkills.command(player.mcServer, give);
+            };
+            scripts.forEach((script, change) -> {
+                Consumer<Event> keyed = event -> {
+                    result("key", ((IDBCEvent.SkillEvent) event).getSkillKey());
+                    change.accept(event);
+                };
+                run("skill record, learned by command" + script, unknown, () -> {
+                    MemorySkills.command(player.mcServer, give);
+                    result("level", skills.level(player));
+                }, DBCPlayerEvent.SkillEvent.class, keyed);
+                for (String action : new String[]{"upgrade", "unlearn"})
+                    run("skill record, " + action + " by command" + script, known, () -> {
+                        MemorySkills.command(player, action + " fx_record");
+                        result("level", skills.level(player));
+                    }, DBCPlayerEvent.SkillEvent.class, keyed);
+            });
+            run("skill record, given by a player who is no operator", unknown, () -> {
+                MemorySkills.command(rival, give);
+                result("level", skills.level(player));
+            });
+        }
+    }
+
     /** What DBC does with its own packets, called directly. */
     private void dbcActions() {
         Map<String, Runnable> forms = new LinkedHashMap<>();
@@ -1089,6 +1133,7 @@ public class CombatSteps {
             result("progressed", custom.tryToProgressLevel(PlayerDataUtil.getIPlayer(player), true));
             result("level", custom.getLevel(PlayerDataUtil.getIPlayer(player)));
         };
+        recordSkills(rich);
         run("custom skill, level up by script", learned, levelUp);
         run("custom skill, level up while a script reads the player", learned, levelUp,
             DBCPlayerEvent.SkillEvent.class, event -> DBCData.get(player));

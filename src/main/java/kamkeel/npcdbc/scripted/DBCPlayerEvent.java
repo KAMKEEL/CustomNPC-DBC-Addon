@@ -288,6 +288,7 @@ public abstract class DBCPlayerEvent extends PlayerEvent implements IDBCEvent {
     public static class SkillEvent extends DBCPlayerEvent implements IDBCEvent.SkillEvent {
 
         public final int type, id;
+        String skillKey;
 
         protected SkillEvent(IPlayer player, int type, int id) {
             super(player);
@@ -315,6 +316,11 @@ public abstract class DBCPlayerEvent extends PlayerEvent implements IDBCEvent {
         @Override
         public int getSkillID() {
             return id;
+        }
+
+        @Override
+        public String getSkillKey() {
+            return skillKey;
         }
 
         public String getHookName() {

@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.hook;
 
+import kamkeel.npcdbc.core.key.ResourceKey;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
 
@@ -41,6 +42,21 @@ public interface PlayerEvents {
         public boolean unlearnCanceled(EntityPlayer player, int id) {
             return false;
         }
+
+        @Override
+        public boolean recordSkillLearnCanceled(EntityPlayer player, ResourceKey key) {
+            return false;
+        }
+
+        @Override
+        public OptionalInt recordSkillUpgraded(EntityPlayer player, ResourceKey key, int cost, int level) {
+            return OptionalInt.of(cost);
+        }
+
+        @Override
+        public boolean recordSkillUnlearnCanceled(EntityPlayer player, ResourceKey key) {
+            return false;
+        }
     };
 
     /** Only for DBC's own forms, before the change. */
@@ -59,4 +75,11 @@ public interface PlayerEvents {
     OptionalInt skillUpgraded(EntityPlayer player, int id, int cost, int level);
 
     boolean unlearnCanceled(EntityPlayer player, int id);
+
+    /** As {@link #skillLearned}, for a skill record. */
+    boolean recordSkillLearnCanceled(EntityPlayer player, ResourceKey key);
+
+    OptionalInt recordSkillUpgraded(EntityPlayer player, ResourceKey key, int cost, int level);
+
+    boolean recordSkillUnlearnCanceled(EntityPlayer player, ResourceKey key);
 }

@@ -39,6 +39,20 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/plan/recor
 - Running code finds the server's stores and resolver in `Content`, which `storage/WorldStorage` starts and stops with the server.
 - A link such as the next form is a `Value.reference`; whoever follows it gets null from the store if it is gone.
 
+## skill
+Skill records (kind `SKILL`, no parent) and each player's level in them.
+
+- Values: `name`, `description`, `maxLevel` (1 to 10, default 1), `tpCost.<level>` and `mindCost.<level>`: what reaching that level costs. A level without a cost takes the closest lower one, as 1.2.1 repeats the last. None means free.
+- `SkillBook` keeps one `level` per permanent ID in the player's records. A level above `maxLevel` counts as `maxLevel` and stays saved.
+- Teaching is free and does not look at mind, as scripts and commands did in 1.2.1. Upgrading checks mind, asks the script event for the cost and takes TP.
+- Until editors exist, a skill is a file in `<world>/npcdbc/records/skill/`, with a new random UUID:
+
+```json
+{"format": 1, "id": "3f0c6a1e-9b1d-4c53-9d0e-0f4f6a3b2c11", "kind": "skill", "key": "npcdbc:custom/fly",
+ "fields": {"values": {"name": {"constant": "Fly"}, "maxLevel": {"constant": 3},
+  "tpCost.1": {"constant": 100}, "mindCost.1": {"constant": 10}}}}
+```
+
 ## legacy
 `LegacyKeys` gives the 1.2.1 entries of one kind their keys and says which entry each old int ID meant. It works on names and IDs only; reading the files is the caller's job.
 
