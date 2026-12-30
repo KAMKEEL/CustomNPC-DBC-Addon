@@ -35,6 +35,6 @@ python tools/testing/compare.py before-combat after-combat
 
 `compare.py` is for `suite.sh` and `combat.sh` folders only; `worldtest.sh` prints its own differences. It must print `identical`, or only differences you meant. It may list `s_screen` values that depend on how long the screen test ran: compare them with the same list of the run before. An `ERROR` line in any report is a failure, and a report without a final `DONE` line means the game stopped early. The exit status of `release.sh` does not tell pass from fail: read its output.
 
-`worldtest.sh` must show no `ITEM` differences. `addonFormLevel`, `jrmcAlCntr` and form mastery rise from run to run, since the player is transformed, and CustomNPC+'s player file changes with them.
+`worldtest.sh` must show no `ITEM` differences, no changed `npcdbc` file and one reported damaged file. The game saves `level.dat` and the player files each run, so those differ. `addonFormLevel`, `jrmcAlCntr` and form mastery rise from run to run, since the player is transformed, and CustomNPC+'s player file changes with them.
 
 A dedicated server run can crash in vanilla chunk code while a player rejoins; run it again, and look further only if the trace differs.

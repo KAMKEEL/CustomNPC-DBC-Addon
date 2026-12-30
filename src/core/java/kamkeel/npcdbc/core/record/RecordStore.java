@@ -193,6 +193,11 @@ public class RecordStore implements RecordSource {
         return Collections.unmodifiableCollection(deletions.values());
     }
 
+    /** For storage, before it loads again. */
+    protected void unloadDeletion(RecordId id) {
+        deletions.remove(id);
+    }
+
     /** For storage, when it loads. */
     protected void restoreDeletion(Deletion deletion) {
         deletions.put(deletion.id(), deletion);
