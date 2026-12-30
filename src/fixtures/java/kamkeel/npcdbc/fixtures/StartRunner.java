@@ -7,11 +7,12 @@ import cpw.mods.fml.relauncher.ReflectionHelper;
 import io.netty.buffer.Unpooled;
 import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.KeyHandler;
+import kamkeel.npcdbc.client.render.PlayerAuras;
 import kamkeel.npcdbc.client.render.PlayerOutlines;
 import kamkeel.npcdbc.client.sound.ClientSound;
 import kamkeel.npcdbc.client.sound.SoundHandler;
 import kamkeel.npcdbc.core.Content;
-import kamkeel.npcdbc.core.outline.OutlineBook;
+import kamkeel.npcdbc.core.outline.RecordOutline;
 import kamkeel.npcdbc.data.SoundSource;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.LargeAbstractPacket;
@@ -104,12 +105,15 @@ public class StartRunner {
         }
         if (playedTicks == 180) {
             // On a server, either of the two shows that it uses records: then both must have arrived.
-            boolean expected = server ? ContentSystem.usesRecords() || Content.CLIENT_PLAYERS.own().selected(OutlineBook.SLOT) != null
+            boolean expected = server ? ContentSystem.usesRecords() || Content.CLIENT_PLAYERS.own().selected(RecordOutline.SHELF.slot()) != null
                 : !StartChecks.hasCustomNpcs() || ContentSystem.configured();
             if (expected) {
                 checks.check("records are live", ContentSystem.usesRecords());
                 checks.check("the selected outline arrived", PlayerOutlines.selected(mc.thePlayer) != null);
                 checks.check("the outline was drawn: " + PlayerOutlines.drawn(), PlayerOutlines.drawn() > 0);
+                checks.check("the selected aura arrived", PlayerAuras.selected(mc.thePlayer) != null);
+                if (!StartChecks.hasCustomNpcs())
+                    checks.check("the aura was spawned: " + PlayerAuras.drawn(), PlayerAuras.drawn() > 0);
                 ScreenShotHelper.saveScreenshot(mc.mcDataDir, "outline.png", mc.displayWidth, mc.displayHeight, mc.getFramebuffer());
             }
             mc.gameSettings.thirdPersonView = 0;

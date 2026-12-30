@@ -178,7 +178,7 @@ public final class InheritingResolver implements Resolver, RecordListener {
             } else {
                 Resolved.Node inner = new Resolved.Node();
                 if (inherit(record, inner))
-                    return new Resolved.Embedded(target, inner);
+                    return new Resolved.Embedded(record, inner);
                 problem(by, "the record in " + slot + " is disabled");
             }
             return null;

@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.data.aura;
 
+import kamkeel.npcdbc.client.render.AuraPresets;
 import kamkeel.npcdbc.CustomNpcPlusDBC;
 import kamkeel.npcdbc.api.aura.IAuraDisplay;
 import kamkeel.npcdbc.api.outline.IOutline;
@@ -208,45 +209,11 @@ public class AuraDisplay implements IAuraDisplay {
     }
 
     public String getFinalSound(EnumAuraTypes3D type) {
-        String sound = auraSound;
-
-        if (auraSound.equalsIgnoreCase("default")) {
-            sound = "jinryuudragonbc:DBC.aura";
-
-            if (type == EnumAuraTypes3D.None)
-                sound = "";
-            if (type == EnumAuraTypes3D.SaiyanGod || type == EnumAuraTypes3D.UltimateArco)
-                sound = "jinryuudragonbc:1610.aurag";
-            else if (type == EnumAuraTypes3D.UI)
-                sound = "jinryuudragonbc:DBC5.aura_ui";
-            else if (type == EnumAuraTypes3D.GoD)
-                sound = "jinryuudragonbc:DBC5.aura_destroyer";
-            else if (type == EnumAuraTypes3D.SaiyanBlue || type == EnumAuraTypes3D.SaiyanRose)
-                sound = "jinryuudragonbc:1610.aurab";
-            else if (type == EnumAuraTypes3D.SaiyanBlueEvo || type == EnumAuraTypes3D.SaiyanRoseEvo)
-                sound = CustomNpcPlusDBC.ID + ":aura.ssbeaura";
-        }
-
-
-        return sound;
+        return AuraPresets.sound(auraSound, type.getName());
     }
 
     public String getFinalKKSound() {
-        if (!hasKaiokenAura)
-            return null;
-
-        String sound = null;
-
-        if (kaiokenSound.equalsIgnoreCase("nosound")) {
-
-        } else if (kaiokenSound.isEmpty() && !kaiokenOverrides)
-            sound = "jinryuudragonbc:1610.aurabk";
-        else if (kaiokenOverrides)
-            sound = "jinryuudragonbc:DBC.aura";
-        else if (kaiokenSound.length() > 3)
-            sound = kaiokenSound;
-
-        return sound;
+        return hasKaiokenAura ? AuraPresets.kaiokenSound(kaiokenSound, kaiokenOverrides) : null;
     }
 
     @Override

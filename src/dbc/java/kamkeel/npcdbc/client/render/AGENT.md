@@ -14,3 +14,11 @@ The same drawing runs with and without CustomNPC+; only what calls it differs.
 - What only a custom form changes comes through `Hooks.FORM_LOOK`, which is null without CustomNPC+.
 - The stencil holds the entity ID, and ID + `Stencil.TAIL_STENCIL_ID` for tail and ears, which are outlined separately.
 - With an OptiFine shader pack an entity is queued and drawn later. No test covers OptiFine.
+
+## Aura records
+
+- With CustomNPC+ the old drawing gets the record as a `RecordBackedAura` (`main`), from `DBCData.getAura`.
+- Without it `PlayerAuras` replaces the aura DBC spawns in `DBCKiTech.chargePart`, so DBC decides when an aura is on, and the sound stops when DBC stops spawning. An aura without a color takes the player's own or alignment color, which DBC passes to `chargePart`.
+- Type presets and sound names are in `AuraPresets`, which the old drawing uses too.
+- Not drawn without CustomNPC+: our own 2D auras (`jiren`, `godofdestructiontoppo`, `kettle`), which are particles from `main`, aura rings, the lightning spark sound, the release-based size and the first-person opacity setting. An aura of type `""` shows its lightning whatever DBC's lightning setting says.
+- While records are live, a player's aura and outline are only the selected records, also in a custom form that has its own.

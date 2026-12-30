@@ -10,6 +10,7 @@ import kamkeel.npcdbc.core.record.Fields;
 import kamkeel.npcdbc.core.record.InheritingResolver;
 import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.RecordStore;
+import kamkeel.npcdbc.core.record.SelectableBook;
 import kamkeel.npcdbc.core.record.Value;
 import org.junit.Test;
 
@@ -23,7 +24,8 @@ import static org.junit.Assert.assertTrue;
 
 public class OutlineBookTest {
     private final RecordStore records = new RecordStore();
-    private final OutlineBook book = new OutlineBook(records, new InheritingResolver(records), new MemoryPlayerStore(records));
+    private final SelectableBook<RecordOutline> book =
+        new SelectableBook<>(RecordOutline.SHELF, records, new InheritingResolver(records), new MemoryPlayerStore(records));
     private final UUID player = UUID.randomUUID();
 
     private ContentRecord record(ContentKind kind, String name, RecordId parent, Fields fields) {

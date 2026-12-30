@@ -14,14 +14,15 @@ import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.CapsuleController;
 import kamkeel.npcdbc.core.Content;
+import kamkeel.npcdbc.core.aura.RecordAura;
 import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.core.key.ResourceKey;
-import kamkeel.npcdbc.core.outline.OutlineBook;
 import kamkeel.npcdbc.core.outline.RecordOutline;
 import kamkeel.npcdbc.core.record.ChildPolicy;
 import kamkeel.npcdbc.core.record.ContentRecord;
 import kamkeel.npcdbc.core.record.Fields;
 import kamkeel.npcdbc.core.record.RecordId;
+import kamkeel.npcdbc.core.record.SelectableBook;
 import kamkeel.npcdbc.core.record.Value;
 import kamkeel.npcdbc.core.skill.SkillBook;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
@@ -93,8 +94,10 @@ final class StartChecks {
                 dbcActions(player);
                 skillRecords(player);
             }
-            if (!hasCustomNpcs() || ContentSystem.configured())
+            if (!hasCustomNpcs() || ContentSystem.configured()) {
                 outline(player);
+                aura(player);
+            }
         } catch (Exception e) {
             e.printStackTrace();
             report.add("ERROR " + e);
@@ -103,13 +106,26 @@ final class StartChecks {
 
     /** Selects an outline for the client to draw, see {@link StartRunner}. */
     private void outline(EntityPlayerMP player) {
-        OutlineBook book = OutlineBook.server();
+        SelectableBook<RecordOutline> book = new SelectableBook<>(RecordOutline.SHELF, Content.records(), Content.resolver(), Content.players());
         if (book.find("fixture") == null)
             Content.records().put(new ContentRecord(RecordId.random(), ContentKind.OUTLINE, ResourceKey.custom("fixture"), null,
                 Fields.builder().set("innerColor", Value.color(0xff00ff)).set("outerColor", Value.color(0xff00ff)).build()));
         RecordOutline outline = book.find("fixture");
         book.give(player.getUniqueID(), outline);
         check("an outline is selected", book.select(player.getUniqueID(), outline));
+    }
+
+    /** Selects an aura and switches DBC's on, for the client to draw. */
+    private void aura(EntityPlayerMP player) {
+        SelectableBook<RecordAura> book = new SelectableBook<>(RecordAura.SHELF, Content.records(), Content.resolver(), Content.players());
+        if (book.find("fixture") == null)
+            Content.records().put(new ContentRecord(RecordId.random(), ContentKind.AURA, ResourceKey.custom("fixture"), null,
+                Fields.builder().set("color1", Value.color(0x00ff00)).set("size", Value.constant(1.5))
+                    .set("hasLightning", Value.constant(true)).build()));
+        RecordAura aura = book.find("fixture");
+        book.give(player.getUniqueID(), aura);
+        check("an aura is selected", book.select(player.getUniqueID(), aura));
+        Hooks.PLAYER_DATA.get().apply(player).setSE(4, true);
     }
 
     /** Only main multiplies, so a server without it must not tell clients to. */

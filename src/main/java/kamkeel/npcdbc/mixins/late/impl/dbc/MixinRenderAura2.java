@@ -16,6 +16,7 @@ import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.mixins.late.IEntityAura;
 import kamkeel.npcdbc.mixins.late.IRenderEntityAura2;
+import kamkeel.npcdbc.client.render.AuraShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
@@ -57,10 +58,7 @@ public class MixinRenderAura2 implements IRenderEntityAura2 {
 
     @Redirect(method = "renderAura", at = @At(value = "INVOKE", target = "LJinRyuu/DragonBC/common/Npcs/EntityAura2;getBol6()B"))
     private byte redirect5(EntityAura2 instance) {
-        byte i = instance.getBol6();
-        if (i == -10)
-            return -1;
-        return i;
+        return AuraShape.bol6(instance.getBol6());
     }
 
     @Redirect(method = "renderAura", at = @At(value = "FIELD", target = "LJinRyuu/JRMCore/client/config/jrmc/JGConfigClientSettings;CLIENT_DA12:Z"))
@@ -156,18 +154,7 @@ public class MixinRenderAura2 implements IRenderEntityAura2 {
         if (!aura.hasLightning())
             return;
 
-        int lightningColor = 0x25c9cf;
-        int lightningAlpa = 255;
-
-        if (aura.getLightningColor() > -1)
-            lightningColor = aura.getLightningColor();
-        if (aura.getLightningAlpha() > -1)
-            lightningAlpa = aura.getLightningAlpha();
-
-        if (lightningColor <= 1000)
-            GL11.glDisable(GL11.GL_BLEND);
-
-        tessellator.get().setColorRGBA_I(lightningColor, lightningAlpa);
+        AuraShape.lightningColor(tessellator.get(), aura.getLightningColor(), aura.getLightningAlpha());
 
     }
 
@@ -217,9 +204,7 @@ public class MixinRenderAura2 implements IRenderEntityAura2 {
     @Redirect(method = "func_tad(LJinRyuu/DragonBC/common/Npcs/EntityAura2;DDDFF)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glTranslatef(FFF)V", ordinal = 0))
     private void fixAuraOffset(float x, float y, float z, @Local(ordinal = 0) EntityAura2 entityAura, @Local(ordinal = 1) double parY) {
         IEntityAura aura = (IEntityAura) entityAura;
-        if (aura.getSize() != 1f) {
-            y = (float) (parY + 3.0F * aura.getSize());
-        }
+        y = AuraShape.offset(y, parY, aura.getSize());
         Minecraft.getMinecraft().entityRenderer.disableLightmap(0);
         GL11.glTranslatef(x, y, z);
     }
@@ -237,19 +222,14 @@ public class MixinRenderAura2 implements IRenderEntityAura2 {
     @Redirect(method = "func_tad(LJinRyuu/DragonBC/common/Npcs/EntityAura2;DDDFF)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glTranslatef(FFF)V", ordinal = 1))
     private void fixAuraRotationOffset_PRE(float x, float y, float z, @Local(ordinal = 0) LocalRef<EntityAura2> entityAura, @Local(ordinal = 1) LocalDoubleRef parY) {
         IEntityAura aura = (IEntityAura) entityAura.get();
-        if (aura.getSize() != 1f) {
-            y = y + (y * (aura.getSize() - 1) * 1.5f * 1.25f);
-
-        }
+        y = AuraShape.rotationBefore(y, aura.getSize());
         GL11.glTranslatef(x, y, z);
     }
 
     @Redirect(method = "func_tad(LJinRyuu/DragonBC/common/Npcs/EntityAura2;DDDFF)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glTranslatef(FFF)V", ordinal = 2))
     private void fixAuraRotationOffset_POST(float x, float y, float z, @Local(ordinal = 0) LocalRef<EntityAura2> entityAura, @Local(ordinal = 1) LocalDoubleRef parY) {
         IEntityAura aura = (IEntityAura) entityAura.get();
-        if (aura.getSize() != 1f) {
-            y = y + (y * (aura.getSize() - 1) * 1.5f * (aura.getSize() > 1 ? 0.625f : 1.25f));
-        }
+        y = AuraShape.rotationAfter(y, aura.getSize());
         GL11.glTranslatef(x, y, z);
     }
 

@@ -1,5 +1,7 @@
 package kamkeel.npcdbc.core.record;
 
+import kamkeel.npcdbc.core.key.ContentKind;
+
 import java.util.List;
 import java.util.function.Function;
 
@@ -48,6 +50,34 @@ public final class Field<T> {
     /** Null if unset. */
     public static Field<String> text(String name) {
         return new Field<>(name, (node, problems) -> constant(node, name, String.class, "text", problems));
+    }
+
+    public static Field<String> text(String name, String fallback) {
+        return new Field<>(name, (node, problems) -> {
+            String text = constant(node, name, String.class, "text", problems);
+            return text == null ? fallback : text;
+        });
+    }
+
+    public static Field<Boolean> flag(String name, boolean fallback) {
+        return new Field<>(name, (node, problems) -> {
+            Boolean flag = constant(node, name, Boolean.class, "true or false", problems);
+            return flag == null ? fallback : flag;
+        });
+    }
+
+    /** The record embedded in the slot {@code name}, with its overrides. Null without one of the wanted kind. */
+    public static <E> Field<E> embed(String name, ContentKind kind, RecordType<E> type) {
+        return new Field<>(name, (node, problems) -> {
+            Resolved.Embedded embedded = node.embeds().get(name);
+            if (embedded == null)
+                return null;
+            if (embedded.record().kind() != kind) {
+                problems.add(name + ": " + embedded.record().key() + " is not of the kind " + kind.getName());
+                return null;
+            }
+            return type.create(new RecordValues(embedded.record(), embedded.node(), type, problems));
+        });
     }
 
     public static Field<Integer> color(String name, int fallback) {
