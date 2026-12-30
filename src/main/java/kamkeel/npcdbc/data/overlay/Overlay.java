@@ -4,6 +4,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.api.Color;
 import kamkeel.npcdbc.api.client.overlay.IOverlay;
+import kamkeel.npcdbc.core.overlay.RecordOverlay;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.controllers.data.JaninoScriptHandler;
 
@@ -54,18 +55,7 @@ public class Overlay implements IOverlay {
     }
 
     public static String matchTexture(OverlayContext ctx, String text) {
-        int eyeType = ctx.eyeType();
-        int bodyType = ctx.bodyType();
-        int furType = ctx.furType();
-        int noseType = ctx.nose();
-        int mouthType = ctx.mouth();
-
-        return text
-            .replaceAll("%b", bodyType + "")
-            .replaceAll("%f", furType + "")
-            .replaceAll("%e", eyeType + "")
-            .replaceAll("%n", noseType + "")
-            .replaceAll("%m", mouthType + "");
+        return RecordOverlay.fillTexture(text, ctx.bodyType(), ctx.furType(), ctx.eyeType(), ctx.nose(), ctx.mouth());
     }
 
     public Overlay color(ColorFunction function) {

@@ -24,6 +24,10 @@ import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.form.FacePartData;
 import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.client.render.PlayerOverlays;
+import kamkeel.npcdbc.core.overlay.RecordOverlay;
+import kamkeel.npcdbc.util.DNSColors;
 import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.render.PlayerOutlines;
@@ -94,6 +98,8 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
      * ALL overlay chains that were drawn this tick, forms and everything
      */
     public List<OverlayChain> cachedOverlays = new ArrayList<>();
+    private RecordOverlay recordOverlay;
+    private OverlayChain recordChain;
 
     //RENDERING DATA
     public float XZSize, YSize, age;
@@ -170,6 +176,18 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
 
     public List<OverlayChain> getOverlayChains() {
         List<OverlayChain> chains = new ArrayList<>();
+
+        if (ContentSystem.usesRecords()) {
+            RecordOverlay record = PlayerOverlays.selected(player);
+            // Made again only when the record changes, since every overlay comes with a script handler.
+            if (record != recordOverlay) {
+                recordOverlay = record;
+                recordChain = record == null ? null : OverlayChain.of(record);
+            }
+            if (recordChain != null)
+                chains.add(recordChain);
+            return chains;
+        }
 
         OverlayManager overlays = PlayerDataUtil.getClientDBCInfo().overlayManager;
         if (overlays.enabled)
@@ -722,26 +740,7 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
                 return formCol;
         }
 
-        switch (type.toLowerCase()) {
-            case "hair":
-                return JRMCoreH.dnsHairC(DNS);
-            case "eye":
-                return JRMCoreH.dnsEyeC1(DNS);
-            case "bodycm":
-                return JRMCoreH.dnsBodyCM(DNS);
-            case "bodyc1":
-                return JRMCoreH.dnsBodyC1(DNS);
-            case "bodyc2":
-                return JRMCoreH.dnsBodyC2(DNS);
-            case "bodyc3":
-                return JRMCoreH.dnsBodyC3(DNS);
-            case "fur":
-                int oozaruFur = skinType == 1 ? JRMCoreH.dnsBodyC1(DNS) : JRMCoreH.dnsBodyC1_0(DNS);
-                if (oozaruFur != 0x632700) // 0x632700 is oozaru brown, this means is half saiyan and has custom hair/fur color
-                    return oozaruFur;
-                return 0xDA152C; //ssj4 red
-        }
-        return -1;
+        return DNSColors.of(type, DNS, skinType);
     }
 
     public Set<FacePartData.Part> getDisabledFaceParts() {

@@ -4,6 +4,8 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.api.client.overlay.IOverlay;
 import kamkeel.npcdbc.api.client.overlay.IOverlayChain;
+import kamkeel.npcdbc.core.overlay.OverlayLayer;
+import kamkeel.npcdbc.core.overlay.RecordOverlay;
 import kamkeel.npcdbc.data.form.FacePartData;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.Constants;
@@ -33,6 +35,22 @@ public class OverlayChain implements IOverlayChain {
         this.name = name;
     }
 
+
+    /** The chain that draws like an overlay record. */
+    public static OverlayChain of(RecordOverlay record) {
+        OverlayChain chain = new OverlayChain(record.name());
+        chain.enabled = record.enabled();
+        for (RecordOverlay.FacePart part : record.hidden())
+            chain.disabledParts.add(FacePartData.Part.valueOf(part.name()));
+        for (OverlayLayer layer : record.layers()) {
+            chain.add(IOverlay.Type.valueOf(layer.part().name()), layer.texture())
+                .colorType(IOverlay.ColorType.valueOf(layer.colorType().name()))
+                .color(layer.color(), layer.alpha())
+                .glow(layer.glow())
+                .enabled(layer.enabled());
+        }
+        return chain;
+    }
 
     @Override
     public OverlayChain disable(FacePartData.Part... parts) {
