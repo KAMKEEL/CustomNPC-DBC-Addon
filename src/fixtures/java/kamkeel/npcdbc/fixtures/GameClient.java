@@ -3,6 +3,7 @@ package kamkeel.npcdbc.fixtures;
 import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.SoundCategory;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.multiplayer.GuiConnecting;
 import net.minecraft.client.multiplayer.ServerData;
@@ -19,6 +20,11 @@ final class GameClient {
     private static final int RETRY_CONNECT = 20 * 15;
 
     private int connectingTicks;
+
+    /** Tests run beside the developer's work. Not muted, so sounds still play. */
+    static void turnDownVolume() {
+        Minecraft.getMinecraft().gameSettings.setSoundLevel(SoundCategory.MASTER, 0.05F);
+    }
 
     /** The main menu is open and the last single-player world has stopped. */
     static boolean isInMenu() {

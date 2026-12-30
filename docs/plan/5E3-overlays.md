@@ -1,6 +1,6 @@
 # 5E3 Overlays
 
-**Status:** Not started. Nobody has taken it.
+**Status:** In progress (Claude Code, the client that built 5C).
 **Depends on:** 5E1
 **Branch:** `p5/overlays`
 

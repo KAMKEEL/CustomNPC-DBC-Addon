@@ -53,6 +53,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - **A 1.2.1 bug, fixed here and in 1.2.2:** stacked forms held `Form` objects, so a link to a form that loaded later was lost, and saved as -1. In 2.0, store the key and look it up on each use. Mode `stack` tests this.
 
 ## Notes
+- A client with fixtures starts at 5% master volume, set in `GameClient`.
 - Reports land in `run/fixture-reports/<world>-<mode>.txt` and end with `DONE` and the number of errors. Without that line the game stopped early. Read the report: Gradle can say `BUILD SUCCESSFUL` even when a step failed.
 - Single-player needs no EULA. A dedicated server does, and only the user can accept it.
 - `FixtureSteps` uses 1.2.1 classes, so it breaks as those are replaced. The worlds are already saved; change the steps to read what is new and never run `create` again to refresh them.
