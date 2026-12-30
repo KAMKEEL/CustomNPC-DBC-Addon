@@ -8,6 +8,7 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerAboutToStartEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import cpw.mods.fml.common.network.NetworkCheckHandler;
 import cpw.mods.fml.relauncher.Side;
 import kamkeel.npcdbc.config.LoadConfiguration;
 import kamkeel.npcdbc.controllers.CapsuleController;
@@ -16,6 +17,7 @@ import kamkeel.npcdbc.items.ModItems;
 import kamkeel.npcdbc.network.DBCPacketHandler;
 
 import java.io.File;
+import java.util.Map;
 
 @Mod(
     modid = CustomNpcPlusDBC.ID,
@@ -94,6 +96,22 @@ public class CustomNpcPlusDBC {
         DBCPacketHandler.Instance = new DBCPacketHandler();
         customNpcs.registerPackets();
         DBCPacketHandler.Instance.registerChannels();
+    }
+
+    @NetworkCheckHandler
+    public boolean checkRemote(Map<String, String> mods, Side remote) {
+        return accepts(mods, remote);
+    }
+
+    /**
+     * Forge's default rule, except for a server that has DBC and not us: joining it would crash the client,
+     * which reads DBC's config packet with the data we add to it.
+     */
+    static boolean accepts(Map<String, String> mods, Side remote) {
+        String theirs = mods.get(ID);
+        if (theirs != null)
+            return version.equals(theirs);
+        return remote == Side.SERVER && !mods.containsKey("jinryuudragonblockc");
     }
 
     public static Side side() {

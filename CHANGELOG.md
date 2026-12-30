@@ -3,6 +3,7 @@
 - Fixed: a player who had learned a custom skill that was later deleted crashed the game or could not join. The level is kept in case the skill comes back.
 - The game starts without CustomNPC+. Forms, auras, custom skills and using our items still need it.
 - A client without CustomNPC+ can't join a server that has it. The other way round works.
+- Fixed: joining a server that has Dragon Block C but not this mod crashed the game. It is now refused with a message.
 - Network errors of this mod are now in the normal game log instead of `CustomNPCs-latest.log`.
 - For mods built on ours: `AbstractPacket` no longer has `npc`, `setNPC`, `needsNPC` and `getPermission`.
 - For mods built on ours: `DBCForm.getParent` and `getChild` and the constructors of `DBCDataStats` and `DBCDataBonus` take a `DBCPlayerData`. Compile again; the source needs no change.

@@ -20,7 +20,7 @@ cd ../npcdbc-test && git submodule update --init --recursive && touch .test-chec
 | `suite.sh <name>` | Unit tests, 1.2.1 worlds, Crystal screen, dedicated server | 16 min |
 | `worldtest.sh <name>` | A world with, without and again with CustomNPC+ | 4 min |
 | `servertest.sh <name>` | Dedicated server and client without CustomNPC+ | 3 min |
-| `release.sh <name>` | The release jar in the obfuscated game, all four client and server mixes | 10 min |
+| `release.sh <name>` | The release jar in the obfuscated game, every client and server mix, and a server without our mod | 10 min |
 
 Each waits for the others: one game runs at a time on a computer. Reports go to `build/test-reports/<name>/`, which `./gradlew clean` deletes.
 

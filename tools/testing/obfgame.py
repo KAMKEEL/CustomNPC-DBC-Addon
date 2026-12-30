@@ -1,4 +1,5 @@
-# usage: obfgame.py <our release jar> <out name> <cnpc|nocnpc|clientcnpc|servercnpc> [stay seconds]
+# usage: obfgame.py <our release jar> <out name> <cnpc|nocnpc|clientcnpc|servercnpc|noaddon> [stay seconds]
+# noaddon: the server has DBC but neither our mod nor Crystal's, and must turn the client away.
 # The release jar in a real, obfuscated game: a server with the 1.2.1 base world, and a client that joins it.
 # Run through release.sh, which makes the classpaths and checks the settings.
 import sys,os,shutil,subprocess,time,glob,re
@@ -15,7 +16,8 @@ for g,a in(('com/crystalgraphics','crystalgraphics'),('com/crystalgraphics','cry
     mods.append(f'{GH}/crystal/{V}/maven/{g}/{a}/{V}/{a}-{V}.jar')
 for s in('client','server'):
     os.makedirs(f'{D}/{s}/mods')
-    for m in mods+([CNPC] if mode in('cnpc',s+'cnpc') else []):
+    plain=mode=='noaddon' and s=='server'
+    for m in [m for m in mods if not(plain and(m==jar or '/crystal/' in m))]+([CNPC] if mode in('cnpc',s+'cnpc') else []):
         n=os.path.basename(m); shutil.copy(m,f'{D}/{s}/mods/'+('+'+n if 'unimixins' in n else n))
 O='55aa1ede-1517-348f-a14e-160da783ec73'; N='92d74dda-76fe-332c-b669-d0daddfb7952'
 subprocess.check_call([sys.executable,'-I',ROOT+'tools/testing/preparedserver.py',ROOT+'src/test/resources/fixtures/1.2.1/base.zip',D+'/server',O,N],stdout=subprocess.DEVNULL)
@@ -39,7 +41,10 @@ try:
     print('server started',wait(D+'/server.log',r'Done \(',180,srv))
     if srv.poll() is None:
         cli=subprocess.Popen([J,'-Xmx3G',*q,'-Djava.library.path='+ROOT+'run/natives/lwjgl2','-cp',cp('Client'),'net.minecraft.launchwrapper.Launch','--tweakClass','cpw.mods.fml.common.launcher.FMLTweaker','--version','1.7.10','--username','FixturePlayer','--accessToken','0','--userProperties','{}','--assetIndex','1.7.10','--assetsDir',GH+'/caches/retro_futura_gradle/assets','--gameDir',D+'/client','--server','127.0.0.1','--port','25588'],cwd=D+'/client',stdout=cl,stderr=subprocess.STDOUT)
-        print('client joined',wait(D+'/server.log','FixturePlayer joined the game',300,cli,srv)); time.sleep(stay)
+        if mode=='noaddon':
+            print('client refused',wait(D+'/client.log',r'Rejecting connection SERVER: .*npcdbc',300,cli,srv)); time.sleep(stay)
+        else:
+            print('client joined',wait(D+'/server.log','FixturePlayer joined the game',300,cli,srv)); time.sleep(stay)
         print('client alive',cli.poll() is None,'server alive',srv.poll() is None,'left early','FixturePlayer left the game' in open(D+'/server.log',errors='replace').read())
 finally:
     if cli and cli.poll() is None: cli.kill(); cli.wait(); time.sleep(3)
