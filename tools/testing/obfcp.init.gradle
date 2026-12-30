@@ -1,0 +1,14 @@
+// Writes what a release jar is started with: the classpaths of runObfClient and runObfServer, and the mods beside them.
+gradle.rootProject { p ->
+    if (p.name == 'buildSrc' || gradle.parent != null) return
+    p.tasks.register("obfCp") {
+        doLast {
+            def out = new File(p.rootDir, "build/test-reports/obf")
+            out.mkdirs()
+            ["Client", "Server"].each { side ->
+                new File(out, "cp-${side}.txt").text = p.tasks.getByName("runObf" + side).classpath.files*.path.join("\n")
+            }
+            new File(out, "mods.txt").text = p.configurations.obfuscatedRuntimeClasspath.files*.path.join("\n")
+        }
+    }
+}

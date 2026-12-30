@@ -2,3 +2,5 @@
 * text=auto
 # git apply needs the line endings of the files it changes
 *.patch text eol=lf
+# bash does not read CRLF
+*.sh text eol=lf
