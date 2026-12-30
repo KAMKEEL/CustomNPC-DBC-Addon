@@ -1,6 +1,6 @@
 # 5E1 Outlines
 
-**Status:** In progress (somehussar).
+**Status:** Built and merged into `phase-5` (somehussar); the owner has not reviewed it.
 **Depends on:** 5A, 5B, 5C, 5E0
 **Branch:** `p5/outlines`
 
