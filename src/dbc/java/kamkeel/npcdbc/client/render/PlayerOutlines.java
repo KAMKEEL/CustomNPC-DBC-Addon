@@ -4,10 +4,10 @@ import JinRyuu.JBRA.RenderPlayerJBRA;
 import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.client.shader.PostProcessing;
 import kamkeel.npcdbc.core.Content;
-import kamkeel.npcdbc.core.outline.OutlineBook;
 import kamkeel.npcdbc.core.outline.OutlineLook;
 import kamkeel.npcdbc.core.outline.RecordOutline;
 import kamkeel.npcdbc.core.player.PlayerRecords;
+import kamkeel.npcdbc.core.record.SelectableBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -31,7 +31,7 @@ public final class PlayerOutlines {
     public static RecordOutline selected(EntityPlayer player) {
         PlayerRecords records = player == Minecraft.getMinecraft().thePlayer
             ? Content.CLIENT_PLAYERS.own() : Content.CLIENT_PLAYERS.get(player.getUniqueID());
-        return OutlineBook.selected(records, Content.CLIENT_RESOLVER);
+        return SelectableBook.selected(RecordOutline.SHELF, records, Content.CLIENT_RESOLVER);
     }
 
     /** Draws it, after the player and only where the stencil buffer doesn't hold them. */

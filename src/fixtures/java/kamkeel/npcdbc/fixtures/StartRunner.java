@@ -11,7 +11,7 @@ import kamkeel.npcdbc.client.render.PlayerOutlines;
 import kamkeel.npcdbc.client.sound.ClientSound;
 import kamkeel.npcdbc.client.sound.SoundHandler;
 import kamkeel.npcdbc.core.Content;
-import kamkeel.npcdbc.core.outline.OutlineBook;
+import kamkeel.npcdbc.core.outline.RecordOutline;
 import kamkeel.npcdbc.data.SoundSource;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.LargeAbstractPacket;
@@ -104,7 +104,7 @@ public class StartRunner {
         }
         if (playedTicks == 180) {
             // On a server, either of the two shows that it uses records: then both must have arrived.
-            boolean expected = server ? ContentSystem.usesRecords() || Content.CLIENT_PLAYERS.own().selected(OutlineBook.SLOT) != null
+            boolean expected = server ? ContentSystem.usesRecords() || Content.CLIENT_PLAYERS.own().selected(RecordOutline.SHELF.slot()) != null
                 : !StartChecks.hasCustomNpcs() || ContentSystem.configured();
             if (expected) {
                 checks.check("records are live", ContentSystem.usesRecords());
