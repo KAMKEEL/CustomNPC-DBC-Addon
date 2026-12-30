@@ -40,6 +40,8 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/plan/recor
 - Running code finds the server's stores and resolver in `Content`, which `storage/WorldStorage` starts and stops with the server.
 - A link such as the next form is a `Value.reference`; whoever follows it gets null from the store if it is gone.
 
+A `PlayerStore` tells its listeners after each save and reload. `PlayerSharing` listens and decides what clients are told (`PlayerMessages`); a client keeps it in a `PlayerMirror`.
+
 ## skill
 Skill records (kind `SKILL`, no parent) and each player's level in them.
 

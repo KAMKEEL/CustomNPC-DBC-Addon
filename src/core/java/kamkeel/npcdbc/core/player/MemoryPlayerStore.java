@@ -2,12 +2,16 @@ package kamkeel.npcdbc.core.player;
 
 import kamkeel.npcdbc.core.record.RecordStore;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public final class MemoryPlayerStore implements PlayerStore {
     private final Map<UUID, PlayerRecords> players = new HashMap<>();
+    private final List<Consumer<UUID>> listeners = new ArrayList<>();
     private final RecordStore records;
 
     public MemoryPlayerStore(RecordStore records) {
@@ -25,5 +29,11 @@ public final class MemoryPlayerStore implements PlayerStore {
     @Override
     public void save(UUID player, PlayerRecords data) {
         players.put(player, data.copy());
+        listeners.forEach(listener -> listener.accept(player));
+    }
+
+    @Override
+    public void listen(Consumer<UUID> listener) {
+        listeners.add(listener);
     }
 }

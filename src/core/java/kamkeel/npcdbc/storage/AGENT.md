@@ -18,5 +18,6 @@ Nothing is created until something is saved. 1.2.1's files are never read or wri
 - A record file may have any name and folder below `records/`, and stays there. The path above is only for new records.
 - Of two files with one ID or key, the one at that path wins, else the first by path.
 - Parents load before children, so a child that breaks a rule is refused, not its parent.
+- `FilePlayerStore.reload` tells its listeners about every player it had been asked for.
 - A damaged player file reads as a player without records, and `save` throws until a later `load` succeeds, once the file is fixed or removed. Callers that save must expect `UncheckedIOException`, also for a full disk.
 - Player files are cached and written on each save. A hand edit needs `WorldStorage.reload`, or the next save replaces it (the edit stays in `.bak`). Records are the same.

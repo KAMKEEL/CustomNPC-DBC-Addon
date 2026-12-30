@@ -193,7 +193,7 @@ public class ScreenTrial {
     private void compareWithServer(String when) throws IOException {
         List<String> server = Files.readAllLines(new File(mc.mcDataDir, "server/fixture-reports/dedicated.txt").toPath(), StandardCharsets.UTF_8);
         server.removeIf(line -> !line.startsWith("SYNC"));
-        List<String> client = SyncedContent.describe();
+        List<String> client = SyncedContent.describe(mc.thePlayer.getUniqueID());
         check("synced content, " + when + ": " + client.size() + " values", !server.isEmpty() && server.equals(client));
     }
 

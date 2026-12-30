@@ -15,6 +15,7 @@ import noppes.npcs.config.ConfigMain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Reports what a dedicated server has in memory for the first player, and stops it after that player's second visit.
@@ -46,7 +47,7 @@ public class DedicatedRunner {
             check("no admin packet missing here: " + admin.missing(), admin.missing().isEmpty());
             check("admin packets arrived from a player without op", admin.allArrived());
             check("none of them had an effect: " + admin.withEffect(true), admin.withEffect(true).isEmpty());
-            check("content unchanged by forged and admin packets", SyncedContent.describe().equals(content));
+            check("content unchanged by forged and admin packets", SyncedContent.describe(event.player.getUniqueID()).equals(content));
             players.func_152605_a(event.player.getGameProfile());
         }
     }
@@ -73,9 +74,11 @@ public class DedicatedRunner {
             admin = new AdminPackets();
             admin.listen();
             // The player has had everything by now, so these arrive as single changes.
-            records.change();
-            content = SyncedContent.describe();
+            UUID id = ((EntityPlayerMP) players.get(0)).getUniqueID();
+            records.change(id);
+            content = SyncedContent.describe(id);
             check("records among the content", content.stream().anyMatch(line -> line.startsWith("SYNC record")));
+            check("player data among the content", content.stream().anyMatch(line -> line.startsWith("SYNC player") && line.contains("fixture")));
             report.addAll(content);
             memory = usedMemory();
             DBCData.get((EntityPlayerMP) players.get(0)).getRawCompound().setInteger("jrmcSaiRg", 0);
