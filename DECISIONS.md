@@ -37,6 +37,12 @@ Our screens need a CrystalGUI newer than its last release, 0.0.1. We build it fr
 - b) Ask its authors for a release or a snapshot that holds this commit, and offer them our changes.
 - Pick: a until b exists.
 
+### A damaged player file is not replaced by its backup on its own
+The player reads as having no records and nothing is saved for them, until the file is fixed or removed.
+- a) Leave it to the admin, who finds the version before it in `.bak`.
+- b) Load the backup automatically, keeping the damaged file aside.
+- Pick: a, so nobody plays on older data without anyone noticing.
+
 ## Settled
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
 - **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.

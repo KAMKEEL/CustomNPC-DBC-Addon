@@ -22,8 +22,8 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/plan/recor
 
 | Contract | Test version | Real one |
 | --- | --- | --- |
-| `RecordStore` | itself, in memory | 5B extends it and overrides the save hooks |
-| `PlayerStore` | `MemoryPlayerStore` | 5B |
+| `RecordStore` | itself, in memory | `storage/FileRecordStore` |
+| `PlayerStore` | `MemoryPlayerStore` | `storage/FilePlayerStore` |
 | `Resolver` | `OwnFieldsResolver`, no inheritance | 5A |
 | `RecordReceiver` (sync) | `RecordMirror` | 5C: a sender that writes packets; the client keeps a `RecordMirror` |
 
@@ -34,7 +34,7 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/plan/recor
 - `RecordStore` refuses whatever closes a loop, in any load order. `RecordMirror` checks nothing, so a resolver checks too.
 - Storage reads with `load`, not `put`, which would write each file again. A reload is `unload` for all, then `load`; `delete` is only for a user's deletion.
 - A `Deletion` carries what a child takes over, so a child that turns up later is repaired in any load order.
-- Running code finds the server's stores and resolver in `Content`, which 5B starts and stops with the server.
+- Running code finds the server's stores and resolver in `Content`, which `storage/WorldStorage` starts and stops with the server.
 - A link such as the next form is a `Value.reference`; whoever follows it gets null from the store if it is gone.
 
 ## legacy

@@ -88,14 +88,15 @@ public final class RecordCodec {
         return fields.build();
     }
 
-    private static Map<String, Object> writeValue(Value value) {
+    public static Map<String, Object> writeValue(Value value) {
         Object data = value.kind() == Value.Kind.REFERENCE ? value.data().toString() : value.data();
         Map<String, Object> out = new LinkedHashMap<>();
         out.put(value.kind().name().toLowerCase(Locale.ROOT), data);
         return out;
     }
 
-    private static Value readValue(Object tree) {
+    /** @throws IllegalArgumentException as {@link #read} */
+    public static Value readValue(Object tree) {
         if (!(tree instanceof Map) || ((Map<?, ?>) tree).size() != 1)
             throw new IllegalArgumentException("A value is written with its kind: " + tree);
         Map.Entry<?, ?> entry = ((Map<?, ?>) tree).entrySet().iterator().next();

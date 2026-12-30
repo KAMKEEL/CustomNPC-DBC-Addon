@@ -1,6 +1,6 @@
 # 5B Storage
 
-**Status:** In progress: Claude Code, since 2026-12-30.
+**Status:** Built and checked on `p5/storage` by Claude Code on 2026-12-30, not merged into `phase-5` yet.
 **Depends on:** 5.0
 **Branch:** `p5/storage`
 
@@ -34,3 +34,14 @@ Player data goes into our own file, behind an interface Scribe can take over.
 - File names are yours; `ResourceKey` is safe as a path below its kind's folder.
 - Players: implement `core/player/PlayerStore`, keyed by the player's UUID. Its contract: hand out copies, drop deleted records (`PlayerRecords.forget`), keep missing ones.
 - The interface to Minecraft (world folder, save and load events) goes in `dbc`; the file code can stay in `core` with a plain `java.io.File`, and is then unit testable.
+
+## Result
+- `storage/FileRecordStore`, `FilePlayerStore` and `WorldStorage` in `core`, described in the storage [`AGENT.md`](../../src/core/java/kamkeel/npcdbc/storage/AGENT.md). `core/player/PlayerCodec` is the player file's content.
+- Stores start when a server starts and stop when it has stopped.
+- 18 unit tests in `StorageTest`. `worldtest.sh` passed on 2026-12-30: no item differences, the `npcdbc/` files unchanged, the damaged one reported. Old game and CustomNPC+ files change as the game rewrites them; that storage leaves them alone is not shown byte for byte.
+
+## Left for later
+- Once 5A is merged, `WorldStorage.start` takes its resolver instead of `OwnFieldsResolver`.
+- `WorldStorage.reload` has no command yet (5E1).
+- `PlayerStore.save` can throw (damaged file, full disk): whoever saves for a player handles it.
+- Not tested: a dedicated server, and Linux.

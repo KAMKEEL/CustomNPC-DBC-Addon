@@ -8,6 +8,7 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerAboutToStartEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 import cpw.mods.fml.common.network.NetworkCheckHandler;
 import cpw.mods.fml.relauncher.Side;
 import kamkeel.npcdbc.config.LoadConfiguration;
@@ -16,6 +17,8 @@ import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.ModItems;
 import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.DBCPacketHandler;
+import kamkeel.npcdbc.storage.WorldStorage;
+import net.minecraftforge.common.DimensionManager;
 
 import java.io.File;
 import java.util.Map;
@@ -88,6 +91,12 @@ public class CustomNpcPlusDBC {
     @Mod.EventHandler
     public void setAboutToStart(FMLServerStartingEvent event) {
         customNpcs.registerProfile();
+        WorldStorage.start(DimensionManager.getCurrentSaveRootDirectory(), NPCDBC.LOG::error);
+    }
+
+    @Mod.EventHandler
+    public void serverStopped(FMLServerStoppedEvent event) {
+        WorldStorage.stop();
     }
 
     @Mod.EventHandler

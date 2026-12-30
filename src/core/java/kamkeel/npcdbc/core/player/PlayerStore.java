@@ -9,5 +9,6 @@ public interface PlayerStore {
      */
     PlayerRecords load(UUID player);
 
+    /** Throws an unchecked exception if it can't be kept, such as while the player's file is damaged. */
     void save(UUID player, PlayerRecords records);
 }
