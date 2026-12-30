@@ -27,5 +27,5 @@ Screens and drawing run on the client.
 
 ## Result
 - `network/RecordSync` and `RecordsPacket`, content encoded by `core/record/RecordMessages`; see the network `AGENT.md`.
-- Nothing is sent until something starts `core/Content`, which is 5B.
+- The stores come from 5B; checked together with it on 2026-12-30.
 - The dedicated server run compares records after join, change and delete (`SyncedRecords`).

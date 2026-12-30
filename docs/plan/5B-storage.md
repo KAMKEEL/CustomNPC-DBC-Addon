@@ -47,4 +47,4 @@ Player data goes into our own file, behind an interface Scribe can take over.
 ## Left for later
 - `WorldStorage.reload` has no command yet (5E1).
 - `PlayerStore.save` can throw (damaged file, full disk): whoever saves for a player handles it.
-- Not tested: a dedicated server, and Linux.
+- Not tested: Linux. 5C's dedicated server run saves, changes and deletes records in the file store, but reads nothing back after a restart.
