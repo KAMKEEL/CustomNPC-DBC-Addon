@@ -40,8 +40,11 @@ public class OverlayChain implements IOverlayChain {
     public static OverlayChain of(RecordOverlay record) {
         OverlayChain chain = new OverlayChain(record.name());
         chain.enabled = record.enabled();
-        for (RecordOverlay.FacePart part : record.hidden())
-            chain.disabledParts.add(FacePartData.Part.valueOf(part.name()));
+        // Face parts are hidden by every chain, switched off or not.
+        if (record.enabled()) {
+            for (RecordOverlay.FacePart part : record.hidden())
+                chain.disabledParts.add(FacePartData.Part.valueOf(part.name()));
+        }
         for (OverlayLayer layer : record.layers()) {
             chain.add(IOverlay.Type.valueOf(layer.part().name()), layer.texture())
                 .colorType(IOverlay.ColorType.valueOf(layer.colorType().name()))

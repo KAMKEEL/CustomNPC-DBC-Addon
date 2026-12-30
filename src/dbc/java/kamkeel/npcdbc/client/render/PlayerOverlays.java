@@ -10,11 +10,14 @@ import kamkeel.npcdbc.core.record.SelectableBook;
 import kamkeel.npcdbc.util.DNSColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * The overlays of players' records on this client. With CustomNPC+, its overlay loop draws them; without it,
@@ -22,6 +25,9 @@ import java.io.IOException;
  */
 public final class PlayerOverlays {
     private static final float FULL_BRIGHT = 240;
+
+    /** Whether a texture exists, asked once and not on every frame. */
+    private static final Map<ResourceLocation, Boolean> EXISTS = new HashMap<>();
 
     private static int drawn;
 
@@ -62,13 +68,24 @@ public final class PlayerOverlays {
             JRMCoreH.dnsFaceN(dns), JRMCoreH.dnsFaceM(dns));
         ResourceLocation texture = new ResourceLocation(filled);
         // Binding one that doesn't exist draws the missing texture over the player.
+        if (!EXISTS.computeIfAbsent(texture, PlayerOverlays::exists))
+            return false;
+        Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
+        return true;
+    }
+
+    private static boolean exists(ResourceLocation texture) {
         try {
             Minecraft.getMinecraft().getResourceManager().getResource(texture).getInputStream().close();
+            return true;
         } catch (IOException e) {
             return false;
         }
-        Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
-        return true;
+    }
+
+    /** Resource packs change which textures there are. */
+    public static void watchResources() {
+        ((IReloadableResourceManager) Minecraft.getMinecraft().getResourceManager()).registerReloadListener(resources -> EXISTS.clear());
     }
 
     private static void draw(ModelBipedBody model, OverlayLayer layer, String dns) {

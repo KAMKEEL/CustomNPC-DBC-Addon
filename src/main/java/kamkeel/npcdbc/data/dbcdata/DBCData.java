@@ -29,7 +29,6 @@ import kamkeel.npcdbc.client.render.PlayerOverlays;
 import kamkeel.npcdbc.core.overlay.RecordOverlay;
 import kamkeel.npcdbc.util.DNSColors;
 import kamkeel.npcdbc.data.form.FormDisplay;
-import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.render.PlayerOutlines;
 import kamkeel.npcdbc.core.outline.OutlineLook;
 import kamkeel.npcdbc.data.outline.Outline;
