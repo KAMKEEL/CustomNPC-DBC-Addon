@@ -23,7 +23,7 @@
 
 Drop the DBC Addon jar into your mods folder alongside **CustomNPC+**, **Dragon Block C**, **JRMCore**, **JBRAClient**, and **UniMixins**. The addon hooks into both mods automatically via mixins.
 
-2.0, in development, also needs **CrystalGraphics** and **CrystalGUI**, at the `crystalVersion` in `gradle.properties`. It starts without CustomNPC+, but forms, auras, custom skills and its items still need it.
+2.0, in development, also needs **CrystalGraphics** and **CrystalGUI**, at the `crystalVersion` in `gradle.properties`. It starts without CustomNPC+, but forms, auras, custom skills and its items still need it. Testers: [`docs/testers.md`](docs/testers.md).
 
 > Please **backup your world** before installing. Report any bugs on the [issue tracker](https://github.com/KAMKEEL/CustomNPC-DBC-Addon/issues).
 

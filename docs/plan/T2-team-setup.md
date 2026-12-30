@@ -1,6 +1,6 @@
 # T2 Team setup
 
-**Status:** In progress. IntelliJ: the Gradle JVM must be a JDK 25; with its own Java 21 every task fails. With JDK 25 the owner's sync and `1. Run Client` work. `Run Client (IJ Native)` is untried.
+**Status:** Done except two checks that need the owner: a CI run of the CrystalGUI step (never run), and `Run Client (IJ Native)` in IntelliJ (untried). IntelliJ: the Gradle JVM must be a JDK 25; with its own Java 21 every task fails. With JDK 25 the owner's sync and `1. Run Client` work. The tester page is [`docs/testers.md`](../testers.md), not yet seen by the owner.
 **Depends on:** nothing
 **Branch:** `phase-4`
 
