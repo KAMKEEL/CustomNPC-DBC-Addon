@@ -1,7 +1,7 @@
 package kamkeel.npcdbc.storage;
 
 import kamkeel.npcdbc.core.Content;
-import kamkeel.npcdbc.core.record.OwnFieldsResolver;
+import kamkeel.npcdbc.core.record.InheritingResolver;
 
 import java.io.File;
 import java.util.function.Consumer;
@@ -21,7 +21,7 @@ public final class WorldStorage {
         records = new FileRecordStore(folder, report);
         records.reload();
         players = new FilePlayerStore(folder, records, report);
-        Content.start(records, players, new OwnFieldsResolver(records));
+        Content.start(records, players, new InheritingResolver(records));
     }
 
     /** Reads everything from disk again. Does nothing while no server runs. */

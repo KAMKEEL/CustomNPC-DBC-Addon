@@ -24,14 +24,16 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/plan/recor
 | --- | --- | --- |
 | `RecordStore` | itself, in memory | `storage/FileRecordStore` |
 | `PlayerStore` | `MemoryPlayerStore` | `storage/FilePlayerStore` |
-| `Resolver` | `OwnFieldsResolver`, no inheritance | 5A |
+| `Resolver` | `OwnFieldsResolver`, no inheritance | `InheritingResolver` |
 | `RecordReceiver` (sync) | `RecordMirror` | 5C: a sender that writes packets; the client keeps a `RecordMirror` |
 
 - `RecordCodec`'s tree is both the file and the packet content. A change to it needs a new `FORMAT` and code that reads the old one.
 - A `ContentRecord` holds only its own changes. Editing means building a new one and `put`ting it; keeping the old one is enough to undo.
 - A list is a list of operations applied in order to the inherited one, so `Fields.then` can join two records' changes by appending. A resolver applies each operation as `EntryChange` documents it, and skips and reports one whose entry is gone instead of failing the record.
 - Precedence for an embedded record: its own resolved values, then each `Embed`'s overrides from the root parent down. An `Embed` with a target or `none` starts over.
-- `RecordStore` refuses whatever closes a loop, in any load order. `RecordMirror` checks nothing, so a resolver checks too.
+- `RecordStore` refuses whatever closes a loop through parents and embeds, in any load order. `RecordMirror` checks nothing, so the resolver checks too.
+- `InheritingResolver` keeps results until anything changes, and hands the same object to every caller: don't write into it. Make it before other listeners of its source.
+- A disabled or missing record is not embedded. A form's race is the value `InheritingResolver.RACE`.
 - Storage reads with `load`, not `put`, which would write each file again. A reload is `unload` for all, then `load`; `delete` is only for a user's deletion.
 - A `Deletion` carries what a child takes over, so a child that turns up later is repaired in any load order.
 - Running code finds the server's stores and resolver in `Content`, which `storage/WorldStorage` starts and stops with the server.

@@ -1,6 +1,6 @@
 # 5C Sync
 
-**Status:** Not started. Nobody has taken it.
+**Status:** In progress: Claude Code (the client that did 5.0 and 5A), since 2026-12-30.
 **Depends on:** 5.0
 **Branch:** `p5/sync`
 

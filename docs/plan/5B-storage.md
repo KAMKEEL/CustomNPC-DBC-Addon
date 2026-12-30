@@ -29,7 +29,7 @@ Player data goes into our own file, behind an interface Scribe can take over.
 ## Design note (from 5.0)
 - Records: extend `core/record/RecordStore`, override `save`, `erase` and `saveDeletion`, and read with `load` and `restoreDeletion`, deletions first. `load` throws for a record that breaks a rule or has an ID that is loaded already (a copied file): report it and leave its file alone. A reload is `unload` for all, then `load`.
 - A deletion file holds the whole `Deletion`: write its `fields` through a `ContentRecord` and `RecordCodec`.
-- This item owns the live objects: call `core/Content.start` when a server starts (with 5A's resolver once merged, `OwnFieldsResolver` until then) and `stop` when it stops.
+- This item owns the live objects: call `core/Content.start` when a server starts with `new InheritingResolver(store)`, made before anything else listens to the store, and `stop` when it stops.
 - A file holds `RecordCodec.write`'s tree as JSON. Reading with Gson's defaults turns every number into a Double: read numbers yourself so that whole ones arrive as Long.
 - File names are yours; `ResourceKey` is safe as a path below its kind's folder.
 - Players: implement `core/player/PlayerStore`, keyed by the player's UUID. Its contract: hand out copies, drop deleted records (`PlayerRecords.forget`), keep missing ones.
@@ -37,11 +37,10 @@ Player data goes into our own file, behind an interface Scribe can take over.
 
 ## Result
 - `storage/FileRecordStore`, `FilePlayerStore` and `WorldStorage` in `core`, described in the storage [`AGENT.md`](../../src/core/java/kamkeel/npcdbc/storage/AGENT.md). `core/player/PlayerCodec` is the player file's content.
-- Stores start when a server starts and stop when it has stopped.
+- Stores start, with 5A's `InheritingResolver`, when a server starts and stop when it has stopped.
 - 18 unit tests in `StorageTest`. `worldtest.sh` passed on 2026-12-30: no item differences, the `npcdbc/` files unchanged, the damaged one reported. Old game and CustomNPC+ files change as the game rewrites them; that storage leaves them alone is not shown byte for byte.
 
 ## Left for later
-- Once 5A is merged, `WorldStorage.start` takes its resolver instead of `OwnFieldsResolver`.
 - `WorldStorage.reload` has no command yet (5E1).
 - `PlayerStore.save` can throw (damaged file, full disk): whoever saves for a player handles it.
 - Not tested: a dedicated server, and Linux.
