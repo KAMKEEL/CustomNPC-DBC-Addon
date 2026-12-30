@@ -4,6 +4,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.DBCNetwork;
+import kamkeel.npcdbc.network.PlayerSync;
 import kamkeel.npcdbc.network.RecordSync;
 import kamkeel.npcdbc.network.packets.get.CapsuleInfo;
 import kamkeel.npcdbc.network.packets.player.LoginInfo;
@@ -18,6 +19,7 @@ public class DBCServerEvents {
             return;
         // Records first: what follows may refer to them.
         RecordSync.join((EntityPlayerMP) event.player);
+        PlayerSync.join((EntityPlayerMP) event.player);
         login((EntityPlayerMP) event.player);
     }
 

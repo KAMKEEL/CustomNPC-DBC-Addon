@@ -10,8 +10,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -28,6 +30,8 @@ public final class FilePlayerStore implements PlayerStore {
     private final Map<UUID, PlayerRecords> cache = new HashMap<>();
     private final Set<UUID> reported = new HashSet<>();
 
+    private final List<Consumer<UUID>> listeners = new ArrayList<>();
+
     public FilePlayerStore(File folder, RecordStore records, Consumer<String> report) {
         this.folder = folder.toPath().resolve("players");
         this.records = records;
@@ -36,8 +40,20 @@ public final class FilePlayerStore implements PlayerStore {
 
     /** Reads the files again when they are next asked for. */
     public void reload() {
+        Set<UUID> known = new HashSet<>(cache.keySet());
+        known.addAll(reported);
         cache.clear();
         reported.clear();
+        known.forEach(this::changed);
+    }
+
+    @Override
+    public void listen(Consumer<UUID> listener) {
+        listeners.add(listener);
+    }
+
+    private void changed(UUID player) {
+        listeners.forEach(listener -> listener.accept(player));
     }
 
     private Path file(UUID player) {
@@ -80,5 +96,6 @@ public final class FilePlayerStore implements PlayerStore {
             throw new UncheckedIOException("Can't save " + file, new IOException("It is damaged: " + e.getMessage(), e));
         }
         cache.put(player, data.copy());
+        changed(player);
     }
 }

@@ -24,3 +24,8 @@ Clients know what players own and have selected.
 
 ## Done when
 - A client has the data after login, a change and a reload.
+
+## Result
+- `core/player`: `PlayerSharing` decides who is told what, `PlayerMessages` and `PlayerMirror` carry it; `PlayerStore.listen` reports saves and reloads. `dbc/network/PlayerSync` and `PlayersPacket` send it.
+- A client's own data is `Content.CLIENT_PLAYERS.own()`: on an offline server its UUID there can differ from the one it has for itself.
+- Checked in the game: a joined client gets its data after a change and at a second login. Reload and what a later joiner gets are unit tested only, since no reload command exists until 5E1 and the fixtures have one client.

@@ -32,6 +32,19 @@ public final class Field<T> {
         });
     }
 
+    /** A value outside the limits gives the closest one. */
+    public static Field<Float> decimal(String name, float fallback, float min, float max) {
+        return new Field<>(name, (node, problems) -> {
+            Number number = constant(node, name, Number.class, "a number", problems);
+            if (number == null)
+                return fallback;
+            float value = number.floatValue();
+            if (!(value >= min && value <= max))
+                problems.add(name + ": " + number + " is not from " + min + " to " + max);
+            return Float.isNaN(value) ? fallback : Math.max(min, Math.min(value, max));
+        });
+    }
+
     /** Null if unset. */
     public static Field<String> text(String name) {
         return new Field<>(name, (node, problems) -> constant(node, name, String.class, "text", problems));

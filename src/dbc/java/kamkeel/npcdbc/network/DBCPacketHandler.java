@@ -11,6 +11,7 @@ import io.netty.buffer.ByteBuf;
 import kamkeel.npcdbc.NPCDBC;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.packets.get.CapsuleInfo;
+import kamkeel.npcdbc.network.packets.get.PlayersPacket;
 import kamkeel.npcdbc.network.packets.get.RecordsPacket;
 import kamkeel.npcdbc.network.packets.player.DBCSetFlight;
 import kamkeel.npcdbc.network.packets.player.KiAttackColorSyncPacket;
@@ -48,6 +49,7 @@ public class DBCPacketHandler implements PacketSender {
 
         GET_PACKETS.registerClientOnly(new CapsuleInfo());
         GET_PACKETS.registerClientOnly(new RecordsPacket());
+        GET_PACKETS.registerClientOnly(new PlayersPacket());
 
         PLAYER_PACKETS.registerClientOnly(new DBCSetFlight());
         PLAYER_PACKETS.registerPacket(new PlaySound());

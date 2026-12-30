@@ -25,6 +25,9 @@ import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.form.FacePartData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormDisplay;
+import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.client.render.PlayerOutlines;
+import kamkeel.npcdbc.core.outline.OutlineLook;
 import kamkeel.npcdbc.data.outline.Outline;
 import kamkeel.npcdbc.data.overlay.OverlayChain;
 import kamkeel.npcdbc.data.overlay.OverlayManager;
@@ -435,6 +438,11 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             }
         }
         return form;
+    }
+
+    /** The outline to draw: the selected record, or {@link #getOutline()} while the old content is live. */
+    public OutlineLook getOutlineLook() {
+        return ContentSystem.usesRecords() ? PlayerOutlines.selected(player) : getOutline();
     }
 
     /**

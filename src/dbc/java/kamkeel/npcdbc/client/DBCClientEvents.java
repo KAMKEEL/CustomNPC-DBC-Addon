@@ -19,6 +19,7 @@ public class DBCClientEvents {
     public void connectEvent(FMLNetworkEvent.ClientConnectedToServerEvent event) {
         // The records of the last server go before the next one sends its own.
         Content.CLIENT.all(Collections.emptyList());
+        Content.CLIENT_PLAYERS.clear();
         connected();
     }
 

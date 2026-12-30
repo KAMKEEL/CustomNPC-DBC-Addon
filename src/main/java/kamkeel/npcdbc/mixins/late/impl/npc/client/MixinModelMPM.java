@@ -1,11 +1,11 @@
 package kamkeel.npcdbc.mixins.late.impl.npc.client;
 
+import kamkeel.npcdbc.client.render.Stencil;
 import com.llamalad7.mixinextras.sugar.Local;
 import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.client.ClientProxy;
 import kamkeel.npcdbc.client.model.ModelDBC;
 import kamkeel.npcdbc.client.render.OutlineRenderer;
-import kamkeel.npcdbc.client.render.RenderEventHandler;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.data.outline.Outline;
@@ -125,7 +125,7 @@ public abstract class MixinModelMPM extends ModelNPCMale implements IModelMPM {
 
         ////////////////////////////////////////
         ////////////////////////////////////////
-        RenderEventHandler.enableStencilWriting(entity.getEntityId() % 256);
+        Stencil.enableStencilWriting(entity.getEntityId() % 256);
         Minecraft.getMinecraft().entityRenderer.enableLightmap(0);
 
     }

@@ -22,6 +22,8 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -293,6 +295,22 @@ public class StorageTest {
 
         assertNotNull(records.get(record.id()));
         assertFalse(records.isDeleted(record.id()));
+    }
+
+    @Test
+    public void savesAndReloadsAreToldToListeners() {
+        FilePlayerStore players = players(records());
+        List<UUID> told = new ArrayList<>();
+        players.listen(told::add);
+        UUID other = UUID.randomUUID();
+        players.load(other);
+
+        players.save(player, new PlayerRecords());
+        assertEquals(Collections.singletonList(player), told);
+
+        told.clear();
+        players.reload();
+        assertEquals(new HashSet<>(Arrays.asList(player, other)), new HashSet<>(told));
     }
 
     @Test

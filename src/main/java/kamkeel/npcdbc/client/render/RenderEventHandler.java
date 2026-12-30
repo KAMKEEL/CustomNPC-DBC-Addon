@@ -16,7 +16,7 @@ import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.data.IAuraData;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
-import kamkeel.npcdbc.data.outline.Outline;
+import kamkeel.npcdbc.core.outline.OutlineLook;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.items.ItemPotara;
 import kamkeel.npcdbc.items.ModItems;
@@ -41,19 +41,15 @@ import noppes.npcs.entity.EntityNPCInterface;
 import java.nio.FloatBuffer;
 import java.util.Iterator;
 
+import static kamkeel.npcdbc.client.render.Stencil.enableStencilWriting;
+import static kamkeel.npcdbc.client.render.Stencil.disableStencilWriting;
+import static kamkeel.npcdbc.client.render.Stencil.postStencilRendering;
 import static kamkeel.npcdbc.client.shader.PostProcessing.DEFAULT_MODELVIEW;
 import static kamkeel.npcdbc.client.shader.PostProcessing.DEFAULT_PROJECTION;
-import static kamkeel.npcdbc.client.shader.PostProcessing.endBlooming;
 import static kamkeel.npcdbc.client.shader.PostProcessing.mc;
-import static kamkeel.npcdbc.client.shader.PostProcessing.startBlooming;
-import static org.lwjgl.opengl.GL11.GL_ALWAYS;
-import static org.lwjgl.opengl.GL11.GL_EQUAL;
 import static org.lwjgl.opengl.GL11.GL_GREATER;
-import static org.lwjgl.opengl.GL11.GL_KEEP;
 import static org.lwjgl.opengl.GL11.GL_MODELVIEW;
-import static org.lwjgl.opengl.GL11.GL_NOTEQUAL;
 import static org.lwjgl.opengl.GL11.GL_PROJECTION;
-import static org.lwjgl.opengl.GL11.GL_REPLACE;
 import static org.lwjgl.opengl.GL11.GL_STENCIL_BUFFER_BIT;
 import static org.lwjgl.opengl.GL11.GL_STENCIL_TEST;
 import static org.lwjgl.opengl.GL11.glClear;
@@ -66,13 +62,11 @@ import static org.lwjgl.opengl.GL11.glPopMatrix;
 import static org.lwjgl.opengl.GL11.glPushMatrix;
 import static org.lwjgl.opengl.GL11.glStencilFunc;
 import static org.lwjgl.opengl.GL11.glStencilMask;
-import static org.lwjgl.opengl.GL11.glStencilOp;
 
 public class RenderEventHandler {
 
     @SideOnly(Side.CLIENT)
     public static boolean renderingPlayerInGUI = false;
-    public static final int TAIL_STENCIL_ID = 2;
 
 
     @SubscribeEvent
@@ -185,14 +179,9 @@ public class RenderEventHandler {
         ////////////////////////////////////////
         ////////////////////////////////////////
         //Outline
-        Outline outline = data.getOutline();
-        if (outline != null && ConfigDBCClient.EnableOutlines && !isItem) {
-            startBlooming(ClientConstants.renderingGUI);
-            glStencilFunc(GL_GREATER, player.getEntityId() % 256, 0xFF);  // Test stencil value
-            glStencilMask(0xff);
-            OutlineRenderer.renderOutline(render, outline, player, partialTicks, isArm);
-            endBlooming();
-        }
+        OutlineLook outline = data.getOutlineLook();
+        if (outline != null && ConfigDBCClient.EnableOutlines && !isItem)
+            PlayerOutlines.draw(render, outline, player, isArm);
 
         boolean renderAura = aura != null && aura.shouldRender(), renderParticles = !data.particleRenderQueue.isEmpty();
         ////////////////////////////////////////
@@ -383,22 +372,6 @@ public class RenderEventHandler {
     @SubscribeEvent
     public void renderHandItem(DBCPlayerEvent.RenderArmEvent.Item e) {
         renderPlayer(e.entityPlayer, e.renderer, e.partialRenderTick, false, true);
-    }
-
-    public static void enableStencilWriting(int id) {
-        glStencilFunc(GL_ALWAYS, id, 0xFF);  // Always draw to the color buffer & pass the stencil test
-        glStencilMask(0xFF);  // Write to stencil buffer
-        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);  // Keep stencil value
-    }
-
-    public static void disableStencilWriting(int id, boolean invert) {
-        glStencilFunc(invert ? GL_EQUAL : GL_NOTEQUAL, id, 0xFF);  // Test stencil value
-        glStencilMask(0x00);  // Do not write to stencil buffer
-    }
-
-    public static void postStencilRendering() {
-        glStencilFunc(GL_ALWAYS, 0, 0xFF);
-        glStencilMask(0xff);
     }
 
     public static void loadMatrices(FloatBuffer modelView, FloatBuffer projection) {

@@ -5,7 +5,7 @@ import kamkeel.npcdbc.CustomNpcPlusDBC;
 import kamkeel.npcdbc.api.Color;
 import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.client.model.ModelDBC;
-import kamkeel.npcdbc.client.render.RenderEventHandler;
+import kamkeel.npcdbc.client.render.Stencil;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.data.form.Form;
@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static kamkeel.npcdbc.client.render.RenderEventHandler.disableStencilWriting;
+import static kamkeel.npcdbc.client.render.Stencil.disableStencilWriting;
 import static org.lwjgl.opengl.GL11.glTranslatef;
 
 @Mixin(value = ModelTail.class, remap = false)
@@ -71,7 +71,7 @@ public abstract class MixinModelTail extends ModelScaleRenderer {
                 return;
 
             if (!ClientConstants.renderingOutline && display.outlineID != -1)
-                RenderEventHandler.enableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256);
+                Stencil.enableStencilWriting((entity.getEntityId() + Stencil.TAIL_STENCIL_ID) % 256);
 
             if (ClientConstants.renderingOutline) {
                 if (!monkey.monkey_wrapped.isHidden)
@@ -83,7 +83,7 @@ public abstract class MixinModelTail extends ModelScaleRenderer {
                         glTranslatef(0, 0.075f, 0);
                     GL11.glScaled(0.945, 0.945, 0.945);
                 }
-                disableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256, false);
+                disableStencilWriting((entity.getEntityId() + Stencil.TAIL_STENCIL_ID) % 256, false);
             }
 
             int tailColor = 0;
@@ -186,7 +186,7 @@ public abstract class MixinModelTail extends ModelScaleRenderer {
         DBCDisplay display = ((INPCDisplay) entity.display).getDBCDisplay();
 
         if (!ClientConstants.renderingOutline && display.outlineID != -1)
-            RenderEventHandler.enableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256);
+            Stencil.enableStencilWriting((entity.getEntityId() + Stencil.TAIL_STENCIL_ID) % 256);
 
         if (ClientConstants.renderingOutline)
             disableStencilWriting((entity.getEntityId()) % 256, false);

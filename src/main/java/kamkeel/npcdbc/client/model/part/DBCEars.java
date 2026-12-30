@@ -1,8 +1,8 @@
 package kamkeel.npcdbc.client.model.part;
 
+import kamkeel.npcdbc.client.render.Stencil;
 import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.client.model.ModelDBCPartInterface;
-import kamkeel.npcdbc.client.render.RenderEventHandler;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
@@ -13,7 +13,7 @@ import noppes.npcs.entity.data.ModelData;
 import noppes.npcs.entity.data.ModelPartData;
 import org.lwjgl.opengl.GL11;
 
-import static kamkeel.npcdbc.client.render.RenderEventHandler.disableStencilWriting;
+import static kamkeel.npcdbc.client.render.Stencil.disableStencilWriting;
 
 public class DBCEars extends ModelDBCPartInterface {
 
@@ -51,13 +51,13 @@ public class DBCEars extends ModelDBCPartInterface {
             return;
 
         if (!ClientConstants.renderingOutline && display.outlineID != -1)
-            RenderEventHandler.enableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256);
+            Stencil.enableStencilWriting((entity.getEntityId() + Stencil.TAIL_STENCIL_ID) % 256);
 
         GL11.glPushMatrix();
         if (ClientConstants.renderingOutline) {
             GL11.glTranslatef(0, 0.0275f, 0.005f);
             GL11.glScaled(1.05, 1.05, 1.05);
-            disableStencilWriting((entity.getEntityId() + RenderEventHandler.TAIL_STENCIL_ID) % 256, false);
+            disableStencilWriting((entity.getEntityId() + Stencil.TAIL_STENCIL_ID) % 256, false);
         }
 
         if (display.useSkin) {
@@ -84,7 +84,7 @@ public class DBCEars extends ModelDBCPartInterface {
         }
         GL11.glPopMatrix();
         if (!ClientConstants.renderingOutline && display.outlineID != -1)
-            RenderEventHandler.enableStencilWriting(entity.getEntityId() % 256);
+            Stencil.enableStencilWriting(entity.getEntityId() % 256);
 
         if (ClientConstants.renderingOutline) {
             disableStencilWriting((entity.getEntityId()) % 256, false);

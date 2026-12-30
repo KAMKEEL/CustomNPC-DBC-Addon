@@ -40,6 +40,8 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/plan/recor
 - Running code finds the server's stores and resolver in `Content`, which `storage/WorldStorage` starts and stops with the server.
 - A link such as the next form is a `Value.reference`; whoever follows it gets null from the store if it is gone.
 
+A `PlayerStore` tells its listeners after each save and reload. `PlayerSharing` listens and decides what clients are told (`PlayerMessages`); a client keeps it in a `PlayerMirror`.
+
 ## skill
 Skill records (kind `SKILL`, no parent) and each player's level in them.
 
@@ -53,6 +55,15 @@ Skill records (kind `SKILL`, no parent) and each player's level in them.
  "fields": {"values": {"name": {"constant": "Fly"}, "maxLevel": {"constant": 3},
   "tpCost.1": {"constant": 100}, "mindCost.1": {"constant": 10}}}}
 ```
+
+## outline
+Outline records (kind `OUTLINE`). `OutlineBook` keeps what a player has and the selected one (slot `outline`). `OutlineLook` is what drawing needs; the old `data/outline/Outline` in `main` satisfies it too. Settings, defaults and limits are those of `RecordOutline`, as in 1.2.1 without the alphas, which the shader ignores.
+
+## A new visible record type
+Auras and overlays follow outlines:
+- In `core`: the record with a `Field` per value, a book like `OutlineBook`, and an interface the old class satisfies too, so drawing exists once.
+- In `dbc`: a command extending `RecordCommand` (who may do what, reload, and delete with confirmation are there), and the drawing.
+- Records are live only if `ContentSystem.usesRecords()`. What is drawn then comes from `Content.CLIENT_PLAYERS` and `Content.CLIENT_RESOLVER`, never from the old controllers.
 
 ## legacy
 `LegacyKeys` gives the 1.2.1 entries of one kind their keys and says which entry each old int ID meant. It works on names and IDs only; reading the files is the caller's job.

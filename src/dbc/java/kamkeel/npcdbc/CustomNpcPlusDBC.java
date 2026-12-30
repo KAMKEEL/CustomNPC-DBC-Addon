@@ -11,6 +11,7 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 import cpw.mods.fml.common.network.NetworkCheckHandler;
 import cpw.mods.fml.relauncher.Side;
+import kamkeel.npcdbc.command.OutlineRecordCommand;
 import kamkeel.npcdbc.command.SkillCommand;
 import kamkeel.npcdbc.config.LoadConfiguration;
 import kamkeel.npcdbc.controllers.CapsuleController;
@@ -94,6 +95,7 @@ public class CustomNpcPlusDBC {
         customNpcs.registerProfile();
         WorldStorage.start(DimensionManager.getCurrentSaveRootDirectory(), NPCDBC.LOG::error);
         event.registerServerCommand(new SkillCommand());
+        event.registerServerCommand(new OutlineRecordCommand());
     }
 
     @Mod.EventHandler

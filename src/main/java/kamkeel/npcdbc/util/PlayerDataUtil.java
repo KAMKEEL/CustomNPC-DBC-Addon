@@ -154,7 +154,7 @@ public class PlayerDataUtil {
         if (entity instanceof EntityPlayer) {
             DBCData data = (DBCData) dat;
             auraOn = data.auraEntity != null;
-            outlineOn = data.getOutline() != null;
+            outlineOn = data.getOutlineLook() != null;
             particlesOn = !data.particleRenderQueue.isEmpty();
             use = auraOn || outlineOn || particlesOn;
         } else if (entity instanceof EntityNPCInterface) {

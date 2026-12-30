@@ -27,6 +27,7 @@ public class ConfigDBCGeneral {
     private final static String defaultDiscordURL = "https://discord.com/invite/pQqRTvFeJ5";
     public static String discordURL = null;
 
+    public static String CONTENT_SYSTEM = "auto";
     public static boolean MODIFIED_DAMAGE_SPEED = false;
     public static int NPC_MAX_HURT_RESISTANCE = 10;
 
@@ -49,6 +50,9 @@ public class ConfigDBCGeneral {
             FORM_MASTERIES_CLEAR_ON_RESET = config.get(CHARACTER_RESET, "Should CF Masteries be removed on character reset?", true).getBoolean(true);
 
             FORM_MASTERIES_CLEAR_ON_REMOVE = config.get(FORM_REMOVAL, "Should custom form mastery be removed on form removal unless specified otherwise in a script?", true).getBoolean(true);
+
+            CONTENT_SYSTEM = config.getString("Content System", "CONTENT", "auto",
+                "Which forms, auras and outlines are live: 'old' (made in CustomNPC+ editors), 'new' (record files) or 'auto' (old with CustomNPC+, new without). So far only outlines of players follow it.");
 
             discordURL = config.getString("URL", DISCORD_BUTTON, defaultDiscordURL, "Discord URL for the button in the stat sheet. If it's empty it will show the Addon's discord");
         } catch (Exception e) {

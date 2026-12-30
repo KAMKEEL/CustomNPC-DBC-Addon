@@ -7,5 +7,6 @@ public enum EnumPacketGet {
     Outline,
     CapsuleInfo,
     InfoSync,
-    Records
+    Records,
+    Players
 }

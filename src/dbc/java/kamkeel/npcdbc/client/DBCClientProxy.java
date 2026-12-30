@@ -7,6 +7,7 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import kamkeel.npcdbc.CommonProxy;
+import kamkeel.npcdbc.client.render.OutlinePass;
 import kamkeel.npcdbc.client.render.PotaraItemRenderer;
 import kamkeel.npcdbc.client.shader.PostProcessing;
 import kamkeel.npcdbc.client.shader.ShaderHelper;
@@ -17,6 +18,7 @@ import net.minecraft.item.Item;
 import net.minecraft.world.World;
 import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.client.MinecraftForgeClient;
+import net.minecraftforge.common.MinecraftForge;
 
 import java.lang.reflect.Field;
 import java.time.Instant;
@@ -46,6 +48,7 @@ public class DBCClientProxy extends CommonProxy {
 
     protected void registerEvents() {
         FMLCommonHandler.instance().bus().register(new DBCClientEvents());
+        MinecraftForge.EVENT_BUS.register(new OutlinePass());
     }
 
     protected void registerRenderers() {
