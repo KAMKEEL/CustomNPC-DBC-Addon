@@ -38,6 +38,10 @@ A replacement skill must not inherit the old one's levels.
 - Script events: `SkillEvent` with skill type 2, ID -1 and `getSkillKey()`.
 - Crystal at the pinned commit has nothing for progression; its command package serves its own `/cg`.
 
+## Checked after the merge, 2026-12-30
+- `suite.sh` before (`b3da6234`) and after 5D (`23ff728b`): 106 and 114 unit tests, none failed, every report without errors. The reports differ only in random record IDs and in screen test values that follow the clock.
+- Two single-player starts without CustomNPC+, with the example file of the core `AGENT.md` as the skill: it loaded, was given and upgraded to level 2 by command, and was still level 2 on the second start. This used a temporary start check that is not committed. Not tried on a dedicated server.
+
 ## Left for later
 - DBC's own skill learning and mind display don't count the mind of skill records, so it can be spent twice. The owner chose to leave it: it takes the mixin on DBC's skill packet, and the client needs the player's records.
 - No menu on the client: players use the commands.
