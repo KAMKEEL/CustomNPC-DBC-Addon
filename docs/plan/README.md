@@ -36,6 +36,7 @@ Take one item: check out `phase-5`, set the item's status to "In progress" with 
 | [5B](5B-storage.md) | Record and player files | 5.0 |
 | [5C](5C-sync.md) | Sending records to clients | 5.0 |
 | [5D](5D-skills.md) | Custom skills as records | 5.0 |
+| [T7](T7-modern-java.md) | Write modern Java, ship Java 8 | 5.0; wanted before 5E1 |
 | [5E1](5E1-outlines.md) | Outlines | 5A, 5B, 5C |
 | [5E2](5E2-auras.md) | Auras | 5E1 |
 | [5E3](5E3-overlays.md) | Overlays | 5E1 |
