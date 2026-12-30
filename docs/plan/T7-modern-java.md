@@ -1,6 +1,6 @@
 # T7: write modern Java, ship Java 8
 
-**Status:** Built on `p5/t7` (somehussar), not merged; the Java 17 start is not checked. Approved by the user on 2026-12-30. It changes a rule in `AGENT.md` ("The mod is Java 8, both syntax and library").
+**Status:** Merged into `phase-5` (somehussar); the Java 17 start is not checked. Approved by the user on 2026-12-30. It changes a rule in `AGENT.md` ("The mod is Java 8, both syntax and library").
 
 **Depends on:** 5.0. **Branch:** `p5/t7`.
 
