@@ -33,6 +33,13 @@ Our screens need a CrystalGUI newer than its last release, 0.0.1. We build it fr
 - b) Ask its authors for a release or a snapshot that holds this commit, and offer them our changes.
 - Pick: a until b exists.
 
+## Picked in phase 5, until the owner says otherwise
+### Records are resolved by our own code, not by Crystal's `CgAssetData`
+Tried on 2026-12-29 ([`docs/plan/crystal-assets.md`](docs/plan/crystal-assets.md)): it runs on 1.7.10, but lacks what the record rules need from lists. A child can't move an inherited entry, and editing the parent's list can break or silently change a child.
+- a) Our own resolver in `core`, and JSON files. It does exactly the record rules.
+- b) Ask Crystal's authors for moves and for tolerating entries the parent no longer has, then use `CgAssetData` and YAML.
+- Pick: a. The resolver is behind an interface, so b stays possible.
+
 ## Settled
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
 - **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.
