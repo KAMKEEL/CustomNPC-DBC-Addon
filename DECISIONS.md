@@ -40,6 +40,12 @@ Tried on 2026-12-29 ([`docs/plan/crystal-assets.md`](docs/plan/crystal-assets.md
 - b) Ask Crystal's authors for moves and for tolerating entries the parent no longer has, then use `CgAssetData` and YAML.
 - Pick: a. The resolver is behind an interface, so b stays possible.
 
+### A child that outlives a deleted parent keeps its look
+When a record is deleted and its children stay (promoted, or moved to the grandparent), they take over the changes they inherited from it.
+- a) They take them over, so nothing looks different.
+- b) They keep only their own changes, and fall back to what is above.
+- Pick: a, so deleting never changes values silently.
+
 ## Settled
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.
 - **The mod class keeps its name.** FML hands the mod object to addons, and a second mod class would break `CustomNpcPlusDBC.instance`.

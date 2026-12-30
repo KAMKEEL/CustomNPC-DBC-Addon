@@ -25,3 +25,9 @@ A replacement skill must not inherit the old one's levels.
 
 ## Done when
 - Deleting a skill and making one with its name leaves players at level 0.
+
+## Design note (from 5.0)
+- A skill is a `ContentRecord` of kind `SKILL` without a parent. Its settings are values in `Fields`.
+- A player's level is `PlayerRecords.set(skillId, "level", Value.constant(n))`; unlearning is `remove(skillId)`. Keeping one entry per ID is what rules out learning twice.
+- Read and write through `PlayerStore.load` and `save`, from `core/Content.players()`; test with `MemoryPlayerStore` and `RecordStore`.
+- Resolve through the `Resolver` interface, so 5A's inheritance applies without changes here.

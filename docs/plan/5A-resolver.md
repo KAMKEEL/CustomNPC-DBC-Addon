@@ -22,3 +22,13 @@ Everything on top reads through this.
 
 ## Done when
 - Every rule has a test.
+
+## Design note (from 5.0)
+- Implement `core/record/Resolver` over a `RecordSource`; it replaces `OwnFieldsResolver`. Nothing else should need to change.
+- Also add the client's resolver, `Content.CLIENT_RESOLVER`, over `Content.CLIENT`: `Content.resolver()` is the server's.
+- Fill a `Resolved.Node`: walk the parents up, then apply each record's `Fields` from the root down. `from` is the record that set the value.
+- Embeds: resolve the target, then apply each layer's overrides root first (`Embed` says when earlier layers drop out). Detect loops through embeds.
+- A missing parent or a parent loop: `enabled` false, with a line in `problems`. A missing embed target: leave the slot out and report it; the record stays enabled.
+- The race check ("same race or none") is a `problems` line until 5F1 defines the race field.
+- Deletion and deletion records are already in `RecordStore`; test them with your resolver: a record must resolve the same before and after its parent is deleted with `PROMOTE` or `TO_GRANDPARENT`, apart from `from`.
+- A cache is yours to decide; `RecordSource.listen` tells you what changed, on the server and the client.

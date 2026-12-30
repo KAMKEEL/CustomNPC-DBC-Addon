@@ -25,3 +25,12 @@ Player data goes into our own file, behind an interface Scribe can take over.
 
 ## Done when
 - Write, restart, read gives the same values; damaged files cost nothing else.
+
+## Design note (from 5.0)
+- Records: extend `core/record/RecordStore`, override `save`, `erase` and `saveDeletion`, and read with `load` and `restoreDeletion`, deletions first. `load` throws for a record that breaks a rule or has an ID that is loaded already (a copied file): report it and leave its file alone. A reload is `unload` for all, then `load`.
+- A deletion file holds the whole `Deletion`: write its `fields` through a `ContentRecord` and `RecordCodec`.
+- This item owns the live objects: call `core/Content.start` when a server starts (with 5A's resolver once merged, `OwnFieldsResolver` until then) and `stop` when it stops.
+- A file holds `RecordCodec.write`'s tree as JSON. Reading with Gson's defaults turns every number into a Double: read numbers yourself so that whole ones arrive as Long.
+- File names are yours; `ResourceKey` is safe as a path below its kind's folder.
+- Players: implement `core/player/PlayerStore`, keyed by the player's UUID. Its contract: hand out copies, drop deleted records (`PlayerRecords.forget`), keep missing ones.
+- The interface to Minecraft (world folder, save and load events) goes in `dbc`; the file code can stay in `core` with a plain `java.io.File`, and is then unit testable.

@@ -24,3 +24,10 @@ Screens and drawing run on the client.
 
 ## Done when
 - Both sides list the same records after join, change and delete.
+
+## Design note (from 5.0)
+- On the server, implement `core/record/RecordReceiver` per player, or one for all: call `all(store.all())` on join, then `store.listen` it. The store is `core/Content.records()`, started by 5B.
+- On the client, `Content.CLIENT`, fed by the packet handlers; screens and drawing read it through `Content.CLIENT_RESOLVER`, which 5A adds.
+- A packet holds `RecordCodec.write`'s tree. Encoding it as bytes is yours; keep whole numbers and decimals apart.
+- Send through `network/DBCNetwork` and register the packets as server only (`registerClientOnly`).
+- Changes may arrive in any order; the mirror does not care.
