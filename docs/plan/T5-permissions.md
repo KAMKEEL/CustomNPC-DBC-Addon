@@ -1,6 +1,6 @@
 # T5 Permission stub
 
-**Status:** Not started. Nobody has taken it.
+**Status:** Committed, final test run pending. The hook `Hooks.MAY_EDIT` answers; `DBCAddonPermissions.mayEdit` asks CustomNPC+. Scribe replaces that one method. No test tells the outline permission from the aura one: read in the code only.
 **Depends on:** nothing
 **Branch:** `phase-4`
 

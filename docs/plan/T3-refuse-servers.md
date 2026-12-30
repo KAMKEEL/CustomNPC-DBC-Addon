@@ -1,6 +1,6 @@
 # T3 Refuse DBC servers without our mod
 
-**Status:** Not started. Nobody has taken it.
+**Status:** Committed, final test run pending. `checkRemote` in `CustomNpcPlusDBC`, unit test `NetworkCheckTest`, and `release.sh` has the mix `noaddon`. The player sees Forge's own "Mod rejections" message.
 **Depends on:** nothing
 **Branch:** `phase-4`
 

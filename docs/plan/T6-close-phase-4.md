@@ -1,6 +1,6 @@
 # T6 Close phase 4
 
-**Status:** Not started. Nobody has taken it.
+**Status:** In progress: the jar is deleted. Merge after the final test run.
 **Depends on:** T1 to T5
 **Branch:** `phase-4`
 

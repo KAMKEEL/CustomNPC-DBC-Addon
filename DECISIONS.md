@@ -4,11 +4,11 @@ What was decided for 2.0 and why, and what is still open. An open entry has opti
 
 ## Open
 
-### Learning a custom skill twice
-The owner reported it; it has not been reproduced. See `docs/plan/T4-skills.md`.
-- a) Find the path that does it and fix it in 2.0 now.
-- b) Leave it to the skill rebuild in phase 5D.
-- Pick: a.
+### The version number of 2.0 builds
+`@Mod` still says 1.2.1, so Forge lets a 2.0 development build and a real 1.2.1 connect to each other, and they would misread each other's packets.
+- a) Give 2.0 builds their own version, such as 2.0.0-dev, before testers get one.
+- b) Keep it until the release.
+- Pick: a, not done: the owner chooses the number.
 
 ## Decided by the owner, 2026-12
 - **Without CustomNPC+,** capsules, Fruit of Might and potara refuse to be used and are not consumed, until the code they need is free of CustomNPC+. We write no effect system of our own: the parent mod's gets hooked up.
