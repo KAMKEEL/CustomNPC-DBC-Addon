@@ -1,6 +1,6 @@
 # T6 Close phase 4
 
-**Status:** Merged into `rewrite/2.0` on 2026-12-29; waiting for the owner's review. On the merged tree `suite.sh`, `combat.sh`, `worldtest.sh`, `servertest.sh` and `release.sh` pass. Still open: Java 17 (T1), the CI and IJ Native checks (T2), and the checks by hand below.
+**Status:** Done: merged into `rewrite/2.0` on 2026-12-29, and the owner said to go on. Java 17 (T1), the CI and IJ Native checks (T2) and the checks by hand below stay open.
 **Depends on:** T1 to T5
 **Branch:** `phase-4`
 
