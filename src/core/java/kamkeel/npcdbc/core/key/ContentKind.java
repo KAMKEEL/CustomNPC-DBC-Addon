@@ -6,7 +6,7 @@ import java.util.Locale;
  * Keys are unique only within one kind.
  */
 public enum ContentKind {
-    FORM, AURA, OUTLINE, SKILL;
+    FORM, AURA, OUTLINE, SKILL, OVERLAY;
 
     public String getName() {
         return name().toLowerCase(Locale.ROOT);

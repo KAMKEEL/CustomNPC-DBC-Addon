@@ -17,6 +17,26 @@ Stricter than the `core` module it is in, which may use Minecraft types. The bui
 
 `KeyNames` turns a typed name into the `<name>` part: color codes and accents go, each run of other characters outside `a-z 0-9 _ - .` becomes one `_`, dots and underscores at the ends are trimmed, and it is cut at 100 characters. Windows device names get a `_` in front. Different names can give the same result, so always finish with `unique`. Names with nothing usable, such as Japanese ones, need a fallback from the caller.
 
+## record and player
+The contracts phase 5 is built on. The rules they serve are in [`docs/plan/record-rules.md`](../../../../../../docs/plan/record-rules.md).
+
+| Contract | Test version | Real one |
+| --- | --- | --- |
+| `RecordStore` | itself, in memory | 5B extends it and overrides the save hooks |
+| `PlayerStore` | `MemoryPlayerStore` | 5B |
+| `Resolver` | `OwnFieldsResolver`, no inheritance | 5A |
+| `RecordReceiver` (sync) | `RecordMirror` | 5C: a sender that writes packets; the client keeps a `RecordMirror` |
+
+- `RecordCodec`'s tree is both the file and the packet content. A change to it needs a new `FORMAT` and code that reads the old one.
+- A `ContentRecord` holds only its own changes. Editing means building a new one and `put`ting it; keeping the old one is enough to undo.
+- A list is a list of operations applied in order to the inherited one, so `Fields.then` can join two records' changes by appending. A resolver applies each operation as `EntryChange` documents it, and skips and reports one whose entry is gone instead of failing the record.
+- Precedence for an embedded record: its own resolved values, then each `Embed`'s overrides from the root parent down. An `Embed` with a target or `none` starts over.
+- `RecordStore` refuses whatever closes a loop, in any load order. `RecordMirror` checks nothing, so a resolver checks too.
+- Storage reads with `load`, not `put`, which would write each file again. A reload is `unload` for all, then `load`; `delete` is only for a user's deletion.
+- A `Deletion` carries what a child takes over, so a child that turns up later is repaired in any load order.
+- Running code finds the server's stores and resolver in `Content`, which 5B starts and stops with the server.
+- A link such as the next form is a `Value.reference`; whoever follows it gets null from the store if it is gone.
+
 ## legacy
 `LegacyKeys` gives the 1.2.1 entries of one kind their keys and says which entry each old int ID meant. It works on names and IDs only; reading the files is the caller's job.
 
