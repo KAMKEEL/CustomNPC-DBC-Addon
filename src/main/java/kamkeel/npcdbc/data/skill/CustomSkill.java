@@ -195,10 +195,7 @@ public class CustomSkill implements ICustomSkill {
         DBCData data = dataForIPlayer(player);
         CustomSkillContainer container = data.customSkills.get(id);
 
-        if (container != null) {
-            container.unlearnSkill(postEvent);
-        }
-        return false;
+        return container != null && container.tryToProgressLevel(postEvent);
     }
 
     @Override
