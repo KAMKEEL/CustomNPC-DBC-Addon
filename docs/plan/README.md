@@ -9,7 +9,7 @@ NPCDBC 2.0 rewrites the addon on Minecraft 1.7.10, with full migration of 1.2.1 
 | --- | --- | --- |
 | 1 to 3 | Build update, 1.2.1 test worlds, Crystal trial, record keys | Done, on `rewrite/2.0` |
 | 4 | Modules `api <- core <- dbc <- main`, start without CustomNPC+ | Done on `rewrite/2.0`, touchups merged and reviewed |
-| 5 | Prefab model: records that inherit | 5.0 waiting for the owner's review, 5A to 5F not started |
+| 5 | Prefab model: records that inherit | 5.0 done; 5A to 5D open or taken, see their files |
 | 6 | Migration of 1.2.1 data | Later, see [`data-model.md`](../data-model.md) |
 | 7 to 9 | Races, in-game editors, CustomNPC+/Scribe integration | Later |
 
@@ -21,7 +21,7 @@ NPCDBC 2.0 rewrites the addon on Minecraft 1.7.10, with full migration of 1.2.1 
 - [`tools/testing/README.md`](../../tools/testing/README.md): testing in the real game.
 
 ## Items
-Take one item, set its status to "In progress" with your name, and keep its file up to date. An item can start when the items it depends on are merged.
+Take one item: check out `phase-5`, set the item's status to "In progress" with your name, and push that one commit to `phase-5` before any other work, so nobody else takes it. If the push is refused, pull and look again. Keep the item's file up to date. An item can start when the items it depends on are merged.
 
 | Item | What | Depends on |
 | --- | --- | --- |
@@ -51,6 +51,13 @@ The owner reviews after T6, after 5.0, after 5A to 5D, after 5E and after 5F. Do
 - Nothing is committed without review by a second agent or person. No attribution lines.
 - At most 2 agents work on a step (one builds, one reviews), unless the owner allows more.
 - Some security findings are deliberately not in this public repository. Ask the owner before working on permissions, or on packets a client sends.
+
+## 5A to 5D side by side
+They need only the 5.0 contracts (`core/AGENT.md`), not each other.
+- 5B starts `core/Content`. Until it is merged, 5C and 5D have no live store in the game: build against the in-memory versions and say in the item what is left to check in the game.
+- Files several items touch: `CustomNpcPlusDBC`, `hook/Hooks`, `DECISIONS.md` and this page. Keep those changes small.
+- Packet IDs are enum ordinals: add at the end, and after merging check that yours still follow everyone else's.
+- Before merging into `phase-5`, merge `phase-5` into your branch and run the build again.
 
 ## What phase 5 ends with
 - Forms, auras, outlines, overlays and custom skills exist as record files that can inherit from each other.

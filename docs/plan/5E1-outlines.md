@@ -16,7 +16,7 @@ The smallest record type: it sets the pattern for auras, overlays and forms.
 
 ## Work
 - One interface that old and new outlines satisfy, so drawing code is not copied.
-- Record, commands to reload, list, give and select.
+- Record, commands to reload, list, give, select and delete. Deleting a parent asks for confirmation first (`record-rules.md`); 5E2, 5E3 and 5F follow the same pattern.
 - The server setting that picks the old or new system (the first item to need it).
 - Move the renderer to `dbc` as far as it needs no CustomNPC+.
 

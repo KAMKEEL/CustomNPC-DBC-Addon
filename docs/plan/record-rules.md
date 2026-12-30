@@ -18,7 +18,7 @@ Decided with the owner. A change here needs their yes.
 
 ## Loss and deletion
 - A missing parent disables its children. They stay on disk, flagged for repair.
-- Deleting asks: promote the children, attach them to the grandparent, or delete them too.
+- Deleting a parent happens only after the user confirms they are sure. They are told how many records inherit from it and choose: promote the children, attach them to the grandparent, or delete them too. Children that stay keep their look.
 - A deletion record fixes references in data that is loaded later.
 - Migrated records (phase 6) have no parent and set every field, so their values can't shift.
 

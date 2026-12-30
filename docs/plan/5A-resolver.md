@@ -1,6 +1,6 @@
 # 5A Resolver
 
-**Status:** Not started. Nobody has taken it.
+**Status:** In progress: Claude Code, since 2026-12-30.
 **Depends on:** 5.0
 **Branch:** `p5/resolver`
 

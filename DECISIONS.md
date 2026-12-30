@@ -26,25 +26,16 @@ What was decided for 2.0 and why, and what is still open. An open entry has opti
 - **The save format of the `ressurrection` branch is not migrated.**
 - **Records have a permanent ID** besides their key, and saved data points to the ID. **Player data is our own file** behind a storage interface.
 
+## Decided by the owner on 2026-12-30, after 5.0
+- **Records are resolved by our own code and saved as JSON,** not by Crystal's `CgAssetData`: it can't move an inherited list entry, and editing a parent's list can break or silently change a child ([`docs/plan/crystal-assets.md`](docs/plan/crystal-assets.md)). The resolver is behind an interface, so Crystal's stays possible.
+- **A parent is deleted only after the user confirms they are sure.** Children that stay keep their look: they take over the changes they inherited from it.
+
 ## Picked, until the owner says otherwise
 ### Which CrystalGUI players install
 Our screens need a CrystalGUI newer than its last release, 0.0.1. We build it from a commit, with small changes of our own (`crystal-patches`).
 - a) Ship our jars next to the mod, with their source, as the LGPL asks. Another mod that needs a different CrystalGUI can't be installed beside ours.
 - b) Ask its authors for a release or a snapshot that holds this commit, and offer them our changes.
 - Pick: a until b exists.
-
-## Picked in phase 5, until the owner says otherwise
-### Records are resolved by our own code, not by Crystal's `CgAssetData`
-Tried on 2026-12-29 ([`docs/plan/crystal-assets.md`](docs/plan/crystal-assets.md)): it runs on 1.7.10, but lacks what the record rules need from lists. A child can't move an inherited entry, and editing the parent's list can break or silently change a child.
-- a) Our own resolver in `core`, and JSON files. It does exactly the record rules.
-- b) Ask Crystal's authors for moves and for tolerating entries the parent no longer has, then use `CgAssetData` and YAML.
-- Pick: a. The resolver is behind an interface, so b stays possible.
-
-### A child that outlives a deleted parent keeps its look
-When a record is deleted and its children stay (promoted, or moved to the grandparent), they take over the changes they inherited from it.
-- a) They take them over, so nothing looks different.
-- b) They keep only their own changes, and fall back to what is above.
-- Pick: a, so deleting never changes values silently.
 
 ## Settled
 - **Modules are source sets of one Gradle project**, `api <- core <- dbc <- main`, where `main` is the old code that may use CustomNPC+. The compiler enforces the arrows. Subprojects would each need their own Minecraft and a merge of jars and refmaps.

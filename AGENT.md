@@ -5,6 +5,8 @@ Internal notes for whoever changes this code, agents included. User documentatio
 **What this is:** the CustomNPC+ DBC Addon for Minecraft 1.7.10, being rewritten as NPCDBC 2.0 on `rewrite/2.0`, branched from `main` (1.2.1). Old and new code live side by side until each part is replaced. The `ressurrection` and `race` branches are sources of ideas and are never merged.
 
 ## Start here
+Phase 5 is built on the branch `phase-5`; check it out before reading the plan. The repository's default branch, `main`, is 1.2.1.
+
 If you have no context: read this file, then [`docs/plan/README.md`](docs/plan/README.md) (where the work stands and what to take), then [`DECISIONS.md`](DECISIONS.md). Before changing code, read the `AGENT.md` of its package.
 
 | For | Read |

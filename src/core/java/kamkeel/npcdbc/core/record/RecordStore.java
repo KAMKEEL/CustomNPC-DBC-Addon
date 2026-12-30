@@ -113,6 +113,8 @@ public class RecordStore implements RecordSource {
     }
 
     /**
+     * Whoever calls this for a user has them confirm first ({@code docs/plan/record-rules.md}).
+     * <p>
      * Does nothing if there is no such record. If saving throws part of the way, load the records again: that
      * finishes a deletion that keeps the children. A cascade leaves the upper part of the tree, to delete again.
      */
