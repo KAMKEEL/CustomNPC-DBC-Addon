@@ -29,6 +29,7 @@ A medium or large feature gets a plan in the library before code. Its sessions a
 | --- | --- |
 | [`src/core/java/kamkeel/npcdbc/core/AGENT.md`](src/core/java/kamkeel/npcdbc/core/AGENT.md) | New 2.0 code that knows nothing of Minecraft |
 | [`src/core/java/kamkeel/npcdbc/storage/AGENT.md`](src/core/java/kamkeel/npcdbc/storage/AGENT.md) | Record and player files in the world folder |
+| [`src/core/java/kamkeel/npcdbc/migration/AGENT.md`](src/core/java/kamkeel/npcdbc/migration/AGENT.md) | Turning a 1.2.1 world into 2.0 data |
 | [`src/dbc/java/kamkeel/npcdbc/form/AGENT.md`](src/dbc/java/kamkeel/npcdbc/form/AGENT.md) | Record forms in the game |
 | [`src/dbc/java/kamkeel/npcdbc/client/render/AGENT.md`](src/dbc/java/kamkeel/npcdbc/client/render/AGENT.md) | Drawing players with and without CustomNPC+ |
 | [`src/dbc/java/kamkeel/npcdbc/network/AGENT.md`](src/dbc/java/kamkeel/npcdbc/network/AGENT.md) | Packets: what the server may trust, and size limits |
