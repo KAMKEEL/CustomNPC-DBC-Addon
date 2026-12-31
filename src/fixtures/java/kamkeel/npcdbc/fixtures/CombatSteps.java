@@ -199,7 +199,7 @@ public class CombatSteps {
             + ", stats " + Arrays.toString(data.stats.getAllFullAttributes()) + ", form " + form().id);
     }
 
-    private static NBTTagCompound character(int stat) {
+    static NBTTagCompound character(int stat) {
         NBTTagCompound nbt = new NBTTagCompound();
         String[] stats = {"jrmcStrI", "jrmcDexI", "jrmcCnsI", "jrmcWilI", "jrmcIntI", "jrmcCncI"};
         for (int i = 0; i < stats.length; i++)

@@ -1,5 +1,7 @@
 package kamkeel.npcdbc.fixtures;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import net.minecraft.client.Minecraft;
@@ -66,5 +68,32 @@ final class GameClient {
         NetworkManager connection = ReflectionHelper.getPrivateValue(GuiConnecting.class, screen, "networkManager", "field_146371_g");
         if (connection != null)
             connection.closeChannel(new ChatComponentText("Connecting again"));
+    }
+
+    /**
+     * Runs this with the client's thread stopped. In single-player it shares DBC's settings, which its HUD changes
+     * for a moment each time it works out an attribute.
+     */
+    static void whileClientWaits(Runnable action) {
+        CountDownLatch waiting = new CountDownLatch(1), done = new CountDownLatch(1);
+        Minecraft.getMinecraft().func_152344_a(() -> {
+            waiting.countDown();
+            await(done);
+        });
+        await(waiting);
+        try {
+            action.run();
+        } finally {
+            done.countDown();
+        }
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            if (!latch.await(10, TimeUnit.MINUTES))
+                throw new IllegalStateException("the other thread never came");
+        } catch (InterruptedException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

@@ -16,6 +16,7 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 | `resave` | Opens it, saves everything, reports |
 | `stack` | Stacks a form in game, then deletes the linked form. Changes the world, so use a copy |
 | `combat` | Records damage, script events, saved values and items, see below. Changes the world, so use a copy |
+| `formnumbers` | Records what the old form code computes, see below. Changes the world, so use a copy |
 | `screen` | Tries CrystalGUI, see [`crystal/AGENT.md`](java/kamkeel/npcdbc/fixtures/crystal/AGENT.md) |
 | `start` | Alone in the list. Checks that the game starts, see below. The only mode that works with `-PwithoutCNPC` |
 | `join` | Joins a server on this computer, given its port instead of a world: `join:25577` |
@@ -32,6 +33,12 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - The rival is a `FakePlayer`, which can't be hurt. It attacks and fuses, but damage to a second player is not covered.
 - Not covered: ultra instinct and god of destruction (they roll dice), a ki blast's flight and explosion, where a dodge lands, losing the tail, sounds, chat messages, what effects do over time (regeneration, running out, a fusion ending), attacks by abilities other than the damage call, the packets of a hit or an item, the content of most packets, what the client does with them, and auras removed when someone enters a world.
 - DBC gives training points at random, so the characters have the maximum, which also hides a change in how points are given. Times show as `<time>`.
+
+## Form numbers
+`formnumbers` writes tables of inputs and results to `run/fixture-reports/formnumbers/`, from seeded random forms and players. The copies in `src/test/resources/formnumbers/` were recorded before the form maths moved to `core`, and its unit tests must give the same results. After a change to that maths or to what calls it, run the mode again: the tables must be equal byte for byte, except for a change you meant to make.
+
+- Not varied: the number of UI levels.
+- Not recorded: player bonuses, which stay in the old code, and the maths of a fusion.
 
 ## Start
 `start:<world>` plays in a world and `start:<port>` on a server, where `runServer -Pfixtures=start` checks the player who joins. It opens DBC's stat screen, and the report lists our items (`ITEM`) and the player's DBC values (`DATA`).
@@ -60,6 +67,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - The worlds and what each one is for: [`src/test/resources/fixtures/1.2.1/README.md`](../test/resources/fixtures/1.2.1/README.md).
 
 ## Traps
+- In single-player the client's HUD works out attributes on its own thread, and DBC's multiplier arrays and `FM_Enabled` are changed for a moment each time. A step that calls them many times gets results that differ between runs; run it inside `GameClient.whileClientWaits`.
 - The first `runServer -Pfixtures=...` after a clean build can start without the fixtures mod on its classpath: no report, and the script waits for its timeout. Run it again.
 - Only `ClientRunner`, `StartRunner`, `GameClient` and `ScreenTrial` may use client classes. `FormKeysPage` uses only Crystal, and the server never runs it. Everything else here also loads on a dedicated server.
 - In single-player the client and server share the controllers. When the login data arrives, seconds after joining, the client replaces every form, aura and outline object, and a record made in between is lost. Look records up again instead of keeping them.
