@@ -37,6 +37,11 @@ What was decided for 2.0 and why, and what is still open. An open entry has opti
 ## Decided by the owner on 2026-12-31
 - **The owner reviews the code after phase 6,** not after 5F: the project is not migrated far enough to review well before.
 - **Plans live on the branch `plans`,** one folder each, with the sessions and limits described in `AGENT.md`.
+- **The conversion of 1.2.1 data is written now** (phase 6), to find what 2.0 can't hold yet. Backup, first start and rollout wait until just before release; nothing is released before everything is migrated.
+- **Data is migrated cleanly** and handled better than in 1.2.1, not copied in its old shape. What nothing uses yet, such as `formMagicData`, still gets a place.
+- **Numbers for scripts** follow 1.2.1's rules. New content gets them by the server option `Content Numbers`, `migrated` by default.
+- **Profile slots are DBC's,** behind one hook for their control and management that CustomNPC+ or Scribe can take over.
+- **Cleaning up `DBCData`** belongs to a later cleanup phase, with the modern Java sweep.
 
 ## Picked, until the owner says otherwise
 ### Which CrystalGUI players install
