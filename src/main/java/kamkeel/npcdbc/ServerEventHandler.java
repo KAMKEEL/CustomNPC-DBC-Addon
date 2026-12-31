@@ -7,7 +7,6 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
 import kamkeel.npcdbc.core.form.FormUpkeep;
-import kamkeel.npcdbc.combat.Dodge;
 import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.DBCForm;
@@ -40,7 +39,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import noppes.npcs.controllers.PlayerDataController;
@@ -51,7 +49,6 @@ import noppes.npcs.scripted.event.player.PlayerEvent;
 import noppes.npcs.util.ValueUtil;
 
 import java.util.Iterator;
-import java.util.Random;
 
 public class ServerEventHandler extends DBCServerEvents {
 
@@ -273,32 +270,17 @@ public class ServerEventHandler extends DBCServerEvents {
         }
     }
 
-    @SubscribeEvent
-    public void attackEvent(LivingAttackEvent event) {
-        if (event.entity.worldObj.isRemote)
-            return;
-
-        boolean isNPC = event.entity instanceof EntityNPCInterface;
-        float dodgeChance = 0;
-        if (event.entity instanceof EntityPlayer || isNPC) {
-            Form form = PlayerDataUtil.getForm(event.entity);
-
-            if (form != null) {
-                float formLevel = PlayerDataUtil.getFormLevel(event.entity);
-                if (form.mastery.hasDodge())
-                    dodgeChance = form.mastery.dodgeChance * form.mastery.calculateMulti("dodge", formLevel);
-            } else if (isNPC)
-                dodgeChance = PlayerDataUtil.getDBCData((EntityNPCInterface) event.entity).getDodgeChance();
+    @Override
+    protected float dodgeChance(Entity entity) {
+        boolean isNPC = entity instanceof EntityNPCInterface;
+        if (!(entity instanceof EntityPlayer) && !isNPC)
+            return 0;
+        Form form = PlayerDataUtil.getForm(entity);
+        if (form != null) {
+            float formLevel = PlayerDataUtil.getFormLevel(entity);
+            return form.mastery.hasDodge() ? form.mastery.dodgeChance * form.mastery.calculateMulti("dodge", formLevel) : 0;
         }
-        if (dodgeChance > 0) {
-            Random rand = new Random();
-            if (dodgeChance >= rand.nextInt(100)) {
-                Entity attacker = event.source.getEntity();
-                if (Dodge.dodge(event.entity, attacker)) {
-                    event.setCanceled(true);
-                }
-            }
-        }
+        return isNPC ? PlayerDataUtil.getDBCData((EntityNPCInterface) entity).getDodgeChance() : super.dodgeChance(entity);
     }
 
 }

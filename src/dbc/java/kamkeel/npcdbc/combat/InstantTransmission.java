@@ -1,14 +1,14 @@
 package kamkeel.npcdbc.combat;
 
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.util.Utility;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockTallGrass;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.world.World;
-import noppes.npcs.api.entity.IEntity;
-import noppes.npcs.scripted.NpcAPI;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -30,13 +30,10 @@ public class InstantTransmission {
             double dx = -Math.sin((angle * Math.PI) / 180) * distance;
             double dz = Math.cos((angle * Math.PI) / 180) * distance;
             if (blockSuitable(tar, (int) (tar.posX + dx), (int) tar.posY, (int) (tar.posZ + dz))) {
-                IEntity<?> pl = NpcAPI.Instance().getIEntity(p);
-                if (ConfigDBCGameplay.DodgeTeleport) {
-                    pl.setPosition(tar.posX + dx, tar.posY, tar.posZ + dz); // y needs fixing
-                    if (pl.getDimension() != tar.dimension)
-                        pl.setDimension(tar.dimension);
-                }
-                if (ConfigDBCGameplay.DodgeCameraLock) pl.setRotation((float) (angle + lookinga));
+                if (ConfigDBCGameplay.DodgeTeleport)
+                    teleport(p, tar.posX + dx, tar.posY, tar.posZ + dz); // y needs fixing
+                if (ConfigDBCGameplay.DodgeCameraLock)
+                    Hooks.TURN.get().accept(p, (float) (angle + lookinga));
 
 
                 itType.replace(p, type);
@@ -44,6 +41,29 @@ public class InstantTransmission {
             }
         }
         return false;
+    }
+
+    /** The default of {@link Hooks#TURN}: a player's camera follows. */
+    public static void turn(Entity entity, float yaw) {
+        if (!(entity instanceof EntityPlayerMP)) {
+            entity.rotationYaw = yaw;
+            return;
+        }
+        EntityPlayerMP player = (EntityPlayerMP) entity;
+        Hooks.BEFORE_TELEPORT.get().accept(player);
+        player.playerNetServerHandler.setPlayerLocation(player.posX, player.posY, player.posZ, yaw, player.rotationPitch);
+        player.worldObj.updateEntityWithOptionalForce(player, false);
+    }
+
+    private static void teleport(Entity entity, double x, double y, double z) {
+        if (!(entity instanceof EntityPlayerMP)) {
+            entity.setPosition(x, y, z);
+            return;
+        }
+        EntityPlayerMP player = (EntityPlayerMP) entity;
+        Hooks.BEFORE_TELEPORT.get().accept(player);
+        player.playerNetServerHandler.setPlayerLocation(x, y, z, player.rotationYaw, player.rotationPitch);
+        player.worldObj.updateEntityWithOptionalForce(player, false);
     }
 
     public static boolean blockSuitable(Entity tar, int x, int y, int z) {

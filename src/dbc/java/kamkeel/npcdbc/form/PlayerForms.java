@@ -237,6 +237,12 @@ public final class PlayerForms {
         return form.mastery().damageNegation().at(activeLevel(player));
     }
 
+    /** The chance in percent to dodge an attack. */
+    public static float dodgeChance(EntityPlayer player) {
+        RecordForm form = counting(player);
+        return form == null ? 0 : form.mastery().dodge().at(activeLevel(player));
+    }
+
     /** The default of {@link Hooks#TAIL_CUT}: record forms whose hair needs a tail. */
     public static Float tailCutChance(EntityPlayer player) {
         RecordForm form = counting(player);

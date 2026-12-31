@@ -3,13 +3,17 @@ package kamkeel.npcdbc.fixtures;
 import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.i.ExtendedPlayer;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCGoD;
+import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.core.record.Fields;
 import kamkeel.npcdbc.core.record.Value;
 import kamkeel.npcdbc.form.PlayerForms;
 import kamkeel.npcdbc.hook.Hooks;
+import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.DamageSource;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
 import java.util.List;
 
@@ -24,6 +28,7 @@ final class FormPlayCombat {
         negation(play, player, report, customNpcs);
         tail(play, player, report);
         destroyer(play, player, report);
+        dodge(play, player, report);
         player.capabilities.isCreativeMode = creative;
         FormPlay.refill(player);
     }
@@ -88,6 +93,32 @@ final class FormPlayCombat {
         PlayerForms.drop(player);
         JGConfigDBCGoD.CONFIG_GOD_ENABLED = enabled;
         JGConfigDBCGoD.CONFIG_GOD_ENERGY_ENABLED = energy;
+    }
+
+    private static void dodge(FormPlay play, EntityPlayerMP player, List<String> report) {
+        report.add("STEP  dodging");
+        String name = player.getCommandSenderName();
+        FormPlay.record("fixture_dodger", Fields.builder().set("dodgeChance", Value.constant(100)));
+        play.command(MinecraftServer.getServer(), "npcdbcform give " + name + " fixture_dodger");
+        EntityZombie zombie = new EntityZombie(player.worldObj);
+        zombie.setPosition(player.posX + 1, player.posY, player.posZ);
+        double x = player.posX, y = player.posY, z = player.posZ;
+        play.check("no dodge without a form", !attack(player, zombie) && player.posX == x && player.posZ == z);
+        play.command(MinecraftServer.getServer(), "npcdbcform transform " + name + " fixture_dodger");
+        play.checkActive(player, "fixture_dodger");
+        float yaw = player.rotationYaw = 45;
+        boolean dodged = attack(player, zombie);
+        play.check("and turned from " + yaw + " to " + player.rotationYaw,
+            !ConfigDBCGameplay.DodgeCameraLock || player.rotationYaw != yaw);
+        play.check("an attack is dodged and the player moved by " + player.getDistance(x, y, z),
+            dodged && player.getDistance(x, y, z) > 0.1);
+        PlayerForms.drop(player);
+        player.playerNetServerHandler.setPlayerLocation(x, y, z, player.rotationYaw, player.rotationPitch);
+    }
+
+    /** Whether something cancelled the attack. */
+    private static boolean attack(EntityPlayerMP player, EntityZombie zombie) {
+        return MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(player, DamageSource.causeMobDamage(zombie), 4));
     }
 
     private static int lost(EntityPlayerMP player, int damage) {

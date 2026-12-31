@@ -4,6 +4,7 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.items.ModItems;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 
@@ -13,7 +14,9 @@ interface CustomNpcsEntry {
     }
 
     default void registerEvents() {
-        FMLCommonHandler.instance().bus().register(new DBCServerEvents());
+        DBCServerEvents events = new DBCServerEvents();
+        FMLCommonHandler.instance().bus().register(events);
+        MinecraftForge.EVENT_BUS.register(events);
     }
 
     default CreativeTabs itemTab() {

@@ -2,6 +2,7 @@ package kamkeel.npcdbc;
 
 import kamkeel.npcdbc.hook.DbcCalculation;
 import kamkeel.npcdbc.util.DBCUtils;
+import noppes.npcs.entity.EntityNPCInterface;
 import net.minecraft.entity.player.EntityPlayer;
 import cpw.mods.fml.common.FMLCommonHandler;
 import kamkeel.npcdbc.api.AbstractDBCAPI;
@@ -63,6 +64,11 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         Hooks.DBC_DAMAGE_NEGATION.set(player -> 0f);
         Hooks.TAIL_CUT.set(CustomNpcsMain::tailCutChance);
         Hooks.DESTROYER.set(CustomNpcsMain::destroyer);
+        Hooks.TURN.set((entity, yaw) -> NpcAPI.Instance().getIEntity(entity).setRotation(yaw));
+        Hooks.BEFORE_TELEPORT.set(player -> {
+            if (player.ridingEntity instanceof EntityNPCInterface)
+                player.mountEntity(null);
+        });
         Hooks.FORM_BONUSES.set(CustomNpcsMain::formBonuses);
         Hooks.CALCULATION.set(new DbcCalculation() {
             @Override

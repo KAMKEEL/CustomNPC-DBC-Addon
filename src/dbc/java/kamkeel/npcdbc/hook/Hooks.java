@@ -1,5 +1,8 @@
 package kamkeel.npcdbc.hook;
 
+import java.util.function.BiConsumer;
+import net.minecraft.entity.Entity;
+import kamkeel.npcdbc.combat.InstantTransmission;
 import kamkeel.npcdbc.client.gui.dbc.RecordStatSheetForm;
 import kamkeel.npcdbc.client.gui.dbc.StatSheetForms;
 import kamkeel.npcdbc.core.key.ContentKind;
@@ -70,6 +73,13 @@ public final class Hooks {
 
     /** What a form that destroys multiplies its ki attacks by, or null if it isn't one. */
     public static final Hook<Function<EntityPlayer, Float>> DESTROYER = add("DESTROYER", false, PlayerForms::destroyer);
+
+    /** What a player leaves before a dodge moves them. */
+    public static final Hook<Consumer<EntityPlayer>> BEFORE_TELEPORT = add("BEFORE_TELEPORT", false, player -> {
+    });
+
+    /** Turns an entity that dodged; CustomNPC+ turns its NPCs' heads too. */
+    public static final Hook<BiConsumer<Entity, Float>> TURN = add("TURN", false, InstantTransmission::turn);
 
     public static final Hook<KaiokenDrain> KAIOKEN_DRAIN = add("KAIOKEN_DRAIN", false, KaiokenDrain.DBC);
 
