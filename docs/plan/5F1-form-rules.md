@@ -1,6 +1,6 @@
 # 5F1 Form rules
 
-**Status:** In progress (somehussar).
+**Status:** Merged into `phase-5`; the owner reviews after 5F.
 **Depends on:** 5E2, 5E3
 **Branch:** `p5/form-rules`
 
