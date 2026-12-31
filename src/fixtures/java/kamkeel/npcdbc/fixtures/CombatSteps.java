@@ -176,7 +176,7 @@ public class CombatSteps {
         player.capabilities.disableDamage = false;
 
         clearPlayer();
-        character = character(1000);
+        character = Characters.character(1000);
         player.getEntityData().setTag(PERSISTED, character.copy());
         PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(player);
         info.currentForm = info.currentAura = -1;
@@ -199,29 +199,6 @@ public class CombatSteps {
             + ", stats " + Arrays.toString(data.stats.getAllFullAttributes()) + ", form " + form().id);
     }
 
-    static NBTTagCompound character(int stat) {
-        NBTTagCompound nbt = new NBTTagCompound();
-        String[] stats = {"jrmcStrI", "jrmcDexI", "jrmcCnsI", "jrmcWilI", "jrmcIntI", "jrmcCncI"};
-        for (int i = 0; i < stats.length; i++)
-            nbt.setInteger(stats[i], stat + i);
-        nbt.setInteger("jrmcBdy", 20000);
-        nbt.setInteger("jrmcEnrgy", 5000);
-        nbt.setInteger("jrmcStamina", 3000);
-        nbt.setByte("jrmcRace", (byte) 1);
-        nbt.setByte("jrmcPwrtyp", (byte) 1);
-        nbt.setByte("jrmcClass", (byte) 0);
-        nbt.setByte("jrmcRelease", (byte) 50);
-        nbt.setByte("jrmcAlign", (byte) 80);
-        nbt.setString("jrmcDNS", FixtureSteps.DNS);
-        nbt.setString("jrmcSSltX", "SS5");
-        // Without fly and jump, which take away fall damage
-        nbt.setString("jrmcSSlts", "EN3,KP4,KF3,KK5,FZ5,DF3,KB2,");
-        nbt.setByte("jrmcAccept", (byte) 1);
-        // DBC gives points for a hit at random, and none above the maximum
-        nbt.setInteger("jrmcTpint", JRMCoreH.getMaxTP());
-        return nbt;
-    }
-
     private void clearPlayer() {
         using(PlayerData.get(player).abilityData, null);
         for (EntityPlayer each : rival == null ? new EntityPlayer[]{player} : new EntityPlayer[]{player, rival}) {
@@ -239,7 +216,7 @@ public class CombatSteps {
 
     private void reset() {
         player.getEntityData().setTag(PERSISTED, character.copy());
-        rival.getEntityData().setTag(PERSISTED, character(3000));
+        rival.getEntityData().setTag(PERSISTED, Characters.character(3000));
         PlayerDataUtil.getDBCInfo(player).loadNBTData((NBTTagCompound) records.copy());
         forget(player);
         forget(rival);

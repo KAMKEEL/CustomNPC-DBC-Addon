@@ -57,7 +57,7 @@ final class FormNumbers {
     FormNumbers(EntityPlayerMP player, List<String> report) {
         this.player = player;
         this.report = report;
-        character = CombatSteps.character(1000);
+        character = Characters.character(1000);
     }
 
     void scaling() {
