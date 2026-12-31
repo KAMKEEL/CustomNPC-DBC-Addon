@@ -1,6 +1,6 @@
 # 5F4 The rest of what forms do
 
-**Status:** In progress (somehussar).
+**Status:** Built, all three steps; the owner reviews after 5F.
 **Depends on:** 5F2a
 **Branch:** `p5/form-effects`
 
@@ -44,9 +44,11 @@ The package guide of `dbc/form` says how record forms stand apart from old ones.
 
 **Step 1, rules: built.** Tail requirement, mind requirement, mastery links and Arcosian power points work with and without CustomNPC+. The mind and power point mixins moved to `dbc`, and old forms go through them too.
 
-**Step 2, combat: built.** Damage negation, tail cut, destroyer and dodge work with and without CustomNPC+. Not tried: what is listed for 5F4 in [`open-checks.md`](open-checks.md). `worldtest.sh`, `release.sh` and `compareApi` are still to run before 5F4 closes. An old form's negation applies once now (`DECISIONS.md`). Without CustomNPC+, negation comes off the damage before DBC's defence.
+**Step 2, combat: built.** Damage negation, tail cut, destroyer and dodge work with and without CustomNPC+. Not tried: what is listed for 5F4 in [`open-checks.md`](open-checks.md). An old form's negation applies once now (`DECISIONS.md`). Without CustomNPC+, negation comes off the damage before DBC's defence.
 
 **Step 3, what the player sees: built.** Movement speed, the heat bar, form name, mastery level and colours on DBC's status screen, and CustomNPC+'s attributes and magic. The heat bar takes a new packet from the server (`FormHeatPacket`). Not tried: what is listed for 5F4 in [`open-checks.md`](open-checks.md). Old forms also have `formMagicData` (damage and split per magic), which the addon only loads and saves; records don't carry it, so the phase 6 migration has to decide about it.
+
+**Checks of the whole item** (2026-12-31): unit tests, `formplay` with and without CustomNPC+, `combat.sh`, `suite.sh`, `worldtest.sh` and `release.sh` pass. With the old system the only differences are those of the negation fix and one more login listener (the heat bar's). `compareApi` shows nothing changed in `api`. What went: the constructors of the records `FormBook.Body` and `RecordForm` (new components), mixin methods that moved to `dbc`, and `ServerEventHandler.attackEvent`, now `DBCServerEvents.dodgeEvent` so that dodging works without CustomNPC+.
 
 Where a record form differs from an old one:
 - A link does not keep a level for a form the player does not have yet, because that would give them the form. The form takes the linked level when it is given.
