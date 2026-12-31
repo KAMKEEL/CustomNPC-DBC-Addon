@@ -245,6 +245,14 @@ public final class PlayerForms {
         return form.mastery().tailCutChance().at(activeLevel(player));
     }
 
+    /** The default of {@link Hooks#DESTROYER}. As in 1.2.1, mastery alone gives the number. */
+    public static Float destroyer(EntityPlayer player) {
+        RecordForm form = counting(player);
+        if (form == null || !form.mastery().destroyer().enabled())
+            return null;
+        return form.mastery().destroyer().kiDamage().scaling().at(activeLevel(player));
+    }
+
     private static float activeLevel(EntityPlayer player) {
         return level(player, records(player), active(player).id());
     }

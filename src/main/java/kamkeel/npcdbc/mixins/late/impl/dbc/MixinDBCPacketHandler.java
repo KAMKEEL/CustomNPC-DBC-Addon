@@ -5,23 +5,18 @@ import kamkeel.npcdbc.core.form.FormUpkeep;
 
 import JinRyuu.DragonBC.common.DBCConfig;
 import JinRyuu.JRMCore.JRMCoreH;
-import JinRyuu.JRMCore.entity.EntityEnergyAtt;
 import JinRyuu.JRMCore.p.DBC.DBCPacketHandlerServer;
-import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCGoD;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalByteRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
-import kamkeel.npcdbc.CommonProxy;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.util.PlayerDataUtil;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -306,20 +301,6 @@ public class MixinDBCPacketHandler {
         if (update)
             dbc.updateClient();
 
-    }
-
-    @Redirect(method = "handleDBCenergy", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;spawnEntityInWorld(Lnet/minecraft/entity/Entity;)Z", ordinal = 2, remap = true), remap = false)
-    public boolean addDestroyerConfigsToAttack(World instance, Entity entity) {
-        EntityEnergyAtt kiAttack = (EntityEnergyAtt) entity;
-        DBCData dbcData = DBCData.get(CommonProxy.getCurrentJRMCTickPlayer());
-        Form form = dbcData.getForm();
-
-        if (form != null && form.mastery.destroyerEnabled && JGConfigDBCGoD.CONFIG_GOD_ENERGY_ENABLED && JGConfigDBCGoD.CONFIG_GOD_ENABLED) {
-            kiAttack.destroyer = true;
-            kiAttack.DAMAGE_REDUCTION = form.mastery.calculateMulti("destroyerKiDamage", dbcData.addonFormLevel);
-        }
-
-        return instance.spawnEntityInWorld(kiAttack);
     }
 
     @Redirect(method = "handleDBCascend", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;setInt(ILnet/minecraft/entity/player/EntityPlayer;Ljava/lang/String;)V", ordinal = 5))

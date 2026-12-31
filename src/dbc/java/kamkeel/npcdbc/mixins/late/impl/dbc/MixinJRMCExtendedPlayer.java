@@ -2,8 +2,7 @@ package kamkeel.npcdbc.mixins.late.impl.dbc;
 
 import JinRyuu.JRMCore.i.ExtendedPlayer;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCGoD;
-import kamkeel.npcdbc.data.dbcdata.DBCData;
-import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.common.IExtendedEntityProperties;
 import org.spongepowered.asm.mixin.Final;
@@ -23,10 +22,7 @@ public abstract class MixinJRMCExtendedPlayer implements IExtendedEntityProperti
 
     @Inject(method = "getGoDOn", at = @At("HEAD"), remap = false, cancellable = true)
     public final void setGoDAnimColor(CallbackInfoReturnable<Integer> cir) {
-        DBCData dbcData = DBCData.get(this.player);
-        Form form = dbcData.getForm();
-
-        if (form != null && form.mastery.destroyerEnabled && JGConfigDBCGoD.CONFIG_GOD_ENERGY_ENABLED && JGConfigDBCGoD.CONFIG_GOD_ENABLED) {
+        if (Hooks.DESTROYER.get().apply(this.player) != null && JGConfigDBCGoD.CONFIG_GOD_ENERGY_ENABLED && JGConfigDBCGoD.CONFIG_GOD_ENABLED) {
             cir.setReturnValue(1);
         }
     }

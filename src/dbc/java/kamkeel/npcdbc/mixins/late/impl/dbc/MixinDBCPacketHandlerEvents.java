@@ -1,5 +1,10 @@
 package kamkeel.npcdbc.mixins.late.impl.dbc;
 
+import net.minecraft.world.World;
+import net.minecraft.entity.Entity;
+import kamkeel.npcdbc.CommonProxy;
+import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCGoD;
+import JinRyuu.JRMCore.entity.EntityEnergyAtt;
 import JinRyuu.JRMCore.p.DBC.DBCPacketHandlerServer;
 import com.llamalad7.mixinextras.sugar.Local;
 import kamkeel.npcdbc.config.ConfigDBCEffects;
@@ -19,6 +24,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = DBCPacketHandlerServer.class, remap = false)
 public class MixinDBCPacketHandlerEvents {
+
+    @Redirect(method = "handleDBCenergy", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;spawnEntityInWorld(Lnet/minecraft/entity/Entity;)Z", ordinal = 2, remap = true))
+    public boolean addDestroyerToAttack(World world, Entity entity) {
+        Float damage = Hooks.DESTROYER.get().apply(CommonProxy.getCurrentJRMCTickPlayer());
+        if (damage != null && JGConfigDBCGoD.CONFIG_GOD_ENERGY_ENABLED && JGConfigDBCGoD.CONFIG_GOD_ENABLED) {
+            EntityEnergyAtt attack = (EntityEnergyAtt) entity;
+            attack.destroyer = true;
+            attack.DAMAGE_REDUCTION = damage;
+        }
+        return world.spawnEntityInWorld(entity);
+    }
 
     @Inject(method = "handleDBCwish", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreHDBC;DBCgetConfigDeadInv()Z", shift = At.Shift.BEFORE))
     public void injectReviveEvent(int id, String s, EntityPlayer p, CallbackInfo ci) {

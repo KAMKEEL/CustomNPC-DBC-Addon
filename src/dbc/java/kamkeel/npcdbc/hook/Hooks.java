@@ -68,6 +68,9 @@ public final class Hooks {
     /** The chance in percent to lose the tail when hit on it, or null where DBC decides. */
     public static final Hook<Function<EntityPlayer, Float>> TAIL_CUT = add("TAIL_CUT", false, PlayerForms::tailCutChance);
 
+    /** What a form that destroys multiplies its ki attacks by, or null if it isn't one. */
+    public static final Hook<Function<EntityPlayer, Float>> DESTROYER = add("DESTROYER", false, PlayerForms::destroyer);
+
     public static final Hook<KaiokenDrain> KAIOKEN_DRAIN = add("KAIOKEN_DRAIN", false, KaiokenDrain.DBC);
 
     public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);

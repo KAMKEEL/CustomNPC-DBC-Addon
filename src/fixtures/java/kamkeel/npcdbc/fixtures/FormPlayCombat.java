@@ -1,9 +1,12 @@
 package kamkeel.npcdbc.fixtures;
 
 import JinRyuu.JRMCore.JRMCoreH;
+import JinRyuu.JRMCore.i.ExtendedPlayer;
+import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCGoD;
 import kamkeel.npcdbc.core.record.Fields;
 import kamkeel.npcdbc.core.record.Value;
 import kamkeel.npcdbc.form.PlayerForms;
+import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.DamageSource;
@@ -20,6 +23,7 @@ final class FormPlayCombat {
         player.capabilities.isCreativeMode = false;
         negation(play, player, report, customNpcs);
         tail(play, player, report);
+        destroyer(play, player, report);
         player.capabilities.isCreativeMode = creative;
         FormPlay.refill(player);
     }
@@ -64,6 +68,26 @@ final class FormPlayCombat {
         play.check("a hit on the tail cuts it", JRMCoreH.getByte(player, "jrmcTlmd") == 4);
         PlayerForms.drop(player);
         JRMCoreH.setByte(0, player, "jrmcTlmd");
+    }
+
+    private static void destroyer(FormPlay play, EntityPlayerMP player, List<String> report) {
+        report.add("STEP  a form that destroys");
+        String name = player.getCommandSenderName();
+        FormPlay.record("fixture_god", Fields.builder().set("destroyerEnabled", Value.constant(true)));
+        play.command(MinecraftServer.getServer(), "npcdbcform give " + name + " fixture_god");
+        boolean enabled = JGConfigDBCGoD.CONFIG_GOD_ENABLED, energy = JGConfigDBCGoD.CONFIG_GOD_ENERGY_ENABLED;
+        JGConfigDBCGoD.CONFIG_GOD_ENABLED = true;
+        JGConfigDBCGoD.CONFIG_GOD_ENERGY_ENABLED = true;
+        int before = ExtendedPlayer.get(player).getGoDOn();
+        play.command(MinecraftServer.getServer(), "npcdbcform transform " + name + " fixture_god");
+        play.checkActive(player, "fixture_god");
+        play.check("has god energy: " + before + " to " + ExtendedPlayer.get(player).getGoDOn(),
+            before != 1 && ExtendedPlayer.get(player).getGoDOn() == 1);
+        play.check("its ki attacks are multiplied by " + Hooks.DESTROYER.get().apply(player),
+            Hooks.DESTROYER.get().apply(player) == 1);
+        PlayerForms.drop(player);
+        JGConfigDBCGoD.CONFIG_GOD_ENABLED = enabled;
+        JGConfigDBCGoD.CONFIG_GOD_ENERGY_ENABLED = energy;
     }
 
     private static int lost(EntityPlayerMP player, int damage) {

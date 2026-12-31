@@ -62,6 +62,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         // DBCUtils takes negation off its own damage
         Hooks.DBC_DAMAGE_NEGATION.set(player -> 0f);
         Hooks.TAIL_CUT.set(CustomNpcsMain::tailCutChance);
+        Hooks.DESTROYER.set(CustomNpcsMain::destroyer);
         Hooks.FORM_BONUSES.set(CustomNpcsMain::formBonuses);
         Hooks.CALCULATION.set(new DbcCalculation() {
             @Override
@@ -92,6 +93,14 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         if (!form.display.hairType.equals("ssj4") && !form.display.hairType.equals("oozaru"))
             return null;
         return form.mastery.tailCutChance * form.mastery.calculateMulti("tailcutchance", data.addonFormLevel);
+    }
+
+    private static Float destroyer(EntityPlayer player) {
+        DBCData data = DBCData.get(player);
+        Form form = data.getForm();
+        if (form == null)
+            return PlayerForms.destroyer(player);
+        return form.mastery.destroyerEnabled ? form.mastery.calculateMulti("destroyerKiDamage", data.addonFormLevel) : null;
     }
 
     private static PowerPointForm powerPoints(EntityPlayer player) {
