@@ -1,6 +1,6 @@
 # 5E0 Player data on clients
 
-**Status:** Built and merged into `phase-5` (somehussar); the owner has not reviewed it.
+**Status:** Merged into `phase-5` and reviewed by the owner on 2026-12-31.
 **Depends on:** 5A to 5D, reviewed (approved by the user on 2026-12-30)
 **Branch:** `p5/player-sync`
 
