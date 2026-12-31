@@ -161,6 +161,27 @@ public class FormBookTest {
     }
 
     @Test
+    public void asIn121FormsLinkedToAnUnownedFormShareTheirLevel() {
+        RecordId unowned = record("unowned", form());
+        RecordForm first = give("first", form().set("masteryLink.1", Value.reference(unowned)));
+        RecordForm second = give("second", form().set("masteryLink.1", Value.reference(unowned)));
+        FormBook.setLevel(player, first, 8);
+
+        assertNull(book.link(player, second, 2));
+        assertEquals(second.id(), book.link(player, second, 1).id());
+        assertEquals(8, FormBook.level(player, second.id()), 0);
+        assertNull(book.link(player, first, 1));
+        assertFalse(player.owns(unowned));
+
+        RecordId capped = record("capped", form().set("maxLevel", Value.constant(5)));
+        RecordForm high = give("high", form().set("masteryLink.1", Value.reference(capped)));
+        RecordForm low = give("low", form().set("masteryLink.1", Value.reference(capped)));
+        FormBook.setLevel(player, high, 8);
+        book.link(player, low, 1);
+        assertEquals(5, FormBook.level(player, low.id()), 0);
+    }
+
+    @Test
     public void aCustomStackIsLeftForTheFormItCameFrom() {
         RecordForm added = give("added", form());
         RecordForm result = give("result", form());

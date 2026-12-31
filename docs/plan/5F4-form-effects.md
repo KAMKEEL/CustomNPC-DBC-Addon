@@ -46,5 +46,5 @@ The package guide of `dbc/form` says how record forms stand apart from old ones.
 
 Where a record form differs from an old one:
 - A link does not keep a level for a form the player does not have yet, because that would give them the form. The form takes the linked level when it is given.
-- Forms that both link to one the player lacks share nothing until that one is given. With A to B and C to B, 1.2.1 saves B's level anyway, so C gets A's progress through it. Closing this fully means keeping levels for forms a player doesn't have, which changes how player records are stored; sharing among the owned forms alone could be worked out from their links without that. Open for the 5F review.
+- Forms that link to one the player lacks still share their level, as in 1.2.1, but it is worked out from the forms the player has, not saved for the lacking one. So it also differs when a form is taken away, which takes its level out of the sharing, when a level set by command has never been played, and when a level is lowered by command, which the saved level would have raised again.
 - A link to one of DBC's forms that isn't racial (Mystic, God of Destruction) works. 1.2.1 converts the form ID twice and does nothing for these.

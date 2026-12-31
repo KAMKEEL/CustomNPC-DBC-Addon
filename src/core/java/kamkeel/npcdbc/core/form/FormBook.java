@@ -127,19 +127,42 @@ public final class FormBook {
     }
 
     /**
-     * Gives {@code form} and the form its mastery is linked to for this race the higher of their two levels. As records
-     * hold levels, a form the player lacks keeps none. Null if nothing changed, else the form that was raised.
+     * Gives {@code form} and the form its mastery is linked to for this race the higher of their two levels. A form the
+     * player lacks keeps no level, so then {@code form} takes the highest of their forms linked to it, which 1.2.1 had
+     * saved under it. Null if nothing changed, else the form that was raised.
      */
     public RecordForm link(PlayerRecords player, RecordForm form, int race) {
         RecordForm.MasteryLink link = masteryLink(form, race);
         RecordForm other = link == null ? null : form(link.form());
-        if (other == null || !player.owns(form.id()) || !player.owns(other.id()))
+        if (other == null || !player.owns(form.id()))
             return null;
-        float own = level(player, form.id()), linked = level(player, other.id());
-        RecordForm lower = own < linked ? form : other;
-        float before = level(player, lower.id());
-        setLevel(player, lower, Math.max(own, linked));
-        return level(player, lower.id()) == before ? null : lower;
+        float own = level(player, form.id());
+        // 1.2.1 saved a lacking form's level too, cut off at that form's maximum
+        float linked = player.owns(other.id()) ? level(player, other.id())
+            : Math.min(highestLinking(player, other.id(), race), other.mastery().maxLevel());
+        RecordForm lower = own < linked || !player.owns(other.id()) ? form : other;
+        return raise(player, lower, Math.max(own, linked)) ? lower : null;
+    }
+
+    /** The highest level among the player's forms linked to {@code target} for this race, or 0. */
+    private float highestLinking(PlayerRecords player, RecordId target, int race) {
+        float highest = 0;
+        for (RecordId id : player.owned().keySet()) {
+            RecordForm other = form(id);
+            RecordForm.MasteryLink link = other == null ? null : masteryLink(other, race);
+            if (link != null && target.equals(link.form()))
+                highest = Math.max(highest, level(player, id));
+        }
+        return highest;
+    }
+
+    /** False if the level stays as it was. */
+    private static boolean raise(PlayerRecords player, RecordForm form, float level) {
+        float before = level(player, form.id());
+        if (level <= before)
+            return false;
+        setLevel(player, form, level);
+        return level(player, form.id()) != before;
     }
 
     /**
@@ -147,16 +170,7 @@ public final class FormBook {
      * 1.2.1 saved that level before the player had the form. False if nothing changed.
      */
     public boolean inheritLinked(PlayerRecords player, RecordForm form, int race) {
-        float highest = level(player, form.id());
-        for (RecordId id : player.owned().keySet()) {
-            RecordForm other = form(id);
-            RecordForm.MasteryLink link = other == null ? null : masteryLink(other, race);
-            if (link != null && form.id().equals(link.form()))
-                highest = Math.max(highest, level(player, id));
-        }
-        float before = level(player, form.id());
-        setLevel(player, form, highest);
-        return level(player, form.id()) != before;
+        return raise(player, form, highestLinking(player, form.id(), race));
     }
 
     /** Null for a race DBC doesn't have. */

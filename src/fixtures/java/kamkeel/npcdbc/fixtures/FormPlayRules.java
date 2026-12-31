@@ -176,6 +176,16 @@ final class FormPlayRules {
         play.command(MinecraftServer.getServer(), "npcdbcform take " + name + " fixture_low");
         play.command(MinecraftServer.getServer(), "npcdbcform give " + name + " fixture_low");
         play.check("a given form takes the linked level: " + level(player, "fixture_low"), level(player, "fixture_low") == 40);
+
+        RecordId unowned = FormPlay.record("fixture_unowned", Fields.builder());
+        for (String form : new String[]{"fixture_sharer_a", "fixture_sharer_b"}) {
+            FormPlay.record(form, Fields.builder().set("masteryLink." + data.Race, Value.reference(unowned)));
+            play.command(MinecraftServer.getServer(), "npcdbcform give " + name + " " + form);
+        }
+        play.command(MinecraftServer.getServer(), "npcdbcform mastery " + name + " fixture_sharer_a 22");
+        play.command(MinecraftServer.getServer(), "npcdbcform transform " + name + " fixture_sharer_b");
+        play.check("an unowned form passes a level on: " + level(player, "fixture_sharer_b"), level(player, "fixture_sharer_b") == 22);
+        play.check("without being given", !PlayerForms.records(player).owns(unowned));
         PlayerForms.drop(player);
     }
 
