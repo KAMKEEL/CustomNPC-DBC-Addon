@@ -36,3 +36,27 @@ Milestones 7, 8 and 9 are done: `17cb2d9c`, `8274b78d` and `ebffa7ea` on `p6/con
 - On `ebffa7ea`: `test` and `build` pass, `suite.sh` passes (211 unit tests, the 1.2.1 worlds, screens, dedicated server and join, 0 errors), `formplay:s_combat` passes with and without CustomNPC+.
 - Only unit tests move carried timers and heat into a player; no game run plays a converted world. Milestone 10 should convert one and play a timed form.
 - In a new test checkout, start no game run while the preparation build is still going; the first single-player run then sat at the menu, as A saw.
+
+## A converted world in the game (milestone 10, first half)
+`fa7c5c1c` on `p6/conversion`, reviewed, not pushed or merged. Fixtures modes `convert`, `convertplay`, `convertold` (`src/fixtures/AGENT.md`).
+
+- All three end with 0 errors. The data matches what 1.2.1's classes read from the old files, both profile slots, server and client.
+- The timed form keeps its time and heat and both run as under the old system; attributes, might and kaioken drain are equal. "Old" is this branch's old system, not a 1.2.1 jar.
+- **Differs:** a record form draws its own colours, not the player's (the 5F3 gap). In the base world the old form looks nearly black, the converted one blue. The colours convert correctly.
+- Screenshots (`run/screenshots/convertold_*`, `convertplay_*`) only cover `fx_full`: the other fixture forms look like base.
+
+### Playing it by hand
+The world is in the checkout `npcdbc-p6c`, `run/saves/converted_1_2_1`, converted and not played further than the first steps. Its `run/config/CustomNpcPlus/dbc/general.cfg` has `Content System` at `new`; set it back to `auto` before running other game tests there. In that checkout, in PowerShell:
+
+```powershell
+$env:JAVA_HOME = "C:/Program Files/Java/jdk-25.0.4"
+.\gradlew.bat runClient -PdevelopmentEnvironmentUserName=FixturePlayer
+```
+
+The player name matters: the converted data belongs to it. The world list shows it as `s_convert`, folder `converted_1_2_1`.
+
+What to try:
+- `/npcdbcform list`, then `/npcdbcform select fx_full` and hold DBC's ascend key; `/npcdbcform revert` or the descend key leaves it.
+- The player starts in `fx_default`. `fx_full` has a timer of 380 ticks, and 600 carried over that only count if the player was in it.
+- `/kamkeel profile change 1` and back: each slot has its own forms, colours and mastery.
+- Expect the colours difference above. There is no form wheel for record forms.
