@@ -22,7 +22,7 @@ git fetch origin plans && git worktree add ../npcdbc-plans plans
 A medium or large feature that needs engineering design. Small fixes and decisions don't; a decision that binds later work goes into the code's `DECISIONS.md`.
 
 ## A plan
-`python tools/plans.py new <id> <name> "<title>"` makes one (`py` where `python` only opens the Microsoft Store). Ids: the phase number (`PLAN-6`), a part of it with a letter (`PLAN-6A`, with `parent: PLAN-6`), otherwise the next free number from 10.
+`python tools/plans.py new <id> <name> "<title>"` makes one (`py` where `python` only opens the Microsoft Store). Ids: the phase number (`PLAN-6`), a part of it with a letter (`PLAN-6A`, with `parent: PLAN-6`), `PLAN-0` for the workflow itself, otherwise the next free number from 10.
 
 | Field | Value |
 | --- | --- |
