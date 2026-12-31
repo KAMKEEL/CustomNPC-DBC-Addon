@@ -38,10 +38,12 @@ final class FormPlay {
     private DBCPlayerData clientData;
     private float unsaved;
     volatile boolean askClient;
+    final FormPlayKeys keys;
 
     FormPlay(List<String> report, boolean customNpcs) {
         this.report = report;
         this.customNpcs = customNpcs;
+        keys = new FormPlayKeys(report);
     }
 
     /** Runs the next step. Ticks to wait, -1 to leave and open the world again, or null when all are done. */
@@ -200,7 +202,7 @@ final class FormPlay {
                 }
                 return 1;
             default:
-                return null;
+                return keys.step(player);
         }
     }
 

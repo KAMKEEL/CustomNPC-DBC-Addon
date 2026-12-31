@@ -139,7 +139,7 @@ public class StartRunner {
             if (!StartChecks.hasCustomNpcs())
                 checks.check("one chat line per use, got " + refusals, server ? refusals > 0 : refusals == checks.uses);
             boolean formWheel = Arrays.stream(mc.gameSettings.keyBindings).anyMatch(key -> key == KeyHandler.FormWheelKey);
-            checks.check("form wheel key is in the controls: " + formWheel, formWheel == StartChecks.hasCustomNpcs());
+            checks.check("form wheel key is in the controls: " + formWheel, formWheel);
             checks.check("the login values arrived", Hooks.SERVER_VALUES.get().discordURL() != null);
             checks.check("a finished sound is forgotten", !SoundHandler.playingSounds.containsKey(sound.key));
             checks.check("an unfinished message waits", unfinishedMessages() == 1);

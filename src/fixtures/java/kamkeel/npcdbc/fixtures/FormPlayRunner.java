@@ -86,6 +86,11 @@ public class FormPlayRunner {
         }
         if (play != null && play.askClient)
             play.client(mc.thePlayer);
+        Runnable task = play == null ? null : play.keys.clientTask;
+        if (task != null) {
+            play.keys.clientTask = null;
+            task.run();
+        }
         if (++clientTicks > GIVE_UP_AFTER) {
             report.add("ERROR gave up, screen: " + mc.currentScreen);
             done = true;
