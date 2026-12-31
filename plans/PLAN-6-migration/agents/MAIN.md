@@ -17,3 +17,20 @@ Blockers:
 Values some records clamp on read (aura size, alpha and intensity, outline ranges, overlay alpha, furType, skill maxLevel) can differ from old out-of-range values. The migrator must write `formSize`, `keepOriginalSize`, aura `type` and `copyDBCSuperformColors` explicitly.
 
 Small stale things seen: `core/AGENT.md` says lists have no `Field`; the `Content System` config comment says only player outlines follow it.
+
+## Issues already noted in earlier plans, 2026-12-31 (asked for by the owner)
+
+Before data can be copied completely:
+- Profile slots, mastery without ownership, the number table, player form colours (above).
+- Mastery: a character reset that keeps masteries drops the level with the form (5F2a); 1.2.1 saves a linked level for a form the player lacks, records do not (5F4).
+- `formMagicData` has no place in a record (PLAN-5, 5F4).
+- Scripts can store NaN or infinite numbers in an old form, which a record refuses (5F1).
+
+Before records can replace the old system (not needed for a copy):
+- Mind of skill records is not counted by DBC, so it can be spent twice (5D, left by the owner).
+- Record forms: no hitbox scaling; without CustomNPC+ no built-in overlays or ki bar colour; a player's own colours not applied (5F3).
+- No phase reconnects the legacy script methods to records (PLAN-5, Later).
+- Form wheel holds no DBC forms; no client menu for skills.
+- The owner has not tested record forms yet (open-checks).
+
+Migrate as stored, rework later: mastery links "one way / two way"; the possible destroyer ki damage bug; values that `FormMastery.setMulti` wrote into other fields for lack of `break`s (5F1).
