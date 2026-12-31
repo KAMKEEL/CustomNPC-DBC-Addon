@@ -14,4 +14,7 @@ git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r other; 
         mkdir -p "$dir/run/server"; cp "$other/run/server/eula.txt" "$dir/run/server/"; break
     fi
 done
+# In a new checkout the first fixtures run hangs before our mod loads unless its classes are built beforehand.
+(cd "$dir" && ./gradlew -Pfixtures=prepare fixturesClasses downgradeFixturesClasses) ||
+    echo "The fixtures classes are not built: set JAVA_HOME, then run that Gradle line in $dir before the first test."
 echo "Ready: $dir"

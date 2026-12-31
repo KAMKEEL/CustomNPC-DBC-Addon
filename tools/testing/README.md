@@ -8,7 +8,7 @@ What each fixtures mode checks: [`src/fixtures/AGENT.md`](../../src/fixtures/AGE
 3. For the dedicated server tests, accept Minecraft's EULA yourself: `run/server/eula.txt` with `eula=true`.
 4. For `release.sh`, run `combat.sh` once first (it unpacks `run/natives`), and set `JAVA8` to the `java` of a JDK 8 and `CNPC_JAR` to the published CustomNPC+ jar (not `lib/`).
 
-`worktree.sh` does steps 1 and 3 for a new checkout, `../npcdbc-<name>`. It copies the `eula.txt` you accepted in another checkout.
+`worktree.sh` does steps 1 and 3 for a new checkout, `../npcdbc-<name>`. It copies the `eula.txt` you accepted in another checkout, and builds the fixtures classes, without which the first run hangs (needs `JAVA_HOME`).
 
 ```
 bash tools/testing/worktree.sh <name> <branch> [<base>]
