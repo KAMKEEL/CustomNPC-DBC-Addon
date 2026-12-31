@@ -34,3 +34,7 @@ Before records can replace the old system (not needed for a copy):
 - The owner has not tested record forms yet (open-checks).
 
 Migrate as stored, rework later: mastery links "one way / two way"; the possible destroyer ki damage bug; values that `FormMastery.setMulti` wrote into other fields for lack of `break`s (5F1).
+
+## Also before records can replace the old system (read 2026-12-31, not run)
+- `ConditionForm` checks a player's old `currentForm` and `unlockedForms`, which nothing updates while records are live: abilities would judge by the state at the switch.
+- Old editors, commands and scripts keep writing old data, which players then don't see.
