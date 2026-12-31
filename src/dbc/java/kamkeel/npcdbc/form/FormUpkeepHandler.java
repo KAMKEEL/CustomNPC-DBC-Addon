@@ -2,8 +2,12 @@ package kamkeel.npcdbc.form;
 
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
+import kamkeel.npcdbc.network.DBCNetwork;
+import kamkeel.npcdbc.network.packets.player.FormHeatPacket;
 import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -31,9 +35,37 @@ public final class FormUpkeepHandler {
         if (event.phase == TickEvent.Phase.END && event.player instanceof EntityPlayerMP player && Content.players() != null
             && ContentSystem.usesRecords()) {
             Integer last = lastTicked.put(player, player.ticksExisted);
-            if (last == null || last != player.ticksExisted)
+            if (last == null || last != player.ticksExisted) {
                 tick(player);
+                sendHeat(player);
+            }
         }
+    }
+
+    /** What the player's client was told last. */
+    private final Map<UUID, Float> sentHeat = new HashMap<>();
+
+    private void sendHeat(EntityPlayerMP player) {
+        float heat = shownHeat(player);
+        if (heat != sentHeat.getOrDefault(player.getUniqueID(), FormHeatPacket.NONE)) {
+            sentHeat.put(player.getUniqueID(), heat);
+            DBCNetwork.sendToPlayer(new FormHeatPacket(heat), player);
+        }
+    }
+
+    /** What the heat bar shows, in percent: of the form's heat, or what is left of it, as 1.2.1 does. */
+    public static float shownHeat(EntityPlayerMP player) {
+        float heat = PlayerForms.heat(Hooks.PLAYER_DATA.get().apply(player));
+        RecordForm form = PlayerForms.counting(player);
+        if (form != null && FormUpkeep.hasHeat(form.mastery().maxHeat()))
+            return Math.max(0, Math.min(heat, form.mastery().maxHeat())) / form.mastery().maxHeat() * 100;
+        return heat > 0 ? Math.min(heat, 100) : FormHeatPacket.NONE;
+    }
+
+    /** A new connection's client knows no heat. */
+    @SubscribeEvent
+    public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        sentHeat.remove(event.player.getUniqueID());
     }
 
     @SubscribeEvent
@@ -45,6 +77,7 @@ public final class FormUpkeepHandler {
     @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         PlayerForms.flush(event.player.getUniqueID());
+        sentHeat.remove(event.player.getUniqueID());
     }
 
     @SubscribeEvent

@@ -40,12 +40,14 @@ final class FormPlay {
     volatile boolean askClient;
     final FormPlayKeys keys;
     private final FormPlayRules rules;
+    private final FormPlayLook look;
 
     FormPlay(List<String> report, boolean customNpcs) {
         this.report = report;
         this.customNpcs = customNpcs;
         keys = new FormPlayKeys(report);
         rules = new FormPlayRules(this, report, customNpcs);
+        look = new FormPlayLook(this, report);
     }
 
     /** Runs the next step. Ticks to wait, -1 to leave and open the world again, or null when all are done. */
@@ -205,6 +207,8 @@ final class FormPlay {
                 return 1;
             default: {
                 Integer wait = rules.step(player);
+                if (wait == null)
+                    wait = look.step(player);
                 return wait != null ? wait : keys.step(player);
             }
         }

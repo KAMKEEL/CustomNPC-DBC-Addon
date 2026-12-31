@@ -67,11 +67,14 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
             mixins.add("dbc.client.MixinModelBipedDBCForm");
             mixins.add("dbc.client.MixinRenderPlayerJBRAFormSize");
             mixins.add("dbc.client.MixinDBCKiTechFormAura");
+            mixins.add("dbc.client.MixinFormHeat");
+            mixins.add("dbc.client.MixinFormHeatBar");
+            mixins.add("dbc.client.MixinFormDetails");
             withoutCustomNpcs("dbc.client.MixinDBCKiTechAura");
+            withoutCustomNpcs("dbc.client.MixinFormSpeed");
             withoutCustomNpcs("dbc.client.MixinEntityAura2Style");
             withoutCustomNpcs("dbc.client.MixinRenderAura2Style");
 
-            withoutCustomNpcs("dbc.client.MixinFormSpeed");
             mixins.add("dbc.recolor.MixinJRMCoreGuiButtons");
             mixins.add("dbc.recolor.MixinJRMCoreGuiScreenColor");
             mixins.add("dbc.client.MixinDBCTalkGui");

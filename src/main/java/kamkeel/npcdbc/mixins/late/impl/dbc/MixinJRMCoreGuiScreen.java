@@ -10,8 +10,11 @@ import JinRyuu.JRMCore.JRMCoreGuiSliderX00;
 import JinRyuu.JRMCore.JRMCoreH;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.client.ColorMode;
+import kamkeel.npcdbc.client.StatusScreenText;
+import kamkeel.npcdbc.form.PlayerForms;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.controllers.SkillController;
@@ -295,9 +298,10 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen {
             return;
         }
 
-        boolean isDrawingAttributes = (s1.contains("STR:") || s1.contains("DEX:") || s1.contains("WIL:")) && s1.contains("§");
-        boolean isDrawingStats = s1.contains(JRMCoreH.trl("jrmc", "mleDB") + ":") || s1.contains(JRMCoreH.trl("jrmc", "DefDB") + ":") || s1.contains(JRMCoreH.trl("jrmc", "Passive") + ":") || s1.contains(JRMCoreH.trl("jrmc", "EnPwDB") + ":") && s1.contains("§");
-        if (PlayerDataUtil.getClientDBCInfo().isInCustomForm()) {
+        boolean isDrawingAttributes = StatusScreenText.isAttribute(s1);
+        boolean isDrawingStats = StatusScreenText.isStatistic(s1);
+        // A form saved by the old system counts for nothing with records
+        if (PlayerDataUtil.getClientDBCInfo().isInCustomForm() && !ContentSystem.usesRecords()) {
             DBCData dbcData = DBCData.getClient();
             Form form = dbcData.getForm();
             PlayerDBCInfo formData = PlayerDataUtil.getClientDBCInfo();
@@ -333,16 +337,16 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen {
                 // adds the "xMulti" after CON: AttributeValue
             } else if (s1.contains("CON:")) {
                 float multi = (float) DBCData.getClient().stats.getCurrentMulti();
-                if (s1.contains("x"))
-                    s1 = s1.substring(0, s1.indexOf("x") - 1);
-                s1 = s1 + (JRMCoreH.round(multi, 1) != 1.0 ? formData.getFormColorCode(form) + " x" + JRMCoreH.round(multi, 1) : "");
+                s1 = StatusScreenText.withMultiplier(s1, multi, formData.getFormColorCode(form));
 
                 //Corrects Statistics colors
             } else if (isDrawingStats) {
-                s1 = replaceFormColor(s1, formData.getFormColorCode(form));
+                s1 = StatusScreenText.recolor(s1, formData.getFormColorCode(form));
             }
 
-        } else if (DBCData.getClient().isForm(DBCForm.Legendary) && isInBaseForm(DBCData.getClient())) {
+            // A record form's colors are MixinFormDetails'
+        } else if (DBCData.getClient().isForm(DBCForm.Legendary) && isInBaseForm(DBCData.getClient())
+            && PlayerForms.active(JRMCoreClient.mc.thePlayer) == null) {
             if (!DBCData.getClient().containsSE(19)) { //If in UI, do not change colors
                 return;
             }
@@ -353,7 +357,7 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen {
                 s1 = data[0];
                 s2 = data[1];
             } else if (isDrawingStats) {
-                s1 = replaceFormColor(s1, legendColor);
+                s1 = StatusScreenText.recolor(s1, legendColor);
             }
 
         }
@@ -376,56 +380,11 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen {
         }
     }
 
-    /**
-     * Adjusts the rendered text to apply correct form colors.
-     *
-     * @param s1               Main string
-     * @param s2               Tooltip
-     * @param replacementColor Color to replace the wrong stat color with.
-     * @return String array of size 2, corresponding to modified s1 and s2 (need those to correct the rendering);
-     */
+    /** @return the line and its tooltip in the color */
     private static String[] getAdjustedAttributeData(String s1, String s2, String replacementColor) {
-        s1 = replaceFormColor(s1, replacementColor);
-
-        if (s2.contains(JRMCoreH.trl("jrmc", "Modified"))) {
-            s2 = replaceFormColor(s2, replacementColor);
-        } else {
-            int attributeId = getAttributeIdByName(s1);
-            int modified = DBCData.getClient().stats.getFullAttribute(attributeId);
-            int original = JRMCoreH.PlyrAttrbts()[attributeId];
-
-            String tooltipData = JRMCoreH.cldgy + JRMCoreH.trl("jrmc", "Modified") + ": " + replacementColor + modified
-                + "\n" + JRMCoreH.cldgy + JRMCoreH.trl("jrmc", "Original") + ": " + JRMCoreH.cldr + original
-                + "\n" + JRMCoreH.cldgy;
-
-            s2 = tooltipData + s2;
-        }
-
+        s1 = StatusScreenText.recolor(s1, replacementColor);
+        s2 = StatusScreenText.attributeTooltip(s1, s2, replacementColor, id -> DBCData.getClient().stats.getFullAttribute(id));
         return new String[]{s1, s2};
-    }
-
-    private static int getAttributeIdByName(String s1) {
-        if (s1.contains("STR:"))
-            return 0;
-        if (s1.contains("DEX:"))
-            return 1;
-        if (s1.contains("WIL"))
-            return 3;
-        return 0;
-    }
-
-    private static String replaceFormColor(String s1, String replacementColor) {
-        int secondIndex = 0;
-        for (int i = 0; i < s1.length(); i++) {
-            if (s1.charAt(i) == '§' && !s1.substring(i, i + 2).equals("§8")) {
-                secondIndex = i;
-                break;
-            }
-        }
-
-        String originalColor = s1.substring(secondIndex, secondIndex + 2);
-        s1 = s1.replace(originalColor, replacementColor);
-        return s1;
     }
 
 

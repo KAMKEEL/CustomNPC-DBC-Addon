@@ -14,6 +14,7 @@ import kamkeel.npcdbc.network.packets.get.CapsuleInfo;
 import kamkeel.npcdbc.network.packets.get.PlayersPacket;
 import kamkeel.npcdbc.network.packets.get.RecordsPacket;
 import kamkeel.npcdbc.network.packets.player.DBCSetFlight;
+import kamkeel.npcdbc.network.packets.player.FormHeatPacket;
 import kamkeel.npcdbc.network.packets.player.FormRequest;
 import kamkeel.npcdbc.network.packets.player.KiAttackColorSyncPacket;
 import kamkeel.npcdbc.network.packets.player.LoginInfo;
@@ -59,6 +60,7 @@ public class DBCPacketHandler implements PacketSender {
         PLAYER_PACKETS.registerClientOnly(new KiAttackColorSyncPacket());
         PLAYER_PACKETS.registerClientOnly(new LoginInfo());
         PLAYER_PACKETS.registerPacket(new FormRequest());
+        PLAYER_PACKETS.registerClientOnly(new FormHeatPacket());
     }
 
     public void registerChannels() {

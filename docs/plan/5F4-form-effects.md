@@ -21,7 +21,7 @@ In `src/main/java/kamkeel/npcdbc/`:
 | Mastery links | `handleLinkedFormMastery` in `data/PlayerDBCInfo`, to another form or to one of DBC's |
 | Tail requirement: a form with `ssj4` or `oozaru` hair needs a Saiyan's tail, and is left without it | `ServerEventHandler.handleFormProcesses`, `ClientEventHandler`; `FormAppearance.needsTail()` is there, unused |
 | Mind requirement of each owned form | `calculateMindBonuses` in `data/dbcdata/DBCData`, which in the new content system still counts the old forms |
-| The form's CustomNPC+ attributes and magic | `DBCItemAttributes.preListener`, `Form.customAttributes` and `magicData`; the record has no magic yet |
+| The form's CustomNPC+ attributes and magic | `DBCItemAttributes.preListener`, `Form.customAttributes` and `magicData` |
 | Form name and level on the stat sheet and DBC's screen | `StatSheetGui`, `MixinJRMCoreGuiScreen` |
 | Heat bar | `renderCustomHeat` in `MixinJRMCoreCliTickH`, `customHeat` in `MixinJRMCoreH` |
 
@@ -45,6 +45,8 @@ The package guide of `dbc/form` says how record forms stand apart from old ones.
 **Step 1, rules: built.** Tail requirement, mind requirement, mastery links and Arcosian power points work with and without CustomNPC+. The mind and power point mixins moved to `dbc`, and old forms go through them too.
 
 **Step 2, combat: built.** Damage negation, tail cut, destroyer and dodge work with and without CustomNPC+. Not tried: what is listed for 5F4 in [`open-checks.md`](open-checks.md). `worldtest.sh`, `release.sh` and `compareApi` are still to run before 5F4 closes. An old form's negation applies once now (`DECISIONS.md`). Without CustomNPC+, negation comes off the damage before DBC's defence.
+
+**Step 3, what the player sees: built.** Movement speed, the heat bar, form name, mastery level and colours on DBC's status screen, and CustomNPC+'s attributes and magic. The heat bar takes a new packet from the server (`FormHeatPacket`). Not tried: what is listed for 5F4 in [`open-checks.md`](open-checks.md). Old forms also have `formMagicData` (damage and split per magic), which the addon only loads and saves; records don't carry it, so the phase 6 migration has to decide about it.
 
 Where a record form differs from an old one:
 - A link does not keep a level for a form the player does not have yet, because that would give them the form. The form takes the linked level when it is given.

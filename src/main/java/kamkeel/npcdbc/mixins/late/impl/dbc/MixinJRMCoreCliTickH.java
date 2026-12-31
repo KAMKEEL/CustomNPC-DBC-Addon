@@ -5,6 +5,7 @@ import JinRyuu.JRMCore.JRMCoreClient;
 import JinRyuu.JRMCore.JRMCoreH;
 import com.llamalad7.mixinextras.sugar.Local;
 import kamkeel.npcdbc.CommonProxy;
+import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.npc.DBCStats;
@@ -60,6 +61,9 @@ public class MixinJRMCoreCliTickH {
 
     @Inject(method = "onRenderTick()V", at = @At(value = "FIELD", target = "LJinRyuu/JRMCore/JRMCoreH;cura:I", ordinal = 0, shift = At.Shift.BEFORE))
     private void renderCustomHeat(CallbackInfo ci) {
+        // The saved heat is the old system's
+        if (ContentSystem.usesRecords())
+            return;
         DBCData dbcData = DBCData.getClient();
         if (dbcData == null)
             return;

@@ -78,6 +78,9 @@ final class FormPlayRules {
                 play.check("and gives it back", data.calculateMindBonuses() == mind);
                 links(player, name);
                 FormPlayCombat.run(play, player, report, customNpcs);
+                FormPlayLook.run(play, player, report, customNpcs);
+                if (customNpcs)
+                    FormPlayAttributes.run(play, player, report);
                 report.add("STEP  power points");
                 JRMCoreH.setByte(4, player, "jrmcRace");
                 JRMCoreH.setByte(4, player, "jrmcState");

@@ -12,6 +12,7 @@ import kamkeel.npcdbc.client.sound.SoundHandler;
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.LargeAbstractPacket;
+import kamkeel.npcdbc.network.packets.player.FormHeatPacket;
 import net.minecraft.client.Minecraft;
 
 import java.util.Collections;
@@ -26,11 +27,13 @@ public class DBCClientEvents {
         Content.CLIENT.all(Collections.emptyList());
         Content.CLIENT_PLAYERS.clear();
         FormKeys.reset();
+        FormHeatPacket.clear();
         connected();
     }
 
     @SubscribeEvent
     public void logoutEvent(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
+        FormHeatPacket.clear();
         disconnected();
     }
 

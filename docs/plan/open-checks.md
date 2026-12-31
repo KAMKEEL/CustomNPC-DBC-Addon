@@ -15,6 +15,8 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 | OptiFine in general, fights without CustomNPC+, a normal game install | [T6](T6-close-phase-4.md) |
 | Firing a ki attack in a form that destroys, old (with CustomNPC+) and record (with and without) | [5F4](5F4-form-effects.md) |
 | How a dodge looks and feels, and dodging while riding an NPC mount | [5F4](5F4-form-effects.md) |
+| How a record form's speed feels running and flying, with and without CustomNPC+ | [5F4](5F4-form-effects.md) |
+| The status screen's tooltips in a record form, and an old form's status screen since its text code moved | [5F4](5F4-form-effects.md) |
 
 ## Needs two players or a dedicated server
 | What | From |
