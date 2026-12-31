@@ -105,6 +105,16 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
     }
 
     /** An enabled bonus and multiplier for one of DBC's statistics. */
+    /**
+     * What the form multiplies a speed by. {@code statistic} is Speed or FlySpeed, whose multiplier and bonus in
+     * percent come on top of the mastery's movement speed.
+     */
+    public float speed(String statistic, float level) {
+        float speed = mastery.movementSpeed().at(level);
+        Stat stat = stats.get(statistic);
+        return stat == null || !stat.enabled() ? speed : speed * stat.multiplier() + stat.bonus() * 0.01f;
+    }
+
     public record Stat(boolean enabled, int bonus, float multiplier) {
     }
 

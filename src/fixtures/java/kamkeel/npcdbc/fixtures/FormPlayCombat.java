@@ -29,6 +29,7 @@ final class FormPlayCombat {
         tail(play, player, report);
         destroyer(play, player, report);
         dodge(play, player, report);
+        speed(play, player, report, customNpcs);
         player.capabilities.isCreativeMode = creative;
         FormPlay.refill(player);
     }
@@ -73,6 +74,22 @@ final class FormPlayCombat {
         play.check("a hit on the tail cuts it", JRMCoreH.getByte(player, "jrmcTlmd") == 4);
         PlayerForms.drop(player);
         JRMCoreH.setByte(0, player, "jrmcTlmd");
+    }
+
+    private static void speed(FormPlay play, EntityPlayerMP player, List<String> report, boolean customNpcs) {
+        report.add("STEP  movement speed");
+        String name = player.getCommandSenderName();
+        FormPlay.record("fixture_quick", Fields.builder().set("movementSpeed", Value.constant(2))
+            .set("stat.FlySpeed.enabled", Value.constant(true)).set("stat.FlySpeed.multiplier", Value.constant(3)));
+        play.command(MinecraftServer.getServer(), "npcdbcform give " + name + " fixture_quick");
+        float sprint = customNpcs ? FormPlayParity.sprintSpeed(player) : 1;
+        play.command(MinecraftServer.getServer(), "npcdbcform transform " + name + " fixture_quick");
+        play.check("sprinting is twice as fast, flying six times",
+            PlayerForms.speed(player, "Speed") == 2 && PlayerForms.speed(player, "FlySpeed") == 6);
+        if (customNpcs)
+            play.check("and DBCData says so: " + sprint + " to " + FormPlayParity.sprintSpeed(player),
+                FormPlayParity.sprintSpeed(player) == sprint * 2);
+        PlayerForms.drop(player);
     }
 
     private static void destroyer(FormPlay play, EntityPlayerMP player, List<String> report) {

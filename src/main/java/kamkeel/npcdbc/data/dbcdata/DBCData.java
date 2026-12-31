@@ -6,6 +6,7 @@ import JinRyuu.JRMCore.entity.EntityCusPar;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import kamkeel.npcdbc.form.PlayerForms;
 import kamkeel.npcdbc.api.aura.IAura;
 import kamkeel.npcdbc.api.form.IForm;
 import kamkeel.npcdbc.api.outline.IOutline;
@@ -524,42 +525,27 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     }
 
     public float getBaseFlightSpeed() {
-        float formSpeed = 1;
-        Form form = getForm();
-        if (form != null) {
-            formSpeed = form.mastery.movementSpeed * form.mastery.calculateMulti("movementspeed", addonFormLevel);
-            if (form.advanced.isStatEnabled(DBCStatistics.FlySpeed)) {
-                formSpeed *= form.advanced.getStatMulti(DBCStatistics.FlySpeed);
-                formSpeed += form.advanced.getStatBonus(DBCStatistics.FlySpeed) * 0.01f;
-            }
-        }
-        return baseFlightSpeed * formSpeed;
+        return baseFlightSpeed * formSpeed(DBCStatistics.FlySpeed, "FlySpeed");
     }
 
     public float getDynamicFlightSpeed() {
-        float formSpeed = 1;
-        Form form = getForm();
-        if (form != null) {
-            formSpeed = form.mastery.movementSpeed * form.mastery.calculateMulti("movementspeed", addonFormLevel);
-            if (form.advanced.isStatEnabled(DBCStatistics.FlySpeed)) {
-                formSpeed *= form.advanced.getStatMulti(DBCStatistics.FlySpeed);
-                formSpeed += form.advanced.getStatBonus(DBCStatistics.FlySpeed) * 0.01f;
-            }
-        }
-        return dynamicFlightSpeed * formSpeed;
+        return dynamicFlightSpeed * formSpeed(DBCStatistics.FlySpeed, "FlySpeed");
     }
 
     public float getSprintSpeed() {
-        float formSpeed = 1;
+        return sprintSpeed * formSpeed(DBCStatistics.Speed, "Speed");
+    }
+
+    private float formSpeed(int statistic, String name) {
         Form form = getForm();
-        if (form != null) {
-            formSpeed = form.mastery.movementSpeed * form.mastery.calculateMulti("movementspeed", addonFormLevel);
-            if (form.advanced.isStatEnabled(DBCStatistics.Speed)) {
-                formSpeed *= form.advanced.getStatMulti(DBCStatistics.Speed);
-                formSpeed += form.advanced.getStatBonus(DBCStatistics.Speed) * 0.01f;
-            }
+        if (form == null)
+            return PlayerForms.speed(player, name);
+        float speed = form.mastery.movementSpeed * form.mastery.calculateMulti("movementspeed", addonFormLevel);
+        if (form.advanced.isStatEnabled(statistic)) {
+            speed *= form.advanced.getStatMulti(statistic);
+            speed += form.advanced.getStatBonus(statistic) * 0.01f;
         }
-        return sprintSpeed * formSpeed;
+        return speed;
     }
 
     /**

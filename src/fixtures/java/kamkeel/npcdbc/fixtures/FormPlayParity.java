@@ -92,6 +92,10 @@ final class FormPlayParity {
         ConfigDBCGeneral.CONTENT_SYSTEM = setting;
     }
 
+    static float sprintSpeed(EntityPlayerMP player) {
+        return DBCData.get(player).getSprintSpeed();
+    }
+
     static float damage(EntityPlayerMP player, float hit) {
         return DBCUtils.calculateDBCDamageFromSource(player, hit, DamageSource.generic).damage;
     }

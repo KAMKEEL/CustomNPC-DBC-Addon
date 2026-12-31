@@ -161,6 +161,16 @@ public class FormBookTest {
     }
 
     @Test
+    public void speedTakesTheStatisticOnTopOfMovementSpeed() {
+        RecordForm form = book.form(record("quick", form().set("movementSpeed", Value.constant(2))
+            .set("stat.Speed.enabled", Value.constant(true)).set("stat.Speed.multiplier", Value.constant(3))
+            .set("stat.Speed.bonus", Value.constant(50))));
+
+        assertEquals(6.5f, form.speed("Speed", 0), 0.001f);
+        assertEquals(2, form.speed("FlySpeed", 0), 0.001f);
+    }
+
+    @Test
     public void aLinkGivesNoForm() {
         RecordId unowned = record("unowned", form());
         RecordForm linked = give("linked", form().set("masteryLink.1", Value.reference(unowned)));

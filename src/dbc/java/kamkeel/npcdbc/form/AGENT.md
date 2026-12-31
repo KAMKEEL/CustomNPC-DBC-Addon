@@ -12,6 +12,7 @@ What being in a record form does to a player, with and without CustomNPC+. `Mixi
 - Dodge (`combat/Dodge`) is triggered by `DBCServerEvents.dodgeEvent`; `ServerEventHandler` overrides `dodgeChance` for old forms and NPCs.
 - Mastery gains are kept in memory and saved every 10 s, on logout, at server stop, and with anything else that saves the player. So read records through `PlayerForms.records`, never straight from the store, or a level looks old and a save undoes gains. A crash loses up to 10 s of gain, and a client learns its level as late.
 - A client asks by `FormRequest` and `FormRequests` checks it: it never names the form to transform into, the server takes the selected one. The rage charge is timed by the client only, as in 1.2.1.
+- Movement speed (`RecordForm.speed`): with CustomNPC+ `DBCData`'s speed getters take it, without it `MixinFormSpeed` does.
 - DBC's keys: `client/FormKeys` holds what they do, `MixinFormKeys` and `MixinFormRelease` hook DBC on the client, `MixinFormAscend` on the server. The old keys' code in `main` stands aside by `ContentSystem.usesRecords`.
 - The client says why a form can't be taken by running `FormBook.ascend` on a copy of its records. It doesn't know pain or fusion, so those are told only by the server's answer.
 - A selection slot that starts with `PlayerRecords.PRIVATE`, such as the Form Wheel's, is sent to its owner only.

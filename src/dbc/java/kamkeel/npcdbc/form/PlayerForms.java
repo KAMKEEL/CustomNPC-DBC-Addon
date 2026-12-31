@@ -243,6 +243,12 @@ public final class PlayerForms {
         return form == null ? 0 : form.mastery().dodge().at(activeLevel(player));
     }
 
+    /** See {@link RecordForm#speed}, 1 outside a form. */
+    public static float speed(EntityPlayer player, String statistic) {
+        RecordForm form = counting(player);
+        return form == null ? 1 : form.speed(statistic, activeLevel(player));
+    }
+
     /** The default of {@link Hooks#TAIL_CUT}: record forms whose hair needs a tail. */
     public static Float tailCutChance(EntityPlayer player) {
         RecordForm form = counting(player);
