@@ -38,3 +38,6 @@ Migrate as stored, rework later: mastery links "one way / two way"; the possible
 ## Also before records can replace the old system (read 2026-12-31, not run)
 - `ConditionForm` checks a player's old `currentForm` and `unlockedForms`, which nothing updates while records are live: abilities would judge by the state at the switch.
 - Old editors, commands and scripts keep writing old data, which players then don't see.
+
+## State, 2026-12-31
+Design approved; storage gaps are being built. Code branch `phase-6` is local only, cut from `phase-5` at `fbfebe0a`. Helpers: PLAN-6-REVIEW `local_cf31e55b-1440-412e-9f59-b791cb5163ec`, A `local_6fa8b027-45b4-4d8a-ba5d-33cd5f978bc0`, B `local_70ecf5e7-7b99-4ae6-a206-d7d51059e08c`. Next for MAIN: check their diffs and tests, merge into `phase-6`, run the checks, ask the owner before pushing code.
