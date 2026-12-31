@@ -147,6 +147,12 @@ public abstract class MixinRenderPlayerJBRA extends RenderPlayer {
         GL11.glScalef(x, y, z);
     }
 
+    /** The first-person arm takes this player's aura and Kaioken colors. */
+    @Inject(method = "renderFirstPersonArm", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;DBC()Z", ordinal = 0, shift = At.Shift.AFTER, remap = false), remap = true)
+    private void setArmPlayer(EntityPlayer player, CallbackInfo ci) {
+        ClientEventHandler.renderingPlayer = player;
+    }
+
     @Inject(method = "glColor3f(I)V", at = @At("HEAD"), cancellable = true)
     private static void mixAuraColor(int c, CallbackInfo ci) {
         EntityPlayer player = ClientEventHandler.renderingPlayer;
