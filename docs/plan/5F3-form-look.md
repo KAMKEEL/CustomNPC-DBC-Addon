@@ -35,7 +35,7 @@ Not done:
 - Without CustomNPC+ the built-in overlays of a form aren't drawn: body fur, oozaru fur, pupils, the SSJ3 and SSJ4 faces and the savior marks. They are `DBCOverlays` and CustomNPC+'s overlay loop.
 - Without CustomNPC+ the ki bar keeps DBC's color.
 - The server doesn't scale the hitbox for a record form's size, so the camera and reach stay those of the base form.
-- The heat bar.
+- The heat bar (5F4).
 - A player's own colors for a form that allows customizing are not applied to record forms: other clients don't have them.
 - DBC's GUI preview doesn't cap the size of a record form.
 

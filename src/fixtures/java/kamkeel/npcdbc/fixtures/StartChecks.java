@@ -8,7 +8,7 @@ import JinRyuu.JRMCore.server.JGPlayerMP;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.ReflectionHelper;
-import kamkeel.npcdbc.client.render.DrawnForm;
+import kamkeel.npcdbc.core.form.FormBook;
 import kamkeel.npcdbc.core.form.RecordForm;
 import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.api.AbstractDBCAPI;
@@ -151,7 +151,7 @@ final class StartChecks {
 
     /** Puts the player in a form record, for the client to draw. */
     private void form(EntityPlayerMP player) throws Exception {
-        SelectableBook<RecordForm> book = new SelectableBook<>(new SelectableBook.Shelf<>(ContentKind.FORM, DrawnForm.ACTIVE_SLOT, RecordForm.TYPE),
+        SelectableBook<RecordForm> book = new SelectableBook<>(new SelectableBook.Shelf<>(ContentKind.FORM, FormBook.ACTIVE, RecordForm.TYPE),
             Content.records(), Content.resolver(), Content.players());
         if (book.find("fixture") == null)
             Content.records().put(new ContentRecord(RecordId.random(), ContentKind.FORM, ResourceKey.custom("fixture"), null,

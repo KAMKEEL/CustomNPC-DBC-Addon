@@ -1,6 +1,6 @@
 # 5F2b Transforming by keys
 
-**Status:** Not started. Nobody has taken it.
+**Status:** In progress (somehussar).
 **Depends on:** 5F2a
 **Branch:** `p5/form-keys`
 
@@ -12,6 +12,7 @@ Players select, transform into and revert from new forms as they do old ones: ke
 
 ## Work
 - The client may ask the server to transform into a form, to revert and to select a form (allowed by the owner, see `DECISIONS.md`). The server checks that the player has the form and meets its requirements, and takes nothing else from the client.
+- What DBC's own keys do to a record form, which 5F2a left: an ascend leaves a form that doesn't stack with DBC's, Kaioken strains, and the descend key must not set release to 0 in a form that doesn't stack.
 
 ## Test
 - By hand, and in the fixtures with and without CustomNPC+.

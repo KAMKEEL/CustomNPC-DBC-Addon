@@ -1,5 +1,9 @@
 package kamkeel.npcdbc;
 
+import net.minecraftforge.common.MinecraftForge;
+import cpw.mods.fml.common.event.FMLServerStoppingEvent;
+import kamkeel.npcdbc.form.PlayerForms;
+import kamkeel.npcdbc.form.FormUpkeepHandler;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
@@ -11,6 +15,7 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 import cpw.mods.fml.common.network.NetworkCheckHandler;
 import cpw.mods.fml.relauncher.Side;
+import kamkeel.npcdbc.command.FormRecordCommand;
 import kamkeel.npcdbc.command.SelectableRecordCommand;
 import kamkeel.npcdbc.command.SkillCommand;
 import kamkeel.npcdbc.config.LoadConfiguration;
@@ -76,6 +81,9 @@ public class CustomNpcPlusDBC {
         addonConfig = ev.getModConfigurationDirectory() + File.separator + "CustomNpcPlus" + File.separator + "dbc" + File.separator;
         LoadConfiguration.init(addonConfig);
         ModItems.init(customNpcs.itemTab());
+        FormUpkeepHandler forms = new FormUpkeepHandler();
+        FMLCommonHandler.instance().bus().register(forms);
+        MinecraftForge.EVENT_BUS.register(forms);
         if (hasCustomNpcs())
             Hooks.requireAll(ev.getSide().isClient());
     }
@@ -98,9 +106,16 @@ public class CustomNpcPlusDBC {
         customNpcs.registerProfile();
         WorldStorage.start(DimensionManager.getCurrentSaveRootDirectory(), NPCDBC.LOG::error);
         event.registerServerCommand(new SkillCommand());
+        event.registerServerCommand(new FormRecordCommand());
         event.registerServerCommand(new SelectableRecordCommand<>(RecordOutline.SHELF));
         event.registerServerCommand(new SelectableRecordCommand<>(RecordAura.SHELF));
         event.registerServerCommand(new SelectableRecordCommand<>(RecordOverlay.SHELF));
+    }
+
+    @Mod.EventHandler
+    public void serverStopping(FMLServerStoppingEvent event) {
+        PlayerForms.flushAll();
+        PlayerForms.clear();
     }
 
     @Mod.EventHandler

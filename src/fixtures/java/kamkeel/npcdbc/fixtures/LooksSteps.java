@@ -1,8 +1,8 @@
 package kamkeel.npcdbc.fixtures;
 
+import kamkeel.npcdbc.core.form.FormBook;
 import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.model.part.hair.DBCHair;
-import kamkeel.npcdbc.client.render.DrawnForm;
 import kamkeel.npcdbc.client.render.PlayerAuras;
 import kamkeel.npcdbc.client.render.PlayerOutlines;
 import kamkeel.npcdbc.client.render.PlayerOverlays;
@@ -187,7 +187,7 @@ class LooksSteps {
     private void set(int race, Consumer<FormDisplay> look) {
         // On top of what the player has: DBC reads keys a new character doesn't list
         NBTTagCompound nbt = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
-        NBTTagCompound character = CombatSteps.character(1000);
+        NBTTagCompound character = Characters.character(1000);
         for (Object key : character.func_150296_c())
             nbt.setTag((String) key, character.getTag((String) key).copy());
         nbt.setByte("jrmcRace", (byte) race);
@@ -223,7 +223,7 @@ class LooksSteps {
         boolean right;
         Object form;
         if (ContentSystem.usesRecords()) {
-            form = Content.players().load(player.getUniqueID()).selected(DrawnForm.ACTIVE_SLOT);
+            form = Content.players().load(player.getUniqueID()).selected(FormBook.ACTIVE);
             right = (form != null) == expected;
         } else {
             int id = DBCData.get(player).addonFormID;
@@ -237,7 +237,7 @@ class LooksSteps {
         PlayerRecords records = Content.players().load(player.getUniqueID());
         if (form != null)
             records.add(form);
-        records.select(DrawnForm.ACTIVE_SLOT, form);
+        records.select(FormBook.ACTIVE, form);
         Content.players().save(player.getUniqueID(), records);
     }
 

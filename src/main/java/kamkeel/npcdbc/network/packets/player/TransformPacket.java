@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.network.packets.player;
 
+import kamkeel.npcdbc.ContentSystem;
 import io.netty.buffer.ByteBuf;
 import kamkeel.npcdbc.controllers.TransformController;
 import kamkeel.npcdbc.network.AbstractPacket;
@@ -41,7 +42,7 @@ public final class TransformPacket extends AbstractPacket {
 
     @Override
     public void receiveData(ByteBuf in, EntityPlayer player) throws IOException {
-        if (player == null)
+        if (player == null || ContentSystem.usesRecords())
             return;
 
         int state = in.readInt();

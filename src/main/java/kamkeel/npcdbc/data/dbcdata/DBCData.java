@@ -443,6 +443,8 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
     }
 
     public Form getForm() {
+        if (ContentSystem.usesRecords())
+            return null;
         Form form = (Form) FormController.getInstance().get(addonFormID);
         if (form != null) {
             Form fusionForm = (Form) FormController.getInstance().get(form.stackable.fusionID);

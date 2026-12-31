@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.client.sound;
 
+import kamkeel.npcdbc.core.form.FormBook;
 import kamkeel.npcdbc.client.render.ClientRecords;
 import kamkeel.npcdbc.client.render.DrawnForm;
 import kamkeel.npcdbc.core.record.RecordId;
@@ -35,7 +36,7 @@ public final class FormSounds {
             return;
         }
         for (EntityPlayer player : (Iterable<EntityPlayer>) mc.theWorld.playerEntities) {
-            RecordId form = ClientRecords.of(player).selected(DrawnForm.ACTIVE_SLOT);
+            RecordId form = ClientRecords.of(player).selected(FormBook.ACTIVE);
             UUID id = player.getUniqueID();
             boolean known = FORMS.containsKey(id);
             RecordId last = FORMS.put(id, form);

@@ -9,7 +9,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import java.util.List;
 
 /** Records of which players have some and select one, such as {@code /npcdbcoutline}. */
-public final class SelectableRecordCommand<T extends Identified> extends RecordCommand {
+public class SelectableRecordCommand<T extends Identified> extends RecordCommand {
     private final SelectableBook.Shelf<T> shelf;
 
     public SelectableRecordCommand(SelectableBook.Shelf<T> shelf) {
@@ -36,9 +36,13 @@ public final class SelectableRecordCommand<T extends Identified> extends RecordC
         return args.length == 1 ? getListOfStringsMatchingLastWord(args, "list", "select", "clear", "give", "take", "reload", "delete") : null;
     }
 
+    protected SelectableBook<T> book() {
+        return new SelectableBook<>(shelf, Content.records(), Content.resolver(), Content.players());
+    }
+
     @Override
     protected boolean run(ICommandSender sender, String action, String[] args) {
-        SelectableBook<T> book = new SelectableBook<>(shelf, Content.records(), Content.resolver(), Content.players());
+        SelectableBook<T> book = book();
         if (action.equals("list") && args.length == 1) {
             list(sender, book);
         } else if (action.equals("select") && args.length == 2) {
@@ -57,7 +61,7 @@ public final class SelectableRecordCommand<T extends Identified> extends RecordC
                 book.give(player.getUniqueID(), record);
                 say(sender, who + " given");
             } else {
-                say(sender, who + (book.take(player.getUniqueID(), record) ? " taken" : " was not given"));
+                say(sender, who + (take(book, player, record) ? " taken" : " was not given"));
             }
         } else if (action.equals("reload") && args.length == 1) {
             reload(sender);
@@ -69,7 +73,12 @@ public final class SelectableRecordCommand<T extends Identified> extends RecordC
         return true;
     }
 
-    private T find(SelectableBook<T> book, String typed) {
+    /** False if the player didn't have it. */
+    protected boolean take(SelectableBook<T> book, EntityPlayerMP player, T record) {
+        return book.take(player.getUniqueID(), record);
+    }
+
+    protected T find(SelectableBook<T> book, String typed) {
         return known(book.find(typed), noun(), typed);
     }
 

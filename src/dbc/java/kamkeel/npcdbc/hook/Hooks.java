@@ -44,6 +44,12 @@ public final class Hooks {
     public static final Hook<Consumer<EntityPlayer>> RECALCULATE_ATTRIBUTES = add("RECALCULATE_ATTRIBUTES", false, player -> {
     });
 
+    /** What else raises an attribute of a player in a record form, with its value without a form. */
+    public static final Hook<FormBonuses> FORM_BONUSES = add("FORM_BONUSES", false,
+        (player, attribute, base, value) -> Math.max(1, value));
+
+    public static final Hook<DbcCalculation> CALCULATION = add("CALCULATION", false, DbcCalculation.PLAIN);
+
     /** Seconds a player stays knocked out by an NPC, if the NPC sets its own time. */
     public static final Hook<Function<DamageSource, OptionalInt>> NPC_KNOCKOUT_TIME = add("NPC_KNOCKOUT_TIME", false, source -> OptionalInt.empty());
 

@@ -1,6 +1,6 @@
 # 5F2a Transforming on the server
 
-**Status:** In progress (somehussar).
+**Status:** Merged into `phase-5`; the owner reviews after 5F.
 **Depends on:** 5F1
 **Branch:** `p5/form-play`
 
@@ -22,6 +22,14 @@ Players have new forms and are transformed into them by command, with and withou
 ## Shared with 5F3
 - The active form is the player's selection in the slot `activeForm`. Selections are already sent to everyone, so a client knows every player's active form. The slot `form` is the one chosen to transform into next.
 - The record is `core/form/RecordForm`. 5F3 adds its look fields there; the names `FormBook` and these slots are 5F2a's.
+
+## Left to do
+Not done here. Record forms have none of it yet, old forms keep all of it:
+- [5F4](5F4-form-effects.md): dodge, damage negation, movement speed, tail cut chance, the destroyer's ki damage and god energy, the power points of an Arcosian form (their multiplier counts, but they can't be bought or lost), mastery links and the heat bar.
+- With DBC's keys (5F2b): a DBC ascend leaving a form that doesn't stack, Kaioken strain, and DBC setting release to 0 on its descend key.
+- Without CustomNPC+, the ki cost of a technique and DBC's ki regeneration see the form's attributes, as they see DBC's own forms'.
+- A client goes by its own config for the most a Majin can absorb.
+- A character reset that removes forms but is set to keep masteries removes the level with the form: a record entry can't be kept without being owned. 1.2.1 keeps it. Both settings are on by default.
 
 ## Test
 - `combat.sh` with the old system: unchanged. New cases with the new system, with and without CustomNPC+.

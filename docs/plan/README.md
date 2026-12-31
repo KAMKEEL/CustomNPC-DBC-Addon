@@ -9,7 +9,7 @@ NPCDBC 2.0 rewrites the addon on Minecraft 1.7.10, with full migration of 1.2.1 
 | --- | --- | --- |
 | 1 to 3 | Build update, 1.2.1 test worlds, Crystal trial, record keys | Done, on `rewrite/2.0` |
 | 4 | Modules `api <- core <- dbc <- main`, start without CustomNPC+ | Done on `rewrite/2.0`, touchups merged and reviewed |
-| 5 | Prefab model: records that inherit | 5A to 5E reviewed; 5F1 merged; 5F3 merged, to be compared |
+| 5 | Prefab model: records that inherit | 5A to 5E reviewed; 5F1, 5F2a and 5F3 merged; 5F3 to be compared |
 | 6 | Migration of 1.2.1 data | Later, see [`data-model.md`](../data-model.md) |
 | 7 to 9 | Races, in-game editors, CustomNPC+/Scribe integration | Later |
 | Sweep | Port existing code to modern Java ([T7](T7-modern-java.md#the-sweep-a-new-phase)) | `core` after T7; `main` after phase 9 |
@@ -47,6 +47,7 @@ Take one item: check out `phase-5`, set the item's status to "In progress" with 
 | [5F2a](5F2a-form-server.md) | Transforming on the server | 5F1 |
 | [5F2b](5F2b-form-keys.md) | Transforming by keys | 5F2a |
 | [5F3](5F3-form-look.md) | How forms look and sound | 5F1 |
+| [5F4](5F4-form-effects.md) | The rest of what forms do: dodge, negation, speed, power points and more | 5F2a |
 
 The owner reviews after T6, after 5.0, after 5A to 5D, after 5E and after 5F. Don't start past a review without their go.
 

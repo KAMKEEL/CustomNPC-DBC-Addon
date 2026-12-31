@@ -24,6 +24,12 @@ public class FixtureMod {
         String entries = System.getProperty("npcdbc.fixtures", "");
         if (!entries.isEmpty() && event.getSide().isClient())
             GameClient.turnDownVolume();
+        if (entries.startsWith("formplay")) {
+            // Runs without CustomNPC+ too, so the other runners may not load here either.
+            if (event.getSide().isClient())
+                FMLCommonHandler.instance().bus().register(new FormPlayRunner(entries.substring("formplay:".length())));
+            return;
+        }
         if (entries.startsWith("start")) {
             // The other runners need CustomNPC+, so none of their classes may load here.
             if (event.getSide().isClient())

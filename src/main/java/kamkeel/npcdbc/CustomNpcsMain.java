@@ -1,5 +1,8 @@
 package kamkeel.npcdbc;
 
+import kamkeel.npcdbc.hook.DbcCalculation;
+import kamkeel.npcdbc.util.DBCUtils;
+import net.minecraft.entity.player.EntityPlayer;
 import cpw.mods.fml.common.FMLCommonHandler;
 import kamkeel.npcdbc.api.AbstractDBCAPI;
 import kamkeel.npcdbc.api.event.IDBCEvent;
@@ -50,8 +53,26 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         Hooks.NPC_KNOCKOUT_TIME.set(DBCStats::knockoutTime);
         Hooks.OWN_COMBAT.set(true);
         Hooks.KAIOKEN_DRAIN.set(FormKaiokenStackableData::drain);
+        Hooks.FORM_BONUSES.set(CustomNpcsMain::formBonuses);
+        Hooks.CALCULATION.set(new DbcCalculation() {
+            @Override
+            public boolean cost() {
+                return DBCUtils.calculatingCost;
+            }
+
+            @Override
+            public boolean kiDrain() {
+                return DBCUtils.calculatingKiDrain;
+            }
+        });
         Hooks.ITEM_USE.set(new CustomNpcsItemUse());
         Hooks.ULTRA_INSTINCT_NAMES.set(new DBCUtilsUltraInstinctNames(Hooks.ULTRA_INSTINCT_NAMES.get()));
+    }
+
+    private static int formBonuses(EntityPlayer player, int attribute, int base, int value) {
+        if (DBCUtils.noBonusEffects || DBCUtils.calculatingKiDrain || DBCUtils.calculatingCost)
+            return Math.max(1, value);
+        return DBCData.get(player).bonus.calculateTotals().applyAll(attribute, base, value);
     }
 
     @Override

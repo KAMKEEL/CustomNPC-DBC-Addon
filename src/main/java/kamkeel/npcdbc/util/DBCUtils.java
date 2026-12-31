@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.util;
 
+import kamkeel.npcdbc.form.KiDrain;
 import JinRyuu.DragonBC.common.DBCConfig;
 import JinRyuu.JRMCore.JRMCoreConfig;
 import JinRyuu.JRMCore.JRMCoreH;
@@ -1145,18 +1146,11 @@ public class DBCUtils {
         int[] playerAttributes = JRMCoreH.PlyrAttrbts(dbcData.player); //Need to get fused attributes, major refactor of DBCData later on?
         calculatingKiDrain = false;
 
-        String skillX = dbcData.RacialSkills;
         noBonusEffects = true;
-
-        int strengthBuff = JRMCoreH.getPlayerAttribute(dbcData.player, playerAttributes, 0, dbcData.State, 0, dbcData.Race, skillX, dbcData.Release, dbcData.ArcReserve, false, false, false, false, false, false, 1, null, false, "") - playerAttributes[0];
-        int dexBuff = JRMCoreH.getPlayerAttribute(dbcData.player, playerAttributes, 1, dbcData.State, 0, dbcData.Race, skillX, dbcData.Release, dbcData.ArcReserve, false, false, false, false, false, false, 1, null, false, "") - playerAttributes[1];
-        int willBuff = JRMCoreH.getPlayerAttribute(dbcData.player, playerAttributes, 3, dbcData.State, 0, dbcData.Race, skillX, dbcData.Release, dbcData.ArcReserve, false, false, false, false, false, false, 1, null, false, "") - playerAttributes[3];
-
+        int might = KiDrain.might(dbcData, playerAttributes);
         noBonusEffects = false;
 
-        float might = strengthBuff * 0.4F + dexBuff * 0.25F + willBuff * 0.35F;
-
-        return Math.abs((int) might);
+        return might;
     }
 
     public static boolean shouldRenderHair(EntityPlayer player, int playerID) {

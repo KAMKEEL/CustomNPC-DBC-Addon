@@ -8,8 +8,8 @@ import kamkeel.npcdbc.core.player.PlayerRecords;
 import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.Resolver;
 import kamkeel.npcdbc.core.form.FormAppearance;
+import kamkeel.npcdbc.core.form.FormBook;
 import kamkeel.npcdbc.core.form.RecordForm;
-import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.core.record.SelectableBook;
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -17,10 +17,6 @@ import net.minecraft.entity.player.EntityPlayer;
  * The form a player is drawn in, old or new. Its colors already have what the player customized.
  */
 public record DrawnForm(FormAppearance looks, boolean vanillaStackable) {
-    /** The player's slot with the form they are in. */
-    public static final String ACTIVE_SLOT = "activeForm";
-    private static final SelectableBook.Shelf<RecordForm> ACTIVE = new SelectableBook.Shelf<>(ContentKind.FORM, ACTIVE_SLOT, RecordForm.TYPE);
-
     /** The player's active form record on this client. Null without one, or while records aren't live. */
     public static DrawnForm selected(EntityPlayer player) {
         return ContentSystem.usesRecords() ? active(ClientRecords.of(player), Content.CLIENT_RESOLVER) : null;
@@ -28,11 +24,11 @@ public record DrawnForm(FormAppearance looks, boolean vanillaStackable) {
 
     /** A form record as this client has it. Null if there is no such form. */
     public static DrawnForm of(RecordId form, EntityPlayer player) {
-        return ContentSystem.usesRecords() ? drawn(SelectableBook.read(ACTIVE, Content.CLIENT_RESOLVER, form)) : null;
+        return ContentSystem.usesRecords() ? drawn(new FormBook(Content.CLIENT_RESOLVER).form(form)) : null;
     }
 
     private static DrawnForm active(PlayerRecords player, Resolver resolver) {
-        return drawn(SelectableBook.selected(ACTIVE, player, resolver));
+        return drawn(new FormBook(resolver).active(player));
     }
 
     private static DrawnForm drawn(RecordForm form) {
