@@ -19,6 +19,9 @@ bash tools/testing/run.sh <who> mode:world,mode:world
 | `formnumbers` | Records what the old form code computes, see below. Changes the world, so use a copy |
 | `looks` | Screenshots of the player in one form after another, to `run/screenshots/looks_*.png` (with old forms also our stat sheet): compare before and after a change to how forms are drawn, or old forms with form records (`Content System` at `new`). Changes the world, so use a copy |
 | `formplay` | Plays with record forms and leaves the world once; with CustomNPC+ it also compares a record with the same old form. Changes the world, so use a copy. Takes `-PwithoutCNPC` |
+| `convert` | Converts a copy of the 1.2.1 base world, opens it with records live and checks what arrived against what 1.2.1's classes read from the old files. The world can be played by hand afterwards, with `Content System` at `new`: the mode sets that only in memory |
+| `convertplay` | The same with the player put into the timed form with heat first, then plays: screenshots, leaving and entering, both profile slots. Changes the world, so use a copy |
+| `convertold` | The same player under the old system, not converted: compare its `STATE`, `MEASURE` lines and screenshots with `convertplay`'s. Changes the world, so use a copy |
 | `screen` | Tries CrystalGUI, see [`crystal/AGENT.md`](java/kamkeel/npcdbc/fixtures/crystal/AGENT.md) |
 | `start` | Alone in the list. Checks that the game starts, see below. Takes `-PwithoutCNPC` |
 | `join` | Joins a server on this computer, given its port instead of a world: `join:25577` |

@@ -82,6 +82,8 @@ public class FixtureSteps {
             return new CombatSteps(player, report).all();
         if (mode.equals("looks"))
             return new LooksSteps(player, report).all();
+        if (ConvertSteps.handles(mode))
+            return new ConvertSteps(player, report).forMode(mode);
         if (mode.equals("create")) {
             add("outlines", this::outlines);
             add("auras", this::auras);

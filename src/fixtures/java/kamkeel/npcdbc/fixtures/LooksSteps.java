@@ -286,11 +286,11 @@ class LooksSteps {
         return part(ContentKind.FORM, fields);
     }
 
-    private static void client(Runnable action) {
+    static void client(Runnable action) {
         Minecraft.getMinecraft().func_152344_a(action);
     }
 
-    private static void camera(int view, boolean hideGui) {
+    static void camera(int view, boolean hideGui) {
         Minecraft mc = Minecraft.getMinecraft();
         mc.displayGuiScreen(null);
         mc.gameSettings.thirdPersonView = view;
@@ -298,7 +298,7 @@ class LooksSteps {
         mc.thePlayer.rotationPitch = 0;
     }
 
-    private static void save(String name) {
+    static void save(String name) {
         Minecraft mc = Minecraft.getMinecraft();
         ScreenShotHelper.saveScreenshot(mc.mcDataDir, name, mc.displayWidth, mc.displayHeight, mc.getFramebuffer());
     }
