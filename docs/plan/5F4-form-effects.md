@@ -44,6 +44,8 @@ The package guide of `dbc/form` says how record forms stand apart from old ones.
 
 **Step 1, rules: built.** Tail requirement, mind requirement, mastery links and Arcosian power points work with and without CustomNPC+. The mind and power point mixins moved to `dbc`, and old forms go through them too.
 
+**Step 2, combat: in progress.** Damage negation and tail cut work with and without CustomNPC+. An old form's negation applies once now (`DECISIONS.md`). Without CustomNPC+, negation comes off the damage before DBC's defence.
+
 Where a record form differs from an old one:
 - A link does not keep a level for a form the player does not have yet, because that would give them the form. The form takes the linked level when it is given.
 - Forms that link to one the player lacks still share their level, as in 1.2.1, but it is worked out from the forms the player has, not saved for the lacking one. So it also differs when a form is taken away, which takes its level out of the sharing, when a level set by command has never been played, and when a level is lowered by command, which the saved level would have raised again.

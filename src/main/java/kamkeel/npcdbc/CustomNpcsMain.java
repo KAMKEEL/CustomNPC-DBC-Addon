@@ -59,6 +59,9 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         Hooks.OWN_COMBAT.set(true);
         Hooks.KAIOKEN_DRAIN.set(FormKaiokenStackableData::drain);
         Hooks.POWER_POINTS.set(CustomNpcsMain::powerPoints);
+        // DBCUtils takes negation off its own damage
+        Hooks.DBC_DAMAGE_NEGATION.set(player -> 0f);
+        Hooks.TAIL_CUT.set(CustomNpcsMain::tailCutChance);
         Hooks.FORM_BONUSES.set(CustomNpcsMain::formBonuses);
         Hooks.CALCULATION.set(new DbcCalculation() {
             @Override
@@ -79,6 +82,16 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         if (DBCUtils.noBonusEffects || DBCUtils.calculatingKiDrain || DBCUtils.calculatingCost)
             return Math.max(1, value);
         return DBCData.get(player).bonus.calculateTotals().applyAll(attribute, base, value);
+    }
+
+    private static Float tailCutChance(EntityPlayer player) {
+        DBCData data = DBCData.get(player);
+        Form form = data.getForm();
+        if (form == null)
+            return PlayerForms.tailCutChance(player);
+        if (!form.display.hairType.equals("ssj4") && !form.display.hairType.equals("oozaru"))
+            return null;
+        return form.mastery.tailCutChance * form.mastery.calculateMulti("tailcutchance", data.addonFormLevel);
     }
 
     private static PowerPointForm powerPoints(EntityPlayer player) {

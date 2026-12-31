@@ -59,6 +59,10 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
 
     /** A value and how mastery scales it. */
     public record Scaled(float value, Scaling scaling) {
+        public float at(float level) {
+            return value * scaling.at(level);
+        }
+
     }
 
     /** {@code form} takes a form's mastery, {@code dbcForm} one of DBC's; neither is set as null and -1. */

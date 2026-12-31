@@ -151,6 +151,16 @@ public class FormBookTest {
     }
 
     @Test
+    public void negationGrowsWithMasteryAndComesOffTheDamage() {
+        RecordForm form = book.form(record("guard", form().set("damageNegation", Value.constant(20))
+            .set("damageNegationMulti.perLevel", Value.constant(0.01f))));
+
+        assertEquals(20, form.mastery().damageNegation().at(0), 0.001f);
+        assertEquals(30, form.mastery().damageNegation().at(50), 0.001f);
+        assertEquals(70, FormUpkeep.negated(100, 30), 0.001f);
+    }
+
+    @Test
     public void aLinkGivesNoForm() {
         RecordId unowned = record("unowned", form());
         RecordForm linked = give("linked", form().set("masteryLink.1", Value.reference(unowned)));

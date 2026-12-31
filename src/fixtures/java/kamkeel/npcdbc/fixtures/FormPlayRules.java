@@ -77,6 +77,7 @@ final class FormPlayRules {
                 data = Hooks.PLAYER_DATA.get().apply(player);
                 play.check("and gives it back", data.calculateMindBonuses() == mind);
                 links(player, name);
+                FormPlayCombat.run(play, player, report, customNpcs);
                 report.add("STEP  power points");
                 JRMCoreH.setByte(4, player, "jrmcRace");
                 JRMCoreH.setByte(4, player, "jrmcState");

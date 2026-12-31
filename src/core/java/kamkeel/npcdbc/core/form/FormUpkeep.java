@@ -2,6 +2,11 @@ package kamkeel.npcdbc.core.form;
 
 /** Ki drain, heat and pain while a form is held, with 1.2.1's casts. */
 public final class FormUpkeep {
+    /** What is left of damage with a form's negation, in percent. */
+    public static float negated(float damage, float percent) {
+        return percent == 0 ? damage : damage * (100 - percent) / 100;
+    }
+
     private static final float DECAY = 5;
 
     private FormUpkeep() {

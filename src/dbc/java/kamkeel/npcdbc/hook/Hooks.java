@@ -62,6 +62,12 @@ public final class Hooks {
     /** What the form a player is in does to power points, or null; record forms until CustomNPC+ adds the old ones. */
     public static final Hook<Function<EntityPlayer, PowerPointForm>> POWER_POINTS = add("POWER_POINTS", false, PlayerForms::powerPoints);
 
+    /** The negation in percent to take off the damage DBC works out itself. CustomNPC+ works out its own. */
+    public static final Hook<Function<EntityPlayer, Float>> DBC_DAMAGE_NEGATION = add("DBC_DAMAGE_NEGATION", false, PlayerForms::damageNegation);
+
+    /** The chance in percent to lose the tail when hit on it, or null where DBC decides. */
+    public static final Hook<Function<EntityPlayer, Float>> TAIL_CUT = add("TAIL_CUT", false, PlayerForms::tailCutChance);
+
     public static final Hook<KaiokenDrain> KAIOKEN_DRAIN = add("KAIOKEN_DRAIN", false, KaiokenDrain.DBC);
 
     public static final Hook<ItemUse> ITEM_USE = add("ITEM_USE", false, ItemUse.REFUSED);

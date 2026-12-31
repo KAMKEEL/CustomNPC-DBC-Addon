@@ -1,5 +1,7 @@
 package kamkeel.npcdbc.util;
 
+import kamkeel.npcdbc.form.PlayerForms;
+import kamkeel.npcdbc.core.form.FormUpkeep;
 import kamkeel.npcdbc.form.KiDrain;
 import JinRyuu.DragonBC.common.DBCConfig;
 import JinRyuu.JRMCore.JRMCoreConfig;
@@ -709,8 +711,10 @@ public class DBCUtils {
             float formLevel = PlayerDataUtil.getFormLevel(player);
             if (form.mastery.hasDamageNegation()) {
                 float damageNegation = form.mastery.damageNegation * form.mastery.calculateMulti("damageNegation", formLevel);
-                return originalDamage * (100 - damageNegation) / 100;
+                return FormUpkeep.negated(originalDamage, damageNegation);
             }
+        } else {
+            return FormUpkeep.negated(originalDamage, PlayerForms.damageNegation(player));
         }
 
         return originalDamage;

@@ -229,6 +229,26 @@ public final class PlayerForms {
         return new PowerPointForm(points.enabled(), points.cost(), points.growth(), form.stacking().vanilla(), multi);
     }
 
+    /** In percent. As in 1.2.1, of the record form the player is in, whatever fusion or a status swaps in. */
+    public static float damageNegation(EntityPlayer player) {
+        RecordForm form = active(player);
+        if (form == null || form.mastery().damageNegation().value() <= 0)
+            return 0;
+        return form.mastery().damageNegation().at(activeLevel(player));
+    }
+
+    /** The default of {@link Hooks#TAIL_CUT}: record forms whose hair needs a tail. */
+    public static Float tailCutChance(EntityPlayer player) {
+        RecordForm form = counting(player);
+        if (form == null || !form.appearance().needsTail())
+            return null;
+        return form.mastery().tailCutChance().at(activeLevel(player));
+    }
+
+    private static float activeLevel(EntityPlayer player) {
+        return level(player, records(player), active(player).id());
+    }
+
     /** Gives the active form and what its mastery is linked to the higher of their levels. */
     public static void linkMastery(EntityPlayer player) {
         RecordForm form = active(player);

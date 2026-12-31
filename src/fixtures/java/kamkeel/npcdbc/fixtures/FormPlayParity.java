@@ -92,6 +92,10 @@ final class FormPlayParity {
         ConfigDBCGeneral.CONTENT_SYSTEM = setting;
     }
 
+    static float damage(EntityPlayerMP player, float hit) {
+        return DBCUtils.calculateDBCDamageFromSource(player, hit, DamageSource.generic).damage;
+    }
+
     /** 1.2.1 applied an old form's negation twice to damage from players and mobs. */
     private static void negationOnce(EntityPlayerMP player, List<String> report, Form old) {
         String setting = ConfigDBCGeneral.CONTENT_SYSTEM;

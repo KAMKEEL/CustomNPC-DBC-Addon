@@ -5,6 +5,7 @@ import JinRyuu.JRMCore.entity.EntityEnergyAtt;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import kamkeel.npcdbc.core.form.FormUpkeep;
 import kamkeel.npcs.controllers.data.ability.type.AbilityCounter;
 import kamkeel.npcs.controllers.data.ability.type.AbilityDefend;
 import kamkeel.npcs.controllers.data.ability.type.AbilityDodge;
@@ -83,8 +84,7 @@ public class MixinJRMCoreEH {
                 if (form.mastery.hasDamageNegation()) {
                     float damage = dam.get();
                     float damageNegation = form.mastery.damageNegation * form.mastery.calculateMulti("damageNegation", formLevel);
-                    float newDamage = damage * (100 - damageNegation) / 100;
-                    dam.set(newDamage);
+                    dam.set(FormUpkeep.negated(damage, damageNegation));
                 }
             }
 
