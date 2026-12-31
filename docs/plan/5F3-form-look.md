@@ -1,6 +1,6 @@
 # 5F3 How forms look
 
-**Status:** Merged into `phase-5`, waiting for the owner to compare (Claude Code, the client that built 5C and 5E3).
+**Status:** Merged into `phase-5`. The owner compared old and new forms and accepted it on 2026-12-31, with the hitbox gap under Result left as it is; the owner reviews after 5F.
 **Depends on:** 5F1
 **Branch:** `p5/form-look`
 
