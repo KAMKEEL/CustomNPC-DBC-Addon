@@ -1,7 +1,8 @@
 package kamkeel.npcdbc.fixtures;
 
-import kamkeel.npcdbc.core.form.FormBook;
+import JinRyuu.JRMCore.JRMCoreGuiScreen;
 import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.client.gui.dbc.StatSheetGui;
 import kamkeel.npcdbc.client.model.part.hair.DBCHair;
 import kamkeel.npcdbc.client.render.PlayerAuras;
 import kamkeel.npcdbc.client.render.PlayerOutlines;
@@ -10,6 +11,7 @@ import kamkeel.npcdbc.client.sound.FormSounds;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.core.Content;
+import kamkeel.npcdbc.core.form.FormBook;
 import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.core.key.ResourceKey;
 import kamkeel.npcdbc.core.player.PlayerRecords;
@@ -119,7 +121,21 @@ class LooksSteps {
         });
         if (ContentSystem.usesRecords())
             embedded();
+        else
+            statSheet();
         return steps;
+    }
+
+    /** Our stat sheet in place of DBC's, showing an old form. */
+    private void statSheet() {
+        add("sheet", DBCRace.HUMAN, look -> look.bodyColors.hairColor = 0xff0000);
+        step("sheet open", () -> client(() -> Minecraft.getMinecraft().displayGuiScreen(new JRMCoreGuiScreen(10))));
+        step("sheet done", () -> client(() -> {
+            Minecraft mc = Minecraft.getMinecraft();
+            report.add((mc.currentScreen instanceof StatSheetGui ? "      " : "ERROR ") + "stat sheet: " + mc.currentScreen);
+            save("looks_statsheet.png");
+            mc.displayGuiScreen(null);
+        }));
     }
 
     private void add(String name, int race, Consumer<FormDisplay> look) {

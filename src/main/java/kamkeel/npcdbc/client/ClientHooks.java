@@ -35,6 +35,7 @@ final class ClientHooks {
                 CNPCAnimationHelper.playerFullModel_head(entity, ci);
             }
         });
+        Hooks.STAT_SHEET_FORMS.set(OldStatSheetForm::of);
         Hooks.SERVER_VALUES.set(new ServerValues() {
             @Override
             public void received(LoginInfo values) {
@@ -58,6 +59,16 @@ final class ClientHooks {
             @Override
             public boolean transformBypass() {
                 return ClientCache.allowTransformBypass;
+            }
+
+            @Override
+            public boolean hasChargingDex() {
+                return ClientCache.hasChargingDex;
+            }
+
+            @Override
+            public float chargingDex(int dbcClass) {
+                return ClientCache.chargingDexValues.get(dbcClass);
             }
 
             @Override

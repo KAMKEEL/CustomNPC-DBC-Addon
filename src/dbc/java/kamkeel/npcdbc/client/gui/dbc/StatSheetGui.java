@@ -14,18 +14,16 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.LocalizationHelper;
-import kamkeel.npcdbc.client.ClientCache;
 import kamkeel.npcdbc.client.gui.dbc.constants.GuiInfo;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.config.ConfigDBCGeneral;
 import kamkeel.npcdbc.constants.DBCAttribute;
 import kamkeel.npcdbc.constants.DBCStatistics;
+import kamkeel.npcdbc.core.form.RecordForm;
 import kamkeel.npcdbc.data.PlayerBonus;
-import kamkeel.npcdbc.data.PlayerDBCInfo;
-import kamkeel.npcdbc.data.dbcdata.DBCData;
-import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.data.dbcdata.DBCDataBonus;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.mixins.late.IDBCGuiScreen;
-import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcdbc.util.Utility;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
@@ -33,7 +31,6 @@ import net.minecraft.client.gui.GuiConfirmOpenLink;
 import net.minecraft.client.gui.GuiYesNoCallback;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import noppes.npcs.client.NoppesUtil;
 import org.lwjgl.opengl.GL11;
 
 import java.net.URI;
@@ -135,7 +132,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
 
     private GuiButton UPDATE_VANITY_BUTTON;
 
-    private Form currentForm;
+    private Runnable customizer;
 
     public StatSheetGui() {
         super(10);
@@ -179,14 +176,10 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
 
     @Override
     public void updateScreen() {
-        DBCData dbcClient = DBCData.getClient();
-        PlayerDBCInfo dataClient = PlayerDataUtil.getClientDBCInfo();
-        Form currentForm = null;
-        if (dbcClient == null || dataClient == null) {
-            return;
-        }
+        StatSheetForms forms = Hooks.STAT_SHEET_FORMS.get().apply(Minecraft.getMinecraft().thePlayer);
+        StatSheetForm currentForm = null;
 
-        if ((!ConfigDBCClient.EnhancedGui && ConfigDBCClient.EnableDebugStatSheetSwitching) || dbcClient.Accept == 0 || dbcClient.Powertype != 1) {
+        if ((!ConfigDBCClient.EnhancedGui && ConfigDBCClient.EnableDebugStatSheetSwitching) || JRMCoreH.Accepted == 0 || JRMCoreH.Pwrtyp != 1) {
             JRMCoreGuiScreen DBCScreen = new JRMCoreGuiScreen(0);
             ((IDBCGuiScreen) DBCScreen).setGuiIDPostInit(10);
             FMLCommonHandler.instance().showGuiScreen(DBCScreen);
@@ -202,16 +195,16 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
         String formStatColor = "";
         String formName;
         String formTooltip = null;
-        Form customForm = dbcClient.getForm();
+        StatSheetForm customForm = forms.counting();
 
-        boolean isLegendary = dbcClient.containsSE(14);
-        boolean isLegendaryEnabled = lgndb(dbcClient.Race, dbcClient.State);
+        boolean isLegendary = StusEfctsMe(14);
+        boolean isLegendaryEnabled = lgndb(JRMCoreH.Race, JRMCoreH.State);
 
-        boolean isMajin = dbcClient.containsSE(12);
-        boolean isUI = dbcClient.containsSE(19);
-        boolean isGoD = dbcClient.containsSE(20);
-        boolean isRose = dbcClient.containsSE(17);
-        boolean isMystic = dbcClient.containsSE(13);
+        boolean isMajin = StusEfctsMe(12);
+        boolean isUI = StusEfctsMe(19);
+        boolean isGoD = StusEfctsMe(20);
+        boolean isRose = StusEfctsMe(17);
+        boolean isMystic = StusEfctsMe(13);
 
         boolean isInKaioken = StusEfctsMe(5);
 
@@ -223,7 +216,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
             formStatColor = "§2";
         }
 
-        boolean isFused = dbcClient.containsSE(10) || dbcClient.containsSE(11);
+        boolean isFused = StusEfctsMe(10) || StusEfctsMe(11);
         if (isFused) {
             formStatColor = "§d";
         }
@@ -234,7 +227,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
             formName = trl("jrmc", getTransformationName(Race, isPowerTypeChakra() ? 0 : State, isRose, isMystic, isUI, isGoD));
 
 
-            boolean ascendedAboveBase = dbcClient.Race == 4 ? dbcClient.State != 4 : dbcClient.State != 0;
+            boolean ascendedAboveBase = JRMCoreH.Race == 4 ? JRMCoreH.State != 4 : JRMCoreH.State != 0;
             if (formStatColor.isEmpty()) {
                 if (isInKaioken)
                     formStatColor = "§c";
@@ -251,8 +244,8 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
             }
 
         } else {
-            formName = Utility.removeColorCodes(customForm.getMenuName());
-            formStatColor = dataClient.getFormColorCode(customForm);
+            formName = Utility.removeColorCodes(customForm.menuName());
+            formStatColor = customForm.colorCode();
 
             formNameColor = formStatColor;
 
@@ -289,10 +282,10 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
             float curLevel = 0;
 
             //Custom form handling
-            if (dataClient != null && dataClient.isInCustomForm()) {
-                curLevel = dbcClient.addonFormLevel;
-                currentForm = dataClient.getCurrentForm();
-                formTooltip = currentForm.menuName + " §8Mastery Lvl: §4" + formatter.format(curLevel);
+            currentForm = forms.active();
+            if (currentForm != null) {
+                curLevel = currentForm.masteryLevel();
+                formTooltip = currentForm.menuName() + " §8Mastery Lvl: §4" + formatter.format(curLevel);
                 //DBC Form handling
             } else {
                 curLevel = Float.parseFloat(getFormMasteryData().split(",")[1]);
@@ -319,7 +312,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
             .updateTooltip(cllr + numSep(attrCst(PlyrAttrbts, 0)) + cldgy);
 
         dynamicLabels.get("race")
-            .updateDisplay(trl("jrmc", Races[dbcClient.Race]));
+            .updateDisplay(trl("jrmc", Races[JRMCoreH.Race]));
 
         genderIcon.xPosition = guiWidthOffset + 5 + Minecraft.getMinecraft().fontRenderer.getStringWidth(dynamicLabels.get("race").display);
         genderIcon.textureY = (dnsGender(dns) < 1 ? 128 : 112);
@@ -329,19 +322,18 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
             .updateDisplay(formNameColor + formName)
             .setTooltip(formTooltip);
 
-        if (currentForm != null && currentForm.display.isCustomizable()) {
+        customizer = currentForm == null ? null : currentForm.customizer();
+        if (customizer != null) {
             JRMCoreLabel formlabelref = dynamicLabels.get("form");
             customizeFormButton.xPosition = formlabelref.xPosition + fontRendererObj.getStringWidth(formlabelref.display) + 1;
             customizeFormButton.visible = true;
-            this.currentForm = currentForm;
         } else {
             customizeFormButton.visible = false;
-            this.currentForm = null;
         }
 
 
         dynamicLabels.get("class")
-            .updateDisplay(trl("jrmc", ClassesDBC[dbcClient.Class]))
+            .updateDisplay(trl("jrmc", ClassesDBC[JRMCoreH.Class]))
             .updateTooltip(trl("jrmc", ClassesDBCDesc[JRMCoreH.Class]));
 
         dynamicLabels.get("alignment")
@@ -412,7 +404,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
 
                 float multi = (float) displayedValue / originalStatVal;
                 if (ConfigDBCClient.AdvancedGui && isSTRDEXWIL) {
-                    float formMulti = currentForm != null ? currentForm.getAttributeMulti(i) : (float) DBCFormMulti(i);
+                    float formMulti = currentForm != null ? currentForm.attributeMulti(i) : (float) DBCFormMulti(i);
                     String multiString = "";
                     multiString += "\n> Multi: §4x" + round(formMulti, 2) + "§8 (Form)";
                     if (JGConfigDBCFormMastery.FM_Enabled) {
@@ -420,7 +412,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
                         if (masteryMulti > 0)
                             multiString += " * §4x" + masteryMulti + "§8 (Mastery)";
                     }
-                    if (currentForm != null && currentForm.stackable.vanillaStackable) {
+                    if (currentForm != null && currentForm.stacksWithDbc()) {
                         float dbcMulti = (float) DBCFormMulti(i);
                         float stackMulti = dbcMulti * (JGConfigDBCFormMastery.FM_Enabled ? (float) getFormMasteryAttributeMulti(JRMCoreClient.mc.thePlayer, State, State2, Race, StusEfctsMe(5), StusEfctsMe(13), StusEfctsMe(19), StusEfctsMe(20)) : 1);
                         multiString += "\n* §4x" + round(stackMulti, 2) + "§8 (" + trl("jrmc", getTransformationName(Race, isPowerTypeChakra() ? 0 : State, isRose, isMystic, isUI, isGoD)) + ")";
@@ -483,11 +475,11 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
 
 
         this.dynamicLabels.get("release")
-            .updateDisplay(dbcClient.Release);
+            .updateDisplay(JRMCoreH.curRelease);
 
 
-        int SPI = stat(JRMCoreClient.mc.thePlayer, 5, 1, 5, statVals[5], dbcClient.Race, dbcClient.Class, SklLvl_KiBs(PlyrSkills, 1));
-        int stat = stat(mc.thePlayer, 0, 1, 0, statVals[0], dbcClient.Race, dbcClient.Class, 0);
+        int SPI = stat(JRMCoreClient.mc.thePlayer, 5, 1, 5, statVals[5], JRMCoreH.Race, JRMCoreH.Class, SklLvl_KiBs(PlyrSkills, 1));
+        int stat = stat(mc.thePlayer, 0, 1, 0, statVals[0], JRMCoreH.Race, JRMCoreH.Class, 0);
         float incrementVal = statInc(1, 0, 1, Race, JRMCoreH.Class, 0.0F);
         int curAtr = (int) ((double) stat * 0.01D * (double) curRelease * (double) weightPerc(0));
         int bonusOutput = 0;
@@ -512,7 +504,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
                 ) + getFormAdvancedStat(DBCStatistics.Melee)
             );
 
-        stat = stat(mc.thePlayer, 1, 1, 1, statVals[1], dbcClient.Race, dbcClient.Class, 0);
+        stat = stat(mc.thePlayer, 1, 1, 1, statVals[1], JRMCoreH.Race, JRMCoreH.Class, 0);
         incrementVal = statInc(1, 1, 1, Race, JRMCoreH.Class, 0.0F);
         curAtr = (int) ((double) stat * 0.01D * (double) curRelease * (double) weightPerc(1));
         // Ki Protection Amount
@@ -531,8 +523,8 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
         int passiveDefInt = (int) ((float) ((longValue - bonusOutput) * JRMCoreConfig.StatPasDef) * 0.01F) + bonusOutput;
         String passiveDef = numSep(passiveDefInt);
         String chargingDef = null;
-        if (ClientCache.hasChargingDex)
-            chargingDef = numSep((int) ((longValue - bonusOutput) * (ClientCache.chargingDexValues.get((int) dbcClient.Class) / 100)) + bonusOutput);
+        if (Hooks.SERVER_VALUES.get().hasChargingDex())
+            chargingDef = numSep((int) ((longValue - bonusOutput) * (Hooks.SERVER_VALUES.get().chargingDex(JRMCoreH.Class) / 100)) + bonusOutput);
 
         String defDesc = getDescription(
             attrNms(1, 1),
@@ -561,7 +553,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
         }
 
 
-        stat = stat(mc.thePlayer, 2, 1, 2, statVals[2], dbcClient.Race, dbcClient.Class, 0);
+        stat = stat(mc.thePlayer, 2, 1, 2, statVals[2], JRMCoreH.Race, JRMCoreH.Class, 0);
         incrementVal = statInc(1, 2, 1, Race, JRMCoreH.Class, 0.0F);
 
         int scaling = getPlayerAttribute(JRMCoreClient.mc.thePlayer, PlyrAttrbts, 2, State, State2, Race, PlyrSkillX, curRelease, getArcRsrv(), StusEfctsMe(14), StusEfctsMe(12), StusEfctsMe(5), StusEfctsMe(13), StusEfctsMe(19), StusEfctsMe(20), 1, PlyrSkills, isFused, getMajinAbsorption());
@@ -585,7 +577,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
                 ) + getFormAdvancedStat(DBCStatistics.Body)
             );
 
-        stat = stat(mc.thePlayer, 2, 1, 3, statVals[2], dbcClient.Race, dbcClient.Class, 0);
+        stat = stat(mc.thePlayer, 2, 1, 3, statVals[2], JRMCoreH.Race, JRMCoreH.Class, 0);
         incrementVal = statInc(1, 3, 1, Race, JRMCoreH.Class, 0.0F);
 
         dynamicLabels.get("actionTime")
@@ -603,9 +595,9 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
                 ) + getFormAdvancedStat(DBCStatistics.Stamina)
             );
 
-        stat = stat(mc.thePlayer, 3, 1, 4, statVals[3], dbcClient.Race, dbcClient.Class, 0);
+        stat = stat(mc.thePlayer, 3, 1, 4, statVals[3], JRMCoreH.Race, JRMCoreH.Class, 0);
         incrementVal = statInc(1, 4, 1, Race, JRMCoreH.Class, 0.0F);
-        curAtr = (int) (stat * 0.01 * dbcClient.Release);
+        curAtr = (int) (stat * 0.01 * JRMCoreH.curRelease);
         dynamicLabels.get("kiPower")
             .updateDisplay(formStatColor + numSep(curAtr))
             .setTooltip(
@@ -622,9 +614,9 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
             );
 
 
-        stat = stat(mc.thePlayer, 5, 1, 5, statVals[5], dbcClient.Race, dbcClient.Class, SklLvl_KiBs(1));
+        stat = stat(mc.thePlayer, 5, 1, 5, statVals[5], JRMCoreH.Race, JRMCoreH.Class, SklLvl_KiBs(1));
         incrementVal = statInc(1, 5, 1, Race, JRMCoreH.Class, 0.0F);
-        bonusOutput = stat - stat(mc.thePlayer, 5, 1, 5, statVals[5], dbcClient.Race, dbcClient.Class, 0);
+        bonusOutput = stat - stat(mc.thePlayer, 5, 1, 5, statVals[5], JRMCoreH.Race, JRMCoreH.Class, 0);
 
 
         dynamicLabels.get("maxKi")
@@ -642,7 +634,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
                 ) + getFormAdvancedStat(DBCStatistics.EnergyPool)
             );
 
-        float speedScaling = (customForm == null ? 1 : customForm.mastery.movementSpeed * customForm.mastery.calculateMulti("movementspeed", dbcClient.addonFormLevel));
+        float speedScaling = customForm == null ? 1 : customForm.speedMulti();
         int formID = StusEfctsMe(13) ? (rc_sai(Race) ? mstc_sai(SklLvlX(1, PlyrSkillX) - 1) : (rc_arc(Race) ? mstc_arc() : (rc_humNam(Race) ? mstc_humnam() : 1))) : State;
         incrementVal = statInc(1, 7, 100, Race, JRMCoreH.Class, 0.0F) * 0.01F;
         stat = (int) (spdFrm(PlyrAttrbts[1], SklLvl(2, (byte) 1), 100.0F, true, false, formID, State2, incrementVal) * 100.0F * speedScaling);
@@ -867,7 +859,7 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
         ));
         index++;
 
-        if (ClientCache.hasChargingDex) {
+        if (Hooks.SERVER_VALUES.get().hasChargingDex()) {
             this.dynamicLabels.put("charging", new JRMCoreLabel(
                 (ConfigDBCClient.DarkMode ? DARKMODE_ACCENT : "") + LocalizationHelper.getLocalizedString("statsheet.stat.charging") + ": §4%s",
                 "%s",
@@ -986,7 +978,8 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
         }
 
         if (id == 10000) {
-            NoppesUtil.openGUI(mc.thePlayer, new GuiFormCustomizer(currentForm));
+            if (customizer != null)
+                customizer.run();
         }
 
     }
@@ -1063,19 +1056,19 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
     }
 
     public String getFormAdvancedStat(int statID) {
-        DBCData dbcData = DBCData.get(Minecraft.getMinecraft().thePlayer);
-        Form form = dbcData.getForm();
-        if (form != null && form.advanced.isStatEnabled(statID)) {
+        StatSheetForm form = Hooks.STAT_SHEET_FORMS.get().apply(Minecraft.getMinecraft().thePlayer).counting();
+        RecordForm.Stat stat = form == null ? null : form.stat(statID);
+        if (stat != null) {
             String description = "";
             if (ConfigDBCClient.AdvancedGui) {
-                description += "\n§8" + Utility.removeColorCodes(form.getMenuName()) + ":";
+                description += "\n§8" + Utility.removeColorCodes(form.menuName()) + ":";
                 description += "§8\n> ";
-                int bonus = form.advanced.getStat(statID).getBonus();
+                int bonus = stat.bonus();
                 String sign = bonus > 0 ? "§2+" : "§4";
                 description += sign + bonus;
 
                 description += "§8\n> ";
-                float multi = form.advanced.getStat(statID).getMultiplier();
+                float multi = stat.multiplier();
                 String multiplier = String.format("%.2f", multi);
 
                 if (multi > 1.0f)
@@ -1091,10 +1084,10 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
 
     public String getAddonBonus(int attributeID) {
         String description = "";
-        DBCData dbcData = DBCData.get(Minecraft.getMinecraft().thePlayer);
-        if (!dbcData.bonus.getCurrentBonuses().isEmpty()) {
+        DBCDataBonus bonus = bonus();
+        if (!bonus.getCurrentBonuses().isEmpty()) {
             description += "\n" + StatCollector.translateToLocal("statsheet.bonusStats");
-            for (PlayerBonus playerBonus : dbcData.bonus.getCurrentBonuses().values()) {
+            for (PlayerBonus playerBonus : bonus.getCurrentBonuses().values()) {
                 float value = getBonusValue(playerBonus, attributeID);
                 if (value == 0)
                     continue;
@@ -1135,19 +1128,21 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
         }
     }
 
+    /** Empty without CustomNPC+, where a client has no player data. */
+    private static DBCDataBonus bonus() {
+        return Hooks.PLAYER_DATA.get().apply(Minecraft.getMinecraft().thePlayer).bonus;
+    }
+
     public long getAddonBonusStat(int attributeID) {
-        DBCData dbcData = DBCData.get(Minecraft.getMinecraft().thePlayer);
-        return Math.round(dbcData.bonus.getFlatBonusForAttribute(attributeID));
+        return Math.round(bonus().getFlatBonusForAttribute(attributeID));
     }
 
     public float getAddonBonusMulti(int attributeID) {
-        DBCData dbcData = DBCData.get(Minecraft.getMinecraft().thePlayer);
-        return dbcData.bonus.getMultiBonusForAttribute(attributeID);
+        return bonus().getMultiBonusForAttribute(attributeID);
     }
 
     public float getAddonBonusMultiplicative(int attributeID) {
-        DBCData dbcData = DBCData.get(Minecraft.getMinecraft().thePlayer);
-        return dbcData.bonus.calculateTotals().getMultiplicative(attributeID);
+        return bonus().calculateTotals().getMultiplicative(attributeID);
     }
 
     public double DBCFormMulti(int atr) {
@@ -1187,11 +1182,9 @@ public class StatSheetGui extends AbstractJRMCGui implements GuiYesNoCallback {
     }
 
     public double getFormMasteryMulti() {
-        PlayerDBCInfo dataClient = PlayerDataUtil.getClientDBCInfo();
-        if (dataClient != null && dataClient.getCurrentForm() != null) {
-            Form form = dataClient.getCurrentForm();
-            return form.mastery.calculateMulti("attribute", dataClient.formLevels.getOrDefault(form.id, 0f));
-        }
+        StatSheetForm form = Hooks.STAT_SHEET_FORMS.get().apply(Minecraft.getMinecraft().thePlayer).active();
+        if (form != null)
+            return form.masteryMulti();
         return getFormMasteryAttributeMulti(JRMCoreClient.mc.thePlayer, State, State2, Race, StusEfctsMe(5), StusEfctsMe(13), StusEfctsMe(19), StusEfctsMe(20));
     }
 

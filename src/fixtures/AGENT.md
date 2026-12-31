@@ -17,7 +17,7 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 | `stack` | Stacks a form in game, then deletes the linked form. Changes the world, so use a copy |
 | `combat` | Records damage, script events, saved values and items, see below. Changes the world, so use a copy |
 | `formnumbers` | Records what the old form code computes, see below. Changes the world, so use a copy |
-| `looks` | Screenshots of the player in one form after another, to `run/screenshots/looks_*.png`: compare before and after a change to how forms are drawn, or old forms with form records (`Content System` at `new`). Changes the world, so use a copy |
+| `looks` | Screenshots of the player in one form after another, to `run/screenshots/looks_*.png` (with old forms also our stat sheet): compare before and after a change to how forms are drawn, or old forms with form records (`Content System` at `new`). Changes the world, so use a copy |
 | `formplay` | Plays with record forms and leaves the world once; with CustomNPC+ it also compares a record with the same old form. Changes the world, so use a copy. Takes `-PwithoutCNPC` |
 | `screen` | Tries CrystalGUI, see [`crystal/AGENT.md`](java/kamkeel/npcdbc/fixtures/crystal/AGENT.md) |
 | `start` | Alone in the list. Checks that the game starts, see below. Takes `-PwithoutCNPC` |

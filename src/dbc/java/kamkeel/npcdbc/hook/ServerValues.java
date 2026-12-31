@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.hook;
 
+import kamkeel.npcdbc.constants.DBCClass;
 import kamkeel.npcdbc.network.packets.player.LoginInfo;
 
 import java.util.HashMap;
@@ -10,6 +11,11 @@ public interface ServerValues {
 
     default void disconnected() {
     }
+
+    boolean hasChargingDex();
+
+    /** The percent of passive defense a charging player of the class keeps. */
+    float chargingDex(int dbcClass);
 
     float divineMulti();
 
@@ -25,11 +31,17 @@ public interface ServerValues {
         private float divineMulti = 1;
         private HashMap<Integer, HashMap<String, Boolean>> divineApplicableForms = new HashMap<>();
         private String discordURL;
+        private boolean chargingDex;
+        private final float[] chargingDexValues = new float[3];
         private boolean transformBypass;
 
         @Override
         public void received(LoginInfo values) {
             divineMulti = values.divineMulti;
+            chargingDex = values.chargeDex;
+            chargingDexValues[DBCClass.MartialArtist] = values.martialArtistCharge;
+            chargingDexValues[DBCClass.Spiritualist] = values.spiritualistCharge;
+            chargingDexValues[DBCClass.Warrior] = values.warriorCharge;
             transformBypass = values.transformBypass;
             divineApplicableForms = values.divineApplicableForms;
             discordURL = values.discordURL;
@@ -38,6 +50,7 @@ public interface ServerValues {
         @Override
         public void disconnected() {
             divineMulti = 1;
+            chargingDex = false;
             transformBypass = false;
             divineApplicableForms = new HashMap<>();
             discordURL = null;
@@ -46,6 +59,16 @@ public interface ServerValues {
         @Override
         public boolean transformBypass() {
             return transformBypass;
+        }
+
+        @Override
+        public boolean hasChargingDex() {
+            return chargingDex;
+        }
+
+        @Override
+        public float chargingDex(int dbcClass) {
+            return chargingDexValues[dbcClass];
         }
 
         @Override

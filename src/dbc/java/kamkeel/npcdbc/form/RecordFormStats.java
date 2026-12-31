@@ -6,7 +6,6 @@ import kamkeel.npcdbc.core.form.FormStats;
 import kamkeel.npcdbc.hook.KaiokenDrain;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.core.form.RecordForm;
-import kamkeel.npcdbc.core.player.PlayerRecords;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.entity.player.EntityPlayer;
@@ -32,9 +31,7 @@ public final class RecordFormStats {
         if (form == null)
             return null;
 
-        PlayerRecords records = PlayerForms.records(player);
-        float masteryMulti = PlayerForms.counting(player).mastery().attribute()
-            .at(PlayerForms.level(player, records, form.id()));
+        float masteryMulti = masteryMulti(player, form);
         FormAttributes.Call call = new FormAttributes.Call(player, attributes, attribute, st, st2, race, skillX, release,
             arcReserve, legend, majin, kaioken, mystic, ui, god, powerType, skills, fused, majinAbsorption);
         FormAttributes.States states = states(player, st2, kaioken, ui, god, mystic);
@@ -42,6 +39,12 @@ public final class RecordFormStats {
             maxAbsorption());
         int base = attribute >= 0 && attribute < attributes.length ? attributes[attribute] : 0;
         return KiDrain.measuring() ? Math.max(1, result) : Hooks.FORM_BONUSES.get().apply(player, attribute, base, result);
+    }
+
+    /** The counting form's mastery curve, at the level of the form the player is in. */
+    public static float masteryMulti(EntityPlayer player, RecordForm active) {
+        return PlayerForms.counting(player).mastery().attribute()
+            .at(PlayerForms.level(player, PlayerForms.records(player), active.id()));
     }
 
     /** A client has no player data without CustomNPC+, so there it goes by what DBC asked with. */
@@ -62,14 +65,22 @@ public final class RecordFormStats {
     public static int statistic(EntityPlayer player, int value, double bs, int powerType, int race, int classId, int stat,
                                 float skillBonus) {
         DbcCalculation calculation = Hooks.CALCULATION.get();
-        if (stat == MAX_SKILLS || calculation.cost() || calculation.kiDrain())
+        if (calculation.cost() || calculation.kiDrain())
             return value;
         RecordForm form = PlayerForms.counting(player);
         if (form == null)
             return value;
-        RecordForm.Stat own = form.stats().get(RecordForm.STATS.get(stat < MAX_SKILLS ? stat : stat - 1));
-        return own == null || !own.enabled() ? value
+        RecordForm.Stat own = stat(form, stat);
+        return own == null ? value
             : FormAttributes.statistic(bs, powerType, race, classId, stat, skillBonus, own.multiplier(), own.bonus());
+    }
+
+    /** What the form changes of one of DBC's statistics, or null. */
+    public static RecordForm.Stat stat(RecordForm form, int statistic) {
+        if (statistic == MAX_SKILLS)
+            return null;
+        RecordForm.Stat own = form.stats().get(RecordForm.STATS.get(statistic < MAX_SKILLS ? statistic : statistic - 1));
+        return own != null && own.enabled() ? own : null;
     }
 
     /** {@link kamkeel.npcdbc.hook.Hooks#KAIOKEN_DRAIN}, unless the player is in a record form. */

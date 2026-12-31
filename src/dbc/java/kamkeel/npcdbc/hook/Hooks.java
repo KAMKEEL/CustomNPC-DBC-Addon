@@ -1,5 +1,7 @@
 package kamkeel.npcdbc.hook;
 
+import kamkeel.npcdbc.client.gui.dbc.RecordStatSheetForm;
+import kamkeel.npcdbc.client.gui.dbc.StatSheetForms;
 import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import kamkeel.npcdbc.client.render.DrawnForm;
@@ -64,6 +66,9 @@ public final class Hooks {
 
     /** The custom form to draw a player in, or null. */
     public static final Hook<Function<EntityPlayer, DrawnForm>> DRAWN_FORM = add("DRAWN_FORM", true, DrawnForm::selected);
+
+    /** The forms the stat sheet shows; record forms until CustomNPC+ adds the old ones. */
+    public static final Hook<Function<EntityPlayer, StatSheetForms>> STAT_SHEET_FORMS = add("STAT_SHEET_FORMS", true, RecordStatSheetForm::of);
 
     private Hooks() {
     }

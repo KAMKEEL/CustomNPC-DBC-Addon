@@ -10,11 +10,8 @@ import JinRyuu.JRMCore.JRMCoreGuiSliderX00;
 import JinRyuu.JRMCore.JRMCoreH;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
-import cpw.mods.fml.common.FMLCommonHandler;
 import kamkeel.npcdbc.api.skill.ICustomSkill;
 import kamkeel.npcdbc.client.ColorMode;
-import kamkeel.npcdbc.client.gui.dbc.StatSheetGui;
-import kamkeel.npcdbc.client.gui.dbc.constants.GuiInfo;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.controllers.SkillController;
@@ -22,7 +19,6 @@ import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.data.skill.CustomSkillContainer;
-import kamkeel.npcdbc.mixins.late.IDBCGuiScreen;
 import kamkeel.npcdbc.network.DBCPacketClient;
 import kamkeel.npcdbc.network.packets.player.skill.CustomSkillPacket;
 import kamkeel.npcdbc.util.PlayerDataUtil;
@@ -50,11 +46,10 @@ import static JinRyuu.JRMCore.JRMCoreGuiScreen.drawDetails;
 
 @Mixin(value = JRMCoreGuiScreen.class, remap = false)
 
-public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGuiScreen {
+public abstract class MixinJRMCoreGuiScreen extends GuiScreen {
 
-    private static final int GUI_CHANGE_BUTTON = 303030303;
-    private static final int CLIENT_FIRST_PERSON_3D_OPACITY_ADD = GUI_CHANGE_BUTTON + 1;
-    private static final int CLIENT_FIRST_PERSON_3D_OPACITY_REMOVE = GUI_CHANGE_BUTTON + 2;
+    private static final int CLIENT_FIRST_PERSON_3D_OPACITY_ADD = 303030304;
+    private static final int CLIENT_FIRST_PERSON_3D_OPACITY_REMOVE = 303030305;
 
     @Shadow
     protected static List<Object[]> detailList;
@@ -65,11 +60,6 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
 
     @Shadow
     public int guiID;
-    @Unique
-    private int newGuiID;
-    @Unique
-    private boolean ignoreInit = false;
-
     @Shadow
     private static int cs_mode;
     @Shadow
@@ -245,13 +235,6 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
             enhancedGUIdrawString(fontRender, sideMessage, guiLeft + 240 - fontRender.getStringWidth(sideMessage), guiTop + 20 + offset * 10, 0);
         }
     }
-
-    @Inject(method = "updateScreen", at = @At("HEAD"), remap = true)
-    private void onUpdateScreen(CallbackInfo ci) {
-        if (this.guiID == 10 && (ConfigDBCClient.EnhancedGui || !ConfigDBCClient.EnableDebugStatSheetSwitching) && DBCData.getClient().Powertype == 1)
-            FMLCommonHandler.instance().showGuiScreen(new StatSheetGui());
-    }
-
 
     /**
      * If {@link JRMCoreH#PlyrSkills} was never initialized on the client,
@@ -446,27 +429,6 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
     }
 
 
-    @Inject(method = "initGui", at = @At("RETURN"), remap = true)
-    private void onInitGui(CallbackInfo ci) {
-        if (ignoreInit) {
-            this.guiID = newGuiID;
-            if (guiID == GuiInfo.ReferenceIDs.SERVER_SHOP.getGuiID()) {
-                JRMCoreH.jrmcDataFC(80, "q");
-            }
-        }
-    }
-
-    @Inject(method = "drawScreen", at = @At(value = "INVOKE", target = "Ljava/util/List;clear()V", shift = At.Shift.AFTER), remap = true)
-    private void onDrawScreen(CallbackInfo ci) {
-        if (this.guiID != 10)
-            return;
-        if (!ConfigDBCClient.EnableDebugStatSheetSwitching)
-            return;
-        String s = (!ConfigDBCClient.EnhancedGui ? "Old" : "§aModern") + " GUI";
-        int i = this.fontRendererObj.getStringWidth(s) + 10;
-        this.buttonList.add(new JRMCoreGuiButtons00(303030303, (this.width - i) / 2 + 154, (this.height - 159) / 2 + 65, i + 8, 20, s, 0));
-    }
-
     @Inject(method = "actionPerformed(Lnet/minecraft/client/gui/GuiButton;)V", at = @At("HEAD"), remap = true, cancellable = true)
     public void onActionPerformed(GuiButton button, CallbackInfo ci) {
         if (this.isGUIOpen(11) && !JRMCoreH.isFused()) {
@@ -490,12 +452,6 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
                 int skillID = button.id - 3000000;
                 DBCPacketClient.sendClient(new CustomSkillPacket(skillID, CustomSkillPacket.Action.UPGRADE));
             }
-        }
-
-        if (button.id == GUI_CHANGE_BUTTON) {
-            ConfigDBCClient.EnhancedGui = true;
-            ConfigDBCClient.EnhancedGuiProperty.set(true);
-            ConfigDBCClient.config.save();
         }
 
         if (button.id == CLIENT_FIRST_PERSON_3D_OPACITY_ADD) {
@@ -532,11 +488,5 @@ public abstract class MixinJRMCoreGuiScreen extends GuiScreen implements IDBCGui
             return instance.drawString(ColorMode.skimColors(text), x, y, ColorMode.textColor(), ConfigDBCClient.DarkMode);
         }
         return instance.drawString(text, x, y, color);
-    }
-
-    @Unique
-    public void setGuiIDPostInit(int id) {
-        this.newGuiID = id;
-        this.ignoreInit = true;
     }
 }

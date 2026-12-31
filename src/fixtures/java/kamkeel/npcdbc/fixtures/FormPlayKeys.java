@@ -1,10 +1,13 @@
 package kamkeel.npcdbc.fixtures;
 
 import JinRyuu.DragonBC.common.DBCConfig;
+import JinRyuu.JRMCore.JRMCoreGuiScreen;
 import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.JRMCoreKeyHandler;
 import kamkeel.npcdbc.client.FormKeys;
+import kamkeel.npcdbc.client.gui.dbc.StatSheetGui;
 import kamkeel.npcdbc.client.gui.hud.RecordFormWheel;
+import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.core.form.FormBook;
 import kamkeel.npcdbc.core.form.RecordForm;
@@ -24,6 +27,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.ScreenShotHelper;
 
 import java.util.Arrays;
 import java.util.List;
@@ -34,6 +38,8 @@ final class FormPlayKeys {
     private int step;
     private int meter;
     private boolean tapped;
+    private boolean sheetShown;
+    private boolean advanced;
     private String racial;
     /** Run once on the client's thread. */
     volatile Runnable clientTask;
@@ -47,6 +53,10 @@ final class FormPlayKeys {
         if (step == 11 && !tapped) {
             tapped = true;
             step = 90;
+        }
+        if (step == 20 && !sheetShown) {
+            sheetShown = true;
+            step = 92;
         }
         DBCPlayerData data = Hooks.PLAYER_DATA.get().apply(player);
         switch (step++) {
@@ -132,6 +142,25 @@ final class FormPlayKeys {
             case 91:
                 clientTask = () -> press(JRMCoreKeyHandler.KiDescend, false);
                 step = 11;
+                return 20;
+            case 92:
+                report.add("STEP  our stat sheet takes DBC's place, in a record form");
+                clientTask = () -> {
+                    advanced = ConfigDBCClient.AdvancedGui;
+                    ConfigDBCClient.AdvancedGui = true;
+                    Minecraft.getMinecraft().displayGuiScreen(new JRMCoreGuiScreen(10));
+                };
+                return 60;
+            case 93:
+                clientTask = () -> {
+                    Minecraft mc = Minecraft.getMinecraft();
+                    check("our stat sheet is open: " + mc.currentScreen, mc.currentScreen instanceof StatSheetGui);
+                    ScreenShotHelper.saveScreenshot(mc.mcDataDir, "statsheet.png", mc.displayWidth, mc.displayHeight,
+                        mc.getFramebuffer());
+                    mc.displayGuiScreen(null);
+                    ConfigDBCClient.AdvancedGui = advanced;
+                };
+                step = 20;
                 return 20;
             case 11:
                 checkActive(player, "fixture_first");
