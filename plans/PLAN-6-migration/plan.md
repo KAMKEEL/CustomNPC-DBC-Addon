@@ -23,9 +23,9 @@ Every world saved by 1.2.1 loads in 2.0 with the same values. What must be moved
 4. ✅ Player data per profile slot, behind a hook for profile control and management
 5. ✅ Form wheel entries for DBC forms, and the selected DBC form
 6. ✅ The number table and its option
-7. ⬜ Definition conversion, checked field by field on the 1.2.1 worlds (add a 1.2.1 world for any field they lack)
-8. ⬜ Player conversion with every profile slot, checked for references and counts
-9. ⬜ Damaged worlds, a second run changing nothing, the report of what stayed unresolved
+7. ✅ Definition conversion, checked field by field on the 1.2.1 worlds (add a 1.2.1 world for any field they lack)
+8. ✅ Player conversion with every profile slot, checked for references and counts
+9. ✅ Damaged worlds, a second run changing nothing, the report of what stayed unresolved
 10. ⬜ Converted forms tried in the game; `DECISIONS.md` and `record-rules.md` updated
 
 ## Scope
