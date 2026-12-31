@@ -211,7 +211,10 @@ final class FormPlay {
         if (player == null)
             return;
         RecordForm form = PlayerForms.active(player);
-        check("the client knows the form", form != null && form.name().equals("fixture_strong"));
+        // Asked on the next tick, which can be before the form has arrived. One that never does fails the next step.
+        if (form == null)
+            return;
+        check("the client knows the form", form.name().equals("fixture_strong"));
         int strength = FormPlayMeasure.attribute(player, clientData, clientBase, 0);
         check("the client's strength: " + strength + ", the server's: " + serverStrength, strength == serverStrength);
         askClient = false;
