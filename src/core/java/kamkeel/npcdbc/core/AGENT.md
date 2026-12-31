@@ -81,11 +81,11 @@ Follow outlines and auras:
 - Records are live only if `ContentSystem.usesRecords()`. What is drawn then comes from `Content.CLIENT_PLAYERS` and `Content.CLIENT_RESOLVER`, never from the old controllers.
 
 ## form
-Form records (kind `FORM`): `RecordForm` holds the rules of a 1.2.1 form, not its looks or sounds, with the values of a new one there. Magic data and tags are CustomNPC+'s and are not in it.
+Form records (kind `FORM`): `RecordForm` holds a 1.2.1 form, with the values of a new one there; its looks, sounds and embedded aura, outline and overlay are its `appearance()`. A 1.2.1 file without `formSize` or `keepOriginalSize` means 0 and false, not a new form's values, so the migrator must write both. Magic data and tags are CustomNPC+'s and are not in it.
 
 - `previous` and `next` are 1.2.1's `parentID` and `childID`: a record's parent is inheritance and nothing else.
 - Values are not limited to what editors allow: old worlds hold others. A `kiDrainTimer` of 0 crashes 1.2.1, so whoever drains must skip it.
-- 1.2.1 takes the need for a tail, and whether it can be cut, from the hair type `ssj4` or `oozaru`. That is a look, so the rule comes with the looks (5F3).
+- 1.2.1 takes the need for a tail, and whether it can be cut, from the hair type `ssj4` or `oozaru`. That is a look, so the rule is `FormAppearance.needsTail()`.
 - A player's mastery level of a form is the value `mastery` on their entry for it.
 - `FormBook` decides who is in which form, with what 1.2.1 checked on the client as well as on the server: nothing else checks it here. The selection slots `form` and `activeForm` reach every client. `PlayerRecords.set` also grants the record, so what only remembers a form, like the one a custom stack came from, is a selection slot instead.
 - `FormMasteryRules`, `FormStats`, `FormUpkeep` and `FormTransitions` are the maths, taking plain values. They keep 1.2.1's casts and order of operations: `FormRulesTest` compares them with numbers recorded from 1.2.1 in the game (`src/test/resources/formnumbers`). Don't tidy the arithmetic.

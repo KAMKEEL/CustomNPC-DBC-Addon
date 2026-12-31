@@ -19,12 +19,12 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * A form record's rules, without looks and sounds, with the values of a new form in 1.2.1. Per race lists have DBC's
+ * A form record, with the values of a new form in 1.2.1. Per race lists have DBC's
  * six races in order. A record's parent is inheritance; the form before this one is {@code previous}.
  */
 public record RecordForm(RecordId id, ResourceKey key, String name, String menuName, int race, int timer, Links links,
                          Multipliers multipliers, Mastery mastery, Stacking stacking, Kaioken kaioken,
-                         Map<String, Stat> stats, Map<String, Float> attributes) implements Identified {
+                         Map<String, Stat> stats, Map<String, Float> attributes, FormAppearance appearance) implements Identified {
     public static final int RACES = 6;
     /** A required state that isn't set. 1.2.1 holds any byte, also negative ones, which no state matches. */
     public static final int NO_STATE = Integer.MIN_VALUE;
@@ -207,13 +207,17 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
         ATTRIBUTES = own(Field.list("attributes", entry -> new AbstractMap.SimpleImmutableEntry<>(entry.id(), entry.get(value))));
     }
 
+    static {
+        FIELDS.addAll(FormAppearance.fields());
+    }
+
     public static final RecordType<RecordForm> TYPE = RecordType.of(RecordForm::new, FIELDS.toArray(new Field<?>[0]));
 
     private RecordForm(RecordValues values) {
         this(values.id(), values.key(), Objects.toString(values.get(NAME), values.key().toString()), values.get(MENU_NAME),
             values.get(RACE), values.get(TIMER), links(values),
             new Multipliers(values.get(STRENGTH), values.get(DEXTERITY), values.get(WILLPOWER)), mastery(values),
-            stacking(values), kaioken(values), stats(values), attributes(values));
+            stacking(values), kaioken(values), stats(values), attributes(values), FormAppearance.read(values));
     }
 
     private static Links links(RecordValues values) {
