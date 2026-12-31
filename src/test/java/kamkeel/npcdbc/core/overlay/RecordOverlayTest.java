@@ -13,6 +13,7 @@ import kamkeel.npcdbc.core.record.Value;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -50,7 +51,8 @@ public class RecordOverlayTest {
         RecordOverlay overlay = overlay(id);
         assertTrue(overlay.enabled());
         assertTrue(overlay.hidden().isEmpty());
-        assertEquals(new OverlayLayer("a", OverlayLayer.Part.ALL, OverlayLayer.Coloring.Custom, 0xffffff, 1, "", false, true),
+        assertEquals(new OverlayLayer("a", OverlayLayer.Part.ALL, OverlayLayer.Coloring.Custom, 0xffffff, 1, "", false, true,
+            new LayerScript("", Collections.emptyList(), Collections.emptyList())),
             overlay.layers().get(0));
     }
 

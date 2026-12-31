@@ -4,6 +4,7 @@ import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.core.key.ResourceKey;
 import kamkeel.npcdbc.core.outline.RecordOutline;
 import kamkeel.npcdbc.core.record.Field;
+import kamkeel.npcdbc.core.record.Filing;
 import kamkeel.npcdbc.core.record.Identified;
 import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.RecordType;
@@ -16,7 +17,7 @@ import java.util.Objects;
  * An aura record's settings, named as in 1.2.1's files, with the values of a new aura there. A color, alpha, speed
  * or lightning intensity of -1 is unset.
  */
-public record RecordAura(RecordId id, ResourceKey key, String name, Shape shape, Lightning lightning, Kaioken kaioken,
+public record RecordAura(RecordId id, ResourceKey key, String name, String menuName, Filing filing, Shape shape, Lightning lightning, Kaioken kaioken,
                          Sound sound, RecordOutline outline, boolean outlineAlwaysOn, RecordId secondaryAura) implements Identified {
     /** {@code type} and {@code type2D} are the names of DBC's aura types; an unknown one counts as the default. */
     public record Shape(String type, String type2D, String texture1, String texture2, String texture3, int color1,
@@ -34,6 +35,7 @@ public record RecordAura(RecordId id, ResourceKey key, String name, Shape shape,
     }
 
     static final Field<String> NAME = Field.text("name");
+    static final Field<String> MENU_NAME = Field.text("menuName", "§aNEW");
     static final Field<String> TYPE_3D = Field.text("type", "default");
     static final Field<String> TYPE_2D = Field.text("type2D", "default");
     static final Field<String> TEXTURE_1 = Field.text("texture1", "");
@@ -65,16 +67,17 @@ public record RecordAura(RecordId id, ResourceKey key, String name, Shape shape,
     static final Field<Boolean> OUTLINE_ALWAYS_ON = Field.flag("outlineAlwaysOn", false);
     static final Field<RecordId> SECONDARY_AURA = Field.reference("secondaryAura");
 
-    public static final RecordType<RecordAura> TYPE = RecordType.of(RecordAura::new, NAME, TYPE_3D, TYPE_2D, TEXTURE_1,
+    public static final RecordType<RecordAura> TYPE = RecordType.of(RecordAura::new, Filing.and(NAME, MENU_NAME, TYPE_3D, TYPE_2D, TEXTURE_1,
         TEXTURE_2, TEXTURE_3, COLOR_1, COLOR_2, COLOR_3, ALPHA, SPEED, SIZE, COPY_SUPERFORM_COLORS, OVERRIDE_DBC_AURA,
         KETTLE_MODE_CHARGING, KETTLE_MODE, HAS_LIGHTNING, LIGHTNING_COLOR, LIGHTNING_ALPHA, LIGHTNING_SPEED,
         LIGHTNING_INTENSITY, HAS_KAIOKEN, KAIOKEN_OVERRIDES, KAIOKEN_COLOR, KAIOKEN_ALPHA, KAIOKEN_SIZE, AURA_SOUND,
-        KAIOKEN_SOUND, OUTLINE, OUTLINE_ALWAYS_ON, SECONDARY_AURA);
+        KAIOKEN_SOUND, OUTLINE, OUTLINE_ALWAYS_ON, SECONDARY_AURA));
 
     public static final SelectableBook.Shelf<RecordAura> SHELF = new SelectableBook.Shelf<>(ContentKind.AURA, "aura", TYPE);
 
     private RecordAura(RecordValues values) {
         this(values.id(), values.key(), Objects.toString(values.get(NAME), values.key().toString()),
+            values.get(MENU_NAME), Filing.read(values),
             new Shape(values.get(TYPE_3D), values.get(TYPE_2D), values.get(TEXTURE_1), values.get(TEXTURE_2),
                 values.get(TEXTURE_3), values.get(COLOR_1), values.get(COLOR_2), values.get(COLOR_3), values.get(ALPHA),
                 values.get(SPEED), values.get(SIZE), values.get(COPY_SUPERFORM_COLORS), values.get(OVERRIDE_DBC_AURA),

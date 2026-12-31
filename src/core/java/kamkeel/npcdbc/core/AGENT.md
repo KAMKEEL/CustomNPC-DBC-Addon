@@ -27,7 +27,7 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/record-rul
 | `Resolver` | `OwnFieldsResolver`, no inheritance | `InheritingResolver` |
 | `RecordReceiver` (sync) | `RecordMirror` | 5C: a sender that writes packets; the client keeps a `RecordMirror` |
 
-- Feature code reads a record as a typed object, never by name from `Resolved`. Its class declares a `Field` per value and one `RecordType`, and `resolved.as(TYPE)` builds it once. A value that doesn't fit gives the default, or the closest limit, and joins `problems()`. `skill/Skill` is the example. An embedded record is read with `Field.embed`. Lists have no `Field` yet: add it with the first type that needs one.
+- Feature code reads a record as a typed object, never by name from `Resolved`. Its class declares a `Field` per value and one `RecordType`, and `resolved.as(TYPE)` builds it once. A value that doesn't fit gives the default, or the closest limit, and joins `problems()`. `skill/Skill` is the example. An embedded record is read with `Field.embed`, a list with `Field.list`.
 - `RecordCodec`'s tree is both the file and the packet content. A change to it needs a new `FORMAT` and code that reads the old one.
 - A `ContentRecord` holds only its own changes. Editing means building a new one and `put`ting it; keeping the old one is enough to undo.
 - A list is a list of operations applied in order to the inherited one, so `Fields.then` can join two records' changes by appending. A resolver applies each operation as `EntryChange` documents it, and skips and reports one whose entry is gone instead of failing the record.
@@ -42,10 +42,21 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/record-rul
 
 A `PlayerStore` tells its listeners after each save and reload. `PlayerSharing` listens and decides what clients are told (`PlayerMessages`); a client keeps it in a `PlayerMirror`.
 
+## Numbers
+`record/NumberTable` (`Content.numbers()`) holds the numbers scripts name content by (`docs/record-rules.md`), per kind; overlays have none. No script method reads it yet.
+
+- Which new records get one is the server's `Content Numbers` option. A world counts as migrated once `migrate` was called.
+- A converter calls `migrate` with every old number and the old `lastID` before it puts a record, and before `assign`: otherwise a new record can take an old number. With `always`, records made before the conversion already have, and `migrate` refuses then.
+- With CustomNPC+ the old editors go on counting from their own `lastID` after a conversion, as the table does for new record files: one number can then mean two things, and `migrate` refuses the old one. To solve before scripts read the table.
+- 1.2.1's map can give one file two numbers, so two numbers can mean one record.
+
+## Kept, read by nothing
+Every value of a 1.2.1 definition has a place, so that converting loses none. Until something uses them: `Filing` (category and CustomNPC+ tag UUIDs of forms, auras and outlines), `menuName` of auras and outlines, the alphas of outlines, `RecordForm.magicData` (1.2.1's `formMagicData`), `OverlayLayer.script` and `Skill.stringId`. A new value of 1.2.1 data gets a `Field` and a case in `LegacyPlacesTest`.
+
 ## skill
 Skill records (kind `SKILL`, no parent) and each player's level in them.
 
-- Values: `name`, `description`, `maxLevel` (1 to 10, default 1), `tpCost.<level>` and `mindCost.<level>`: what reaching that level costs. A level without a cost takes the closest lower one, as 1.2.1 repeats the last. None means free.
+- Values: `name`, `stringId` (1.2.1's `s_id`, the name scripts used), `description`, `maxLevel` (1 to 10, default 1), `tpCost.<level>` and `mindCost.<level>`: what reaching that level costs. A level without a cost takes the closest lower one, as 1.2.1 repeats the last. None means free.
 - `SkillBook` keeps one `level` per permanent ID in the player's records. A level above `maxLevel` counts as `maxLevel` and stays saved.
 - Teaching is free and does not look at mind, as scripts and commands did in 1.2.1. Upgrading checks mind, asks the script event for the cost and takes TP.
 - Until editors exist, a skill is a file in `<world>/npcdbc/records/skill/`, with a new random UUID:
@@ -57,7 +68,7 @@ Skill records (kind `SKILL`, no parent) and each player's level in them.
 ```
 
 ## outline
-Outline records (kind `OUTLINE`), selected in the player's slot `outline`. `OutlineLook` is what drawing needs; the old `data/outline/Outline` in `main` satisfies it too. Settings, defaults and limits are those of `RecordOutline`, as in 1.2.1 without the alphas, which the shader ignores.
+Outline records (kind `OUTLINE`), selected in the player's slot `outline`. `OutlineLook` is what drawing needs; the old `data/outline/Outline` in `main` satisfies it too. Settings, defaults and limits are those of `RecordOutline`, as in 1.2.1. The alphas are not part of the look: the shader ignores them.
 
 ## aura
 Aura records (kind `AURA`), selected in the player's slot `aura`. `RecordAura` holds every setting of a 1.2.1 aura under its old name, except `outlineID` and `secondaryAuraID`: the outline is embedded (`outline`), the second aura a reference (`secondaryAura`). An unset value is that of a new aura. A 1.2.1 file without `copyDBCSuperformColors` means true and one without `type` means "" (no 3D aura, unlike an unknown name), so the migrator must write both.
@@ -65,7 +76,7 @@ Aura records (kind `AURA`), selected in the player's slot `aura`. `RecordAura` h
 ## overlay
 Overlay records (kind `OVERLAY`), selected in the player's slot `overlay`: a 1.2.1 overlay chain. Values `name`, `enabled` and `hideEyebrows`, `hideEyeWhite`, `hideLeftEye`, `hideRightEye`, `hideNose`, `hideMouth`; the list `layers`, drawn in order, each with `part`, `colorType`, `color`, `alpha`, `texture`, `glow` and `enabled`. `part` and `colorType` are the names in `IOverlay`. A texture takes `%b %f %e %n %m` for the body, fur, eye, nose and mouth types.
 
-There are no scripts: they are compiled by CustomNPC+'s Janino.
+A layer keeps its 1.2.1 script (`script`, the lists `externalScripts` and `console`), but none runs: scripts are compiled by CustomNPC+'s Janino.
 
 ```json
 {"format": 1, "id": "5b2c8a11-7d3e-4f0a-9c44-1e9a6b2d8f30", "kind": "overlay", "key": "npcdbc:custom/paint",
@@ -81,7 +92,7 @@ Follow outlines and auras:
 - Records are live only if `ContentSystem.usesRecords()`. What is drawn then comes from `Content.CLIENT_PLAYERS` and `Content.CLIENT_RESOLVER`, never from the old controllers.
 
 ## form
-Form records (kind `FORM`): `RecordForm` holds a 1.2.1 form, with the values of a new one there; its looks, sounds and embedded aura, outline and overlay are its `appearance()`. A 1.2.1 file without `formSize` or `keepOriginalSize` means 0 and false, not a new form's values, so the migrator must write both. Its `attributes` and `magic` are what `customAttributes` holds; CustomNPC+ reads them, so without it they do nothing. Tags and `formMagicData`, which nothing in 1.2.1 reads, are not in it.
+Form records (kind `FORM`): `RecordForm` holds a 1.2.1 form, with the values of a new one there; its looks, sounds and embedded aura, outline and overlay are its `appearance()`. A 1.2.1 file without `formSize` or `keepOriginalSize` means 0 and false, not a new form's values, so the migrator must write both. Its `attributes` and `magic` are what `customAttributes` holds; CustomNPC+ reads them, so without it they do nothing. `magicData` is `formMagicData`.
 
 - `previous` and `next` are 1.2.1's `parentID` and `childID`: a record's parent is inheritance and nothing else.
 - Values are not limited to what editors allow: old worlds hold others. A `kiDrainTimer` of 0 crashes 1.2.1, so whoever drains must skip it.

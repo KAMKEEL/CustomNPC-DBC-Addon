@@ -10,9 +10,10 @@ Decided with the owner. A change here needs their yes.
 - List entries have permanent IDs. A child can edit, insert, remove and move single entries.
 
 ## Numbers for scripts
-Not built yet. The legacy script API names content by number or name, so new records need numbers too.
+The legacy script API names content by number or name, so new records need numbers too. The table is built (`core/record/NumberTable`); no script method reads it yet.
 
 - One table per world maps number to record ID, for migrated and new records, separately for each kind of content as 1.2.1 numbers them. Migrated records keep their old numbers.
+- One server option says which new records get one: `migrated` (the default: only in a world converted from 1.2.1), `always` or `never`. Migrated records keep their old numbers in every case.
 - A number is assigned once, when the record is first loaded, and saved at once. It is never derived from the name or the loading order.
 - A number is never used again, even after deletion.
 - A child or copy of a record is a new record with its own number. Editing or renaming a record keeps its number.

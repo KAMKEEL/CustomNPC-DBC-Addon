@@ -3,6 +3,7 @@ package kamkeel.npcdbc.core;
 import kamkeel.npcdbc.core.player.PlayerMirror;
 import kamkeel.npcdbc.core.player.PlayerStore;
 import kamkeel.npcdbc.core.record.InheritingResolver;
+import kamkeel.npcdbc.core.record.NumberTable;
 import kamkeel.npcdbc.core.record.RecordMirror;
 import kamkeel.npcdbc.core.record.RecordStore;
 import kamkeel.npcdbc.core.record.Resolver;
@@ -17,6 +18,7 @@ public final class Content {
     private static RecordStore records;
     private static PlayerStore players;
     private static Resolver resolver;
+    private static NumberTable numbers;
 
     private Content() {
     }
@@ -27,8 +29,13 @@ public final class Content {
         Content.resolver = resolver;
     }
 
+    public static void numbers(NumberTable numbers) {
+        Content.numbers = numbers;
+    }
+
     public static void stop() {
         start(null, null, null);
+        numbers(null);
     }
 
     /** Null while no server runs here, as are the others. */
@@ -42,5 +49,9 @@ public final class Content {
 
     public static Resolver resolver() {
         return resolver;
+    }
+
+    public static NumberTable numbers() {
+        return numbers;
     }
 }
