@@ -85,6 +85,7 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
         }
         withCustomNpcs("npc.MixinDBCStats");
         withCustomNpcs("npc.MixinPlayerData");
+        withCustomNpcs("npc.MixinProfileController");
         withCustomNpcs("npc.MixinScriptPlayer");
         withCustomNpcs("npc.MixinScriptPlayerEventHandler");
         withCustomNpcs("npc.MixinCommandKamkeel");

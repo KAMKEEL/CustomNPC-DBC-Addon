@@ -14,6 +14,7 @@ import kamkeel.npcdbc.core.record.Value;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.OptionalInt;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -136,18 +137,39 @@ public class FormBookTest {
     }
 
     @Test
-    public void aGivenFormTakesTheLevelLinkedToIt() {
+    public void aGivenFormAlreadyHasTheLevelLinkedToIt() {
         RecordId later = record("later", form());
         RecordForm low = give("low", form().set("masteryLink.1", Value.reference(later)));
         RecordForm high = give("high", form().set("masteryLink.1", Value.reference(later)));
-        FormBook.setLevel(player, low, 8);
         FormBook.setLevel(player, high, 30);
-        player.add(later);
 
-        assertFalse(book.inheritLinked(player, book.form(later), 2));
-        assertTrue(book.inheritLinked(player, book.form(later), 1));
+        assertEquals(later, book.link(player, high, 1).id());
+        assertFalse(player.owns(later));
+        assertEquals(low.id(), book.link(player, low, 1).id());
+        player.add(later);
         assertEquals(30, FormBook.level(player, later), 0);
-        assertFalse(book.inheritLinked(player, book.form(later), 1));
+        assertEquals(30, FormBook.level(player, low.id()), 0);
+    }
+
+    @Test
+    public void masteryAndOwnColoursStayWhenTheFormIsTaken() {
+        RecordForm form = give("base", form());
+        FormBook.setLevel(player, form, 12);
+        FormBook.setColor(player, form.id(), FormColor.HAIR, 0x00ff00);
+        FormBook.setColor(player, form.id(), FormColor.EYE, 0);
+        FormBook.setColor(player, form.id(), FormColor.FUR, -1);
+
+        player.remove(form.id());
+
+        assertFalse(player.owns(form.id()));
+        assertEquals(12, FormBook.level(player, form.id()), 0);
+        assertEquals(OptionalInt.of(0x00ff00), FormBook.color(player, form.id(), FormColor.HAIR));
+        assertEquals(OptionalInt.of(0), FormBook.color(player, form.id(), FormColor.EYE));
+        assertEquals(OptionalInt.empty(), FormBook.color(player, form.id(), FormColor.FUR));
+        FormBook.setColor(player, form.id(), FormColor.HAIR, -1);
+        FormBook.clearColors(player, form.id());
+        assertEquals(OptionalInt.empty(), FormBook.color(player, form.id(), FormColor.EYE));
+        assertEquals(12, FormBook.level(player, form.id()), 0);
     }
 
     @Test
@@ -171,13 +193,14 @@ public class FormBookTest {
     }
 
     @Test
-    public void aLinkGivesNoForm() {
+    public void aLinkGivesTheLevelButNoForm() {
         RecordId unowned = record("unowned", form());
         RecordForm linked = give("linked", form().set("masteryLink.1", Value.reference(unowned)));
         FormBook.setLevel(player, linked, 8);
 
-        assertNull(book.link(player, linked, 1));
+        assertEquals(unowned, book.link(player, linked, 1).id());
         assertFalse(player.owns(unowned));
+        assertEquals(8, FormBook.level(player, unowned), 0);
     }
 
     @Test
@@ -187,6 +210,9 @@ public class FormBookTest {
         RecordForm second = give("second", form().set("masteryLink.1", Value.reference(unowned)));
         FormBook.setLevel(player, first, 8);
 
+        // While the first is used, its level is saved under the form the player lacks
+        assertNull(book.link(player, second, 1));
+        assertEquals(unowned, book.link(player, first, 1).id());
         assertNull(book.link(player, second, 2));
         assertEquals(second.id(), book.link(player, second, 1).id());
         assertEquals(8, FormBook.level(player, second.id()), 0);
@@ -197,6 +223,7 @@ public class FormBookTest {
         RecordForm high = give("high", form().set("masteryLink.1", Value.reference(capped)));
         RecordForm low = give("low", form().set("masteryLink.1", Value.reference(capped)));
         FormBook.setLevel(player, high, 8);
+        book.link(player, high, 1);
         book.link(player, low, 1);
         assertEquals(5, FormBook.level(player, low.id()), 0);
     }
@@ -325,5 +352,34 @@ public class FormBookTest {
         assertEquals(form.id(), FormBook.wheel(player, 5));
         player.remove(form.id());
         assertNull("taken away", FormBook.wheel(player, 1));
+    }
+
+    @Test
+    public void theWheelAndTheSelectionHoldDbcFormsToo() {
+        RecordForm form = give("mine", form());
+        FormBook.setWheelDbc(player, 0, 0);
+        FormBook.setWheelDbc(player, 1, 5);
+        assertTrue(FormBook.setWheel(player, Arrays.asList(null, null, form.id(), null, null, null)));
+
+        assertEquals(0, FormBook.wheelDbc(player, 0));
+        assertEquals(5, FormBook.wheelDbc(player, 1));
+        assertTrue(FormBook.setWheel(player, Arrays.asList(form.id(), null, null, null, null, null)));
+        assertEquals(form.id(), FormBook.wheel(player, 0));
+        assertEquals(-1, FormBook.wheelDbc(player, 0));
+        assertNull(FormBook.wheel(player, 2));
+        FormBook.setWheelDbc(player, 0, 3);
+        assertNull(FormBook.wheel(player, 0));
+
+        player.select(FormBook.SHELF.slot(), form.id());
+        FormBook.selectDbc(player, 4);
+        assertNull(book.selected(player));
+        assertEquals(4, FormBook.selectedDbc(player.copy()));
+        player.select(FormBook.SHELF.slot(), form.id());
+        assertEquals(-1, FormBook.selectedDbc(player));
+        FormBook.selectDbc(player, -1);
+        assertEquals(form.id(), player.selected(FormBook.SHELF.slot()));
+
+        FormBook.clearWheel(player);
+        assertEquals(-1, FormBook.wheelDbc(player, 1));
     }
 }

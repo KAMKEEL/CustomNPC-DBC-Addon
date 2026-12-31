@@ -40,7 +40,9 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/record-rul
 - Running code finds the server's stores and resolver in `Content`, which `storage/WorldStorage` starts and stops with the server.
 - A link such as the next form is a `Value.reference`; whoever follows it gets null from the store if it is gone.
 
-A `PlayerStore` tells its listeners after each save and reload. `PlayerSharing` listens and decides what clients are told (`PlayerMessages`); a client keeps it in a `PlayerMirror`.
+A player's records are kept per profile slot (`PlayerSlots`). `load` and `save` are about the active slot, so feature code knows nothing of profiles. DBC only keeps the data; who is active, and listing, creating, switching, copying, deleting and who may, belong to `Hooks.PROFILES`, which tells DBC what happens through `profile/PlayerProfiles`. Without it the other slots stay and can't be chosen. Data saved before any slot was named goes to the first one named.
+
+A `PlayerStore` tells its listeners after each write and reload. `PlayerSharing` listens and decides what clients are told (`PlayerMessages`); a client keeps it in a `PlayerMirror`.
 
 ## Numbers
 `record/NumberTable` (`Content.numbers()`) holds the numbers scripts name content by (`docs/record-rules.md`), per kind; overlays have none. No script method reads it yet.
@@ -97,7 +99,8 @@ Form records (kind `FORM`): `RecordForm` holds a 1.2.1 form, with the values of 
 - `previous` and `next` are 1.2.1's `parentID` and `childID`: a record's parent is inheritance and nothing else.
 - Values are not limited to what editors allow: old worlds hold others. A `kiDrainTimer` of 0 crashes 1.2.1, so whoever drains must skip it.
 - 1.2.1 takes the need for a tail, and whether it can be cut, from the hair type `ssj4` or `oozaru`. That is a look, so the rule is `FormAppearance.needsTail()`.
-- A player's mastery level of a form is the value `mastery` on their entry for it.
+- The selection slot `form` and each slot of the Form Wheel hold a record or one of DBC's forms (`PlayerRecords.dbcForms`, 1.2.1's `DBCForm` numbers), never both. Only their owner is told the DBC ones. No screen or request of ours sets them yet, and a client's wheel request leaves one where it sends nothing.
+- What a player owns (`PlayerRecords.owned`, such as a skill's level) goes when the record is taken. Their `progress` with it stays: the mastery level of a form (`mastery`) and their own colours (`FormColor`, only the parts they set), kept whether or not they have the form. What clears it says so: the config for taking a form and for a character reset, and the deletion of the record.
 - `FormBook` decides who is in which form, with what 1.2.1 checked on the client as well as on the server: nothing else checks it here. The selection slots `form` and `activeForm` reach every client. `PlayerRecords.set` also grants the record, so what only remembers a form, like the one a custom stack came from, is a selection slot instead.
 - `FormMasteryRules`, `FormStats`, `FormUpkeep` and `FormTransitions` are the maths, taking plain values. They keep 1.2.1's casts and order of operations: `FormRulesTest` compares them with numbers recorded from 1.2.1 in the game (`src/test/resources/formnumbers`). Don't tidy the arithmetic.
 - 1.2.1 loses some changes of DBC's own state: after an ascend, and after a descend that keeps a custom form, the update to the client reads the saved state again. The functions return what the code computes, and the tables hold what is kept.

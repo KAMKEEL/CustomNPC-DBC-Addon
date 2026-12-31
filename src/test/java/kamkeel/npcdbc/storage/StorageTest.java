@@ -124,16 +124,21 @@ public class StorageTest {
         records.put(form);
         RecordId missing = RecordId.random();
         PlayerRecords data = new PlayerRecords();
-        data.set(form.id(), "mastery", Value.constant(2.5));
+        data.set(form.id(), "level", Value.constant(2));
+        data.setProgress(form.id(), "mastery", Value.constant(2.5));
+        data.setProgress(missing, "color.hair", Value.color(0x00ff00));
         data.add(missing);
         data.select("form", missing);
+        data.selectDbcForm("own.formWheel3", 7);
         players(records).save(player, data);
 
         PlayerRecords loaded = players(records()).load(player);
 
-        assertEquals(Value.constant(2.5), loaded.get(form.id(), "mastery"));
+        assertEquals(Value.constant(2), loaded.get(form.id(), "level"));
+        assertEquals(data.progress(), loaded.progress());
         assertTrue(loaded.owns(missing));
         assertEquals(missing, loaded.selected("form"));
+        assertEquals(7, loaded.dbcForm("own.formWheel3"));
         assertTrue(reports.isEmpty());
     }
 
@@ -334,8 +339,67 @@ public class StorageTest {
     }
 
     @Test
+    public void aFormat1PlayerFileKeepsItsMastery() throws IOException {
+        RecordId form = RecordId.random();
+        write(playerFile(), "{\"format\":1,\"owned\":{\"" + form
+            + "\":{\"mastery\":{\"constant\":7.5},\"level\":{\"constant\":2}}},\"selected\":{}}");
+
+        PlayerRecords loaded = players(records()).load(player);
+
+        assertEquals(Value.constant(7.5), loaded.progress(form, "mastery"));
+        assertNull(loaded.get(form, "mastery"));
+        assertEquals(Value.constant(2), loaded.get(form, "level"));
+    }
+
+    @Test
+    public void everyProfileSlotSurvivesARestart() {
+        FileRecordStore records = records();
+        RecordId form = RecordId.random(), other = RecordId.random();
+        FilePlayerStore players = players(records);
+        PlayerRecords first = new PlayerRecords();
+        first.add(form);
+        first.setProgress(form, "mastery", Value.constant(3));
+        players.save(player, first);
+        players.activate(player, 2);
+        players.activate(player, 1);
+        PlayerRecords second = new PlayerRecords();
+        second.add(other);
+        players.save(player, second);
+        players.copySlot(player, 2, 5);
+
+        FilePlayerStore restarted = players(records);
+
+        assertEquals(1, restarted.slots(player).active());
+        assertEquals(second.owned(), restarted.load(player).owned());
+        assertEquals(first.progress(), restarted.slots(player).get(2).progress());
+        assertEquals(first.owned(), restarted.slots(player).get(5).owned());
+        assertTrue(restarted.deleteSlot(player, 5));
+        assertFalse(restarted.deleteSlot(player, 1));
+        assertEquals(new HashSet<>(Arrays.asList(1, 2)), players(records).slots(player).known());
+    }
+
+    @Test
+    public void dataFromBeforeSlotsGoesToTheFirstActiveOne() throws IOException {
+        RecordId form = RecordId.random();
+        write(playerFile(), "{\"format\":1,\"owned\":{\"" + form + "\":{}},\"selected\":{}}");
+        FilePlayerStore players = players(records());
+
+        assertTrue(players.load(player).owns(form));
+        assertFalse(players.slots(player).bound());
+        // Nothing to copy from or to before there are slots, and a file with two of them couldn't be read
+        assertFalse(players.copySlot(player, 0, 5));
+        players.activate(player, 3);
+
+        assertTrue(players.load(player).owns(form));
+        assertEquals(Collections.singleton(3), players(records()).slots(player).known());
+        players.activate(player, 0);
+        assertTrue(players.load(player).isEmpty());
+        assertTrue(players.slots(player).get(3).owns(form));
+    }
+
+    @Test
     public void aPlayerFileFromANewerVersionIsNeverWrittenOver() throws IOException {
-        String newer = "{\"format\":2,\"owned\":{},\"selected\":{}}";
+        String newer = "{\"format\":9,\"owned\":{},\"selected\":{}}";
         write(playerFile(), newer);
         FilePlayerStore players = players(records());
 

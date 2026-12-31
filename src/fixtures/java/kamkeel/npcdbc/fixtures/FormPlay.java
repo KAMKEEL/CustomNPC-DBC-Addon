@@ -38,6 +38,7 @@ final class FormPlay {
     private DBCPlayerData clientData;
     private float unsaved;
     volatile boolean askClient;
+    private FormPlayProfiles profiles;
     final FormPlayKeys keys;
     private final FormPlayRules rules;
     private final FormPlayLook look;
@@ -206,10 +207,17 @@ final class FormPlay {
                 }
                 return 1;
             default: {
+                if (profiles != null)
+                    return profiles.step(player);
                 Integer wait = rules.step(player);
                 if (wait == null)
                     wait = look.step(player);
-                return wait != null ? wait : keys.step(player);
+                if (wait == null)
+                    wait = keys.step(player);
+                if (wait != null || !customNpcs)
+                    return wait;
+                profiles = new FormPlayProfiles(this, report);
+                return profiles.step(player);
             }
         }
     }

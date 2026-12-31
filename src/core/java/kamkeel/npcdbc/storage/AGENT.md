@@ -7,7 +7,7 @@ The real `RecordStore` and `PlayerStore` of the [core contracts](../core/AGENT.m
 ```
 <world>/npcdbc/records/<kind>/<namespace>/<path>.json   one record
 <world>/npcdbc/deletions/<id>.json                      what a deleted record left
-<world>/npcdbc/players/<uuid>.json                      one player
+<world>/npcdbc/players/<uuid>.json                      one player, every profile slot
 <world>/npcdbc/numbers.json                             the number table
 ```
 
