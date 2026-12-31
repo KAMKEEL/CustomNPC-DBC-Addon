@@ -1,8 +1,24 @@
 package kamkeel.npcdbc.fixtures;
 
+import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.model.part.hair.DBCHair;
+import kamkeel.npcdbc.client.render.DrawnForm;
+import kamkeel.npcdbc.client.render.PlayerAuras;
+import kamkeel.npcdbc.client.render.PlayerOutlines;
+import kamkeel.npcdbc.client.render.PlayerOverlays;
+import kamkeel.npcdbc.client.sound.FormSounds;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.FormController;
+import kamkeel.npcdbc.core.Content;
+import kamkeel.npcdbc.core.key.ContentKind;
+import kamkeel.npcdbc.core.key.ResourceKey;
+import kamkeel.npcdbc.core.player.PlayerRecords;
+import kamkeel.npcdbc.core.record.ContentRecord;
+import kamkeel.npcdbc.core.record.Embed;
+import kamkeel.npcdbc.core.record.EntryChange;
+import kamkeel.npcdbc.core.record.Fields;
+import kamkeel.npcdbc.core.record.RecordId;
+import kamkeel.npcdbc.core.record.Value;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.FacePartData;
@@ -18,13 +34,20 @@ import net.minecraft.util.ScreenShotHelper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.StringJoiner;
 import java.util.function.Consumer;
 
-/** Screenshots of the player in one old form after another, to compare before and after a change to drawing. */
+/**
+ * Screenshots of the player in one form after another, to compare before and after a change to drawing. While records
+ * are live each form is a record with the same settings as the old one, to compare old and new.
+ */
 class LooksSteps {
     private final EntityPlayerMP player;
     private final List<String> report;
     private final List<FixtureSteps.Step> steps = new ArrayList<>();
+    /** What a form record gets besides what an old form could have. */
+    private Consumer<Fields.Builder> parts = fields -> {
+    };
 
     LooksSteps(EntityPlayerMP player, List<String> report) {
         this.player = player;
@@ -94,14 +117,15 @@ class LooksSteps {
             look.formWidth = 1.5f;
             look.kiBarColor = 0x00ff00;
         });
+        if (ContentSystem.usesRecords())
+            embedded();
         return steps;
     }
 
     private void add(String name, int race, Consumer<FormDisplay> look) {
         step(name + " set", () -> set(race, look));
         step(name + " front", () -> {
-            int form = DBCData.get(player).addonFormID, wanted = PlayerDataUtil.getDBCInfo(player).currentForm;
-            report.add((form == wanted && (form > -1) == (look != null) ? "      " : "ERROR ") + name + " is in form " + form);
+            checkForm(name, look != null);
             client(() -> camera(2, true));
         });
         step(name + " back", () -> client(() -> {
@@ -113,6 +137,47 @@ class LooksSteps {
             camera(0, false);
         }));
         step(name + " done", () -> client(() -> save("looks_" + name + "_arm.png")));
+    }
+
+    /** What only a record has: an aura, an outline and an overlay inside the form, and sounds when it is taken. */
+    private void embedded() {
+        int[] heard = new int[1];
+        step("embedded set", () -> {
+            heard[0] = FormSounds.played();
+            parts = fields -> fields
+                .embed("aura", Embed.of(part(ContentKind.AURA, Fields.builder().set("color1", Value.color(0x00ff00))
+                    .set("size", Value.constant(1.5))), Fields.EMPTY))
+                .embed("outline", Embed.of(part(ContentKind.OUTLINE, Fields.builder().set("innerColor", Value.color(0xff00ff))
+                    .set("outerColor", Value.color(0xff00ff))), Fields.EMPTY))
+                .embed("overlay", Embed.of(part(ContentKind.OVERLAY, Fields.builder().set("hideNose", Value.constant(true))
+                    .change("layers", EntryChange.add("body", Fields.builder().set("part", Value.constant("Chest"))
+                        .set("color", Value.color(0xffff00))
+                        .set("texture", Value.constant("minecraft:textures/blocks/wool_colored_white.png")).build()))), Fields.EMPTY));
+            set(DBCRace.HUMAN, look -> {
+            });
+            DBCData.get(player).setSE(4, true);
+        });
+        step("embedded front", () -> client(() -> camera(2, true)));
+        step("embedded back", () -> client(() -> {
+            EntityPlayer self = Minecraft.getMinecraft().thePlayer;
+            check("the form's aura is on the player", PlayerAuras.selected(self) != null);
+            check("the form's outline was drawn", PlayerOutlines.selected(self, true) != null && PlayerOutlines.drawn() > 0);
+            check("the form's overlay is on the player", PlayerOverlays.shown(self).size() == 1);
+            check("the form's sound was played", FormSounds.played() > heard[0]);
+            save("looks_embedded_front.png");
+            camera(1, true);
+        }));
+        step("embedded done", () -> client(() -> save("looks_embedded_back.png")));
+    }
+
+    private RecordId part(ContentKind kind, Fields.Builder fields) {
+        RecordId id = RecordId.random();
+        Content.records().put(new ContentRecord(id, kind, ResourceKey.custom("looks_" + System.nanoTime()), null, fields.build()));
+        return id;
+    }
+
+    private void check(String what, boolean right) {
+        report.add((right ? "      " : "ERROR ") + what);
     }
 
     private void step(String name, Runnable action) {
@@ -132,7 +197,10 @@ class LooksSteps {
         player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, nbt);
 
         PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(player);
-        if (look == null) {
+        if (ContentSystem.usesRecords()) {
+            info.currentForm = -1;
+            wear(look == null ? null : record(look));
+        } else if (look == null) {
             info.currentForm = -1;
         } else {
             Form form = (Form) FormController.getInstance().createForm("fx_looks_" + System.nanoTime());
@@ -149,6 +217,57 @@ class LooksSteps {
         data.outlineID = -1;
         data.loadNBTData(true);
         info.updateClient();
+    }
+
+    private void checkForm(String name, boolean expected) {
+        boolean right;
+        Object form;
+        if (ContentSystem.usesRecords()) {
+            form = Content.players().load(player.getUniqueID()).selected(DrawnForm.ACTIVE_SLOT);
+            right = (form != null) == expected;
+        } else {
+            int id = DBCData.get(player).addonFormID;
+            right = id == PlayerDataUtil.getDBCInfo(player).currentForm && (id > -1) == expected;
+            form = id;
+        }
+        report.add((right ? "      " : "ERROR ") + name + " is in form " + form);
+    }
+
+    private void wear(RecordId form) {
+        PlayerRecords records = Content.players().load(player.getUniqueID());
+        if (form != null)
+            records.add(form);
+        records.select(DrawnForm.ACTIVE_SLOT, form);
+        Content.players().save(player.getUniqueID(), records);
+    }
+
+    /** A form record with what {@code look} sets on a new form. */
+    private RecordId record(Consumer<FormDisplay> look) {
+        FormDisplay display = new FormDisplay(null);
+        look.accept(display);
+        Fields.Builder fields = Fields.builder();
+        fields.set("hairType", Value.constant(display.hairType)).set("hairCode", Value.constant(display.hairCode))
+            .set("bodyType", Value.constant(display.bodyType)).set("hasBodyFur", Value.constant(display.hasBodyFur))
+            .set("furType", Value.constant(display.furType)).set("hasArcoMask", Value.constant(display.hasArcoMask))
+            .set("effectMajinHair", Value.constant(display.effectMajinHair)).set("isBerserk", Value.constant(display.isBerserk))
+            .set("hasEyebrows", Value.constant(display.hasEyebrows)).set("formSize", Value.constant(display.formSize))
+            .set("formWidth", Value.constant(display.formWidth))
+            .set("keepOriginalSize", Value.constant(display.keepOriginalSize));
+        String[] colors = {"hair", "eye", "bodycm", "bodyc1", "bodyc2", "bodyc3", "fur", "kibar", "aura"};
+        String[] names = {"hairColor", "eyeColor", "bodyCM", "bodyC1", "bodyC2", "bodyC3", "furColor", "kiBarColor", "auraColor"};
+        for (int i = 0; i < colors.length; i++) {
+            if (display.getColor(colors[i]) != -1)
+                fields.set(names[i], Value.color(display.getColor(colors[i])));
+        }
+        if (display.faceData.enabled) {
+            fields.set("faceEnabled", Value.constant(true));
+            StringJoiner all = new StringJoiner(",");
+            for (FacePartData.Part part : display.faceData.getDisabledParts(6))
+                all.add(part.name());
+            fields.set("face.all", Value.constant(all.toString()));
+        }
+        parts.accept(fields);
+        return part(ContentKind.FORM, fields);
     }
 
     private static void client(Runnable action) {

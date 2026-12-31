@@ -5,6 +5,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import io.netty.buffer.Unpooled;
+import kamkeel.npcdbc.client.render.DrawnForm;
 import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.KeyHandler;
 import kamkeel.npcdbc.client.render.PlayerAuras;
@@ -117,8 +118,10 @@ public class StartRunner {
                 if (!StartChecks.hasCustomNpcs())
                     checks.check("the overlay was drawn: " + PlayerOverlays.drawn(), PlayerOverlays.drawn() > 0);
                 checks.check("the selected aura arrived", PlayerAuras.selected(mc.thePlayer) != null);
-                if (!StartChecks.hasCustomNpcs())
+                if (!StartChecks.hasCustomNpcs()) {
                     checks.check("the aura was spawned: " + PlayerAuras.drawn(), PlayerAuras.drawn() > 0);
+                    checks.check("the active form arrived", DrawnForm.selected(mc.thePlayer) != null);
+                }
                 ScreenShotHelper.saveScreenshot(mc.mcDataDir, "outline.png", mc.displayWidth, mc.displayHeight, mc.getFramebuffer());
             }
             mc.gameSettings.thirdPersonView = 0;
