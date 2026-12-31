@@ -8,6 +8,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import noppes.npcs.config.ConfigMain;
 
+import java.io.File;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -87,6 +88,7 @@ public class ClientRunner {
             return;
         }
         ConfigMain.DatFormat = mode.equals("datreload");
+        ConvertSteps.prepare(new File(mc.mcDataDir, "saves/" + world), mode, report);
         client.open(world);
     }
 
