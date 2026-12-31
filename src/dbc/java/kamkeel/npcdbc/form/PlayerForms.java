@@ -321,7 +321,10 @@ public final class PlayerForms {
         PlayerRecords records = records(player);
         FormBook book = book(player);
         book.drop(records);
-        records.select(FormBook.SHELF.slot(), null);
+        // As 1.2.1, which keeps a selected DBC form
+        if (records.selected(FormBook.SHELF.slot()) != null)
+            records.select(FormBook.SHELF.slot(), null);
+        FormBook.clearWheel(records);
         if (removeForms)
             for (RecordId id : new ArrayList<>(records.owned().keySet()))
                 if (book.form(id) != null)

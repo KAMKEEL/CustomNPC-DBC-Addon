@@ -19,9 +19,11 @@ public final class PlayerRecords {
     private final Map<RecordId, Map<String, Value>> owned = new LinkedHashMap<>();
     private final Map<RecordId, Map<String, Value>> progress = new LinkedHashMap<>();
     private final Map<String, RecordId> selected = new LinkedHashMap<>();
+    /** Selection slots that hold one of DBC's forms instead of a record, by its number in {@code DBCForm}. */
+    private final Map<String, Integer> dbcForms = new LinkedHashMap<>();
 
     public boolean isEmpty() {
-        return owned.isEmpty() && progress.isEmpty() && selected.isEmpty();
+        return owned.isEmpty() && progress.isEmpty() && selected.isEmpty() && dbcForms.isEmpty();
     }
 
     public boolean owns(RecordId id) {
@@ -80,8 +82,9 @@ public final class PlayerRecords {
         return selected.get(slot);
     }
 
-    /** A null record empties the slot. */
+    /** A null record empties the slot. A slot holds a record or a DBC form, never both. */
     public void select(String slot, RecordId id) {
+        dbcForms.remove(slot);
         if (id == null)
             selected.remove(slot);
         else
@@ -90,6 +93,25 @@ public final class PlayerRecords {
 
     public Map<String, RecordId> selections() {
         return Collections.unmodifiableMap(selected);
+    }
+
+    /** The DBC form in a selection slot, or -1. */
+    public int dbcForm(String slot) {
+        return dbcForms.getOrDefault(slot, -1);
+    }
+
+    /** As {@link #select}. A negative form, 1.2.1's -1 for none, takes a DBC form out and leaves a record. */
+    public void selectDbcForm(String slot, int form) {
+        if (form < 0) {
+            dbcForms.remove(slot);
+            return;
+        }
+        selected.remove(slot);
+        dbcForms.put(slot, form);
+    }
+
+    public Map<String, Integer> dbcForms() {
+        return Collections.unmodifiableMap(dbcForms);
     }
 
     /** For deleted records only. Data of a record that is merely missing stays. */
@@ -104,6 +126,7 @@ public final class PlayerRecords {
         owned.forEach((id, values) -> copy.owned.put(id, new LinkedHashMap<>(values)));
         progress.forEach((id, values) -> copy.progress.put(id, new LinkedHashMap<>(values)));
         copy.selected.putAll(selected);
+        copy.dbcForms.putAll(dbcForms);
         return copy;
     }
 }

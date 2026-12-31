@@ -95,14 +95,35 @@ public final class FormBook {
         return false;
     }
 
-    /** The form in a slot of the player's Form Wheel, or null. */
+    /** The DBC form chosen to transform into, or -1. It takes the place of a selected record, as in 1.2.1. */
+    public static int selectedDbc(PlayerRecords player) {
+        return player.dbcForm(SHELF.slot());
+    }
+
+    public static void selectDbc(PlayerRecords player, int form) {
+        player.selectDbcForm(SHELF.slot(), form);
+    }
+
+    /** The record in a slot of the player's Form Wheel, or null. */
     public static RecordId wheel(PlayerRecords player, int slot) {
         return player.selected(WHEEL + slot);
     }
 
+    /** The DBC form in a slot of the player's Form Wheel, or -1. */
+    public static int wheelDbc(PlayerRecords player, int slot) {
+        return player.dbcForm(WHEEL + slot);
+    }
+
+    /** As {@link PlayerRecords#selectDbcForm}. */
+    public static void setWheelDbc(PlayerRecords player, int slot, int form) {
+        if (slot >= 0 && slot < WHEEL_SLOTS)
+            player.selectDbcForm(WHEEL + slot, form);
+    }
+
     /**
-     * Fills the whole wheel; a null entry empties its slot. False, changing nothing, if there are not
-     * {@link #WHEEL_SLOTS} entries or the player lacks one of the records.
+     * Fills the whole wheel with records; a null entry takes the record out of its slot and leaves a DBC form there,
+     * which a client may not know of. False, changing nothing, if there are not {@link #WHEEL_SLOTS} entries or the
+     * player lacks one of the records.
      */
     public static boolean setWheel(PlayerRecords player, List<RecordId> slots) {
         if (slots.size() != WHEEL_SLOTS)
@@ -111,8 +132,15 @@ public final class FormBook {
             if (id != null && !player.owns(id))
                 return false;
         for (int i = 0; i < WHEEL_SLOTS; i++)
-            player.select(WHEEL + i, slots.get(i));
+            if (slots.get(i) != null || wheel(player, i) != null)
+                player.select(WHEEL + i, slots.get(i));
         return true;
+    }
+
+    /** As 1.2.1's character reset: every slot of the wheel. */
+    public static void clearWheel(PlayerRecords player) {
+        for (int i = 0; i < WHEEL_SLOTS; i++)
+            player.select(WHEEL + i, null);
     }
 
     /** Kept whether or not the player has the form. */

@@ -65,7 +65,8 @@ public final class FormRequests {
         PlayerRecords records = PlayerForms.records(player);
         RecordForm form = PlayerForms.book(player).form(id);
         if (id != null && (form == null || !records.owns(id))
-            || Objects.equals(id, records.selected(FormBook.SHELF.slot())))
+            || Objects.equals(id, records.selected(FormBook.SHELF.slot()))
+            && (id != null || FormBook.selectedDbc(records) < 0))
             return;
         records.select(FormBook.SHELF.slot(), id);
         PlayerForms.save(player, records);

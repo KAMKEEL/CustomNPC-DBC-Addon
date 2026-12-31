@@ -353,4 +353,33 @@ public class FormBookTest {
         player.remove(form.id());
         assertNull("taken away", FormBook.wheel(player, 1));
     }
+
+    @Test
+    public void theWheelAndTheSelectionHoldDbcFormsToo() {
+        RecordForm form = give("mine", form());
+        FormBook.setWheelDbc(player, 0, 0);
+        FormBook.setWheelDbc(player, 1, 5);
+        assertTrue(FormBook.setWheel(player, Arrays.asList(null, null, form.id(), null, null, null)));
+
+        assertEquals(0, FormBook.wheelDbc(player, 0));
+        assertEquals(5, FormBook.wheelDbc(player, 1));
+        assertTrue(FormBook.setWheel(player, Arrays.asList(form.id(), null, null, null, null, null)));
+        assertEquals(form.id(), FormBook.wheel(player, 0));
+        assertEquals(-1, FormBook.wheelDbc(player, 0));
+        assertNull(FormBook.wheel(player, 2));
+        FormBook.setWheelDbc(player, 0, 3);
+        assertNull(FormBook.wheel(player, 0));
+
+        player.select(FormBook.SHELF.slot(), form.id());
+        FormBook.selectDbc(player, 4);
+        assertNull(book.selected(player));
+        assertEquals(4, FormBook.selectedDbc(player.copy()));
+        player.select(FormBook.SHELF.slot(), form.id());
+        assertEquals(-1, FormBook.selectedDbc(player));
+        FormBook.selectDbc(player, -1);
+        assertEquals(form.id(), player.selected(FormBook.SHELF.slot()));
+
+        FormBook.clearWheel(player);
+        assertEquals(-1, FormBook.wheelDbc(player, 1));
+    }
 }

@@ -129,6 +129,7 @@ public class StorageTest {
         data.setProgress(missing, "color.hair", Value.color(0x00ff00));
         data.add(missing);
         data.select("form", missing);
+        data.selectDbcForm("own.formWheel3", 7);
         players(records).save(player, data);
 
         PlayerRecords loaded = players(records()).load(player);
@@ -137,6 +138,7 @@ public class StorageTest {
         assertEquals(data.progress(), loaded.progress());
         assertTrue(loaded.owns(missing));
         assertEquals(missing, loaded.selected("form"));
+        assertEquals(7, loaded.dbcForm("own.formWheel3"));
         assertTrue(reports.isEmpty());
     }
 
