@@ -3,6 +3,8 @@ package kamkeel.npcdbc.client;
 import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.JRMCoreKeyHandler;
 import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
+import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.core.form.FormBook;
 import kamkeel.npcdbc.core.form.FormMasteryRules;
 import kamkeel.npcdbc.core.form.RecordForm;
@@ -130,7 +132,8 @@ public final class FormKeys {
     private static FormBook.Body body() {
         float health = JRMCoreH.maxBody > 0 ? 100.0F * JRMCoreH.curBody / JRMCoreH.maxBody : 100;
         return new FormBook.Body(JRMCoreH.Race, JRMCoreH.State, health, JRMCoreH.curRelease, JRMCoreH.curEnergy, 0,
-            false, on(KAIOKEN), on(ULTRA_INSTINCT) && !on(KAIOKEN), on(MYSTIC), on(GOD));
+            false, on(KAIOKEN), on(ULTRA_INSTINCT) && !on(KAIOKEN), on(MYSTIC), on(GOD),
+            DBCRace.isSaiyan(JRMCoreH.Race) && !DBCPlayerData.isGrown(JRMCoreH.TlMd));
     }
 
     private static boolean on(int status) {

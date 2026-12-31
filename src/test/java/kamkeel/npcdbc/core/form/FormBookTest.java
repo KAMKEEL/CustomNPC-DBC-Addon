@@ -43,7 +43,7 @@ public class FormBookTest {
     }
 
     private static FormBook.Body body(int race, int state, float health, int ki, int pain, boolean kaioken) {
-        return new FormBook.Body(race, state, health, 50, ki, pain, false, kaioken, false, false, false);
+        return new FormBook.Body(race, state, health, 50, ki, pain, false, kaioken, false, false, false, false);
     }
 
     private static final FormBook.Body READY = body(1, 0, 100, 100, 0, false);
@@ -105,6 +105,44 @@ public class FormBookTest {
         assertEquals(FormBook.Refusal.WRONG_PREVIOUS_FORM,
             book.ascend(player, second, null, READY, null, false).refusal());
         assertNull(refusal(second, READY));
+    }
+
+    @Test
+    public void aFormWithTailHairNeedsTheTail() {
+        RecordForm ape = give("ape", form().set("hairType", Value.constant("oozaru")));
+        RecordForm other = give("other", form());
+        FormBook.Body tailless = new FormBook.Body(1, 0, 100, 50, 100, 0, false, false, false, false, false, true);
+
+        assertEquals(FormBook.Refusal.NO_TAIL, refusal(ape, tailless));
+        assertNull(refusal(other, tailless));
+    }
+
+    @Test
+    public void linkedFormsTakeTheHigherLevel() {
+        RecordForm low = give("low", form());
+        RecordForm linked = give("linked", form().set("masteryLink.1", Value.reference(low.id())));
+        FormBook.setLevel(player, low, 3);
+        FormBook.setLevel(player, linked, 8);
+
+        assertNull(book.link(player, linked, 2));
+        assertNull(book.link(player, low, 1));
+        assertEquals(low.id(), book.link(player, linked, 1).id());
+        assertEquals(8, FormBook.level(player, low.id()), 0);
+        assertNull(book.link(player, linked, 1));
+
+        FormBook.setLevel(player, low, 20);
+        assertEquals(linked.id(), book.link(player, linked, 1).id());
+        assertEquals(20, FormBook.level(player, linked.id()), 0);
+    }
+
+    @Test
+    public void aLinkGivesNoForm() {
+        RecordId unowned = record("unowned", form());
+        RecordForm linked = give("linked", form().set("masteryLink.1", Value.reference(unowned)));
+        FormBook.setLevel(player, linked, 8);
+
+        assertNull(book.link(player, linked, 1));
+        assertFalse(player.owns(unowned));
     }
 
     @Test

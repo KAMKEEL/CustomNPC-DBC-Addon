@@ -29,13 +29,13 @@ public final class FormBook {
 
     /** What 1.2.1 reads of a player to decide whether a form may be taken. {@code healthPercent} is current body. */
     public record Body(int race, int state, float healthPercent, int release, int ki, int pain, boolean spectator,
-                       boolean kaioken, boolean ui, boolean mystic, boolean god) {
+                       boolean kaioken, boolean ui, boolean mystic, boolean god, boolean tailless) {
     }
 
     /** Why a form can't be taken. */
     public enum Refusal {
         NOT_OWNED, ALREADY_ACTIVE, WRONG_RACE, SPECTATOR, NO_ENERGY, TOO_HEALTHY, IN_PAIN, STATE_DOES_NOT_STACK,
-        WRONG_STATE, WRONG_PREVIOUS_FORM
+        WRONG_STATE, WRONG_PREVIOUS_FORM, NO_TAIL
     }
 
     /** Either a refusal, or the form taken, which a custom stack can make another than the one asked for. */
@@ -127,6 +127,27 @@ public final class FormBook {
     }
 
     /**
+     * Gives {@code form} and the form its mastery is linked to for this race the higher of their two levels. As records
+     * hold levels, a form the player lacks keeps none. Null if nothing changed, else the form that was raised.
+     */
+    public RecordForm link(PlayerRecords player, RecordForm form, int race) {
+        RecordForm.MasteryLink link = masteryLink(form, race);
+        RecordForm other = link == null ? null : form(link.form());
+        if (other == null || !player.owns(form.id()) || !player.owns(other.id()))
+            return null;
+        float own = level(player, form.id()), linked = level(player, other.id());
+        RecordForm lower = own < linked ? form : other;
+        float before = level(player, lower.id());
+        setLevel(player, lower, Math.max(own, linked));
+        return level(player, lower.id()) == before ? null : lower;
+    }
+
+    /** Null for a race DBC doesn't have. */
+    public static RecordForm.MasteryLink masteryLink(RecordForm form, int race) {
+        return race >= 0 && race < RecordForm.RACES ? form.mastery().links().get(race) : null;
+    }
+
+    /**
      * The form whose numbers count while {@code form} is active: its fusion form while fused, then its divine,
      * legendary or majin form under that status.
      */
@@ -188,6 +209,8 @@ public final class FormBook {
     private static Refusal bodyRefusal(PlayerRecords player, RecordForm form, Body body, PlayerRecords partner) {
         if (!eligible(form.race(), body.race()))
             return Refusal.WRONG_RACE;
+        if (body.tailless() && form.appearance().needsTail())
+            return Refusal.NO_TAIL;
         if (body.spectator())
             return Refusal.SPECTATOR;
         if (body.release() <= 0 || body.ki() <= 0)

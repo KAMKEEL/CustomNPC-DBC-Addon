@@ -482,11 +482,6 @@ public abstract class MixinJRMCoreH {
         DBCUtils.calculatingKiDrain = false;
     }
 
-    @Inject(method = "skillSlot_MindUsed", at = @At("RETURN"), cancellable = true)
-    private static void applyMindFromBonuses(CallbackInfoReturnable<Integer> cir) {
-        cir.setReturnValue(cir.getReturnValue() - DBCData.getClient().calculateMindBonuses());
-    }
-
     private static boolean isDBCFormDrainCancelled() {
         EntityPlayer currentJRMCTickPlayer = CommonProxy.getCurrentJRMCTickPlayer();
         if (currentJRMCTickPlayer == null) {

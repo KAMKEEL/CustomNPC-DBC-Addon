@@ -39,11 +39,13 @@ final class FormPlay {
     private float unsaved;
     volatile boolean askClient;
     final FormPlayKeys keys;
+    private final FormPlayRules rules;
 
     FormPlay(List<String> report, boolean customNpcs) {
         this.report = report;
         this.customNpcs = customNpcs;
         keys = new FormPlayKeys(report);
+        rules = new FormPlayRules(this, report, customNpcs);
     }
 
     /** Runs the next step. Ticks to wait, -1 to leave and open the world again, or null when all are done. */
@@ -201,8 +203,10 @@ final class FormPlay {
                     GameClient.whileClientWaits(() -> FormPlayParity.run(player, report));
                 }
                 return 1;
-            default:
-                return keys.step(player);
+            default: {
+                Integer wait = rules.step(player);
+                return wait != null ? wait : keys.step(player);
+            }
         }
     }
 
@@ -250,7 +254,7 @@ final class FormPlay {
     }
 
     /** The record of that name, kept from an earlier run or made now. */
-    private static RecordId record(String name, Fields.Builder fields) {
+    static RecordId record(String name, Fields.Builder fields) {
         ContentRecord old = Content.records().findTyped(ContentKind.FORM, name);
         if (old != null)
             return old.id();
@@ -282,14 +286,14 @@ final class FormPlay {
         return FormBook.level(Content.players().load(player.getUniqueID()), form(name).id());
     }
 
-    private static void refill(EntityPlayerMP player) {
+    static void refill(EntityPlayerMP player) {
         JRMCoreH.setByte(50, player, "jrmcRelease");
         DBCPlayerData data = Hooks.PLAYER_DATA.get().apply(player);
         JRMCoreH.setInt(data.stats.getMaxBody(), player, "jrmcBdy");
         JRMCoreH.setInt(data.stats.getMaxKi() * 3 / 4, player, "jrmcEnrgy");
     }
 
-    private static RecordForm form(String name) {
+    static RecordForm form(String name) {
         return new FormBook(Content.resolver()).form(Content.records().findTyped(ContentKind.FORM, name).id());
     }
 
@@ -301,18 +305,18 @@ final class FormPlay {
         return player.getCommandSenderName();
     }
 
-    private void command(ICommandSender sender, String command) {
+    void command(ICommandSender sender, String command) {
         if (MinecraftServer.getServer().getCommandManager().executeCommand(sender, "/" + command) == 0
             && !command.contains("transform"))
             report.add("ERROR the command failed: " + command);
     }
 
-    private void checkActive(EntityPlayerMP player, String expected) {
+    void checkActive(EntityPlayerMP player, String expected) {
         RecordForm form = PlayerForms.active(player);
         check("in " + expected + ": " + (form == null ? "no form" : form.name()), form != null && form.name().equals(expected));
     }
 
-    private void check(String what, boolean passed) {
+    void check(String what, boolean passed) {
         report.add((passed ? "      " : "ERROR ") + what);
     }
 }

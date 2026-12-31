@@ -24,6 +24,11 @@ import kamkeel.npcdbc.data.energy.DBCEnergyExtender;
 import kamkeel.npcdbc.data.form.FormKaiokenStackableData;
 import kamkeel.npcdbc.data.npc.DBCStats;
 import kamkeel.npcdbc.hook.Hooks;
+import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
+import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.form.PlayerForms;
+import kamkeel.npcdbc.hook.PowerPointForm;
+import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcdbc.items.CustomNpcsItemUse;
 import kamkeel.npcdbc.network.DBCAddonPermissions;
 import kamkeel.npcdbc.network.LegacyPackets;
@@ -53,6 +58,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         Hooks.NPC_KNOCKOUT_TIME.set(DBCStats::knockoutTime);
         Hooks.OWN_COMBAT.set(true);
         Hooks.KAIOKEN_DRAIN.set(FormKaiokenStackableData::drain);
+        Hooks.POWER_POINTS.set(CustomNpcsMain::powerPoints);
         Hooks.FORM_BONUSES.set(CustomNpcsMain::formBonuses);
         Hooks.CALCULATION.set(new DbcCalculation() {
             @Override
@@ -73,6 +79,16 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         if (DBCUtils.noBonusEffects || DBCUtils.calculatingKiDrain || DBCUtils.calculatingCost)
             return Math.max(1, value);
         return DBCData.get(player).bonus.calculateTotals().applyAll(attribute, base, value);
+    }
+
+    private static PowerPointForm powerPoints(EntityPlayer player) {
+        Form form = DBCData.get(player).getForm();
+        if (form == null)
+            return PlayerForms.powerPoints(player);
+        float multi = JGConfigDBCFormMastery.FM_Enabled
+            ? form.mastery.calculateMulti("ppcost", PlayerDataUtil.getDBCInfo(player).getCurrentLevel()) : 1;
+        return new PowerPointForm(form.mastery.powerPointEnabled, form.mastery.powerPointCost, form.mastery.powerPointGrowth,
+            form.stackable.vanillaStackable, multi);
     }
 
     @Override

@@ -12,6 +12,7 @@ import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.DBCNetwork;
 import kamkeel.npcdbc.network.packets.player.DBCSetFlight;
 import net.minecraft.entity.Entity;
+import kamkeel.npcdbc.form.PlayerForms;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
@@ -595,9 +596,14 @@ public class DBCPlayerData {
         return containsSE(4);
     }
 
+    /** A Saiyan's tail as DBC saves it: any other value is a tail that is gone. */
+    public static boolean isGrown(byte tail) {
+        return tail == -1 || tail == 0 || tail == 1;
+    }
+
     public boolean hasTail() {
         if (DBCRace.isSaiyan(Race))
-            return Tail == -1 || Tail == 0 || Tail == 1;
+            return isGrown(Tail);
         else if (Race == DBCRace.ARCOSIAN)
             return true;
 
@@ -666,7 +672,7 @@ public class DBCPlayerData {
 
     /** What forms and custom skills take from the player's mind, as a negative number. */
     public int calculateMindBonuses() {
-        return 0;
+        return -PlayerForms.mindSpent(player);
     }
 
     /** Bonuses come from effects, scripts and items, which need CustomNPC+. */

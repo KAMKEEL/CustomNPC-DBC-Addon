@@ -21,6 +21,7 @@ public final class FormRefusals {
             case IN_PAIN -> "npcdbc.pain";
             case WRONG_STATE -> "npcdbc.wrongDBC";
             case WRONG_PREVIOUS_FORM -> "npcdbc.transformFromParent";
+            case NO_TAIL -> "npcdbc.noTail";
             default -> null;
         };
         if (key == null)

@@ -3,6 +3,8 @@ package kamkeel.npcdbc.core.form;
 import kamkeel.npcdbc.core.record.RecordId;
 import org.junit.Test;
 
+import static org.junit.Assert.assertFalse;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -277,5 +279,16 @@ public class FormRulesTest {
         assertEquals(4, FormTransitions.stateAfterAscend(true, 6, false));
         assertEquals(4, FormTransitions.stateAfterAscend(true, 4, false));
         assertEquals(0, FormTransitions.stateAfterAscend(true, 2, false));
+    }
+
+    @Test
+    public void asIn121AFormTakesOverPowerPoints() {
+        assertFalse(FormUpkeep.replacesPowerPoints(false, 5, true));
+        assertTrue(FormUpkeep.replacesPowerPoints(true, 5, true));
+        assertFalse(FormUpkeep.replacesPowerPoints(true, 0, true));
+        assertTrue(FormUpkeep.replacesPowerPoints(false, 0, false));
+        assertEquals(85, FormUpkeep.powerPointsSpent(100, 10, 1.5f, 500));
+        assertEquals(0, FormUpkeep.powerPointsSpent(5, 10, 1, 500));
+        assertEquals(50, FormUpkeep.powerPointsSpent(100, 10, 1, 50));
     }
 }

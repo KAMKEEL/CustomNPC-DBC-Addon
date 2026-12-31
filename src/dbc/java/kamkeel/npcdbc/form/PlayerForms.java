@@ -2,6 +2,7 @@ package kamkeel.npcdbc.form;
 
 import kamkeel.npcdbc.ContentSystem;
 import JinRyuu.JRMCore.JRMCoreH;
+import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import kamkeel.npcdbc.CustomNpcPlusDBC;
 import kamkeel.npcdbc.NPCDBC;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
@@ -16,6 +17,8 @@ import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.Value;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import kamkeel.npcdbc.hook.Hooks;
+import kamkeel.npcdbc.hook.PowerPointForm;
+import kamkeel.npcdbc.constants.DBCRace;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
@@ -128,7 +131,8 @@ public final class PlayerForms {
         RecordForm previous = book.active(records);
         FormBook.Body body = new FormBook.Body(data.Race, data.State, data.stats.getCurrentBodyPercentage(), data.Release,
             data.Ki, data.Pain, data.stats.isFusionSpectator(), data.isForm(DBCForm.Kaioken),
-            data.isForm(DBCForm.UltraInstinct), data.isForm(DBCForm.Mystic), data.isForm(DBCForm.GodOfDestruction));
+            data.isForm(DBCForm.UltraInstinct), data.isForm(DBCForm.Mystic), data.isForm(DBCForm.GodOfDestruction),
+            DBCRace.isSaiyan(data.Race) && !data.hasTail());
         FormBook.Ascent ascent = book.ascend(records, selected, counting(player), body, partner(player),
             ConfigDBCGameplay.InstantTransform);
         RecordForm form = ascent.form();
@@ -143,6 +147,7 @@ public final class PlayerForms {
         if (form.timer() > 0)
             timers(data).setInteger(form.id().toString(), form.timer());
         save(player, records);
+        linkMastery(player);
         say(player, "§a", "npcdbc.transform", form);
         Hooks.RECALCULATE_ATTRIBUTES.get().accept(player);
         return ascent;
@@ -174,6 +179,7 @@ public final class PlayerForms {
         }
         JRMCoreH.setByte(0, player, "jrmcSaiRg");
         save(player, records);
+        linkMastery(player);
         report(player, descended);
         Hooks.RECALCULATE_ATTRIBUTES.get().accept(player);
         return descended;
@@ -196,6 +202,59 @@ public final class PlayerForms {
         if (form != null)
             message.appendText("§r " + form.menuName());
         player.addChatMessage(message);
+    }
+
+    /** What forms take of the player's mind: the requirement of each record form they have. */
+    public static int mindSpent(EntityPlayer player) {
+        if (!ContentSystem.usesRecords() || !player.worldObj.isRemote && Content.players() == null)
+            return 0;
+        FormBook book = book(player);
+        int mind = 0;
+        for (RecordId id : records(player).owned().keySet()) {
+            RecordForm form = book.form(id);
+            if (form != null)
+                mind += form.links().mindRequirement();
+        }
+        return mind;
+    }
+
+    /** The default of {@link Hooks#POWER_POINTS}. */
+    public static PowerPointForm powerPoints(EntityPlayer player) {
+        RecordForm form = counting(player);
+        if (form == null)
+            return null;
+        RecordForm.PowerPoints points = form.mastery().powerPoints();
+        float multi = JGConfigDBCFormMastery.FM_Enabled
+            ? points.costScaling().at(level(player, records(player), active(player).id())) : 1;
+        return new PowerPointForm(points.enabled(), points.cost(), points.growth(), form.stacking().vanilla(), multi);
+    }
+
+    /** Gives the active form and what its mastery is linked to the higher of their levels. */
+    public static void linkMastery(EntityPlayer player) {
+        RecordForm form = active(player);
+        if (form == null)
+            return;
+        PlayerRecords records = records(player);
+        DBCPlayerData data = data(player);
+        FormBook book = book(player);
+        RecordForm raised = book.link(records, form, data.Race);
+        RecordForm.MasteryLink link = FormBook.masteryLink(form, data.Race);
+        if (link != null && link.form() == null && link.dbcForm() != -1 && records.owns(form.id())
+            && DBCForm.getJRMCFormID(link.dbcForm(), data.Race) != -1) {
+            float own = FormBook.level(records, form.id());
+            double dbc = data.stats.getDBCMastery(link.dbcForm());
+            if (dbc > own) {
+                FormBook.setLevel(records, form, (float) dbc);
+                if (FormBook.level(records, form.id()) != own)
+                    raised = form;
+            } else if (own > dbc) {
+                data.stats.setDBCMastery(link.dbcForm(), own);
+            }
+        }
+        if (raised != null) {
+            pending.computeIfAbsent(player.getUniqueID(), uuid -> new LinkedHashMap<>())
+                .put(raised.id(), FormBook.level(records, raised.id()));
+        }
     }
 
     /** Leaves every form at once, without what a descend costs. */
@@ -282,12 +341,14 @@ public final class PlayerForms {
         float after = FormBook.level(records, form.id());
         if (after != before)
             pending.computeIfAbsent(player.getUniqueID(), uuid -> new LinkedHashMap<>()).put(form.id(), after);
+        linkMastery(player);
     }
 
     public static void setLevel(EntityPlayerMP player, RecordForm form, float level) {
         PlayerRecords records = records(player);
         FormBook.setLevel(records, form, level);
         save(player, records);
+        linkMastery(player);
         Hooks.RECALCULATE_ATTRIBUTES.get().accept(player);
     }
 

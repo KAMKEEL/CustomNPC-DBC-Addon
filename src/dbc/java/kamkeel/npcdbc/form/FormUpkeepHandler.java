@@ -10,6 +10,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.core.form.FormUpkeep;
 import kamkeel.npcdbc.core.form.RecordForm;
@@ -68,6 +69,10 @@ public final class FormUpkeepHandler {
             return;
         }
         PlayerForms.turnOffUnstackable(player, form);
+        if (form.appearance().needsTail() && DBCRace.isSaiyan(data.Race) && !data.hasTail()) {
+            PlayerForms.descend(player, true, false);
+            return;
+        }
 
         NBTTagCompound timers = PlayerForms.timers(data);
         String id = form.id().toString();

@@ -73,7 +73,8 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
 
             mixins.add("dbc.recolor.MixinJRMCoreGuiButtons");
             mixins.add("dbc.recolor.MixinJRMCoreGuiScreenColor");
-            withCustomNpcs("dbc.client.MixinDBCTalkGui");
+            mixins.add("dbc.client.MixinDBCTalkGui");
+            mixins.add("dbc.client.MixinJRMCoreHMind");
             mixins.add("dbc.MixinJRMCoreGui");
             withCustomNpcs("dbc.MixinEntityAura2");
             mixins.add("dbc.MixinEntityAuraRing");
@@ -100,6 +101,7 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
         mixins.add("dbc.IEntityEnergyAttAccessor");
         mixins.add("dbc.MixinJGPlayerMP");
         withCustomNpcs("dbc.MixinJRMCoreComTickH");
+        mixins.add("dbc.MixinArcoPowerPoints");
         mixins.add("dbc.MixinJRMCoreComTickHErrors");
         withCustomNpcs("dbc.MixinJRMCoreEH");
         withCustomNpcs("dbc.MixinJRMCoreH");
@@ -108,7 +110,6 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
         withCustomNpcs("dbc.MixinJRMCoreHDBC");
         mixins.add("dbc.MixinJGConfigUltraInstinct");
         mixins.add("dbc.MixinJRMCorePacHanC");
-        withCustomNpcs("dbc.MixinJRMCPacketHandlerServer");
         mixins.add("dbc.MixinJRMCorePacHanS");
         withCustomNpcs("dbc.MixinJRMCorePacHanSToggle");
 

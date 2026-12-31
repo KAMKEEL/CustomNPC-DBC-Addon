@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.mixins.late.impl.dbc;
 
+import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.JRMCorePacHanS;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
@@ -9,6 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.OptionalInt;
@@ -38,6 +40,11 @@ public abstract class MixinJRMCorePacHanS {
             ci.cancel();
         else
             tpCost.set(cost.getAsInt());
+    }
+
+    @Redirect(method = "handleStats3", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;canAffordSkill(II)Z"))
+    private boolean addAddonMindBonus(int mindAttribute, int haveSkillLvls, @Local(ordinal = 0, argsOnly = true) EntityPlayer player) {
+        return JRMCoreH.canAffordSkill(mindAttribute + Hooks.PLAYER_DATA.get().apply(player).calculateMindBonuses(), haveSkillLvls);
     }
 
     @Inject(method = "handleStats3", at = @At("HEAD"), cancellable = true, remap = false)

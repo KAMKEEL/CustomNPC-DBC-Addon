@@ -4,6 +4,7 @@ import kamkeel.npcdbc.client.gui.dbc.RecordStatSheetForm;
 import kamkeel.npcdbc.client.gui.dbc.StatSheetForms;
 import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
+import kamkeel.npcdbc.form.PlayerForms;
 import kamkeel.npcdbc.client.render.DrawnForm;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
@@ -57,6 +58,9 @@ public final class Hooks {
 
     /** Whether the server charges ki and lowers the defence of a charging player instead of DBC. */
     public static final Hook<Boolean> OWN_COMBAT = add("OWN_COMBAT", false, false);
+
+    /** What the form a player is in does to power points, or null; record forms until CustomNPC+ adds the old ones. */
+    public static final Hook<Function<EntityPlayer, PowerPointForm>> POWER_POINTS = add("POWER_POINTS", false, PlayerForms::powerPoints);
 
     public static final Hook<KaiokenDrain> KAIOKEN_DRAIN = add("KAIOKEN_DRAIN", false, KaiokenDrain.DBC);
 

@@ -711,12 +711,16 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         // TODO: Think of a nice way to implement mind bonuses / penalties.
         //      I do not quite like the idea of using `PlayerBonus`es.
 
-        PlayerDBCInfo formData = getDBCInfo();
-        FormController formController = FormController.getInstance();
-        for (int formID : formData.unlockedForms) {
-            IForm form = formController.get(formID);
-            if (form != null)
-                mindBonus -= form.getMindRequirement();
+        // While records are live the old forms take no mind
+        if (ContentSystem.usesRecords()) {
+            mindBonus += super.calculateMindBonuses();
+        } else {
+            FormController formController = FormController.getInstance();
+            for (int formID : getDBCInfo().unlockedForms) {
+                IForm form = formController.get(formID);
+                if (form != null)
+                    mindBonus -= form.getMindRequirement();
+            }
         }
 
         for (CustomSkillContainer container : customSkills.values()) {

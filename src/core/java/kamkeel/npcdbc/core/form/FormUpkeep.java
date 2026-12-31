@@ -44,6 +44,20 @@ public final class FormUpkeep {
         return (int) (painTime * 60f / 5f * masteryMulti);
     }
 
+    /**
+     * Whether a form's cost or growth of Arcosian power points takes the place of DBC's.
+     *
+     * @param amount the form's cost or growth
+     */
+    public static boolean replacesPowerPoints(boolean enabled, int amount, boolean vanillaStackable) {
+        return (enabled || !vanillaStackable) && (amount > 0 || !vanillaStackable);
+    }
+
+    /** Power points after paying a form's cost. */
+    public static int powerPointsSpent(int reserve, int cost, float masteryMulti, int max) {
+        return Math.max(0, Math.min(reserve - (int) (cost * masteryMulti), max));
+    }
+
     /** Whether descending with this much of the maximum heat hurts. */
     public static boolean hurtsOnDescend(float heatRatio, int painThreshold) {
         return heatRatio * 100 >= painThreshold;

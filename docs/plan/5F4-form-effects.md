@@ -39,3 +39,11 @@ The package guide of `dbc/form` says how record forms stand apart from old ones.
 
 ## Done when
 - A player in a new form takes, deals and sees what they would in the same old form.
+
+## Result
+
+**Step 1, rules: built.** Tail requirement, mind requirement, mastery links and Arcosian power points work with and without CustomNPC+. The mind and power point mixins moved to `dbc`, and old forms go through them too.
+
+Where a record form differs from an old one:
+- A link does not keep a level for a form the player does not have yet, because that would give them the form.
+- A link to one of DBC's forms that isn't racial (Mystic, God of Destruction) works. 1.2.1 converts the form ID twice and does nothing for these.
