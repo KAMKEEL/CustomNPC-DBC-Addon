@@ -179,7 +179,11 @@ final class FormPlayRules {
 
         play.command(MinecraftServer.getServer(), "npcdbcform take " + name + " fixture_low");
         play.command(MinecraftServer.getServer(), "npcdbcform give " + name + " fixture_low");
-        play.check("a given form takes the linked level: " + level(player, "fixture_low"), level(player, "fixture_low") == 40);
+        // As 1.2.1: the take cleared it, and the link gives it back once the linked form is used
+        play.check("a form taken and given again starts anew: " + level(player, "fixture_low"), level(player, "fixture_low") == 0);
+        play.command(MinecraftServer.getServer(), "npcdbcform transform " + name + " fixture_linked");
+        play.check("until the linked form is used: " + level(player, "fixture_low"), level(player, "fixture_low") == 40);
+        PlayerForms.drop(player);
 
         RecordId unowned = FormPlay.record("fixture_unowned", Fields.builder());
         for (String form : new String[]{"fixture_sharer_a", "fixture_sharer_b"}) {
@@ -187,6 +191,9 @@ final class FormPlayRules {
             play.command(MinecraftServer.getServer(), "npcdbcform give " + name + " " + form);
         }
         play.command(MinecraftServer.getServer(), "npcdbcform mastery " + name + " fixture_sharer_a 22");
+        // As 1.2.1: a form in use saves its level under the linked one, where the next takes it from
+        play.command(MinecraftServer.getServer(), "npcdbcform transform " + name + " fixture_sharer_a");
+        PlayerForms.drop(player);
         play.command(MinecraftServer.getServer(), "npcdbcform transform " + name + " fixture_sharer_b");
         play.check("an unowned form passes a level on: " + level(player, "fixture_sharer_b"), level(player, "fixture_sharer_b") == 22);
         play.check("without being given", !PlayerForms.records(player).owns(unowned));
