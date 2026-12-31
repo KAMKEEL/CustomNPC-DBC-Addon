@@ -9,6 +9,7 @@ import kamkeel.npcdbc.core.record.Value;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -114,63 +115,51 @@ public final class FormBook {
         return true;
     }
 
+    /** Kept whether or not the player has the form. */
     public static float level(PlayerRecords player, RecordId form) {
-        Value level = player.get(form, RecordForm.LEVEL);
+        Value level = player.progress(form, RecordForm.LEVEL);
         return level != null && level.data() instanceof Number number ? number.floatValue() : 0;
     }
 
-    /** For a form the player has. */
     public static void setLevel(PlayerRecords player, RecordForm form, float level) {
-        if (player.owns(form.id()) && !Float.isNaN(level))
-            player.set(form.id(), RecordForm.LEVEL,
+        if (!Float.isNaN(level))
+            player.setProgress(form.id(), RecordForm.LEVEL,
                 Value.constant(FormMasteryRules.clampLevel(level, form.mastery().maxLevel())));
     }
 
+    /** The colour the player gave this part of a form, or empty. */
+    public static OptionalInt color(PlayerRecords player, RecordId form, FormColor part) {
+        Value color = player.progress(form, part.value);
+        return color != null && color.data() instanceof Number number
+            ? OptionalInt.of(number.intValue()) : OptionalInt.empty();
+    }
+
+    /** A negative colour, 1.2.1's -1 for none, removes the player's own. */
+    public static void setColor(PlayerRecords player, RecordId form, FormColor part, int rgb) {
+        player.setProgress(form, part.value, rgb < 0 ? null : Value.color(rgb));
+    }
+
+    public static void clearColors(PlayerRecords player, RecordId form) {
+        for (FormColor part : FormColor.values())
+            player.setProgress(form, part.value, null);
+    }
+
     /**
-     * Gives {@code form} and the form its mastery is linked to for this race the higher of their two levels. A form the
-     * player lacks keeps no level, so then {@code form} takes the highest of their forms linked to it, which 1.2.1 had
-     * saved under it. Null if nothing changed, else the form that was raised.
+     * Gives {@code form} and the form its mastery is linked to for this race the higher of their two levels, as 1.2.1
+     * does, whether or not the player has the other one. Null if nothing changed, else the form that was raised.
      */
     public RecordForm link(PlayerRecords player, RecordForm form, int race) {
         RecordForm.MasteryLink link = masteryLink(form, race);
         RecordForm other = link == null ? null : form(link.form());
         if (other == null || !player.owns(form.id()))
             return null;
-        float own = level(player, form.id());
-        // 1.2.1 saved a lacking form's level too, cut off at that form's maximum
-        float linked = player.owns(other.id()) ? level(player, other.id())
-            : Math.min(highestLinking(player, other.id(), race), other.mastery().maxLevel());
-        RecordForm lower = own < linked || !player.owns(other.id()) ? form : other;
-        return raise(player, lower, Math.max(own, linked)) ? lower : null;
-    }
-
-    /** The highest level among the player's forms linked to {@code target} for this race, or 0. */
-    private float highestLinking(PlayerRecords player, RecordId target, int race) {
-        float highest = 0;
-        for (RecordId id : player.owned().keySet()) {
-            RecordForm other = form(id);
-            RecordForm.MasteryLink link = other == null ? null : masteryLink(other, race);
-            if (link != null && target.equals(link.form()))
-                highest = Math.max(highest, level(player, id));
-        }
-        return highest;
-    }
-
-    /** False if the level stays as it was. */
-    private static boolean raise(PlayerRecords player, RecordForm form, float level) {
-        float before = level(player, form.id());
-        if (level <= before)
-            return false;
-        setLevel(player, form, level);
-        return level(player, form.id()) != before;
-    }
-
-    /**
-     * What a form takes on when the player gets it: the highest level among their forms linked to it for this race.
-     * 1.2.1 saved that level before the player had the form. False if nothing changed.
-     */
-    public boolean inheritLinked(PlayerRecords player, RecordForm form, int race) {
-        return raise(player, form, highestLinking(player, form.id(), race));
+        float own = level(player, form.id()), linked = level(player, other.id());
+        RecordForm lower = own < linked ? form : other;
+        float before = level(player, lower.id());
+        if (Math.max(own, linked) <= before)
+            return null;
+        setLevel(player, lower, Math.max(own, linked));
+        return level(player, lower.id()) != before ? lower : null;
     }
 
     /** Null for a race DBC doesn't have. */

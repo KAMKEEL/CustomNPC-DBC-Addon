@@ -9,13 +9,15 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * What one player has of the records: which ones, numbers such as a level for each, and which are selected.
+ * What one player has of the records: which ones, values such as a level for each, and which are selected. Apart from
+ * that the player's progress with a record, such as mastery, which stays whether or not they have it.
  */
 public final class PlayerRecords {
     /** A selection slot that starts with this is nobody else's business, so it is not sent to other players. */
     public static final String PRIVATE = "own.";
 
     private final Map<RecordId, Map<String, Value>> owned = new LinkedHashMap<>();
+    private final Map<RecordId, Map<String, Value>> progress = new LinkedHashMap<>();
     private final Map<String, RecordId> selected = new LinkedHashMap<>();
 
     public boolean owns(RecordId id) {
@@ -26,7 +28,7 @@ public final class PlayerRecords {
         owned.computeIfAbsent(id, key -> new LinkedHashMap<>());
     }
 
-    /** Forgets its values and selections too. */
+    /** Forgets its values and selections too, but not the progress. */
     public void remove(RecordId id) {
         owned.remove(id);
         selected.values().removeIf(id::equals);
@@ -42,6 +44,27 @@ public final class PlayerRecords {
     public void set(RecordId id, String name, Value value) {
         add(id);
         owned.get(id).put(name, value);
+    }
+
+    /** Null if there is none. */
+    public Value progress(RecordId id, String name) {
+        Map<String, Value> values = progress.get(id);
+        return values == null ? null : values.get(name);
+    }
+
+    /** Does not add the record. A null value removes it. */
+    public void setProgress(RecordId id, String name, Value value) {
+        if (value != null) {
+            progress.computeIfAbsent(id, key -> new LinkedHashMap<>()).put(name, value);
+            return;
+        }
+        Map<String, Value> values = progress.get(id);
+        if (values != null && values.remove(name) != null && values.isEmpty())
+            progress.remove(id);
+    }
+
+    public Map<RecordId, Map<String, Value>> progress() {
+        return Collections.unmodifiableMap(progress);
     }
 
     public Map<RecordId, Map<String, Value>> owned() {
@@ -68,12 +91,14 @@ public final class PlayerRecords {
     /** For deleted records only. Data of a record that is merely missing stays. */
     public void forget(Predicate<RecordId> deleted) {
         owned.keySet().removeIf(deleted);
+        progress.keySet().removeIf(deleted);
         selected.values().removeIf(deleted);
     }
 
     public PlayerRecords copy() {
         PlayerRecords copy = new PlayerRecords();
         owned.forEach((id, values) -> copy.owned.put(id, new LinkedHashMap<>(values)));
+        progress.forEach((id, values) -> copy.progress.put(id, new LinkedHashMap<>(values)));
         copy.selected.putAll(selected);
         return copy;
     }

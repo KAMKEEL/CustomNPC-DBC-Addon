@@ -124,14 +124,17 @@ public class StorageTest {
         records.put(form);
         RecordId missing = RecordId.random();
         PlayerRecords data = new PlayerRecords();
-        data.set(form.id(), "mastery", Value.constant(2.5));
+        data.set(form.id(), "level", Value.constant(2));
+        data.setProgress(form.id(), "mastery", Value.constant(2.5));
+        data.setProgress(missing, "color.hair", Value.color(0x00ff00));
         data.add(missing);
         data.select("form", missing);
         players(records).save(player, data);
 
         PlayerRecords loaded = players(records()).load(player);
 
-        assertEquals(Value.constant(2.5), loaded.get(form.id(), "mastery"));
+        assertEquals(Value.constant(2), loaded.get(form.id(), "level"));
+        assertEquals(data.progress(), loaded.progress());
         assertTrue(loaded.owns(missing));
         assertEquals(missing, loaded.selected("form"));
         assertTrue(reports.isEmpty());
@@ -334,8 +337,21 @@ public class StorageTest {
     }
 
     @Test
+    public void aFormat1PlayerFileKeepsItsMastery() throws IOException {
+        RecordId form = RecordId.random();
+        write(playerFile(), "{\"format\":1,\"owned\":{\"" + form
+            + "\":{\"mastery\":{\"constant\":7.5},\"level\":{\"constant\":2}}},\"selected\":{}}");
+
+        PlayerRecords loaded = players(records()).load(player);
+
+        assertEquals(Value.constant(7.5), loaded.progress(form, "mastery"));
+        assertNull(loaded.get(form, "mastery"));
+        assertEquals(Value.constant(2), loaded.get(form, "level"));
+    }
+
+    @Test
     public void aPlayerFileFromANewerVersionIsNeverWrittenOver() throws IOException {
-        String newer = "{\"format\":2,\"owned\":{},\"selected\":{}}";
+        String newer = "{\"format\":9,\"owned\":{},\"selected\":{}}";
         write(playerFile(), newer);
         FilePlayerStore players = players(records());
 

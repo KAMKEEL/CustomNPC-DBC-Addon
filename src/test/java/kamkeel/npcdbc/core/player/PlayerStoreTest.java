@@ -31,6 +31,8 @@ public class PlayerStoreTest {
         data.set(skill.id(), "level", Value.constant(3));
         data.select("skill", skill.id());
         data.add(missing);
+        data.setProgress(skill.id(), "mastery", Value.constant(1));
+        data.setProgress(missing, "mastery", Value.constant(1));
         assertFalse(players.load(player).owns(skill.id()));
         players.save(player, data);
         assertEquals(Value.constant(3), players.load(player).get(skill.id(), "level"));
@@ -41,5 +43,7 @@ public class PlayerStoreTest {
         assertFalse(after.owns(skill.id()));
         assertNull(after.selected("skill"));
         assertTrue(after.owns(missing));
+        assertNull(after.progress(skill.id(), "mastery"));
+        assertEquals(Value.constant(1), after.progress(missing, "mastery"));
     }
 }

@@ -63,8 +63,8 @@ public final class PlayerForms {
     private static PlayerRecords stored(UUID player) {
         PlayerRecords records = Content.players().load(player);
         pending.getOrDefault(player, Collections.emptyMap()).forEach((id, level) -> {
-            if (records.owns(id))
-                records.set(id, RecordForm.LEVEL, Value.constant(level));
+            if (!Content.records().isDeleted(id))
+                records.setProgress(id, RecordForm.LEVEL, Value.constant(level));
         });
         return records;
     }
@@ -297,19 +297,21 @@ public final class PlayerForms {
         }
     }
 
-    /** For a form the player was just given, see {@link FormBook#inheritLinked}. */
-    public static void inheritMastery(EntityPlayer player, RecordForm form) {
-        PlayerRecords records = records(player);
-        if (book(player).inheritLinked(records, form, data(player).Race))
-            save(player, records);
-    }
-
     /** Leaves every form at once, without what a descend costs. */
     public static void drop(EntityPlayerMP player) {
         PlayerRecords records = records(player);
         book(player).drop(records);
         save(player, records);
         Hooks.RECALCULATE_ATTRIBUTES.get().accept(player);
+    }
+
+    /** What taking a form does to its mastery, if the config says so. */
+    public static void forgetMastery(EntityPlayer player, RecordId form) {
+        PlayerRecords records = records(player);
+        if (records.progress(form, RecordForm.LEVEL) == null)
+            return;
+        records.setProgress(form, RecordForm.LEVEL, null);
+        save(player, records);
     }
 
     /** What a reset of the character does to the player's forms. */
@@ -320,13 +322,15 @@ public final class PlayerForms {
         FormBook book = book(player);
         book.drop(records);
         records.select(FormBook.SHELF.slot(), null);
-        for (RecordId id : new ArrayList<>(records.owned().keySet())) {
-            if (book.form(id) == null)
-                continue;
-            if (removeForms)
-                records.remove(id);
-            else if (removeMasteries)
-                records.set(id, RecordForm.LEVEL, Value.constant(0));
+        if (removeForms)
+            for (RecordId id : new ArrayList<>(records.owned().keySet()))
+                if (book.form(id) != null)
+                    records.remove(id);
+        // As 1.2.1: the mastery of every form if told to, and the player's colours whatever is kept
+        for (RecordId id : new ArrayList<>(records.progress().keySet())) {
+            if (removeMasteries)
+                records.setProgress(id, RecordForm.LEVEL, null);
+            FormBook.clearColors(records, id);
         }
         save(player, records);
         Hooks.RECALCULATE_ATTRIBUTES.get().accept(player);

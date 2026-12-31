@@ -1,6 +1,7 @@
 package kamkeel.npcdbc.command;
 
 import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.config.ConfigDBCGeneral;
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.core.form.FormBook;
 import kamkeel.npcdbc.core.form.RecordForm;
@@ -64,12 +65,6 @@ public final class FormRecordCommand extends SelectableRecordCommand<RecordForm>
         return true;
     }
 
-    @Override
-    protected void give(SelectableBook<RecordForm> book, EntityPlayerMP player, RecordForm form) {
-        super.give(book, player, form);
-        PlayerForms.inheritMastery(player, form);
-    }
-
     /** A taken form is left first. */
     @Override
     protected boolean take(SelectableBook<RecordForm> book, EntityPlayerMP player, RecordForm form) {
@@ -77,6 +72,10 @@ public final class FormRecordCommand extends SelectableRecordCommand<RecordForm>
         RecordForm active = Content.players().load(player.getUniqueID()).owns(form.id()) ? PlayerForms.active(player) : null;
         if (active != null && active.id().equals(form.id()))
             PlayerForms.drop(player);
-        return super.take(book, player, form);
+        boolean taken = super.take(book, player, form);
+        // As 1.2.1, also of a form the player lacks, such as one a mastery link gave a level
+        if (ConfigDBCGeneral.FORM_MASTERIES_CLEAR_ON_REMOVE)
+            PlayerForms.forgetMastery(player, form.id());
+        return taken;
     }
 }
