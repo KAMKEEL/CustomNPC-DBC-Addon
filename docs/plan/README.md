@@ -44,7 +44,8 @@ Take one item: check out `phase-5`, set the item's status to "In progress" with 
 | [5E2](5E2-auras.md) | Auras | 5E1 |
 | [5E3](5E3-overlays.md) | Overlays | 5E1 |
 | [5F1](5F1-form-rules.md) | Form rules and maths | 5E2, 5E3 |
-| [5F2](5F2-form-play.md) | Transforming | 5F1 |
+| [5F2a](5F2a-form-server.md) | Transforming on the server | 5F1 |
+| [5F2b](5F2b-form-keys.md) | Transforming by keys | 5F2a |
 | [5F3](5F3-form-look.md) | How forms look and sound | 5F1 |
 
 The owner reviews after T6, after 5.0, after 5A to 5D, after 5E and after 5F. Don't start past a review without their go.

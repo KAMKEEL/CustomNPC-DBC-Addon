@@ -26,11 +26,11 @@ Numbers must match the old system before anything transforms.
 - The same inputs give the same numbers.
 
 ## Built
-- `core/form/`: `RecordForm` and the maths in `FormMasteryRules`, `FormStats`, `FormUpkeep` and `FormTransitions`. The old form code calls the same functions, except `FormTransitions.stacked`: `TransformController.getStackForm` keeps its own loop, and `stacked` is for records (5F2).
+- `core/form/`: `RecordForm` and the maths in `FormMasteryRules`, `FormStats`, `FormUpkeep` and `FormTransitions`. The old form code calls the same functions, except `FormTransitions.stacked`: `TransformController.getStackForm` keeps its own loop, and `stacked` is for records (5F2a).
 - The numbers were recorded from the old code with the fixtures mode `formnumbers`, and it gives the same tables with the old code calling `core`.
 
 ## Left to later items
-- 5F2: nothing reads a form record yet. `stateAfterAscend` is only unit tested, because 1.2.1 never keeps what it computes.
+- 5F2a: nothing reads a form record yet. `stateAfterAscend` is only unit tested, because 1.2.1 never keeps what it computes.
 - 5F3: the need for a tail comes from the hair type (`ssj4`, `oozaru`).
 - Phase 6: scripts can store NaN or infinite numbers in an old form, which a record refuses. A Kaioken multiplier that a record doesn't set means DBC's own.
 
