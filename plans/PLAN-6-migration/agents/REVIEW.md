@@ -1,0 +1,6 @@
+# PLAN-6-REVIEW notes
+
+## Risks left
+- Numbers: with CustomNPC+ the old editors keep counting from their own `lastID` after a conversion, and so does the number table for new record files. One number can then mean two things, and `NumberTable.migrate` of the later old one throws. Nothing reads the table yet.
+- `Content Numbers = always` on a 1.2.1 world already opened with 2.0 records: `migrate` throws. Only development worlds can be in that state.
+- Milestone 7: a missing outline alpha reads as 0 and a missing aura or outline `menuName` as "" in 1.2.1, unlike the record defaults. `formMagicData.Override` is true without the block, false when the block lacks the key.
