@@ -58,7 +58,7 @@ public final class PlayerOutlineRenderer {
         ClientDBCLook data = ClientDBCLook.of(player);
         if (data == null)
             return false;
-        FormLook form = Hooks.FORM_LOOK.get().apply(player);
+        DrawnForm form = Hooks.DRAWN_FORM.get().apply(player);
         ClientConstants.renderingOutline = true;
 
         glEnable(GL_BLEND);
@@ -114,7 +114,7 @@ public final class PlayerOutlineRenderer {
         return true;
     }
 
-    private static void renderTailAndEars(RenderPlayerJBRA render, ClientDBCLook data, FormLook form) {
+    private static void renderTailAndEars(RenderPlayerJBRA render, ClientDBCLook data, DrawnForm form) {
         int race = data.race();
         if (race == DBCRace.NAMEKIAN) {
             render.modelMain.renderHairs(0.0625F, "N");
@@ -122,7 +122,7 @@ public final class PlayerOutlineRenderer {
             int ts = data.tailState();
             render.modelMain.renderHairs(0.0625F, ts != 0 && ts != -1 ? (ts == 1 ? "SJT2" : "") : "SJT1");
         } else if (race == DBCRace.ARCOSIAN) {
-            int state = form == null ? data.state() : switch (form.bodyType()) {
+            int state = form == null ? data.state() : switch (form.looks().body().type()) {
                 case "firstform" -> 0;
                 case "secondform" -> 2;
                 case "thirdform" -> 3;
@@ -135,7 +135,7 @@ public final class PlayerOutlineRenderer {
         }
     }
 
-    private static void renderHair(EntityPlayer player, RenderPlayerJBRA renderer, ClientDBCLook data, FormLook form) {
+    private static void renderHair(EntityPlayer player, RenderPlayerJBRA renderer, ClientDBCLook data, DrawnForm form) {
         int race = data.race();
         if (race > 2 && race < 5)
             return;
@@ -145,10 +145,10 @@ public final class PlayerOutlineRenderer {
         int hairPreset = JRMCoreH.dnsHairB(data.dns());
         boolean renderHair = ClientDBCLook.shouldRenderHair(player, pl);
         boolean customHair = hairPreset == 12 && dnsH.length() > 3;
-        String hairType = form == null ? "" : form.hairType();
+        String hairType = form == null ? "" : form.looks().hair().type();
 
         boolean skipHairRendering = hairPreset == 10;
-        if (form != null && (form.hairCode().length() > 5 || hairType.equals("ssj4")))
+        if (form != null && (form.looks().hair().code().length() > 5 || hairType.equals("ssj4")))
             skipHairRendering = false;
 
         AbstractClientPlayer client = (AbstractClientPlayer) player;

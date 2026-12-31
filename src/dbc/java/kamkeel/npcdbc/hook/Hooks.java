@@ -2,7 +2,7 @@ package kamkeel.npcdbc.hook;
 
 import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
-import kamkeel.npcdbc.client.render.FormLook;
+import kamkeel.npcdbc.client.render.DrawnForm;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
 
@@ -56,8 +56,8 @@ public final class Hooks {
 
     public static final Hook<UltraInstinctNames> ULTRA_INSTINCT_NAMES = add("ULTRA_INSTINCT_NAMES", false, new UltraInstinctNames.Stored());
 
-    /** What the player's custom form changes about hair and body, or null. */
-    public static final Hook<Function<EntityPlayer, FormLook>> FORM_LOOK = add("FORM_LOOK", true, player -> null);
+    /** The custom form to draw a player in, or null. */
+    public static final Hook<Function<EntityPlayer, DrawnForm>> DRAWN_FORM = add("DRAWN_FORM", true, DrawnForm::selected);
 
     private Hooks() {
     }

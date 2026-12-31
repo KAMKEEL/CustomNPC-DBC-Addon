@@ -40,13 +40,6 @@ public record FormAppearance(Body body, Hair hair, Face face, Colors colors, Sou
         public Set<String> disabled(int eyeType) {
             return eyeType >= 0 && eyeType < EYE_TYPES ? disabled.get(eyeType) : Collections.<String>emptySet();
         }
-
-        /** What the SSJ3 and SSJ4 faces leave out. */
-        public Set<String> disabledOnSaiyanFaces(int eyeType) {
-            Set<String> parts = new LinkedHashSet<>(disabled.get(EYE_TYPES));
-            parts.addAll(disabled(eyeType));
-            return parts;
-        }
     }
 
     /** Each is -1 where the form leaves the color alone. */

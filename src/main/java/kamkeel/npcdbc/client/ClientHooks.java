@@ -1,9 +1,9 @@
 package kamkeel.npcdbc.client;
 
+import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.client.render.DrawnForm;
+import kamkeel.npcdbc.data.form.DrawnForms;
 import kamkeel.npcdbc.constants.DBCClass;
-import kamkeel.npcdbc.client.render.FormLook;
-import kamkeel.npcdbc.data.dbcdata.DBCData;
-import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.hook.ModelAnimator;
 import kamkeel.npcdbc.hook.ServerValues;
@@ -22,10 +22,7 @@ final class ClientHooks {
     }
 
     static void set() {
-        Hooks.FORM_LOOK.set(player -> {
-            Form form = DBCData.getForm(player);
-            return form == null ? null : new FormLook(form.display.hairType, form.display.hairCode, form.display.bodyType);
-        });
+        Hooks.DRAWN_FORM.set(player -> ContentSystem.usesRecords() ? DrawnForm.selected(player) : DrawnForms.of(player));
         Hooks.HIDES_HELD_ITEM.set(player -> MinecraftForge.EVENT_BUS.post(new DBCPlayerEvent.RenderArmEvent.Item(player, null, Minecraft.getMinecraft().timer.renderPartialTicks)));
         Hooks.MODEL_ANIMATOR.set(new ModelAnimator() {
             @Override
