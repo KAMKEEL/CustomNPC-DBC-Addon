@@ -62,6 +62,18 @@ Outline records (kind `OUTLINE`), selected in the player's slot `outline`. `Outl
 ## aura
 Aura records (kind `AURA`), selected in the player's slot `aura`. `RecordAura` holds every setting of a 1.2.1 aura under its old name, except `outlineID` and `secondaryAuraID`: the outline is embedded (`outline`), the second aura a reference (`secondaryAura`). An unset value is that of a new aura. A 1.2.1 file without `copyDBCSuperformColors` means true and one without `type` means "" (no 3D aura, unlike an unknown name), so the migrator must write both.
 
+## overlay
+Overlay records (kind `OVERLAY`), selected in the player's slot `overlay`: a 1.2.1 overlay chain. Values `name`, `enabled` and `hideEyebrows`, `hideEyeWhite`, `hideLeftEye`, `hideRightEye`, `hideNose`, `hideMouth`; the list `layers`, drawn in order, each with `part`, `colorType`, `color`, `alpha`, `texture`, `glow` and `enabled`. `part` and `colorType` are the names in `IOverlay`. A texture takes `%b %f %e %n %m` for the body, fur, eye, nose and mouth types.
+
+There are no scripts: they are compiled by CustomNPC+'s Janino.
+
+```json
+{"format": 1, "id": "5b2c8a11-7d3e-4f0a-9c44-1e9a6b2d8f30", "kind": "overlay", "key": "npcdbc:custom/paint",
+ "fields": {"values": {"hideNose": {"constant": true}}, "lists": {"layers": [
+  {"add": "body", "fields": {"values": {"part": {"constant": "Chest"}, "color": {"color": 65280},
+   "texture": {"constant": "minecraft:textures/blocks/wool_colored_white.png"}}}}]}}}
+```
+
 ## A new visible record type
 Follow outlines and auras:
 - In `core`: a record that is `Identified`, with a `Field` per value, a `RecordType` and, if players select one, a `SelectableBook.Shelf`. `SelectableBook` then keeps who has what.

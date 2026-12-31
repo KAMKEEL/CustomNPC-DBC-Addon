@@ -2,6 +2,8 @@ package kamkeel.npcdbc.core.record;
 
 import kamkeel.npcdbc.core.key.ContentKind;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 
@@ -78,6 +80,56 @@ public final class Field<T> {
             }
             return type.create(new RecordValues(embedded.record(), embedded.node(), type, problems));
         });
+    }
+
+    /** The constant of {@code fallback}'s enum with the written name, in any case. */
+    public static <E extends Enum<E>> Field<E> choice(String name, E fallback) {
+        return new Field<>(name, (node, problems) -> {
+            String text = constant(node, name, String.class, "text", problems);
+            if (text == null)
+                return fallback;
+            for (E each : fallback.getDeclaringClass().getEnumConstants()) {
+                if (each.name().equalsIgnoreCase(text))
+                    return each;
+            }
+            problems.add(name + ": there is no " + text);
+            return fallback;
+        });
+    }
+
+    /** What a list's factory reads one entry with. */
+    public interface Entry {
+        String id();
+
+        <T> T get(Field<T> field);
+    }
+
+    /** A list's entries in order, empty without any. */
+    public static <E> Field<List<E>> list(String name, Function<Entry, E> factory) {
+        return new Field<>(name, (node, problems) -> {
+            List<E> list = new ArrayList<>();
+            for (Resolved.Entry entry : node.lists().getOrDefault(name, Collections.<Resolved.Entry>emptyList()))
+                list.add(factory.apply(entry(name, entry, problems)));
+            return Collections.unmodifiableList(list);
+        });
+    }
+
+    private static Entry entry(String list, Resolved.Entry entry, List<String> problems) {
+        return new Entry() {
+            @Override
+            public String id() {
+                return entry.id();
+            }
+
+            @Override
+            public <T> T get(Field<T> field) {
+                List<String> found = new ArrayList<>();
+                T value = field.read(entry.node(), found);
+                for (String problem : found)
+                    problems.add(list + " " + entry.id() + ": " + problem);
+                return value;
+            }
+        };
     }
 
     public static Field<Integer> color(String name, int fallback) {

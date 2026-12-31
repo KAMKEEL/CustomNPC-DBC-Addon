@@ -18,6 +18,8 @@ import kamkeel.npcdbc.core.aura.RecordAura;
 import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.core.key.ResourceKey;
 import kamkeel.npcdbc.core.outline.RecordOutline;
+import kamkeel.npcdbc.core.overlay.RecordOverlay;
+import kamkeel.npcdbc.core.record.EntryChange;
 import kamkeel.npcdbc.core.record.ChildPolicy;
 import kamkeel.npcdbc.core.record.ContentRecord;
 import kamkeel.npcdbc.core.record.Fields;
@@ -96,6 +98,7 @@ final class StartChecks {
             }
             if (!hasCustomNpcs() || ContentSystem.configured()) {
                 outline(player);
+                overlay(player);
                 aura(player);
             }
         } catch (Exception e) {
@@ -113,6 +116,20 @@ final class StartChecks {
         RecordOutline outline = book.find("fixture");
         book.give(player.getUniqueID(), outline);
         check("an outline is selected", book.select(player.getUniqueID(), outline));
+    }
+
+    /** Selects an overlay for the client to draw: green over the whole body, and no nose. */
+    private void overlay(EntityPlayerMP player) {
+        SelectableBook<RecordOverlay> book = new SelectableBook<>(RecordOverlay.SHELF, Content.records(), Content.resolver(), Content.players());
+        if (book.find("fixture") == null) {
+            Fields layer = Fields.builder().set("part", Value.constant("Chest")).set("color", Value.color(0x00ff00))
+                .set("texture", Value.constant("minecraft:textures/blocks/wool_colored_white.png")).build();
+            Content.records().put(new ContentRecord(RecordId.random(), ContentKind.OVERLAY, ResourceKey.custom("fixture"), null,
+                Fields.builder().change("layers", EntryChange.add("body", layer)).set("hideNose", Value.constant(true)).build()));
+        }
+        RecordOverlay overlay = book.find("fixture");
+        book.give(player.getUniqueID(), overlay);
+        check("an overlay is selected", book.select(player.getUniqueID(), overlay));
     }
 
     /** Selects an aura and switches DBC's on, for the client to draw. */

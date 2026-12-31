@@ -17,6 +17,7 @@ import kamkeel.npcdbc.config.LoadConfiguration;
 import kamkeel.npcdbc.controllers.CapsuleController;
 import kamkeel.npcdbc.core.aura.RecordAura;
 import kamkeel.npcdbc.core.outline.RecordOutline;
+import kamkeel.npcdbc.core.overlay.RecordOverlay;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.ModItems;
 import kamkeel.npcdbc.network.DBCNetwork;
@@ -99,6 +100,7 @@ public class CustomNpcPlusDBC {
         event.registerServerCommand(new SkillCommand());
         event.registerServerCommand(new SelectableRecordCommand<>(RecordOutline.SHELF));
         event.registerServerCommand(new SelectableRecordCommand<>(RecordAura.SHELF));
+        event.registerServerCommand(new SelectableRecordCommand<>(RecordOverlay.SHELF));
     }
 
     @Mod.EventHandler

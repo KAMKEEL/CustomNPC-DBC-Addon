@@ -9,6 +9,7 @@ import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.KeyHandler;
 import kamkeel.npcdbc.client.render.PlayerAuras;
 import kamkeel.npcdbc.client.render.PlayerOutlines;
+import kamkeel.npcdbc.client.render.PlayerOverlays;
 import kamkeel.npcdbc.client.sound.ClientSound;
 import kamkeel.npcdbc.client.sound.SoundHandler;
 import kamkeel.npcdbc.core.Content;
@@ -111,6 +112,10 @@ public class StartRunner {
                 checks.check("records are live", ContentSystem.usesRecords());
                 checks.check("the selected outline arrived", PlayerOutlines.selected(mc.thePlayer) != null);
                 checks.check("the outline was drawn: " + PlayerOutlines.drawn(), PlayerOutlines.drawn() > 0);
+                checks.check("the selected overlay arrived", PlayerOverlays.selected(mc.thePlayer) != null);
+                // With CustomNPC+ its overlay loop draws, which doesn't count.
+                if (!StartChecks.hasCustomNpcs())
+                    checks.check("the overlay was drawn: " + PlayerOverlays.drawn(), PlayerOverlays.drawn() > 0);
                 checks.check("the selected aura arrived", PlayerAuras.selected(mc.thePlayer) != null);
                 if (!StartChecks.hasCustomNpcs())
                     checks.check("the aura was spawned: " + PlayerAuras.drawn(), PlayerAuras.drawn() > 0);

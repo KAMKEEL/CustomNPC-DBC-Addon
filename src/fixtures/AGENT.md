@@ -60,6 +60,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - The worlds and what each one is for: [`src/test/resources/fixtures/1.2.1/README.md`](../test/resources/fixtures/1.2.1/README.md).
 
 ## Traps
+- The first `runServer -Pfixtures=...` after a clean build can start without the fixtures mod on its classpath: no report, and the script waits for its timeout. Run it again.
 - Only `ClientRunner`, `StartRunner`, `GameClient` and `ScreenTrial` may use client classes. `FormKeysPage` uses only Crystal, and the server never runs it. Everything else here also loads on a dedicated server.
 - In single-player the client and server share the controllers. When the login data arrives, seconds after joining, the client replaces every form, aura and outline object, and a record made in between is lost. Look records up again instead of keeping them.
 - Minecraft closes every screen while the player stands in a portal.

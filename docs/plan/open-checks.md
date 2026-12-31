@@ -8,6 +8,7 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 | Outlines and auras on other races, in transformations and with OptiFine | [5E1](5E1-outlines.md), [5E2](5E2-auras.md) |
 | Outlines on the first-person arm and in GUIs | [5E1](5E1-outlines.md) |
 | Aura sounds, lightning, Kaioken, the `type` presets and secondary auras | [5E2](5E2-auras.md) |
+| Overlays: hidden face parts, female and young models, other races, the first-person arm, OptiFine | [5E3](5E3-overlays.md) |
 | That the outline and aura permissions are not mixed up (read in the code only) | [T5](T5-permissions.md) |
 | The tester page `docs/testers.md`, not yet seen by the owner | [T2](T2-team-setup.md) |
 | That the fixed double learning of skills is what the owner saw | [T4](T4-skills.md) |
@@ -17,6 +18,7 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 | What | From |
 | --- | --- |
 | Two players at once: seeing another player's outline and aura, and what a later joiner gets and a reload of player data (both unit tested only) | [5E0](5E0-player-sync.md), [5E2](5E2-auras.md), [T6](T6-close-phase-4.md) |
+| Seeing another player's overlay | [5E3](5E3-overlays.md) |
 | Records switched on (`Content System`) on a dedicated server | [5E2](5E2-auras.md) |
 | Record files read back after a dedicated server restarts | [5B](5B-storage.md) |
 | Custom skill records on a dedicated server | [5D](5D-skills.md) |
