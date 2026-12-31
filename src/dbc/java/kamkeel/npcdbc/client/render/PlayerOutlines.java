@@ -4,11 +4,10 @@ import JinRyuu.JBRA.RenderPlayerJBRA;
 import kamkeel.npcdbc.client.ClientConstants;
 import kamkeel.npcdbc.client.shader.PostProcessing;
 import kamkeel.npcdbc.core.Content;
+import kamkeel.npcdbc.core.aura.RecordAura;
 import kamkeel.npcdbc.core.outline.OutlineLook;
 import kamkeel.npcdbc.core.outline.RecordOutline;
-import kamkeel.npcdbc.core.player.PlayerRecords;
 import kamkeel.npcdbc.core.record.SelectableBook;
-import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
 import static org.lwjgl.opengl.GL11.GL_GREATER;
@@ -27,11 +26,17 @@ public final class PlayerOutlines {
         return drawn;
     }
 
-    /** The player's selected outline record. Null without one. */
+    /** Without CustomNPC+, where this mod knows whether the aura is on. */
     public static RecordOutline selected(EntityPlayer player) {
-        PlayerRecords records = player == Minecraft.getMinecraft().thePlayer
-            ? Content.CLIENT_PLAYERS.own() : Content.CLIENT_PLAYERS.get(player.getUniqueID());
-        return SelectableBook.selected(RecordOutline.SHELF, records, Content.CLIENT_RESOLVER);
+        return selected(player, PlayerAuras.isOn(player));
+    }
+
+    /** The outline record to draw: the selected aura's while it is on or always, else the selected one. */
+    public static RecordOutline selected(EntityPlayer player, boolean auraOn) {
+        RecordAura aura = PlayerAuras.selected(player);
+        if (aura != null && aura.outline() != null && (auraOn || aura.outlineAlwaysOn()))
+            return aura.outline();
+        return SelectableBook.selected(RecordOutline.SHELF, ClientRecords.of(player), Content.CLIENT_RESOLVER);
     }
 
     /** Draws it, after the player and only where the stencil buffer doesn't hold them. */

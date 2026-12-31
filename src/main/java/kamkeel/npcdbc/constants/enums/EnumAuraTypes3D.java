@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.constants.enums;
 
+import kamkeel.npcdbc.client.render.AuraPresets;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.data.IAuraData;
@@ -73,34 +74,17 @@ public enum EnumAuraTypes3D {
     }
 
     public static int getManualAuraColor(EnumAuraTypes3D playerAuraTypes, boolean revampedAura) {
-        int col = -1;
-        if (playerAuraTypes == EnumAuraTypes3D.SaiyanGod) {
-            if (revampedAura)
-                col = 0xe62727;
-            else
-                col = 16761125;
-        } else if (playerAuraTypes == EnumAuraTypes3D.SaiyanBlue) {
-            if (revampedAura)
-                col = 0x48b6fa;//0x00ffff;
-            else
-                col = 2805230;
-        } else if (playerAuraTypes == EnumAuraTypes3D.SaiyanBlueEvo) {
-            if (revampedAura)
-                col = 0x0c02cc;
-            else
-                col = 32767;
-        } else if (playerAuraTypes == EnumAuraTypes3D.SaiyanRose) {
-            col = 7536661;
-        } else if (playerAuraTypes == EnumAuraTypes3D.SaiyanRoseEvo) {
-            col = 14030412;
-        } else if (playerAuraTypes == EnumAuraTypes3D.UI) {
-            col = 15790320;
-        } else if (playerAuraTypes == EnumAuraTypes3D.GoD) {
-            col = 12464847;
-        } else if (playerAuraTypes == EnumAuraTypes3D.UltimateArco) {
-            col = 16430355;
+        if (playerAuraTypes == null)
+            return -1;
+        if (revampedAura) {
+            if (playerAuraTypes == SaiyanGod)
+                return 0xe62727;
+            if (playerAuraTypes == SaiyanBlue)
+                return 0x48b6fa;
+            if (playerAuraTypes == SaiyanBlueEvo)
+                return 0x0c02cc;
         }
-        return col;
+        return AuraPresets.color(playerAuraTypes.name);
     }
 
 

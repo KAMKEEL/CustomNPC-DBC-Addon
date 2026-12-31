@@ -1,6 +1,6 @@
 # 5E3 Overlays
 
-**Status:** Built on `p5/overlays` (Claude Code, the client that built 5C). Not in `phase-5` yet: it is built on 5E2's shared book and command, so it follows 5E2.
+**Status:** Built on `p5/overlays` (Claude Code, the client that built 5C). `phase-5` with 5E2 is merged into it and tested; not merged back into `phase-5` yet.
 **Depends on:** 5E1, and 5E2's first commit
 **Branch:** `p5/overlays`
 

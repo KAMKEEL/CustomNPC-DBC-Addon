@@ -5,7 +5,6 @@ import JinRyuu.JRMCore.entity.ModelBipedBody;
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.core.overlay.OverlayLayer;
 import kamkeel.npcdbc.core.overlay.RecordOverlay;
-import kamkeel.npcdbc.core.player.PlayerRecords;
 import kamkeel.npcdbc.core.record.SelectableBook;
 import kamkeel.npcdbc.util.DNSColors;
 import net.minecraft.client.Minecraft;
@@ -41,9 +40,7 @@ public final class PlayerOverlays {
 
     /** The player's selected overlay record. Null without one. */
     public static RecordOverlay selected(EntityPlayer player) {
-        PlayerRecords records = player == Minecraft.getMinecraft().thePlayer
-            ? Content.CLIENT_PLAYERS.own() : Content.CLIENT_PLAYERS.get(player.getUniqueID());
-        return SelectableBook.selected(RecordOverlay.SHELF, records, Content.CLIENT_RESOLVER);
+        return SelectableBook.selected(RecordOverlay.SHELF, ClientRecords.of(player), Content.CLIENT_RESOLVER);
     }
 
     /** Draws the player's overlay over the model DBC has just drawn. */

@@ -7,6 +7,7 @@ import cpw.mods.fml.relauncher.ReflectionHelper;
 import io.netty.buffer.Unpooled;
 import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.KeyHandler;
+import kamkeel.npcdbc.client.render.PlayerAuras;
 import kamkeel.npcdbc.client.render.PlayerOutlines;
 import kamkeel.npcdbc.client.render.PlayerOverlays;
 import kamkeel.npcdbc.client.sound.ClientSound;
@@ -115,6 +116,9 @@ public class StartRunner {
                 // With CustomNPC+ its overlay loop draws, which doesn't count.
                 if (!StartChecks.hasCustomNpcs())
                     checks.check("the overlay was drawn: " + PlayerOverlays.drawn(), PlayerOverlays.drawn() > 0);
+                checks.check("the selected aura arrived", PlayerAuras.selected(mc.thePlayer) != null);
+                if (!StartChecks.hasCustomNpcs())
+                    checks.check("the aura was spawned: " + PlayerAuras.drawn(), PlayerAuras.drawn() > 0);
                 ScreenShotHelper.saveScreenshot(mc.mcDataDir, "outline.png", mc.displayWidth, mc.displayHeight, mc.getFramebuffer());
             }
             mc.gameSettings.thirdPersonView = 0;
