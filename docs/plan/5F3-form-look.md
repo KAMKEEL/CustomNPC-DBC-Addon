@@ -1,6 +1,6 @@
 # 5F3 How forms look
 
-**Status:** Not started. Nobody has taken it.
+**Status:** In progress (Claude Code, the client that built 5C and 5E3).
 **Depends on:** 5F1
 **Branch:** `p5/form-look`
 
