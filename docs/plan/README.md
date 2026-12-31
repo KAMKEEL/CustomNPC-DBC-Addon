@@ -9,9 +9,10 @@ NPCDBC 2.0 rewrites the addon on Minecraft 1.7.10, with full migration of 1.2.1 
 | --- | --- | --- |
 | 1 to 3 | Build update, 1.2.1 test worlds, Crystal trial, record keys | Done, on `rewrite/2.0` |
 | 4 | Modules `api <- core <- dbc <- main`, start without CustomNPC+ | Done on `rewrite/2.0`, touchups merged and reviewed |
-| 5 | Prefab model: records that inherit | 5A to 5E reviewed; 5F1, 5F2a and 5F3 merged; 5F3 to be compared |
+| 5 | Prefab model: records that inherit | 5A to 5E reviewed; 5F1, 5F2a, 5F2b and 5F3 merged; 5F3 to be compared |
 | 6 | Migration of 1.2.1 data | Later, see [`data-model.md`](../data-model.md) |
 | 7 to 9 | Races, in-game editors, CustomNPC+/Scribe integration | Later |
+| Finishing | [GUIs](#the-gui-finishing-phase): every screen of ours redone in CrystalGUI | Later on |
 | Sweep | Port existing code to modern Java ([T7](T7-modern-java.md#the-sweep-a-new-phase)) | `core` after T7; `main` after phase 9 |
 
 ## Read
@@ -67,8 +68,12 @@ They need only the 5.0 contracts (`core/AGENT.md`), not each other.
 
 ## Later, in no item yet
 - **No phase reconnects the legacy script methods to records.** [`data-model.md`](../data-model.md#scripts-and-commands) says old number arguments resolve through the ID table; neither migration (6) nor scripting (9) has that as an item yet. The numbers follow [`record-rules.md`](record-rules.md#numbers-for-scripts).
-- **The Form Wheel has to be redone.** 5F2b gave record forms a small one that shows names (`client/gui/hud/RecordFormWheel` in `dbc`). The old wheel (`client/gui/hud/formWheel/` in `main`) is kept for old forms and as reference: icons, looks, DBC forms in the wheel, scrolling through a form's line.
 - **Rendering still has to move to CrystalGraphics.** 5E1 changes the data model and moves the existing drawing code as it is. At the least, our frame buffers need depth and stencil as a **texture**, not a renderbuffer (today: `client/shader/FrameBuffer.java` and `PostProcessing.java` in `dbc`).
+
+## The GUI finishing phase
+The screens are below what we want until each is finished or reworked in CrystalGUI. That is one phase near the end, not work for the items before it: until then a new screen only has to work.
+- Covers the screens of `client/gui/` in `main` and `dbc`, the wheels and the in-game editors included. The CrystalGUI pattern and its traps: [`fixtures/crystal/AGENT.md`](../../src/fixtures/java/kamkeel/npcdbc/fixtures/crystal/AGENT.md).
+- **Form Wheel:** 5F2b gave record forms a small one that shows names (`client/gui/hud/RecordFormWheel` in `dbc`). The old wheel (`client/gui/hud/formWheel/` in `main`) is kept for old forms and as reference: icons, looks, DBC forms in the wheel, scrolling through a form's line.
 
 ## What phase 5 ends with
 - Forms, auras, outlines, overlays and custom skills exist as record files that can inherit from each other.
