@@ -355,16 +355,6 @@ public class DBCUtils {
 
                 int currentHP = getInt(player, "jrmcBdy");
 
-                // Damage Negation
-                Form form = DBCData.getForm(player);
-                if (form != null) {
-                    float formLevel = PlayerDataUtil.getFormLevel(player);
-                    if (form.mastery.hasDamageNegation()) {
-                        float damageNegation = form.mastery.damageNegation * form.mastery.calculateMulti("damageNegation", formLevel);
-                        dbcA = dbcA * (100 - damageNegation) / 100;
-                    }
-                }
-
                 dbcA = calculateDamageNegation(player, dbcA);
 
                 if (ConfigMain.AttributesEnabled) {

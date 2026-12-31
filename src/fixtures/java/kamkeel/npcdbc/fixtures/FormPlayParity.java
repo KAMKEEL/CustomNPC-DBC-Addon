@@ -17,7 +17,9 @@ import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.form.PlayerForms;
 import kamkeel.npcdbc.hook.Hooks;
+import kamkeel.npcdbc.util.DBCUtils;
 import kamkeel.npcdbc.util.PlayerDataUtil;
+import net.minecraft.util.DamageSource;
 import net.minecraft.entity.player.EntityPlayerMP;
 
 import java.util.List;
@@ -43,6 +45,8 @@ final class FormPlayParity {
         old.stackable.kaiokenData.setKaioDrain(2.5f);
         old.stackable.kaiokenData.setMultiplyingCurrentFormDrain(true);
         old = (Form) FormController.getInstance().saveForm(old);
+
+        negationOnce(player, report, old);
 
         ContentRecord record = new ContentRecord(RecordId.random(), ContentKind.FORM, ResourceKey.custom("fixture_parity" + System.nanoTime()), null,
             Fields.builder().set("strMulti", Value.constant(2.5f)).set("dexMulti", Value.constant(1.5f)).set("willMulti", Value.constant(3))
@@ -85,6 +89,31 @@ final class FormPlayParity {
             previous = before;
         }
         Hooks.PLAYER_DATA.get().apply(player).setForm(DBCForm.Divine, false);
+        ConfigDBCGeneral.CONTENT_SYSTEM = setting;
+    }
+
+    /** 1.2.1 applied an old form's negation twice to damage from players and mobs. */
+    private static void negationOnce(EntityPlayerMP player, List<String> report, Form old) {
+        String setting = ConfigDBCGeneral.CONTENT_SYSTEM;
+        ConfigDBCGeneral.CONTENT_SYSTEM = "old";
+        boolean creative = player.capabilities.isCreativeMode;
+        player.capabilities.isCreativeMode = false;
+        PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(player);
+        info.unlockedForms.add(old.id);
+        info.currentForm = old.id;
+        DBCData.get(player).saveNBTData(false);
+
+        // Big enough for defence not to count
+        float full = DBCUtils.calculateDBCDamageFromSource(player, 1e8f, DamageSource.generic).damage;
+        old.mastery.damageNegation = 40;
+        float negated = DBCUtils.calculateDBCDamageFromSource(player, 1e8f, DamageSource.generic).damage;
+        old.mastery.damageNegation = 0;
+        report.add((Math.abs(negated / full - 0.6f) < 0.01f ? "      " : "ERROR ")
+            + "40% negation in an old form takes " + negated / full + " of the damage");
+
+        info.currentForm = -1;
+        DBCData.get(player).saveNBTData(false);
+        player.capabilities.isCreativeMode = creative;
         ConfigDBCGeneral.CONTENT_SYSTEM = setting;
     }
 }
