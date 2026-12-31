@@ -230,7 +230,7 @@ class LooksSteps {
         player.inventoryContainer.detectAndSendChanges();
         info.currentAura = info.selectedAura = -1;
         DBCData data = DBCData.get(player);
-        data.outlineID = -1;
+        data.setOutline(-1);
         data.loadNBTData(true);
         info.updateClient();
     }
