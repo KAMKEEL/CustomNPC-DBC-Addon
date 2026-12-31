@@ -34,6 +34,10 @@ What was decided for 2.0 and why, and what is still open. An open entry has opti
 - **Records are resolved by our own code and saved as JSON,** not by Crystal's `CgAssetData`: it can't move an inherited list entry, and editing a parent's list can break or silently change a child ([`docs/plan/crystal-assets.md`](docs/plan/crystal-assets.md)). The resolver is behind an interface, so Crystal's stays possible.
 - **A parent is deleted only after the user confirms they are sure.** Children that stay keep their look: they take over the changes they inherited from it.
 
+## Decided by the owner on 2026-12-31
+- **The owner reviews the code after phase 6,** not after 5F: the project is not migrated far enough to review well before.
+- **Plans live on the branch `plans`,** one folder each, with the sessions and limits described in `AGENT.md`.
+
 ## Picked, until the owner says otherwise
 ### Which CrystalGUI players install
 Our screens need a CrystalGUI newer than its last release, 0.0.1. We build it from a commit, with small changes of our own (`crystal-patches`).

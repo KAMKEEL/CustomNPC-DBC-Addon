@@ -1,6 +1,6 @@
 # Current data model and migration reference
 
-Written on 2026-12-26, before the rewrite began. It describes the 1.2.1 data that 2.0 must migrate. For the choices made since, see [`DECISIONS.md`](../DECISIONS.md) and [`plan/`](plan/README.md).
+Written on 2026-12-26, before the rewrite began. It describes the 1.2.1 data that 2.0 must migrate. For the choices made since, see [`DECISIONS.md`](../DECISIONS.md) and the plan library (branch `plans`).
 
 ## Summary
 
@@ -619,7 +619,7 @@ Keep the API package, its method signatures and its script event names, and let 
 
 ## Decisions
 
-The choices this review left open are answered in [`DECISIONS.md`](../DECISIONS.md) and [`plan/`](plan/README.md). Older releases load into 1.2.1 first, and CustomNPC+ or its successor stays a dependency.
+The choices this review left open are answered in [`DECISIONS.md`](../DECISIONS.md) and the plan library (branch `plans`). Older releases load into 1.2.1 first, and CustomNPC+ or its successor stays a dependency.
 
 # Known data hazards
 

@@ -5,7 +5,7 @@
 Stricter than the `core` module it is in, which may use Minecraft types. The build can't check this: import only `java.*` and `kamkeel.npcdbc.core`. No Minecraft, Forge, DBC, CustomNPC+ or old addon types, and no NBT. That is what lets it be unit tested without the game and reused for other versions.
 
 ## key
-`ResourceKey` replaces 1.2.1's int IDs. 2.0 saves will point to a permanent ID of each record, not to its key (`docs/plan/record-rules.md`).
+`ResourceKey` replaces 1.2.1's int IDs. 2.0 saves will point to a permanent ID of each record, not to its key (`docs/record-rules.md`).
 
 - Format `namespace:path`, lowercase. User-made content is `npcdbc:custom/<name>`, built-ins are `npcdbc:<name>`, other mods use their own namespace.
 - A key never changes after creation. Renaming changes the display name.
@@ -18,7 +18,7 @@ Stricter than the `core` module it is in, which may use Minecraft types. The bui
 `KeyNames` turns a typed name into the `<name>` part: color codes and accents go, each run of other characters outside `a-z 0-9 _ - .` becomes one `_`, dots and underscores at the ends are trimmed, and it is cut at 100 characters. Windows device names get a `_` in front. Different names can give the same result, so always finish with `unique`. Names with nothing usable, such as Japanese ones, need a fallback from the caller.
 
 ## record and player
-The contracts phase 5 is built on. The rules they serve are in [`docs/plan/record-rules.md`](../../../../../../docs/plan/record-rules.md).
+The contracts phase 5 is built on. The rules they serve are in [`docs/record-rules.md`](../../../../../../docs/record-rules.md).
 
 | Contract | Test version | Real one |
 | --- | --- | --- |

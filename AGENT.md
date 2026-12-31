@@ -5,17 +5,20 @@ Internal notes for whoever changes this code, agents included. User documentatio
 **What this is:** the CustomNPC+ DBC Addon for Minecraft 1.7.10, being rewritten as NPCDBC 2.0 on `rewrite/2.0`, branched from `main` (1.2.1). Old and new code live side by side until each part is replaced. The `ressurrection` and `race` branches are sources of ideas and are never merged.
 
 ## Start here
-Phase 5 is built on the branch `phase-5`; check it out before reading the plan. The repository's default branch, `main`, is 1.2.1.
+Phase 5 is built on the branch `phase-5`; check it out first. The repository's default branch, `main`, is 1.2.1.
 
-If you have no context: read this file, then [`docs/plan/README.md`](docs/plan/README.md) (where the work stands and what to take), then [`DECISIONS.md`](DECISIONS.md). Before changing code, read the `AGENT.md` of its package.
+Plans are on their own branch, `plans`, which holds no code. Check it out once per computer, beside this checkout: `git fetch origin plans && git worktree add ../npcdbc-plans plans`.
+
+If you have no context: read this file, then the `README.md` of the plan library (where the work stands and what to take), then [`DECISIONS.md`](DECISIONS.md). Before changing code, read the `AGENT.md` of its package.
 
 | For | Read |
 | --- | --- |
-| The plan and its items | [`docs/plan/`](docs/plan/README.md) |
+| Plans, their state and history | `../npcdbc-plans/INDEX.md` |
+| What makes records inherit | [`docs/record-rules.md`](docs/record-rules.md) |
 | 1.2.1's data, for compatibility and migration | [`docs/data-model.md`](docs/data-model.md) |
 | Testing in the real game | [`tools/testing/`](tools/testing/README.md) |
 
-At most 2 agents work on a step, one building and one reviewing, unless the owner allows more. Several people and AI clients work here: what one needs to know goes into the repository, not a chat.
+A medium or large feature gets a plan in the library before code. Its sessions are a `PLAN-X-MAIN` that leads, letter sessions (`PLAN-X-A`, `-B`) that each complete independent items, and a `PLAN-X-REVIEW`; see `roles/` there. MAIN has about 3 of them unless the owner allows more; the others use at most 2 subagents at once, and no subagent is solely responsible for implementing something. Small fixes need no plan, but every commit is still reviewed. Several people and AI clients work here: what one needs to know goes into the repository, not a chat.
 
 ## Where notes go
 - This file: rules and routing for the whole repository.
@@ -68,7 +71,7 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - Every world saved by 1.2.1 must load in 2.0 with the same values. Older versions go through 1.2.1 first.
 - One topic per commit, reviewed by a second agent, without attribution lines.
 - Never run `git reset --hard`, `git clean`, `git stash` or a forced push here without the user's explicit yes.
-- `run/` holds the developer's own worlds. Test in a separate worktree.
+- `run/` holds the developer's own worlds. Test in a separate worktree (`tools/testing/worktree.sh`).
 
 ## Build
 - Gradle runs on JDK 25. We write modern Java and ship Java 8 (`gradle.java8.gradle`): records, `var` and `switch` expressions are fine, but the library is Java 8's. javac doesn't check that: a newer method compiles, and works only if jvmdowngrader has a stand-in. `checkJar` fails on a stand-in it doesn't list, but one with no stand-in passes the build and fails only when it runs on Java 8. In `api` only new types become records, and `api` sources must stay readable for JDK 11's Javadoc (`var` is fine; records, `switch` expressions, pattern matching and text blocks are not, and only the publish workflow notices). Using them there needs a newer Javadoc first.
@@ -79,7 +82,7 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - `./gradlew build` checks the release jar (`gradle.checks.gradle`): only files listed there, and no development names of Minecraft members, and no use of a member that only CustomNPC+'s access transformer opens. In development all three work, so only this check or a real game finds them.
 - `standaloneTest` (part of `build`, on Java 8 with the downgraded classes) loads every class of `api`, `core` and `dbc` without `main`, CustomNPC+ and Janino, and applies the mixins of `dbc`, except the OptiFine ones, to the real classes. It runs none of our code, so types used only inside a method body are left to the compiler and the game.
 - `./gradlew compareApi -Pold=<jar>` lists public and protected members that changed since an older release jar. It only prints; every difference needs a reason in the commit.
-- `./gradlew test` runs the unit tests, also on Java 8; `./gradlew runClient -Pfixtures=...` checks in the real game, and `tools/testing/` runs those checks together.
+- `./gradlew test` runs the unit tests, also on Java 8; `tools/testing/` checks in the real game, one run at a time on a computer: everything that starts a fixtures game goes through its queue.
 - CrystalGUI and CrystalGraphics are built from a pinned commit, because the last release is too old for our screens. Run `./gradlew buildCrystal` once: about 12 minutes, 2 GB of disk plus downloads. Other tasks stop with a message until then. The result is in the Gradle user home, so all worktrees share it. The pinned commit is on no branch any more, so GitHub may drop it; the project owner keeps an archive of the sources.
 - That build includes our changes from `crystal-patches`, so the mod needs exactly these jars and refuses the released ones.
 - To move to another commit, set `crystalCommit` and `crystalVersion` in `gradle.properties` and the two versions in `@Mod`.
