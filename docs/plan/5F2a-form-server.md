@@ -1,6 +1,6 @@
 # 5F2a Transforming on the server
 
-**Status:** In progress (somehussar).
+**Status:** Merged into `phase-5`; the owner reviews after 5F.
 **Depends on:** 5F1
 **Branch:** `p5/form-play`
 
@@ -25,9 +25,7 @@ Players have new forms and are transformed into them by command, with and withou
 
 ## Left to do
 Not done here. Record forms have none of it yet, old forms keep all of it:
-- Dodge, damage negation, movement speed and the destroyer's ki damage and god energy (mixins and events in `main`).
-- Power points of an Arcosian form (their multiplier counts, but they can't be bought or lost) and mastery links between forms.
-- The heat bar, which is a look (5F3).
+- [5F4](5F4-form-effects.md): dodge, damage negation, movement speed, tail cut chance, the destroyer's ki damage and god energy, the power points of an Arcosian form (their multiplier counts, but they can't be bought or lost), mastery links and the heat bar.
 - With DBC's keys (5F2b): a DBC ascend leaving a form that doesn't stack, Kaioken strain, and DBC setting release to 0 on its descend key.
 - Without CustomNPC+, the ki cost of a technique and DBC's ki regeneration see the form's attributes, as they see DBC's own forms'.
 - A client goes by its own config for the most a Majin can absorb.

@@ -1,0 +1,41 @@
+# 5F4 The rest of what forms do
+
+**Status:** Not started. Nobody has taken it.
+**Depends on:** 5F2a
+**Branch:** `p5/form-effects`
+
+## Goal
+A new form does everything to a player that the same old form does, with and without CustomNPC+. 5F2a left these out; their settings are already fields of `core/form/RecordForm`, except magic.
+
+## Where to look
+In `src/main/java/kamkeel/npcdbc/`:
+
+| Effect | 1.2.1's code |
+| --- | --- |
+| Dodge | `ServerEventHandler.attackEvent`, `combat/Dodge` |
+| Damage negation | `mixins/late/impl/dbc/MixinJRMCoreEH`, the damage calculations in `util/DBCUtils` |
+| Movement speed | `data/dbcdata/DBCData` (form speed, and the `Speed` and `FlySpeed` statistics of a form), `client/DBCMoveHelper` |
+| Tail cut chance | `tailCutMastery` in `mixins/late/impl/dbc/MixinJRMCoreH` |
+| Destroyer ki damage and god energy | `addDestroyerConfigsToAttack` in `MixinDBCPacketHandler`, `MixinJRMCExtendedPlayer` |
+| Arcosian power points | `mixins/late/impl/dbc/MixinJRMCoreComTickH`: cost, growth, and suppressing DBC's own |
+| Mastery links | `handleLinkedFormMastery` in `data/PlayerDBCInfo`, to another form or to one of DBC's |
+| Tail requirement: a form with `ssj4` or `oozaru` hair needs a Saiyan's tail, and is left without it | `ServerEventHandler.handleFormProcesses`, `ClientEventHandler`; `FormAppearance.needsTail()` is there, unused |
+| Mind requirement of each owned form | `calculateMindBonuses` in `data/dbcdata/DBCData`, which in the new content system still counts the old forms |
+| The form's CustomNPC+ attributes and magic | `DBCItemAttributes.preListener`, `Form.customAttributes` and `magicData`; the record has no magic yet |
+| Form name and level on the stat sheet and DBC's screen | `StatSheetGui`, `MixinJRMCoreGuiScreen` |
+| Heat bar | `renderCustomHeat` in `MixinJRMCoreCliTickH`, `customHeat` in `MixinJRMCoreH` |
+
+The package guide of `dbc/form` says how record forms stand apart from old ones.
+
+## Work
+- Each effect works without CustomNPC+, except CustomNPC+'s attributes and magic, so what it needs goes to `core` or `dbc`, shared with the old form where the maths is the same. What can't move gets listed here.
+- `combat/Dodge` also serves NPCs, and CustomNPC+'s abilities take part in damage. NPCs stay as they are.
+- The client has to learn a record form's heat for the bar. No new packet from the client.
+
+## Test
+- The unit tests for what lands in `core`, and `formplay` in the game with and without CustomNPC+.
+- Each effect side by side with the same old form.
+- `combat.sh` with the old system: unchanged.
+
+## Done when
+- A player in a new form takes, deals and sees what they would in the same old form.
