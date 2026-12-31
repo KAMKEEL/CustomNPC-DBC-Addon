@@ -15,6 +15,7 @@ import kamkeel.npcdbc.controllers.DBCEffectController;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.controllers.OutlineController;
 import kamkeel.npcdbc.controllers.SkillController;
+import kamkeel.npcdbc.data.CustomNpcProfiles;
 import kamkeel.npcdbc.data.DBCProfileData;
 import kamkeel.npcdbc.data.ability.DBCAbilities;
 import kamkeel.npcdbc.data.ability.DBCAbilityExtender;
@@ -53,6 +54,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         Hooks.MAY_REQUEST.set(DBCAddonPermissions::mayRequest);
         Hooks.MAY_EDIT.set(DBCAddonPermissions::mayEdit);
         Hooks.PLAYER_DATA.set(DBCData::get);
+        Hooks.PROFILES.set(new CustomNpcProfiles());
         Hooks.PLAYER_EVENTS.set(new ScriptPlayerEvents());
         Hooks.PLAYER_EFFECTS.set(DBCEffectController::getInstance);
         Hooks.RECALCULATE_ATTRIBUTES.set(DBCItemAttributes::recalculate);

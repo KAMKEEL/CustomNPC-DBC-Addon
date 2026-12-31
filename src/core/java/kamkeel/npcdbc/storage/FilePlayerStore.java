@@ -2,7 +2,9 @@ package kamkeel.npcdbc.storage;
 
 import kamkeel.npcdbc.core.player.PlayerCodec;
 import kamkeel.npcdbc.core.player.PlayerRecords;
+import kamkeel.npcdbc.core.player.PlayerSlots;
 import kamkeel.npcdbc.core.player.PlayerStore;
+import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.RecordStore;
 
 import java.io.File;
@@ -20,14 +22,14 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * One file per player, written on each save. A damaged file reads as a player without records and can't be
- * saved over, until a load succeeds or after {@link #reload}. Server thread only.
+ * One file per player with every profile slot, written on each save. A damaged file reads as a player without records
+ * and can't be saved over, until a load succeeds or after {@link #reload}. Server thread only.
  */
 public final class FilePlayerStore implements PlayerStore {
     private final Path folder;
     private final RecordStore records;
     private final Consumer<String> report;
-    private final Map<UUID, PlayerRecords> cache = new HashMap<>();
+    private final Map<UUID, PlayerSlots> cache = new HashMap<>();
     private final Set<UUID> reported = new HashSet<>();
 
     private final List<Consumer<UUID>> listeners = new ArrayList<>();
@@ -61,41 +63,69 @@ public final class FilePlayerStore implements PlayerStore {
     }
 
     @Override
+    public PlayerSlots slots(UUID player) {
+        return cached(player).copy();
+    }
+
+    /** Copies the active slot only: this is asked many times a tick. */
+    @Override
     public PlayerRecords load(UUID player) {
-        PlayerRecords saved = cache.get(player);
+        PlayerSlots saved = cached(player);
+        PlayerRecords records = saved.get(saved.active());
+        records.forget(this::isDeleted);
+        return records;
+    }
+
+    /** Not to be changed or handed out. */
+    private PlayerSlots cached(UUID player) {
+        PlayerSlots saved = cache.get(player);
         if (saved == null) {
             Path file = file(player);
             try {
-                saved = Files.notExists(file) ? new PlayerRecords() : PlayerCodec.read(JsonFiles.read(file));
+                saved = Files.notExists(file) ? new PlayerSlots() : PlayerCodec.readFile(JsonFiles.read(file));
                 cache.put(player, saved);
                 reported.remove(player);
             } catch (IOException | RuntimeException e) {
                 if (reported.add(player))
                     report.accept("Damaged player file, left as it is: " + file + " (" + e.getMessage() + "). The version before it may be in " + JsonFiles.backup(file).getFileName());
-                saved = new PlayerRecords();
+                saved = new PlayerSlots();
             }
         }
-        PlayerRecords loaded = saved.copy();
-        loaded.forget(records::isDeleted);
-        return loaded;
+        return saved;
+    }
+
+    @Override
+    public boolean isDeleted(RecordId id) {
+        return records.isDeleted(id);
     }
 
     @Override
     public void save(UUID player, PlayerRecords data) {
+        // Before reading again: what the caller holds may come from the failed load, and would replace a fine file
+        refuseIfUnread(player);
+        PlayerStore.super.save(player, data);
+    }
+
+    private void refuseIfUnread(UUID player) {
+        if (reported.contains(player))
+            throw new UncheckedIOException("Can't save " + file(player),
+                new IOException("It could not be read when it was last asked for"));
+    }
+
+    @Override
+    public void write(UUID player, PlayerSlots slots) {
+        refuseIfUnread(player);
         Path file = file(player);
         try {
-            // What the caller holds may come from the failed load, and would replace a file that is fine again.
-            if (reported.contains(player))
-                throw new IOException("It could not be read when it was last asked for");
             if (!Files.notExists(file))
-                PlayerCodec.read(JsonFiles.read(file));
-            JsonFiles.write(file, PlayerCodec.write(data));
+                PlayerCodec.readFile(JsonFiles.read(file));
+            JsonFiles.write(file, PlayerCodec.writeFile(slots));
         } catch (IOException e) {
             throw new UncheckedIOException("Can't save " + file, e);
         } catch (IllegalArgumentException e) {
             throw new UncheckedIOException("Can't save " + file, new IOException("It is damaged: " + e.getMessage(), e));
         }
-        cache.put(player, data.copy());
+        cache.put(player, slots.copy());
         changed(player);
     }
 }

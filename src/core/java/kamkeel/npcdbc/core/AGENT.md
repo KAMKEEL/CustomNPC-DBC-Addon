@@ -40,7 +40,9 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/record-rul
 - Running code finds the server's stores and resolver in `Content`, which `storage/WorldStorage` starts and stops with the server.
 - A link such as the next form is a `Value.reference`; whoever follows it gets null from the store if it is gone.
 
-A `PlayerStore` tells its listeners after each save and reload. `PlayerSharing` listens and decides what clients are told (`PlayerMessages`); a client keeps it in a `PlayerMirror`.
+A player's records are kept per profile slot (`PlayerSlots`). `load` and `save` are about the active slot, so feature code knows nothing of profiles. DBC only keeps the data; who is active, and listing, creating, switching, copying, deleting and who may, belong to `Hooks.PROFILES`, which tells DBC what happens through `profile/PlayerProfiles`. Without it the other slots stay and can't be chosen. Data saved before any slot was named goes to the first one named.
+
+A `PlayerStore` tells its listeners after each write and reload. `PlayerSharing` listens and decides what clients are told (`PlayerMessages`); a client keeps it in a `PlayerMirror`.
 
 ## skill
 Skill records (kind `SKILL`, no parent) and each player's level in them.

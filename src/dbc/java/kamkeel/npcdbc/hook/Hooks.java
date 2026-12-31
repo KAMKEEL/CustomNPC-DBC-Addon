@@ -38,6 +38,9 @@ public final class Hooks {
     /** Whether a player may create, change or delete this kind of content. */
     public static final Hook<BiPredicate<EntityPlayer, ContentKind>> MAY_EDIT = add("MAY_EDIT", false, (player, kind) -> false);
 
+    /** Who manages profile slots; DBC only keeps their data. */
+    public static final Hook<ProfileControl> PROFILES = add("PROFILES", false, ProfileControl.NONE);
+
     /** With CustomNPC+ always the player's one {@code DBCData}. */
     public static final Hook<Function<EntityPlayer, DBCPlayerData>> PLAYER_DATA = add("PLAYER_DATA", false, DBCPlayerData::withoutCustomNpcs);
 

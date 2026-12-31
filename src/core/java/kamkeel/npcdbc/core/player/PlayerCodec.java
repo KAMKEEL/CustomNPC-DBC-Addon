@@ -5,6 +5,8 @@ import kamkeel.npcdbc.core.record.RecordCodec;
 import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.Value;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -15,15 +17,29 @@ public final class PlayerCodec {
     private PlayerCodec() {
     }
 
+    /** The records of one slot, which is what a client is told. */
     public static Map<String, Object> write(PlayerRecords records) {
         Map<String, Object> selected = new LinkedHashMap<>();
         records.selections().forEach((slot, id) -> selected.put(slot, id.toString()));
 
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("format", FORMAT);
         out.put("owned", writeValues(records.owned()));
         out.put("progress", writeValues(records.progress()));
         out.put("selected", selected);
+        return out;
+    }
+
+    /** A player's file. */
+    public static Map<String, Object> writeFile(PlayerSlots player) {
+        Map<String, Object> slots = new LinkedHashMap<>();
+        for (int slot : player.known())
+            slots.put(Integer.toString(slot), write(player.get(slot)));
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("format", FORMAT);
+        if (player.bound())
+            out.put("active", player.active());
+        out.put("slots", slots);
         return out;
     }
 
@@ -40,34 +56,78 @@ public final class PlayerCodec {
     /** @throws IllegalArgumentException for anything this version does not understand, so that saving can't lose it */
     public static PlayerRecords read(Object tree) {
         Map<?, ?> in = map(tree, "a player's records");
+        keys(in, "owned", "progress", "selected");
+        PlayerRecords records = new PlayerRecords();
+        readOwned(records, in, false);
+        map(in.get("progress"), "progress").forEach((key, values) -> {
+            RecordId id = id(key);
+            map(values, "the progress of " + key).forEach((name, value) ->
+                records.setProgress(id, (String) name, RecordCodec.readValue(value)));
+        });
+        return records;
+    }
+
+    /** As {@link #read}. A file of format 1 has no slots. */
+    public static PlayerSlots readFile(Object tree) {
+        Map<?, ?> in = map(tree, "a player file");
         Object format = in.get("format");
         double version = format instanceof Number number ? number.doubleValue() : 0;
-        if (version != 1 && version != FORMAT)
+        PlayerSlots player = new PlayerSlots();
+        if (version == 1) {
+            keys(in, "format", "owned", "selected");
+            PlayerRecords records = new PlayerRecords();
+            readOwned(records, in, true);
+            player.put(0, records);
+            return player;
+        }
+        if (version != FORMAT)
             throw new IllegalArgumentException("Unknown player format " + format);
-        // Format 1 kept mastery among the values of owned records
-        boolean old = version == 1;
-        if (in.size() != (old ? 3 : 4))
-            throw new IllegalArgumentException("Not the parts of a player file of format " + format + ": " + in.keySet());
+        if (in.containsKey("active")) {
+            keys(in, "format", "active", "slots");
+            player.activate(slot(in.get("active")));
+        } else {
+            keys(in, "format", "slots");
+        }
+        map(in.get("slots"), "slots").forEach((key, records) -> {
+            int slot = slot(key);
+            if (!player.bound() && slot != 0)
+                throw new IllegalArgumentException("A file without an active slot has only slot 0, not " + slot);
+            player.put(slot, read(records));
+        });
+        return player;
+    }
 
-        PlayerRecords records = new PlayerRecords();
+    private static void readOwned(PlayerRecords records, Map<?, ?> in, boolean old) {
         map(in.get("owned"), "owned").forEach((key, values) -> {
             RecordId id = id(key);
             records.add(id);
             map(values, "the values of " + key).forEach((name, value) -> {
+                // Format 1 kept mastery among the values of owned records
                 if (old && RecordForm.LEVEL.equals(name))
                     records.setProgress(id, (String) name, RecordCodec.readValue(value));
                 else
                     records.set(id, (String) name, RecordCodec.readValue(value));
             });
         });
-        if (!old)
-            map(in.get("progress"), "progress").forEach((key, values) -> {
-                RecordId id = id(key);
-                map(values, "the progress of " + key).forEach((name, value) ->
-                    records.setProgress(id, (String) name, RecordCodec.readValue(value)));
-            });
         map(in.get("selected"), "selected").forEach((slot, id) -> records.select((String) slot, id(id)));
-        return records;
+    }
+
+    private static void keys(Map<?, ?> in, String... keys) {
+        if (!in.keySet().equals(new HashSet<>(Arrays.asList(keys))))
+            throw new IllegalArgumentException("Expected " + String.join(", ", keys) + ", not " + in.keySet());
+    }
+
+    private static int slot(Object number) {
+        try {
+            // Written one way only, so that two keys can't name one slot
+            if (number instanceof String text && Integer.toString(Integer.parseInt(text)).equals(text))
+                return Integer.parseInt(text);
+            if (number instanceof Number value && value.doubleValue() == value.intValue())
+                return value.intValue();
+        } catch (NumberFormatException e) {
+            // Falls through to the report below
+        }
+        throw new IllegalArgumentException("Not a profile slot: " + number);
     }
 
     private static Map<?, ?> map(Object tree, String what) {

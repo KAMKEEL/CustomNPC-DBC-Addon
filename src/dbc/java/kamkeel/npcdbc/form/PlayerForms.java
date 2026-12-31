@@ -415,6 +415,11 @@ public final class PlayerForms {
         }
     }
 
+    /** Drops mastery that could not be saved. */
+    public static void discard(UUID uuid) {
+        pending.remove(uuid);
+    }
+
     public static void flushAll() {
         new ArrayList<>(pending.keySet()).forEach(PlayerForms::flush);
     }

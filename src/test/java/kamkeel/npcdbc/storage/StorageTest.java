@@ -350,6 +350,52 @@ public class StorageTest {
     }
 
     @Test
+    public void everyProfileSlotSurvivesARestart() {
+        FileRecordStore records = records();
+        RecordId form = RecordId.random(), other = RecordId.random();
+        FilePlayerStore players = players(records);
+        PlayerRecords first = new PlayerRecords();
+        first.add(form);
+        first.setProgress(form, "mastery", Value.constant(3));
+        players.save(player, first);
+        players.activate(player, 2);
+        players.activate(player, 1);
+        PlayerRecords second = new PlayerRecords();
+        second.add(other);
+        players.save(player, second);
+        players.copySlot(player, 2, 5);
+
+        FilePlayerStore restarted = players(records);
+
+        assertEquals(1, restarted.slots(player).active());
+        assertEquals(second.owned(), restarted.load(player).owned());
+        assertEquals(first.progress(), restarted.slots(player).get(2).progress());
+        assertEquals(first.owned(), restarted.slots(player).get(5).owned());
+        assertTrue(restarted.deleteSlot(player, 5));
+        assertFalse(restarted.deleteSlot(player, 1));
+        assertEquals(new HashSet<>(Arrays.asList(1, 2)), players(records).slots(player).known());
+    }
+
+    @Test
+    public void dataFromBeforeSlotsGoesToTheFirstActiveOne() throws IOException {
+        RecordId form = RecordId.random();
+        write(playerFile(), "{\"format\":1,\"owned\":{\"" + form + "\":{}},\"selected\":{}}");
+        FilePlayerStore players = players(records());
+
+        assertTrue(players.load(player).owns(form));
+        assertFalse(players.slots(player).bound());
+        // Nothing to copy from or to before there are slots, and a file with two of them couldn't be read
+        assertFalse(players.copySlot(player, 0, 5));
+        players.activate(player, 3);
+
+        assertTrue(players.load(player).owns(form));
+        assertEquals(Collections.singleton(3), players(records()).slots(player).known());
+        players.activate(player, 0);
+        assertTrue(players.load(player).isEmpty());
+        assertTrue(players.slots(player).get(3).owns(form));
+    }
+
+    @Test
     public void aPlayerFileFromANewerVersionIsNeverWrittenOver() throws IOException {
         String newer = "{\"format\":9,\"owned\":{},\"selected\":{}}";
         write(playerFile(), newer);

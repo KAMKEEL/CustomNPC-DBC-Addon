@@ -20,6 +20,10 @@ public final class PlayerRecords {
     private final Map<RecordId, Map<String, Value>> progress = new LinkedHashMap<>();
     private final Map<String, RecordId> selected = new LinkedHashMap<>();
 
+    public boolean isEmpty() {
+        return owned.isEmpty() && progress.isEmpty() && selected.isEmpty();
+    }
+
     public boolean owns(RecordId id) {
         return owned.containsKey(id);
     }
