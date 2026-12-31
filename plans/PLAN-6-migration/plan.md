@@ -20,7 +20,7 @@ Every world saved by 1.2.1 loads in 2.0 with the same values. What must be moved
 1. ⬜ Design approved by the owner
 2. ⬜ Every definition field has a place, used or not: `formMagicData`, overlay scripts, categories, tags, menu names
 3. ⬜ A player's progress (mastery, colours) is kept apart from what they own
-4. ⬜ Player record files per profile slot, with the permission hook
+4. ⬜ Player data per profile slot, with the permission hook
 5. ⬜ Form wheel entries for DBC forms, and the selected DBC form
 6. ⬜ The number table and its option
 7. ⬜ Definition conversion, checked field by field on the 1.2.1 worlds (add a 1.2.1 world for any field they lack)
@@ -45,4 +45,4 @@ Conversion code and the storage it needs. Not here: backup, first start and roll
 - **Colours:** only the parts a player set (body, three body colours, fur, hair, eye), no `-1` for unset, keyed by record ID.
 - **Unused data** (`formMagicData`, overlay scripts, categories, tags, menu names) is typed and saved, and read by nothing until its consumer exists.
 - **Numbers:** one option, `migrated` (default), `always` or `never`, instead of two. Migrated records keep their old numbers in every mode.
-- **Profiles:** one player file per slot. CustomNPC+'s profile change picks the slot; a hook decides who may switch, refusing without CustomNPC+. Without it, the other slots are kept but can't be chosen.
+- **Profiles:** a profile is not a record. A player's data (what they own, mastery, selections, wheel) is kept once per profile slot. CustomNPC+'s profile change picks the slot; a hook decides who may switch, refusing without CustomNPC+. Without it, the other slots are kept but can't be chosen.
