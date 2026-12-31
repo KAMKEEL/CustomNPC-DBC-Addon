@@ -59,4 +59,17 @@ What to try:
 - `/npcdbcform list`, then `/npcdbcform select fx_full` and hold DBC's ascend key; `/npcdbcform revert` or the descend key leaves it.
 - The player starts in `fx_default`. `fx_full` has a timer of 380 ticks, and 600 carried over that only count if the player was in it.
 - `/kamkeel profile change 1` and back: each slot has its own forms, colours and mastery.
-- Expect the colours difference above. There is no form wheel for record forms.
+- That checkout predates `f5c6840d`, so the colours difference above still shows there. There is no form wheel for record forms.
+
+## Players' own form colours (milestone 11)
+`f5c6840d` on `p6/conversion`, reviewed, not pushed or merged. It closes the colours difference above.
+
+- One rule for old and record forms: `FormAppearance.customized`, only customizable forms, each part the player set.
+- `canBeCustomized` did not move: only `GuiFormCustomizer` calls it. 1.2.1 draws every stored part whatever the race, and so do records. Whatever lets players choose record colours later needs that rule.
+- Others are told the colours of the form a player is in, with the selections.
+- Checked: `test`, `build`, `suite.sh` (214 unit tests, 0 errors); the player's own colour in `formplay:s_combat` with and without CustomNPC+; `looks:s_combat` figures unchanged; `convertold` and `convertplay` screenshots match in colour.
+- **Not checked in the game:** how another player sees them. No mode has two clients; `PlayerSharingTest` covers what they are sent.
+- One `convertplay` run, after `looks` in the same call, ended with the mastery of forms 1 and 4 at 16.27 instead of 10.54 and 13.5; the rerun matched. Cause not found.
+
+## Open: record forms don't resize the hitbox
+The "body shape" difference in the screenshots. For `fx_full` the old system has a hitbox of 0.84 x 1.69, records 0.45 x 1.35; the figure is drawn the same size, and the camera sits lower. `main`'s `MixinJRMCoreHDBC` (`setCustomFormWidth`, `setCustomFormSize`) reads only the old `Form`, on both sides; records only scale the drawing (`MixinRenderPlayerJBRAFormSize`). Not changed here.

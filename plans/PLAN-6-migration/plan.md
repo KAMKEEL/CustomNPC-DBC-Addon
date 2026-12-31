@@ -27,7 +27,7 @@ Every world saved by 1.2.1 loads in 2.0 with the same values. What must be moved
 8. ✅ Player conversion with every profile slot, checked for references and counts
 9. ✅ Damaged worlds, a second run changing nothing, the report of what stayed unresolved
 10. ⬜ Converted forms tried in the game; `DECISIONS.md` and `record-rules.md` updated
-11. ⬜ Record forms draw each player's own form colours
+11. ✅ Record forms draw each player's own form colours
 
 ## Scope
 Conversion code and the storage it needs. Not here: backup, first start and rollout (just before release); moving NPCs, ability conditions, effects and the script API to records (their own phases, each adding its conversion). Until then the old system stays as it is.
