@@ -17,7 +17,7 @@ touches: [core, storage, dbc, main]
 Every world saved by 1.2.1 loads in 2.0 with the same values. What must be moved, and how, is described in `docs/data-model.md` on the code branch; the numbers and keys follow `docs/record-rules.md` and `core/legacy`. The design is being made with the owner.
 
 ## Milestones
-1. ⬜ Design approved by the owner
+1. ✅ Design approved by the owner
 2. ⬜ Every definition field has a place, used or not: `formMagicData`, overlay scripts, categories, tags, menu names
 3. ⬜ A player's progress (mastery, colours) is kept apart from what they own
 4. ⬜ Player data per profile slot, behind a hook for profile control and management
@@ -40,9 +40,20 @@ Conversion code and the storage it needs. Not here: backup, first start and roll
 - `formMagicData` gets a place, though nothing uses it without CustomNPC+ or Scribe.
 - Cleaning up `DBCData` belongs to a later cleanup phase, with the modern Java sweep.
 
-## Design (proposed)
+## Design (approved by the owner 2026-12-31)
 - **Progress apart from ownership:** a player file holds what is owned and, separately, data per record (mastery level, own colours). Removing or lacking a form no longer drops them.
 - **Colours:** only the parts a player set (body, three body colours, fur, hair, eye), no `-1` for unset, keyed by record ID.
 - **Unused data** (`formMagicData`, overlay scripts, categories, tags, menu names) is typed and saved, and read by nothing until its consumer exists.
 - **Numbers:** one option, `migrated` (default), `always` or `never`, instead of two. Migrated records keep their old numbers in every mode.
 - **Profiles:** a profile is not a record. A player's data (what they own, mastery, selections, wheel) is kept once per profile slot. DBC keeps the data of each slot. Control and management go through one hook, so CustomNPC+ or Scribe can take over all of it: which slot is active, listing, creating, switching, copying and deleting slots, and who may do each. CustomNPC+ is its first user. Without it, the other slots are kept but can't be chosen until something provides that.
+
+## Items
+The code branch of this phase is `phase-6`, off `phase-5`. Each letter works on its own branch and merges are MAIN's.
+
+| Letter | Milestones | Branch | Files |
+| --- | --- | --- | --- |
+| A, definitions | 2, 6 | `p6/definitions` | the content records in `core` (form, overlay, aura, outline, skill), their codec and record store, `core/legacy`, the number table and its option |
+| B, player data | 3, 4, 5 | `p6/player-data` | `core/player`, player files in `storage`, `hook/Hooks`, the form wheel, the profile wiring in `main` |
+| REVIEW | every commit | none | reads only |
+
+Both may add to `core/AGENT.md`; keep it short, MAIN resolves it. Anything else both would touch: ask MAIN first.
