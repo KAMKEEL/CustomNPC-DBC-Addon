@@ -3,7 +3,7 @@
 import sys,glob,os,re
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','build','test-reports')
 a,b=(x if os.path.isdir(x) else os.path.join(R,x) for x in sys.argv[1:3])
-NOISE=('      measuring a field','      world shown','      no answer to the login','      frames per second')
+NOISE=('      measuring a field','      world shown','      no answer to the login','      never joined, opening','      frames per second')
 CLOCK=[(r'LIVE effects\.Effects\[\d+\]\.duration = (\d+)',35850,35999),(r'LIVE PlayerPersisted\.jrmcEnrgy = (\d+)',35000,40200),
 (r'LIVE PlayerPersisted\.jrmcAlCntr = (\d+)',1,16),(r'LIVE PlayerPersisted\.addonFormLevel = ([\d.]+)f',10.5001,10.8),(r'LIVE DBCInfo\.DBCInfo\.FormMastery\[0\]\.Float = ([\d.]+)d',10.5001,10.8),
 (r'LIVE PlayerPersisted\.jrmcFormMasteryRacial_Saiyan = "Base,([\d.]+)',0.0001,0.1)]

@@ -15,17 +15,20 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldType;
 
+import java.io.File;
 import java.util.List;
 
 /** Enters and leaves worlds and servers. */
 final class GameClient {
-    private static final int RETRY_CONNECT = 20 * 15;
+    private static final int RETRY_CONNECT = 20 * 15, JOIN_TIMEOUT = 20 * 30, ATTEMPTS = 3;
 
-    private int connectingTicks;
+    private int connectingTicks, connections, waitingTicks, openings;
+    private boolean joined, reopening, waitingForServer;
 
-    /** Tests run beside the developer's work. Not muted, so sounds still play. */
-    static void turnDownVolume() {
+    static void prepare() {
+        // Tests run beside the developer's work. Not muted, so sounds still play.
         Minecraft.getMinecraft().gameSettings.setSoundLevel(SoundCategory.MASTER, 0.05F);
+        Watchdog.screen = () -> String.valueOf(Minecraft.getMinecraft().currentScreen);
     }
 
     /** The main menu is open and the last single-player world has stopped. */
@@ -38,6 +41,44 @@ final class GameClient {
         Minecraft.getMinecraft().launchIntegratedServer(world, world, new WorldSettings(1212121L, WorldSettings.GameType.CREATIVE, false, false, WorldType.FLAT).enableCommands());
     }
 
+    /** Opens a world that {@link #retryOpening} then looks after. */
+    void open(String world) {
+        waitingTicks = openings = 0;
+        joined = reopening = false;
+        Watchdog.progress("opening " + world, Watchdog.OPEN);
+        openWorld(world);
+    }
+
+    /**
+     * Call every tick: a world sometimes drops the connection of its own player while opening, and is then opened again.
+     */
+    void retryOpening(String world, boolean playerIsIn, List<String> report) {
+        if (joined)
+            return;
+        if (playerIsIn && !Watchdog.FAKE.equals("join")) {
+            joined = true;
+            Watchdog.progress("joined " + world, Watchdog.STEP);
+        } else if (reopening) {
+            if (isInMenu()) {
+                reopening = false;
+                Watchdog.progress("opening " + world + " again", Watchdog.OPEN);
+                openWorld(world);
+            }
+        } else {
+            // A world can take long to load. While the game ticks, the limit here is the one that counts.
+            Watchdog.alive(Watchdog.OPEN);
+            if (++waitingTicks < JOIN_TIMEOUT)
+                return;
+            waitingTicks = 0;
+            if (++openings >= ATTEMPTS)
+                Watchdog.end("the player never joined, " + ATTEMPTS + " times");
+            report.add("      never joined, opening the world again");
+            Watchdog.progress("leaving " + world, Watchdog.STEP);
+            reopening = true;
+            leave();
+        }
+    }
+
     static void leave() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld != null)
@@ -46,8 +87,23 @@ final class GameClient {
         mc.displayGuiScreen(new GuiMainMenu());
     }
 
+    /** Whether the server in run/server has started. Until then, joining it would be refused. */
+    boolean serverIsReady() {
+        File server = new File(Minecraft.getMinecraft().mcDataDir, "server/fixture-reports");
+        if (new File(server, "ready.txt").exists())
+            return true;
+        // Written by the test scripts
+        if (new File(server, "ended").exists())
+            Watchdog.end("the server ended before it was ready");
+        if (!waitingForServer)
+            Watchdog.progress("waiting for the server", Watchdog.LAUNCH);
+        waitingForServer = true;
+        return false;
+    }
+
     void connect(String port) {
         connectingTicks = 0;
+        Watchdog.progress("connecting to " + port, Watchdog.CONNECT);
         FMLClientHandler.instance().setupServerList();
         FMLClientHandler.instance().connectToServer(new GuiMainMenu(), new ServerData("fixture", "localhost:" + port));
     }
@@ -56,7 +112,11 @@ final class GameClient {
     void retryConnecting(String port, List<String> report) {
         Minecraft mc = Minecraft.getMinecraft();
         connectingTicks = mc.currentScreen instanceof GuiConnecting ? connectingTicks + 1 : 0;
+        if (mc.thePlayer != null)
+            connections = 0;
         if (connectingTicks == RETRY_CONNECT) {
+            if (++connections >= ATTEMPTS)
+                Watchdog.end("no answer to the login, " + ATTEMPTS + " times");
             report.add("      no answer to the login, connecting again");
             closeConnection((GuiConnecting) mc.currentScreen);
             connect(port);

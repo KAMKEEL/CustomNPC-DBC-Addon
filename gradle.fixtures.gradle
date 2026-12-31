@@ -14,12 +14,18 @@ tasks.named("compileFixturesJava").configure {
 def downgradeFixtures = downgradeDirs("downgradeFixturesClasses", files(sourceSets.fixtures.output.classesDirs), sourceSets.fixtures.compileClasspath)
 downgradeFixtures.configure { dependsOn "fixturesClasses" }
 
+// Writing out and decompiling every mixed class costs time, and no test reads it. The convention plugin turns it on in
+// this list, so only a later entry of the same list wins.
+minecraft.extraRunJvmArguments.add("-Dmixin.debug.export=false")
+
 ["runClient", "runServer"].each {
     tasks.named(it).configure {
         dependsOn downgradeFixtures
         classpath(files({ downgradeFixtures.get().outputCollection }), sourceSets.fixtures.output.resourcesDir)
         classpath(java8Stubs)
         extraJvmArgs.add("-Dnpcdbc.fixtures=${project.property("fixtures")}")
+        if (project.hasProperty("fixturesStall"))
+            extraJvmArgs.add("-Dnpcdbc.fixtures.stall=${project.property("fixturesStall")}")
         extraJvmArgs.add("-Dnpcdbc.mainClasses=${sourceSets.main.output.classesDirs.asPath}")
         // Removes CNPC+'s blocks and items from the world for good, instead of waiting for an answer.
         if (project.hasProperty("withoutCNPC"))

@@ -23,8 +23,9 @@ public class FormPlayRunner {
 
     private final List<String> report = Collections.synchronizedList(new ArrayList<String>());
     private final String world;
+    private final GameClient client = new GameClient();
     private FormPlay play;
-    private int menuTicks, clientTicks, serverTicks, next;
+    private int menuTicks, clientTicks, serverTicks, next, steps;
     private boolean entered, finished;
     private volatile boolean leave, done;
     private int visit;
@@ -33,6 +34,7 @@ public class FormPlayRunner {
         this.world = world;
         ConfigDBCGeneral.CONTENT_SYSTEM = "new";
         FixtureMod.started(world + "-formplay");
+        Watchdog.watching(report, world + "-formplay", 180);
     }
 
     @SubscribeEvent
@@ -46,6 +48,8 @@ public class FormPlayRunner {
             return;
         if (play == null)
             play = new FormPlay(report, Loader.isModLoaded("customnpcs"));
+        String name = "step " + ++steps;
+        int errors = Watchdog.stepStarted(name);
         try {
             Integer wait = play.step(player);
             if (wait == null)
@@ -59,6 +63,7 @@ public class FormPlayRunner {
             t.printStackTrace();
             done = true;
         }
+        Watchdog.stepDone(name, errors);
         FixtureMod.write(report, world + "-formplay");
     }
 
@@ -72,6 +77,7 @@ public class FormPlayRunner {
                 if (done) {
                     finished = true;
                     FixtureMod.finish(report, world + "-formplay");
+                    Watchdog.progress("closing", Watchdog.STEP);
                     mc.shutdown();
                     return;
                 }
@@ -80,10 +86,12 @@ public class FormPlayRunner {
                 serverTicks = next = 0;
                 next = 100;
                 mc.gameSettings.pauseOnLostFocus = false;
-                GameClient.openWorld(world);
+                client.open(world);
             }
             return;
         }
+        if (!leave && !done)
+            client.retryOpening(world, mc.thePlayer != null, report);
         if (play != null && play.askClient)
             play.client(mc.thePlayer);
         Runnable task = play == null ? null : play.keys.clientTask;

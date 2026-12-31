@@ -15,6 +15,7 @@ import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.fixtures.AdminPackets;
 import kamkeel.npcdbc.fixtures.ForgedPackets;
 import kamkeel.npcdbc.fixtures.SyncedContent;
+import kamkeel.npcdbc.fixtures.Watchdog;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiDisconnected;
 import net.minecraft.client.gui.GuiDownloadTerrain;
@@ -44,14 +45,14 @@ import java.util.function.Function;
  * Opens a CrystalGUI screen from the client, uses it with real input events and checks what the server got.
  */
 public class ScreenTrial {
-    private static final long STEP_MILLIS = 1500;
-    private static final int MAX_WAITS = 20;
+    private static final long STEP_MILLIS = 750;
+    private static final int MAX_WAITS = 40;
     private static final int MEASURE_MILLIS = 5000;
 
     private final Minecraft mc = Minecraft.getMinecraft();
     private final List<String> report;
     private final List<Step> steps = new ArrayList<>();
-    private int index, waits;
+    private int index, waits, printed = -1, errors;
     private volatile String refusal;
     private AdminPackets admin;
     private long nextAt;
@@ -276,13 +277,22 @@ public class ScreenTrial {
         if (event.phase != TickEvent.Phase.END || done || System.currentTimeMillis() < nextAt)
             return;
         nextAt = System.currentTimeMillis() + STEP_MILLIS;
+        // A step that waits runs again, and is still the same step
+        String name = "screen step " + index;
+        if (printed != index) {
+            printed = index;
+            errors = Watchdog.stepStarted(name);
+        }
         try {
             steps.get(index).run();
         } catch (Throwable t) {
             report.add("ERROR screen step " + index + ": " + t);
             t.printStackTrace();
         }
-        if (++index == steps.size()) {
+        // A step that waits has put the index back
+        if (++index != printed)
+            Watchdog.stepDone(name, errors);
+        if (index == steps.size()) {
             FMLCommonHandler.instance().bus().unregister(this);
             done = true;
         }

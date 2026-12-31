@@ -8,6 +8,7 @@ import net.minecraftforge.common.MinecraftForge;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -18,12 +19,19 @@ import java.util.List;
 @Mod(modid = "npcdbcfixtures", name = "NPCDBC Fixtures", version = "1", dependencies = "required-after:npcdbc")
 public class FixtureMod {
 
+    public FixtureMod() {
+        if (!System.getProperty("npcdbc.fixtures", "").isEmpty())
+            Watchdog.start();
+    }
+
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         // mode:world,mode:world
         String entries = System.getProperty("npcdbc.fixtures", "");
         if (!entries.isEmpty() && event.getSide().isClient())
-            GameClient.turnDownVolume();
+            GameClient.prepare();
+        if (event.getSide().isServer())
+            serverReady(false);
         if (entries.startsWith("formplay")) {
             // Runs without CustomNPC+ too, so the other runners may not load here either.
             if (event.getSide().isClient())
@@ -52,6 +60,17 @@ public class FixtureMod {
         MinecraftForge.EVENT_BUS.register(runner);
     }
 
+    /** A file a client waits for, so that it can be started together with its server. */
+    static void serverReady(boolean ready) {
+        if (ready) {
+            write(Collections.<String>emptyList(), "ready");
+        } else {
+            new File("fixture-reports", "ready.txt").delete();
+            // Left by the test scripts after an earlier server
+            new File("fixture-reports", "ended").delete();
+        }
+    }
+
     /** Replaces the report of an earlier run, which would hide a crash. */
     static void started(String name) {
         write(Collections.singletonList("ERROR the game stopped early"), name);
@@ -61,6 +80,7 @@ public class FixtureMod {
      * Without the last line, the game stopped before the report was complete.
      */
     static void finish(List<String> report, String name) {
+        Watchdog.finished();
         report.add("DONE  " + report.stream().filter(line -> line.startsWith("ERROR")).count() + " errors");
         write(report, name);
     }
@@ -69,7 +89,7 @@ public class FixtureMod {
         try {
             File file = new File("fixture-reports", name + ".txt");
             file.getParentFile().mkdirs();
-            Files.write(file.toPath(), report, StandardCharsets.UTF_8);
+            Files.write(file.toPath(), new ArrayList<>(report), StandardCharsets.UTF_8);
         } catch (Exception e) {
             e.printStackTrace();
         }

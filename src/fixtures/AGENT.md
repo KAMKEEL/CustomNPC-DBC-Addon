@@ -23,6 +23,12 @@ A dev-only mod that opens worlds in the real client, runs steps on the server th
 | `start` | Alone in the list. Checks that the game starts, see below. Takes `-PwithoutCNPC` |
 | `join` | Joins a server on this computer, given its port instead of a world: `join:25577` |
 
+## Stalls
+- `Watchdog` prints every phase and step as `[FIXTURE] <run> <what> +<seconds since the game started>`. It ends a run that stops getting on, or has 3 `ERROR` lines, with `[FIXTURE] <run> STALL <reason>`, the reason in the report and a thread dump. It halts the game, so the world is not saved and the report has no `DONE` line.
+- A single-player world that the player never joins is opened again, twice. Then the run ends.
+- A runner that waits for something must call `Watchdog.progress` with the time that may take, or `Watchdog.alive` while it ticks. Without either, the run is ended.
+- To try it: `-PfixturesStall=join`, `block` or `errors`.
+
 ## Combat
 Run `combat` on a copy of the base world before and after a change to `DBCData`, `DBCUtils`, the damage hooks or the mixins in DBC's packet handlers, and compare the two reports. They must be equal, except for a change you meant to make. The report records today's behaviour, right or wrong.
 
@@ -51,7 +57,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - `StartRunner`, `StartServerRunner` and `StartChecks` may not use `main` or CustomNPC+. The one exception is `AbstractDBCAPI`, asked for after the class check: it must be null.
 
 ## Dedicated server
-`./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first says `Done`. The client uses the CrystalGUI screen, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit, or after 6 minutes.
+`./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first runs its `runServer` task: the client, also with `start:<port>`, waits until the server has written `run/server/fixture-reports/ready.txt`, so only a fixtures server can be joined. The client uses the CrystalGUI screen, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit. It also stops after 5 minutes without a login, 1 minute without the second visit, or 6 minutes in all.
 
 - `run/server` needs `eula.txt`, accepted by the user, and `online-mode=false`.
 - To use a fixture world, unzip it as `run/server/world` and replace the player's UUID in file names and in `customnpcs/playerdata` with the offline one: an offline server derives it from the name, single-player doesn't.
