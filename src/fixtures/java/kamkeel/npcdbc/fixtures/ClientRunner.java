@@ -19,7 +19,7 @@ import java.util.List;
  */
 public class ClientRunner {
     private static final int STEP_DELAY = 20;
-    private static final int MENU_DELAY = 60;
+    private static final int MENU_DELAY = 20;
 
     private final Deque<String> queue = new ArrayDeque<>();
     private final GameClient client = new GameClient();

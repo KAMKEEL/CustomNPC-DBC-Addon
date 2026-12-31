@@ -45,8 +45,8 @@ import java.util.function.Function;
  * Opens a CrystalGUI screen from the client, uses it with real input events and checks what the server got.
  */
 public class ScreenTrial {
-    private static final long STEP_MILLIS = 1500;
-    private static final int MAX_WAITS = 20;
+    private static final long STEP_MILLIS = 750;
+    private static final int MAX_WAITS = 40;
     private static final int MEASURE_MILLIS = 5000;
 
     private final Minecraft mc = Minecraft.getMinecraft();
