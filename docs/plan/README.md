@@ -69,6 +69,7 @@ They need only the 5.0 contracts (`core/AGENT.md`), not each other.
 ## Later, in no item yet
 - **No phase reconnects the legacy script methods to records.** [`data-model.md`](../data-model.md#scripts-and-commands) says old number arguments resolve through the ID table; neither migration (6) nor scripting (9) has that as an item yet. The numbers follow [`record-rules.md`](record-rules.md#numbers-for-scripts).
 - **Rendering still has to move to CrystalGraphics.** 5E1 changes the data model and moves the existing drawing code as it is. At the least, our frame buffers need depth and stencil as a **texture**, not a renderbuffer (today: `client/shader/FrameBuffer.java` and `PostProcessing.java` in `dbc`).
+- **Possible bug: a form's destroyer ki damage setting does nothing to the ki attacks a player fires with DBC's keys.** 1.2.1 multiplies those by the mastery multiplier alone (`destroyerKiDamage` mastery scaling, 1.0 without mastery), while ki attacks fired by script, for NPCs and players, use the setting itself (default 0.8). Record forms do what old forms do with the keys (`PlayerForms.destroyer`).
 - **Mastery links may need a rework:** "one way / two way" (the owner's words, to remember). For now the aim is parity with 1.2.1, see [5F4](5F4-form-effects.md#result).
 
 ## The GUI finishing phase

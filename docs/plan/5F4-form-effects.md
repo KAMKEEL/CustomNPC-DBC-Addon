@@ -44,7 +44,7 @@ The package guide of `dbc/form` says how record forms stand apart from old ones.
 
 **Step 1, rules: built.** Tail requirement, mind requirement, mastery links and Arcosian power points work with and without CustomNPC+. The mind and power point mixins moved to `dbc`, and old forms go through them too.
 
-**Step 2, combat: built.** Damage negation, tail cut, destroyer and dodge work with and without CustomNPC+. Not tried: firing a ki attack in a form that destroys, and how a dodge looks, both by hand. An old form's negation applies once now (`DECISIONS.md`). Without CustomNPC+, negation comes off the damage before DBC's defence.
+**Step 2, combat: built.** Damage negation, tail cut, destroyer and dodge work with and without CustomNPC+. Not tried: what is listed for 5F4 in [`open-checks.md`](open-checks.md). `worldtest.sh`, `release.sh` and `compareApi` are still to run before 5F4 closes. An old form's negation applies once now (`DECISIONS.md`). Without CustomNPC+, negation comes off the damage before DBC's defence.
 
 Where a record form differs from an old one:
 - A link does not keep a level for a form the player does not have yet, because that would give them the form. The form takes the linked level when it is given.

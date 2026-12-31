@@ -13,6 +13,8 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 | The tester page `docs/testers.md`, not yet seen by the owner | [T2](T2-team-setup.md) |
 | That the fixed double learning of skills is what the owner saw | [T4](T4-skills.md) |
 | OptiFine in general, fights without CustomNPC+, a normal game install | [T6](T6-close-phase-4.md) |
+| Firing a ki attack in a form that destroys, old (with CustomNPC+) and record (with and without) | [5F4](5F4-form-effects.md) |
+| How a dodge looks and feels, and dodging while riding an NPC mount | [5F4](5F4-form-effects.md) |
 
 ## Needs two players or a dedicated server
 | What | From |
