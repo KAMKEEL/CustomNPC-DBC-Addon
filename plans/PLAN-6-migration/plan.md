@@ -18,3 +18,31 @@ Every world saved by 1.2.1 loads in 2.0 with the same values. What must be moved
 
 ## Milestones
 1. ⬜ Design approved by the owner
+2. ⬜ Every definition field has a place, used or not: `formMagicData`, overlay scripts, categories, tags, menu names
+3. ⬜ A player's progress (mastery, colours) is kept apart from what they own
+4. ⬜ Player record files per profile slot, with the permission hook
+5. ⬜ Form wheel entries for DBC forms, and the selected DBC form
+6. ⬜ The number table and its option
+7. ⬜ Definition conversion, checked field by field on the 1.2.1 worlds (add a 1.2.1 world for any field they lack)
+8. ⬜ Player conversion with every profile slot, checked for references and counts
+9. ⬜ Damaged worlds, a second run changing nothing, the report of what stayed unresolved
+10. ⬜ Converted forms tried in the game; `DECISIONS.md` and `record-rules.md` updated
+
+## Scope
+Conversion code and the storage it needs. Not here: backup, first start and rollout (just before release); moving NPCs, ability conditions, effects and the script API to records (their own phases, each adding its conversion). Until then the old system stays as it is.
+
+## Decided by the owner, 2026-12-31
+- Write the conversion now, to find parity gaps early.
+- Data is migrated cleanly and handled better than in 1.2.1, not copied in its old shape.
+- Profile slots are handled by DBC, with hooks so CustomNPC+ or Scribe can take over, at least permissions.
+- Legacy APIs get numbers for content made only in 2.0 too, under the old rules for numbers. An option controls it (default on), possibly a second one limiting it to migrated worlds (default on; may be overcomplicating).
+- Player form colours get a place, designed better than 1.2.1's.
+- `formMagicData` gets a place, though nothing uses it without CustomNPC+ or Scribe.
+- Cleaning up `DBCData` belongs to a later cleanup phase, with the modern Java sweep.
+
+## Design (proposed)
+- **Progress apart from ownership:** a player file holds what is owned and, separately, data per record (mastery level, own colours). Removing or lacking a form no longer drops them.
+- **Colours:** only the parts a player set (body, three body colours, fur, hair, eye), no `-1` for unset, keyed by record ID.
+- **Unused data** (`formMagicData`, overlay scripts, categories, tags, menu names) is typed and saved, and read by nothing until its consumer exists.
+- **Numbers:** one option, `migrated` (default), `always` or `never`, instead of two. Migrated records keep their old numbers in every mode.
+- **Profiles:** one player file per slot. CustomNPC+'s profile change picks the slot; a hook decides who may switch, refusing without CustomNPC+. Without it, the other slots are kept but can't be chosen.
