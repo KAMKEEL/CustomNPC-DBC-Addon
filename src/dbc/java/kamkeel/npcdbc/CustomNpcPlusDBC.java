@@ -18,11 +18,13 @@ import cpw.mods.fml.relauncher.Side;
 import kamkeel.npcdbc.command.FormRecordCommand;
 import kamkeel.npcdbc.command.SelectableRecordCommand;
 import kamkeel.npcdbc.command.SkillCommand;
+import kamkeel.npcdbc.config.ConfigDBCGeneral;
 import kamkeel.npcdbc.config.LoadConfiguration;
 import kamkeel.npcdbc.controllers.CapsuleController;
 import kamkeel.npcdbc.core.aura.RecordAura;
 import kamkeel.npcdbc.core.outline.RecordOutline;
 import kamkeel.npcdbc.core.overlay.RecordOverlay;
+import kamkeel.npcdbc.core.record.NumberTable;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.items.ModItems;
 import kamkeel.npcdbc.network.DBCNetwork;
@@ -104,7 +106,8 @@ public class CustomNpcPlusDBC {
     @Mod.EventHandler
     public void setAboutToStart(FMLServerStartingEvent event) {
         customNpcs.registerProfile();
-        WorldStorage.start(DimensionManager.getCurrentSaveRootDirectory(), NPCDBC.LOG::error);
+        WorldStorage.start(DimensionManager.getCurrentSaveRootDirectory(),
+            NumberTable.Mode.of(ConfigDBCGeneral.CONTENT_NUMBERS), NPCDBC.LOG::error);
         event.registerServerCommand(new SkillCommand());
         event.registerServerCommand(new FormRecordCommand());
         event.registerServerCommand(new SelectableRecordCommand<>(RecordOutline.SHELF));

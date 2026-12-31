@@ -28,6 +28,7 @@ public class ConfigDBCGeneral {
     public static String discordURL = null;
 
     public static String CONTENT_SYSTEM = "auto";
+    public static String CONTENT_NUMBERS = "migrated";
     public static boolean MODIFIED_DAMAGE_SPEED = false;
     public static int NPC_MAX_HURT_RESISTANCE = 10;
 
@@ -53,6 +54,8 @@ public class ConfigDBCGeneral {
 
             CONTENT_SYSTEM = config.getString("Content System", "CONTENT", "auto",
                 "Which forms, auras and outlines are live: 'old' (made in CustomNPC+ editors), 'new' (record files) or 'auto' (old with CustomNPC+, new without). So far only outlines of players follow it.");
+            CONTENT_NUMBERS = config.getString("Content Numbers", "CONTENT", "migrated",
+                "Which new record files get a number for scripts, as content made in CustomNPC+ editors has one: 'migrated' (only in worlds converted from 1.2.1), 'always' or 'never'. Converted content keeps its old numbers in every case.");
 
             discordURL = config.getString("URL", DISCORD_BUTTON, defaultDiscordURL, "Discord URL for the button in the stat sheet. If it's empty it will show the Addon's discord");
         } catch (Exception e) {

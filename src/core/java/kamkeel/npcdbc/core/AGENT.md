@@ -42,6 +42,14 @@ The contracts phase 5 is built on. The rules they serve are in [`docs/record-rul
 
 A `PlayerStore` tells its listeners after each save and reload. `PlayerSharing` listens and decides what clients are told (`PlayerMessages`); a client keeps it in a `PlayerMirror`.
 
+## Numbers
+`record/NumberTable` (`Content.numbers()`) holds the numbers scripts name content by (`docs/record-rules.md`), per kind; overlays have none. No script method reads it yet.
+
+- Which new records get one is the server's `Content Numbers` option. A world counts as migrated once `migrate` was called.
+- A converter calls `migrate` with every old number and the old `lastID` before it puts a record, and before `assign`: otherwise a new record can take an old number. With `always`, records made before the conversion already have, and `migrate` refuses then.
+- With CustomNPC+ the old editors go on counting from their own `lastID` after a conversion, as the table does for new record files: one number can then mean two things, and `migrate` refuses the old one. To solve before scripts read the table.
+- 1.2.1's map can give one file two numbers, so two numbers can mean one record.
+
 ## Kept, read by nothing
 Every value of a 1.2.1 definition has a place, so that converting loses none. Until something uses them: `Filing` (category and CustomNPC+ tag UUIDs of forms, auras and outlines), `menuName` of auras and outlines, the alphas of outlines, `RecordForm.magicData` (1.2.1's `formMagicData`), `OverlayLayer.script` and `Skill.stringId`. A new value of 1.2.1 data gets a `Field` and a case in `LegacyPlacesTest`.
 

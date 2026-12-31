@@ -8,6 +8,7 @@ The real `RecordStore` and `PlayerStore` of the [core contracts](../core/AGENT.m
 <world>/npcdbc/records/<kind>/<namespace>/<path>.json   one record
 <world>/npcdbc/deletions/<id>.json                      what a deleted record left
 <world>/npcdbc/players/<uuid>.json                      one player
+<world>/npcdbc/numbers.json                             the number table
 ```
 
 Nothing is created until something is saved. 1.2.1's files are never read or written here.
@@ -15,6 +16,7 @@ Nothing is created until something is saved. 1.2.1's files are never read or wri
 ## Rules
 - **A file we can't read completely is reported, never written over.** That covers damage, unknown fields and a newer format. Whatever writes a file reads it first.
 - Writing goes to `.tmp`, then the old content to `.bak`, then a move over the file. Only `.json` files are loaded. A `.bak` is never loaded by itself: restoring one is the admin's choice.
+- Without a number table that can be read, nothing gets or has a number. A missing `numbers.json` beside its `.bak` counts as damaged, so numbers aren't given twice. The `.bak` is one change behind.
 - A record file may have any name and folder below `records/`, and stays there. The path above is only for new records.
 - Of two files with one ID or key, the one at that path wins, else the first by path.
 - Parents load before children, so a child that breaks a rule is refused, not its parent.
