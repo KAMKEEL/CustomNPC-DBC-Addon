@@ -62,6 +62,11 @@ public final class FilePlayerStore implements PlayerStore {
         return folder.resolve(player + ".json");
     }
 
+    /** Whether the player has a file, also one that holds nothing. */
+    public boolean saved(UUID player) {
+        return !Files.notExists(file(player));
+    }
+
     @Override
     public PlayerSlots slots(UUID player) {
         return cached(player).copy();

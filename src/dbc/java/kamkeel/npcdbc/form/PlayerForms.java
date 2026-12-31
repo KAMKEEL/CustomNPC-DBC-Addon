@@ -39,8 +39,8 @@ import java.util.UUID;
  */
 public final class PlayerForms {
     /** Our own tags, so that what 1.2.1 saved about heat stays as it was. */
-    private static final String HEAT = "npcdbcFormHeat";
-    private static final String TIMERS = "npcdbcFormTimers";
+    static final String HEAT = "npcdbcFormHeat";
+    static final String TIMERS = "npcdbcFormTimers";
 
     /** Mastery levels that are not saved yet. Saving on every gain would write the player's file on every hit. */
     private static final Map<UUID, Map<RecordId, Float>> pending = new HashMap<>();

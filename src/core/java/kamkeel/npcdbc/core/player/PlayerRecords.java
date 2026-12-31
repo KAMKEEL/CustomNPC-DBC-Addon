@@ -16,6 +16,11 @@ public final class PlayerRecords {
     /** A selection slot that starts with this is nobody else's business, so it is not sent to other players. */
     public static final String PRIVATE = "own.";
 
+    /** Progress with a form: the ticks its timer had left in 1.2.1, until the server has taken them over. */
+    public static final String CARRIED_TIMER = "carriedTimer";
+
+    /** 1.2.1's form heat, until the server has taken it over. 0 for none. */
+    private float carriedHeat;
     private final Map<RecordId, Map<String, Value>> owned = new LinkedHashMap<>();
     private final Map<RecordId, Map<String, Value>> progress = new LinkedHashMap<>();
     private final Map<String, RecordId> selected = new LinkedHashMap<>();
@@ -23,7 +28,15 @@ public final class PlayerRecords {
     private final Map<String, Integer> dbcForms = new LinkedHashMap<>();
 
     public boolean isEmpty() {
-        return owned.isEmpty() && progress.isEmpty() && selected.isEmpty() && dbcForms.isEmpty();
+        return owned.isEmpty() && progress.isEmpty() && selected.isEmpty() && dbcForms.isEmpty() && carriedHeat == 0;
+    }
+
+    public float carriedHeat() {
+        return carriedHeat;
+    }
+
+    public void setCarriedHeat(float heat) {
+        carriedHeat = heat;
     }
 
     public boolean owns(RecordId id) {
@@ -127,6 +140,7 @@ public final class PlayerRecords {
         progress.forEach((id, values) -> copy.progress.put(id, new LinkedHashMap<>(values)));
         copy.selected.putAll(selected);
         copy.dbcForms.putAll(dbcForms);
+        copy.carriedHeat = carriedHeat;
         return copy;
     }
 }

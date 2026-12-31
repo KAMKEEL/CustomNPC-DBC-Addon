@@ -22,7 +22,7 @@ public final class FormBook {
         new SelectableBook.Shelf<>(ContentKind.FORM, "form", RecordForm.TYPE);
     public static final String ACTIVE = "activeForm";
     /** The form a custom stack came from. A slot, because the stacked form needn't be one the player has. */
-    static final String STACKED_FROM = "stackedFrom";
+    public static final String STACKED_FROM = "stackedFrom";
     public static final int WHEEL_SLOTS = 6;
     private static final String WHEEL = PlayerRecords.PRIVATE + "formWheel";
 
@@ -107,6 +107,12 @@ public final class FormBook {
     /** The record in a slot of the player's Form Wheel, or null. */
     public static RecordId wheel(PlayerRecords player, int slot) {
         return player.selected(WHEEL + slot);
+    }
+
+    /** Puts a record in a slot of the Form Wheel, whether or not the player has it. */
+    public static void putWheel(PlayerRecords player, int slot, RecordId form) {
+        if (slot >= 0 && slot < WHEEL_SLOTS)
+            player.select(WHEEL + slot, form);
     }
 
     /** The DBC form in a slot of the player's Form Wheel, or -1. */
