@@ -1,6 +1,6 @@
 # 5F1 Form rules
 
-**Status:** Not started. Nobody has taken it.
+**Status:** In progress (somehussar).
 **Depends on:** 5E2, 5E3
 **Branch:** `p5/form-rules`
 
