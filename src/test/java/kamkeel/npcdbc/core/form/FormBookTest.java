@@ -1,0 +1,194 @@
+package kamkeel.npcdbc.core.form;
+
+import kamkeel.npcdbc.core.key.ContentKind;
+import kamkeel.npcdbc.core.key.ResourceKey;
+import kamkeel.npcdbc.core.player.PlayerCodec;
+import kamkeel.npcdbc.core.player.PlayerRecords;
+import kamkeel.npcdbc.core.record.ContentRecord;
+import kamkeel.npcdbc.core.record.EntryChange;
+import kamkeel.npcdbc.core.record.Fields;
+import kamkeel.npcdbc.core.record.InheritingResolver;
+import kamkeel.npcdbc.core.record.RecordId;
+import kamkeel.npcdbc.core.record.RecordStore;
+import kamkeel.npcdbc.core.record.Value;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+
+public class FormBookTest {
+    private final RecordStore records = new RecordStore();
+    private final FormBook book = new FormBook(new InheritingResolver(records));
+    private final PlayerRecords player = new PlayerRecords();
+
+    private RecordId record(String name, Fields.Builder fields) {
+        ContentRecord record = new ContentRecord(RecordId.random(), ContentKind.FORM, ResourceKey.custom(name), null,
+            fields.build());
+        records.put(record);
+        return record.id();
+    }
+
+    private RecordForm give(String name, Fields.Builder fields) {
+        RecordId id = record(name, fields);
+        player.add(id);
+        return book.form(id);
+    }
+
+    private static Fields.Builder form() {
+        return Fields.builder();
+    }
+
+    private static FormBook.Body body(int race, int state, float health, int ki, int pain, boolean kaioken) {
+        return new FormBook.Body(race, state, health, 50, ki, pain, false, kaioken, false, false, false);
+    }
+
+    private static final FormBook.Body READY = body(1, 0, 100, 100, 0, false);
+
+    private FormBook.Refusal refusal(RecordForm form, FormBook.Body body) {
+        return book.ascend(player, form, book.active(player), body, null, true).refusal();
+    }
+
+    @Test
+    public void a121RequirementRefusesWithItsReason() {
+        RecordForm form = give("strict", form()
+            .set("race", Value.constant(12))
+            .set("healthRequirement", Value.constant(50))
+            .set("maxHeat", Value.constant(30))
+            .set("kaiokenStackable", Value.constant(false))
+            .set("requiredForm.1", Value.constant(3))
+            .set("instantTransformationUnlockLevel", Value.constant(10)));
+        RecordForm notGiven = book.form(record("other", form()));
+
+        assertEquals(FormBook.Refusal.NOT_OWNED, refusal(notGiven, READY));
+        assertEquals(FormBook.Refusal.WRONG_RACE, refusal(form, body(3, 3, 10, 100, 0, false)));
+        assertEquals(FormBook.Refusal.NO_ENERGY, refusal(form, body(1, 3, 10, 0, 0, false)));
+        assertEquals(FormBook.Refusal.TOO_HEALTHY, refusal(form, body(1, 3, 60, 100, 0, false)));
+        assertEquals(FormBook.Refusal.IN_PAIN, refusal(form, body(1, 3, 10, 100, 5, false)));
+        assertEquals(FormBook.Refusal.STATE_DOES_NOT_STACK, refusal(form, body(1, 3, 10, 100, 0, true)));
+        assertEquals(FormBook.Refusal.WRONG_STATE, refusal(form, body(1, 2, 10, 100, 0, false)));
+        assertNull(book.active(player));
+
+        assertNull(refusal(form, body(2, 2, 10, 100, 0, false)));
+        assertEquals(form.id(), book.active(player).id());
+        assertEquals(FormBook.Refusal.ALREADY_ACTIVE, refusal(form, body(2, 2, 10, 100, 0, false)));
+    }
+
+    @Test
+    public void aFollowingFormNeedsThePreviousOneUntilMastered() {
+        RecordForm first = give("first", form());
+        RecordForm second = give("second", form()
+            .set("previous", Value.reference(first.id()))
+            .set("instantTransformationUnlockLevel", Value.constant(10)));
+
+        assertEquals(FormBook.Refusal.WRONG_PREVIOUS_FORM, refusal(second, READY));
+        assertNull(refusal(first, READY));
+        assertNull(refusal(second, READY));
+        assertEquals(first.id(), book.descend(player, 1, false, false).into().id());
+        assertNull(book.descend(player, 1, false, false).into());
+        assertNull(book.descend(player, 1, false, false));
+
+        FormBook.setLevel(player, second, 10);
+        assertNull(refusal(second, READY));
+        assertNull(book.descend(player, 1, true, false).into());
+        assertNull(book.active(player));
+    }
+
+    @Test
+    public void asIn121AFormWithoutAnUnlockLevelIgnoresWhatItFollows() {
+        RecordForm first = give("first", form());
+        RecordForm second = give("second", form().set("previous", Value.reference(first.id())));
+
+        assertEquals(FormBook.Refusal.WRONG_PREVIOUS_FORM,
+            book.ascend(player, second, null, READY, null, false).refusal());
+        assertNull(refusal(second, READY));
+    }
+
+    @Test
+    public void aCustomStackIsLeftForTheFormItCameFrom() {
+        RecordForm added = give("added", form());
+        RecordForm result = give("result", form());
+        RecordForm base = give("base", form()
+            .set("customStackable", Value.constant(true))
+            .change("stacks", EntryChange.add("one", form()
+                .set("from", Value.reference(added.id()))
+                .set("to", Value.reference(result.id())).build())));
+
+        assertNull(refusal(base, READY));
+        assertEquals(result.id(), book.ascend(player, added, base, READY, null, true).form().id());
+        // What is saved is enough to come back
+        PlayerRecords saved = PlayerCodec.read(PlayerCodec.write(player));
+        assertEquals(base.id(), book.descend(saved, 1, false, false).into().id());
+    }
+
+    @Test
+    public void asIn121AStackChecksTheFormAskedForAndIsNotGiven() {
+        RecordForm hurt = give("hurt", form().set("healthRequirement", Value.constant(50)));
+        RecordId result = record("unowned", form().set("race", Value.constant(3)));
+        RecordForm base = give("base", form()
+            .set("customStackable", Value.constant(true))
+            .change("stacks", EntryChange.add("one", form()
+                .set("from", Value.reference(hurt.id()))
+                .set("to", Value.reference(result)).build())));
+        assertNull(refusal(base, READY));
+
+        assertEquals(FormBook.Refusal.TOO_HEALTHY, book.ascend(player, hurt, base, READY, null, true).refusal());
+        assertEquals("the stacked form's race is not checked", result,
+            book.ascend(player, hurt, base, body(1, 0, 10, 100, 0, false), null, true).form().id());
+        assertEquals(false, player.owns(result));
+        assertEquals(base.id(), book.descend(player, 1, false, false).into().id());
+    }
+
+    @Test
+    public void whileFusedThePartnersMasteryCounts() {
+        RecordForm form = give("stated", form()
+            .set("requiredForm.1", Value.constant(3))
+            .set("instantTransformationUnlockLevel", Value.constant(10)));
+        FormBook.setLevel(player, form, 6);
+        PlayerRecords partner = new PlayerRecords();
+        partner.add(form.id());
+        FormBook.setLevel(partner, form, 5);
+
+        assertEquals(FormBook.Refusal.WRONG_STATE, refusal(form, READY));
+        assertNull(book.ascend(player, form, null, READY, partner, true).refusal());
+        assertEquals("what counts can't be taken again", FormBook.Refusal.ALREADY_ACTIVE,
+            book.ascend(player, form, form, READY, partner, true).refusal());
+    }
+
+    @Test
+    public void aRequiredStateEndsTheFormAndATimeoutKeepsItWithoutAnother() {
+        RecordForm stated = give("stated", form().set("requiredForm.1", Value.constant(4)));
+        RecordForm plain = give("plain", form());
+
+        assertNull(refusal(stated, body(1, 4, 100, 100, 0, false)));
+        FormBook.Descended descended = book.descend(player, 1, false, false);
+        assertNull(descended.into());
+        assertEquals(4, descended.requiredState());
+
+        assertNull(refusal(plain, READY));
+        assertEquals(plain.id(), book.descend(player, 1, false, true).into().id());
+    }
+
+    @Test
+    public void theCountingFormFollowsFusionAndStatuses() {
+        RecordForm fused = give("fused", form());
+        RecordForm divine = give("divine", form());
+        RecordForm form = give("base", form()
+            .set("fusion", Value.reference(fused.id()))
+            .set("divine", Value.reference(divine.id())));
+
+        assertEquals(form.id(), book.effective(form, false, false, true, true).id());
+        assertEquals(fused.id(), book.effective(form, true, false, false, false).id());
+        assertEquals(divine.id(), book.effective(form, false, true, false, false).id());
+        assertEquals("fusion comes first, and its own links count", fused.id(),
+            book.effective(form, true, true, false, false).id());
+    }
+
+    @Test
+    public void masteryStaysWithinTheForm() {
+        RecordForm form = give("base", form().set("maxLevel", Value.constant(20)));
+
+        assertEquals(0, FormBook.level(player, form.id()), 0);
+        FormBook.setLevel(player, form, 25);
+        assertEquals(20, FormBook.level(player, form.id()), 0);
+    }
+}
