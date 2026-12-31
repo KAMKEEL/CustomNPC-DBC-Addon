@@ -71,6 +71,7 @@ public class DedicatedRunner {
             FixtureMod.write(Collections.singletonList("ERROR no player stayed long enough"), "dedicated");
             // Differs from the defaults the client has, so it only matches if it was sent.
             CapsuleController.getInstance().capsuleCooldowns.get(Capsule.HP).put(99, 12345);
+            FixtureMod.serverReady(true);
         }
         if (joinedAt >= 0 && ticks == joinedAt + 60 && !players.isEmpty()) {
             for (FixtureSteps.Step step : new FixtureSteps((EntityPlayerMP) players.get(0), report).forMode("reload"))
@@ -108,6 +109,7 @@ public class DedicatedRunner {
                 check("all of them had an effect, except " + admin.withEffect(false), admin.withEffect(false).isEmpty());
             }
             FixtureMod.finish(report, "dedicated");
+            FixtureMod.serverReady(false);
             server.initiateShutdown();
         }
     }

@@ -7,8 +7,8 @@ worlds=""; for n in base bad_values broken_maps duplicate_ids lost_stacks missin
 timeout 900 ./gradlew test runClient "$@" -Pfixtures="datreload:s_dat_player$worlds,resave:s_resave,stack:s_stack,screen:s_screen" $PLAYER > "$out/single.log" 2>&1; echo "single exit $?"
 cp run/fixture-reports/*.txt "$out/"
 prepare_server
-timeout 560 ./gradlew runServer "$@" -Pfixtures=dedicated > "$out/server.log" 2>&1 &
-wait_for_server "$out/server.log" || { wait; exit 1; }
-timeout 400 ./gradlew runClient "$@" -Pfixtures=join:25577 $PLAYER > "$out/join.log" 2>&1; echo "join exit $?"; wait
+run_server 560 ./gradlew runServer "$@" -Pfixtures=dedicated > "$out/server.log" 2>&1 &
+wait_for_server_task "$out/server.log" || { wait; exit 1; }
+timeout 400 ./gradlew runClient "$@" -Pfixtures=join:25577 $PLAYER > "$out/join.log" 2>&1; echo "join exit $?"; wait; rm -f run/server/fixture-reports/ended
 cp run/fixture-reports/25577-join.txt run/server/fixture-reports/dedicated.txt "$out/"
 "$PYTHON" "$TOOLS/summary.py" "$out" "$ROOT"

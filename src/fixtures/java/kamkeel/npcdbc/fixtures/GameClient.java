@@ -15,6 +15,7 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldType;
 
+import java.io.File;
 import java.util.List;
 
 /** Enters and leaves worlds and servers. */
@@ -22,7 +23,7 @@ final class GameClient {
     private static final int RETRY_CONNECT = 20 * 15, JOIN_TIMEOUT = 20 * 30, ATTEMPTS = 3;
 
     private int connectingTicks, connections, waitingTicks, openings;
-    private boolean joined, reopening;
+    private boolean joined, reopening, waitingForServer;
 
     static void prepare() {
         // Tests run beside the developer's work. Not muted, so sounds still play.
@@ -84,6 +85,20 @@ final class GameClient {
             mc.theWorld.sendQuittingDisconnectingPacket();
         mc.loadWorld(null);
         mc.displayGuiScreen(new GuiMainMenu());
+    }
+
+    /** Whether the server in run/server has started. Until then, joining it would be refused. */
+    boolean serverIsReady() {
+        File server = new File(Minecraft.getMinecraft().mcDataDir, "server/fixture-reports");
+        if (new File(server, "ready.txt").exists())
+            return true;
+        // Written by the test scripts
+        if (new File(server, "ended").exists())
+            Watchdog.end("the server ended before it was ready");
+        if (!waitingForServer)
+            Watchdog.progress("waiting for the server", Watchdog.LAUNCH);
+        waitingForServer = true;
+        return false;
     }
 
     void connect(String port) {

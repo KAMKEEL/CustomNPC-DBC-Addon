@@ -69,6 +69,8 @@ public class ClientRunner {
             mc.shutdown();
             return;
         }
+        if (queue.peek().startsWith("join:") && !client.serverIsReady())
+            return;
         String[] entry = queue.poll().split(":");
         mode = entry[0];
         world = entry[1];

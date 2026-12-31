@@ -27,7 +27,8 @@ public class StartServerRunner {
         if (event.phase != TickEvent.Phase.END || stopping)
             return;
         MinecraftServer server = MinecraftServer.getServer();
-        ticks++;
+        if (++ticks == 1)
+            FixtureMod.serverReady(true);
         Watchdog.alive(Watchdog.STEP);
         if (!server.getConfigurationManager().playerEntityList.isEmpty()) {
             if (playedTicks == 0)
@@ -41,6 +42,7 @@ public class StartServerRunner {
             checks.check("a player stayed long enough", playedTicks >= 60 && emptyTicks > 0);
             checks.loadedClasses();
             FixtureMod.finish(report, "start");
+            FixtureMod.serverReady(false);
             server.initiateShutdown();
         }
     }

@@ -57,7 +57,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - `StartRunner`, `StartServerRunner` and `StartChecks` may not use `main` or CustomNPC+. The one exception is `AbstractDBCAPI`, asked for after the class check: it must be null.
 
 ## Dedicated server
-`./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first says `Done`. The client uses the CrystalGUI screen, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit. It also stops after 5 minutes without a login, 1 minute without the second visit, or 6 minutes in all.
+`./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first runs its `runServer` task: the client, also with `start:<port>`, waits until the server has written `run/server/fixture-reports/ready.txt`, so only a fixtures server can be joined. The client uses the CrystalGUI screen, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit. It also stops after 5 minutes without a login, 1 minute without the second visit, or 6 minutes in all.
 
 - `run/server` needs `eula.txt`, accepted by the user, and `online-mode=false`.
 - To use a fixture world, unzip it as `run/server/world` and replace the player's UUID in file names and in `customnpcs/playerdata` with the offline one: an offline server derives it from the name, single-player doesn't.

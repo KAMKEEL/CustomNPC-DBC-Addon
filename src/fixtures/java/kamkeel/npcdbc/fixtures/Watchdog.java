@@ -84,6 +84,8 @@ public final class Watchdog {
                     System.out.println("[FIXTURE]     at " + element);
             }
         });
+        // Or a client would take this server for a running one
+        FixtureMod.serverReady(false);
         System.out.flush();
         // The world is not saved: the tests only use copies.
         Exit.halt();

@@ -23,11 +23,19 @@ prepare_server() {
     sed -i "s/$OFFLINE/$SERVER/g" $d/world/customnpcs/playerdata/*.json
 }
 
-wait_for_server() {
+# Until Gradle has built everything and runs the server, a second Gradle would build the same files at once. The client
+# itself waits for the server to be ready.
+wait_for_server_task() {
     for i in $(seq 1 180); do
-        grep -qE 'Done \(' "$1" 2>/dev/null && return
+        grep -q '> Task :runServer' "$1" 2>/dev/null && return
         grep -qE 'BUILD (SUCCESSFUL|FAILED)' "$1" 2>/dev/null && break
         sleep 2
     done
     echo "The server did not start, see $1"; return 1
+}
+
+# Runs the dedicated server, and says when it has ended, so that a client still waiting for it gives up.
+run_server() {
+    timeout "$@"
+    mkdir -p run/server/fixture-reports; touch run/server/fixture-reports/ended
 }

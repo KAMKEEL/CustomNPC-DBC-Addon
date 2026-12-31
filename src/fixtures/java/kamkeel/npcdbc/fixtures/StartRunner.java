@@ -75,7 +75,7 @@ public class StartRunner {
             return;
         Minecraft mc = Minecraft.getMinecraft();
         if (!entered) {
-            if (GameClient.isInMenu() && ++menuTicks >= 60)
+            if (GameClient.isInMenu() && ++menuTicks >= 60 && (!server || client.serverIsReady()))
                 enter(mc);
             return;
         }

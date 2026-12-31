@@ -30,6 +30,8 @@ public class FixtureMod {
         String entries = System.getProperty("npcdbc.fixtures", "");
         if (!entries.isEmpty() && event.getSide().isClient())
             GameClient.prepare();
+        if (event.getSide().isServer())
+            serverReady(false);
         if (entries.startsWith("formplay")) {
             // Runs without CustomNPC+ too, so the other runners may not load here either.
             if (event.getSide().isClient())
@@ -56,6 +58,17 @@ public class FixtureMod {
         StartRunner runner = new StartRunner(target);
         FMLCommonHandler.instance().bus().register(runner);
         MinecraftForge.EVENT_BUS.register(runner);
+    }
+
+    /** A file a client waits for, so that it can be started together with its server. */
+    static void serverReady(boolean ready) {
+        if (ready) {
+            write(Collections.<String>emptyList(), "ready");
+        } else {
+            new File("fixture-reports", "ready.txt").delete();
+            // Left by the test scripts after an earlier server
+            new File("fixture-reports", "ended").delete();
+        }
     }
 
     /** Replaces the report of an earlier run, which would hide a crash. */
