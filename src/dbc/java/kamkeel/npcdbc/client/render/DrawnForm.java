@@ -19,26 +19,30 @@ import net.minecraft.entity.player.EntityPlayer;
 public record DrawnForm(FormAppearance looks, boolean vanillaStackable) {
     /** The player's active form record on this client. Null without one, or while records aren't live. */
     public static DrawnForm selected(EntityPlayer player) {
-        return ContentSystem.usesRecords() ? active(ClientRecords.of(player), Content.CLIENT_RESOLVER) : null;
+        if (!ContentSystem.usesRecords())
+            return null;
+        PlayerRecords records = ClientRecords.of(player);
+        return drawn(new FormBook(Content.CLIENT_RESOLVER).active(records), records);
     }
 
     /** A form record as this client has it. Null if there is no such form. */
     public static DrawnForm of(RecordId form, EntityPlayer player) {
-        return ContentSystem.usesRecords() ? drawn(new FormBook(Content.CLIENT_RESOLVER).form(form)) : null;
+        return ContentSystem.usesRecords()
+            ? drawn(new FormBook(Content.CLIENT_RESOLVER).form(form), ClientRecords.of(player)) : null;
     }
 
-    private static DrawnForm active(PlayerRecords player, Resolver resolver) {
-        return drawn(new FormBook(resolver).active(player));
-    }
-
-    private static DrawnForm drawn(RecordForm form) {
-        return form == null ? null : new DrawnForm(form.appearance(), form.stacking().vanilla());
+    /** With the colours the player gave the form, as far as this client was told them. */
+    private static DrawnForm drawn(RecordForm form, PlayerRecords player) {
+        return form == null ? null : new DrawnForm(
+            form.appearance().customized(part -> FormBook.color(player, form.id(), part).orElse(-1)),
+            form.stacking().vanilla());
     }
 
     /** The aura record a player has on: their form's, or else the one they selected. Null without either. */
     public static RecordAura aura(PlayerRecords player, Resolver resolver) {
-        DrawnForm form = active(player, resolver);
-        return form != null && form.looks.aura() != null ? form.looks.aura() : SelectableBook.selected(RecordAura.SHELF, player, resolver);
+        RecordForm form = new FormBook(resolver).active(player);
+        RecordAura own = form == null ? null : form.appearance().aura();
+        return own != null ? own : SelectableBook.selected(RecordAura.SHELF, player, resolver);
     }
 
     /** By the names of overlay color types. -1 where the form leaves the color alone. */

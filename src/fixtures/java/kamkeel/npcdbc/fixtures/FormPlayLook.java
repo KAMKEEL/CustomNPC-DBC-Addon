@@ -1,7 +1,12 @@
 package kamkeel.npcdbc.fixtures;
 
 import JinRyuu.JRMCore.JRMCoreGuiScreen;
+import kamkeel.npcdbc.client.render.DrawnForm;
 import kamkeel.npcdbc.config.ConfigDBCClient;
+import kamkeel.npcdbc.core.form.FormAppearance;
+import kamkeel.npcdbc.core.form.FormBook;
+import kamkeel.npcdbc.core.form.FormColor;
+import kamkeel.npcdbc.core.player.PlayerRecords;
 import kamkeel.npcdbc.core.record.Fields;
 import kamkeel.npcdbc.core.record.Value;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
@@ -62,16 +67,24 @@ final class FormPlayLook {
                 FormPlay.refill(player);
                 FormPlay.record("fixture_shown", Fields.builder().set("menuName", Value.constant("§eShown"))
                     .set("maxHeat", Value.constant(400)).set("strMulti", Value.constant(2))
-                    .set("dexMulti", Value.constant(2)).set("willMulti", Value.constant(2)));
+                    .set("dexMulti", Value.constant(2)).set("willMulti", Value.constant(2))
+                    .set("isCustomizable", Value.constant(true)).set("hairColor", Value.color(0xff0000))
+                    .set("eyeColor", Value.color(0x0000ff)));
                 play.command(MinecraftServer.getServer(), "npcdbcform give " + name + " fixture_shown");
                 play.command(MinecraftServer.getServer(), "npcdbcform transform " + name + " fixture_shown");
                 play.checkActive(player, "fixture_shown");
                 PlayerForms.setHeat(Hooks.PLAYER_DATA.get().apply(player), 200);
+                PlayerRecords records = PlayerForms.records(player);
+                FormBook.setColor(records, FormPlay.form("fixture_shown").id(), FormColor.HAIR, 0x00ff00);
+                PlayerForms.save(player, records);
                 return 40;
             case 1:
                 client(() -> {
                     Minecraft mc = Minecraft.getMinecraft();
                     play.check("the client's heat bar shows " + FormHeatPacket.shown(), FormHeatPacket.shown() >= 50);
+                    FormAppearance.Colors colors = DrawnForm.selected(mc.thePlayer).looks().colors();
+                    play.check("drawn with the player's own hair colour and the form's eyes: " + colors,
+                        colors.hair() == 0x00ff00 && colors.eye() == 0x0000ff);
                     mc.displayGuiScreen(null);
                     mc.gameSettings.thirdPersonView = 0;
                     mc.gameSettings.hideGUI = false;

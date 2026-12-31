@@ -1,5 +1,7 @@
 package kamkeel.npcdbc.core.player;
 
+import kamkeel.npcdbc.core.form.FormBook;
+import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.TreeBytes;
 
 import java.io.ByteArrayInputStream;
@@ -27,13 +29,19 @@ public final class PlayerMessages {
         return TreeBytes.bytes(tree);
     }
 
-    /** For everyone: only what others can see, which is what is selected, without the private slots. */
+    /**
+     * For everyone: only what others can see, which is what is selected, without the private slots, and the player's
+     * colours of the form they are in.
+     */
     public static byte[] visible(UUID player, PlayerRecords records) {
         PlayerRecords selected = new PlayerRecords();
         records.selections().forEach((slot, id) -> {
             if (!slot.startsWith(PlayerRecords.PRIVATE))
                 selected.select(slot, id);
         });
+        RecordId form = records.selected(FormBook.ACTIVE);
+        if (form != null)
+            FormBook.copyColors(records, selected, form);
         return message(player, selected, false);
     }
 

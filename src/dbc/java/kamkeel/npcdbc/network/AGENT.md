@@ -19,7 +19,7 @@ The mod's code sends through `DBCNetwork`, not `DBCPacketHandler.Instance` (the 
 ## Records
 `RecordSync` sends `Content.records()` at login, before anything that could refer to a record, then each change to everyone. The client keeps them in `Content.CLIENT`, emptied on every connect. `RecordMessages` (core) is the content of the messages; the client only reads it.
 
-`PlayerSync` sends what players have (`PlayerRecords`) after the records: each player everything of their own, and everyone what others can see, which is the selections. `core/player/PlayerSharing` decides who gets what; the client keeps it in `Content.CLIENT_PLAYERS`, also emptied on connect.
+`PlayerSync` sends what players have (`PlayerRecords`) after the records: each player everything of their own, and everyone what others can see, which is the selections and their colours of the form they are in. `core/player/PlayerSharing` decides who gets what; the client keeps it in `Content.CLIENT_PLAYERS`, also emptied on connect.
 
 ## Large messages
 `LargeAbstractPacket` splits a message into pieces of 10,000 bytes and `MessageAssembler` joins them. Only the server sends them; all unfinished ones together may take 64 MB, and they are dropped on disconnect. To accept one from a client, give each player their own assembler with a much lower limit, and clear it when they leave.

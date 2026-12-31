@@ -1,7 +1,11 @@
 package kamkeel.npcdbc.core.player;
 
+import kamkeel.npcdbc.core.form.FormBook;
+import kamkeel.npcdbc.core.form.FormColor;
+import kamkeel.npcdbc.core.form.RecordForm;
 import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.RecordStore;
+import kamkeel.npcdbc.core.record.Value;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -79,6 +83,28 @@ public class PlayerSharingTest {
         store.save(later, having(record));
         assertEquals(record, clients.get(first).get(later).selected("outline"));
         assertTrue(clients.get(later).get(later).owns(record));
+    }
+
+    @Test
+    public void othersSeeThePlayersColorsOfTheFormTheyAreInAndNothingElseOfIt() {
+        UUID first = join(UUID.randomUUID());
+        UUID other = join(UUID.randomUUID());
+        RecordId in = RecordId.random(), notIn = RecordId.random();
+        PlayerRecords records = new PlayerRecords();
+        FormBook.setColor(records, in, FormColor.HAIR, 0x123456);
+        FormBook.setColor(records, notIn, FormColor.HAIR, 0x654321);
+        records.setProgress(in, RecordForm.LEVEL, Value.constant(5));
+        records.select(FormBook.ACTIVE, in);
+        store.save(first, records);
+
+        PlayerRecords seen = clients.get(other).get(first);
+        assertEquals(0x123456, FormBook.color(seen, in, FormColor.HAIR).getAsInt());
+        assertNull(seen.progress(in, RecordForm.LEVEL));
+        assertTrue(!FormBook.color(seen, notIn, FormColor.HAIR).isPresent());
+
+        records.select(FormBook.ACTIVE, null);
+        store.save(first, records);
+        assertTrue(clients.get(other).get(first).progress().isEmpty());
     }
 
     @Test
