@@ -16,6 +16,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ScreenShotHelper;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -140,6 +141,9 @@ class LooksSteps {
             info.addForm(form);
             info.currentForm = form.id;
         }
+        // Something held would hide the arm
+        Arrays.fill(player.inventory.mainInventory, null);
+        player.inventoryContainer.detectAndSendChanges();
         info.currentAura = info.selectedAura = -1;
         DBCData data = DBCData.get(player);
         data.outlineID = -1;
