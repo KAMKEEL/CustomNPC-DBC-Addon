@@ -26,6 +26,7 @@ import kamkeel.npcdbc.data.aura.RecordBackedAura;
 import kamkeel.npcdbc.data.form.FacePartData;
 import kamkeel.npcdbc.data.form.Form;
 import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.client.render.DrawnForm;
 import kamkeel.npcdbc.client.render.PlayerOverlays;
 import kamkeel.npcdbc.core.overlay.RecordOverlay;
 import kamkeel.npcdbc.util.DNSColors;
@@ -57,6 +58,7 @@ import noppes.npcs.scripted.CustomNPCsException;
 import noppes.npcs.scripted.NpcAPI;
 import noppes.npcs.util.ValueUtil;
 
+import java.util.stream.Collectors;
 import java.util.*;
 
 import static kamkeel.npcdbc.controllers.DBCEffectController.DBC_EFFECT_INDEX;
@@ -98,8 +100,8 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
      * ALL overlay chains that were drawn this tick, forms and everything
      */
     public List<OverlayChain> cachedOverlays = new ArrayList<>();
-    private RecordOverlay recordOverlay;
-    private OverlayChain recordChain;
+    private List<RecordOverlay> recordOverlays = new ArrayList<>();
+    private List<OverlayChain> recordChains = new ArrayList<>();
 
     //RENDERING DATA
     public float XZSize, YSize, age;
@@ -174,18 +176,24 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
             this.customSkills = NBTHelper.javaIntegerObjectMap(c.getTagList("customSkills", Constants.NBT.TAG_COMPOUND), tag -> CustomSkillContainer.fromNBT(this, tag), (id, skill) -> skill != null);
     }
 
+    /** The chain of the form record's overlay, once {@link #getOverlayChains} has made it. Null without one. */
+    public OverlayChain formOverlayChain() {
+        DrawnForm form = DrawnForm.selected(player);
+        int index = form == null || form.looks().overlay() == null ? -1 : recordOverlays.lastIndexOf(form.looks().overlay());
+        return index < 0 ? null : recordChains.get(index);
+    }
+
     public List<OverlayChain> getOverlayChains() {
         List<OverlayChain> chains = new ArrayList<>();
 
         if (ContentSystem.usesRecords()) {
-            RecordOverlay record = PlayerOverlays.selected(player);
-            // Made again only when the record changes, since every overlay comes with a script handler.
-            if (record != recordOverlay) {
-                recordOverlay = record;
-                recordChain = record == null ? null : OverlayChain.of(record);
+            List<RecordOverlay> records = PlayerOverlays.shown(player);
+            // Made again only when a record changes, since every overlay comes with a script handler.
+            if (!records.equals(recordOverlays)) {
+                recordOverlays = records;
+                recordChains = records.stream().map(OverlayChain::of).collect(Collectors.toList());
             }
-            if (recordChain != null)
-                chains.add(recordChain);
+            chains.addAll(recordChains);
             return chains;
         }
 
@@ -735,14 +743,11 @@ public class DBCData extends DBCDataUniversal implements IAuraData {
         if (customCol != -1)
             return customCol;
 
-        Form form = getForm();
-        if (form != null) {
-            int formCol = form.display.getColor(type);
-            if (formCol != -1)
-                return formCol;
-        }
-
-        return DNSColors.of(type, DNS, skinType);
+        // While records are live the form is a record, and only a client draws one
+        DrawnForm record = ContentSystem.usesRecords() && player.worldObj.isRemote ? DrawnForm.selected(player) : null;
+        Form form = record == null ? getForm() : null;
+        int formCol = record != null ? record.color(type) : form != null ? form.display.getColor(type) : -1;
+        return formCol != -1 ? formCol : DNSColors.of(type, DNS, skinType);
     }
 
     public Set<FacePartData.Part> getDisabledFaceParts() {

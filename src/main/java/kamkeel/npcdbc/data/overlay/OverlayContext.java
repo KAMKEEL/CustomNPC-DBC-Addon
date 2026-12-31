@@ -3,6 +3,9 @@ package kamkeel.npcdbc.data.overlay;
 import JinRyuu.JBRA.ModelBipedDBC;
 import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.entity.ModelBipedBody;
+import kamkeel.npcdbc.client.render.DrawnForm;
+import kamkeel.npcdbc.data.form.DrawnForms;
+import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.api.Color;
 import kamkeel.npcdbc.api.client.overlay.IOverlay;
 import kamkeel.npcdbc.api.client.overlay.IOverlayContext;
@@ -11,7 +14,6 @@ import kamkeel.npcdbc.client.model.ModelDBC;
 import kamkeel.npcdbc.client.utils.SimplifiedDBCData;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
-import kamkeel.npcdbc.data.form.FormDisplay;
 import kamkeel.npcdbc.data.npc.DBCDisplay;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import net.minecraft.entity.player.EntityPlayer;
@@ -69,6 +71,8 @@ public class OverlayContext implements IOverlayContext {
     public ModelBipedBody model;
 
     public Form form;
+    private DrawnForm drawn;
+    private boolean drawnKnown;
 
     public static OverlayContext from(DBCDisplay display) {
         OverlayContext data = new OverlayContext();
@@ -156,9 +160,21 @@ public class OverlayContext implements IOverlayContext {
         return isNPC ? display.mouthType : JRMCoreH.dnsFaceM(dbcData.DNS);
     }
 
+    /** The custom form the entity is drawn in, or null. */
+    public DrawnForm drawn() {
+        if (!drawnKnown) {
+            drawnKnown = true;
+            if (!isNPC)
+                drawn = Hooks.DRAWN_FORM.get().apply(player);
+            else if (form() != null)
+                drawn = DrawnForms.of(form, null);
+        }
+        return drawn;
+    }
+
     public boolean eyebrows() {
-        if (form() != null)
-            return form.display.hasEyebrows;
+        if (drawn() != null)
+            return drawn.looks().face().eyebrows();
 
         return isNPC ? display.hasEyebrows : true;
     }
@@ -166,41 +182,29 @@ public class OverlayContext implements IOverlayContext {
     public int arcoState() {
         int index = 0;
 
-        if (form() != null) {
-            Form form = form();
-            FormDisplay display = form.display;
-
-            if (!display.bodyType.isEmpty()) {
-                if (display.bodyType.toLowerCase().contains("first"))
-                    index = 0;
-                else if (display.bodyType.toLowerCase().contains("second"))
-                    index = 1;
-                else if (display.bodyType.toLowerCase().contains("third"))
-                    index = 2;
-                else if (display.bodyType.toLowerCase().contains("final"))
-                    index = 3;
-                else if (display.bodyType.toLowerCase().contains("ultimate"))
-                    index = 4;
-                else if (display.bodyType.toLowerCase().contains("golden"))
-                    index = 5;
+        if (drawn() != null) {
+            String type = drawn.looks().body().type().toLowerCase();
+            String[] states = {"first", "second", "third", "final", "ultimate", "golden"};
+            for (int state = 0; state < states.length; state++) {
+                if (type.contains(states[state]))
+                    return state;
             }
-
-            return index;
+            return 0;
         }
 
         return isNPC ? display.arcoState : dbcForm();
     }
 
     public int furType() {
-        if (form() != null)
-            return form.display.furType;
+        if (drawn() != null)
+            return drawn.looks().body().furType();
 
         return isNPC ? display.furType : 0;
     }
 
     public boolean hairType(String type) {
-        if (form() != null)
-            return form.display.hairType.equalsIgnoreCase(type);
+        if (drawn() != null)
+            return drawn.looks().hair().type().equalsIgnoreCase(type);
 
         return isNPC ? display.hairType.equalsIgnoreCase(type) : false;
     }
@@ -243,22 +247,22 @@ public class OverlayContext implements IOverlayContext {
     }
 
     public boolean hasFur() {
-        if (form() != null)
-            return form.display.hasBodyFur;
+        if (drawn() != null)
+            return drawn.looks().body().fur();
 
         return isNPC ? display.hasFur : false;
     }
 
     public boolean pupils() {
-        if (form() != null)
-            return form.display.hasPupils;
+        if (drawn() != null)
+            return drawn.looks().face().pupils();
 
         return isNPC ? display.hasPupils : false;
     }
 
     public boolean berserk() {
-        if (form() != null)
-            return form.display.isBerserk;
+        if (drawn() != null)
+            return drawn.looks().face().berserk();
 
         return false;
     }

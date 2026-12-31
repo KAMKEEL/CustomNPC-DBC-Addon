@@ -19,10 +19,12 @@ public final class DrawnForms {
     /** Null if the player is in no custom form. */
     public static DrawnForm of(EntityPlayer player) {
         Form form = DBCData.getForm(player);
-        if (form == null)
-            return null;
+        return form == null ? null : of(form, DBCData.get(player).currentCustomizedColors);
+    }
+
+    /** With the colors a player customized, if any. */
+    public static DrawnForm of(Form form, FormDisplay.BodyColor own) {
         FormDisplay display = form.display;
-        FormDisplay.BodyColor own = DBCData.get(player).currentCustomizedColors;
         if (own == null)
             own = new FormDisplay.BodyColor();
         FormDisplay.BodyColor base = display.bodyColors;

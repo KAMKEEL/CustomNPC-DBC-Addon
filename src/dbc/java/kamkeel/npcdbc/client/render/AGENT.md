@@ -24,4 +24,5 @@ The same drawing runs with and without CustomNPC+; only what calls it differs.
 - Without it `PlayerAuras` replaces the aura DBC spawns in `DBCKiTech.chargePart`, so DBC decides when an aura is on, and the sound stops when DBC stops spawning. An aura without a color takes the player's own or alignment color, which DBC passes to `chargePart`.
 - Type presets and sound names are in `AuraPresets`, which the old drawing uses too.
 - Not drawn without CustomNPC+: our own 2D auras (`jiren`, `godofdestructiontoppo`, `kettle`), which are particles from `main`, aura rings, the lightning spark sound, the release-based size and the first-person opacity setting. An aura of type `""` shows its lightning whatever DBC's lightning setting says.
-- While records are live, a player's aura and outline are only the selected records, also in a custom form that has its own.
+- While records are live, a form record's aura replaces the selected one (`DrawnForm.aura`, on both sides). Its outline shows unless the aura's own is on, and its overlay is drawn over the selected one. An old form's aura, outline and overlay don't count then.
+- A record form's size is set by `MixinRenderPlayerJBRAFormSize`, its color for DBC's aura by `MixinDBCKiTechFormAura`, and its sounds by `FormSounds`, which watches every player's `activeForm` selection.
