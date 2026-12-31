@@ -47,3 +47,5 @@ A and B are done. Trial merge `p6/merge-check` (`84470a03`, checkout `../npcdbc-
 2026-12-31: the owner said "Do all steps, i trust you": build the rest of PLAN-6 and merge and push `phase-6` as each part passes, without asking between. C is `local_e024c5e5-9c01-4580-a905-c60fba754e6a`.
 
 2026-12-31: milestones 2 to 9 are on `phase-6` (`d41cebf8`, pushed), with the converted-world fixtures. Milestone 10 waits for the owner to try the kept world (`../npcdbc-p6c`, world `s_convert`, see `agents/C.md`). Open parity gap seen there: record forms don't draw a player's own form colours.
+
+2026-12-31: milestone 11 (own form colours) is on `phase-6`, pushed. Open: a record form does not resize the hitbox (the owner accepted that in 5F3, not yet asked again); seeing another player's colours is untried; one `convertplay` run ended with two mastery values too high (16.27 for 10.54 and 13.5), not reproduced, cause unknown.
