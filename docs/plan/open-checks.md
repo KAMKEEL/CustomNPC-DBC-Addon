@@ -5,6 +5,7 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 ## Needs a person at the game
 | What | From |
 | --- | --- |
+| The review of 5F: the owner will test record forms later (noted 2026-12-31). Nothing past 5F starts before their go | [README](README.md) |
 | Outlines and auras on other races, in transformations and with OptiFine | [5E1](5E1-outlines.md), [5E2](5E2-auras.md) |
 | Outlines on the first-person arm and in GUIs | [5E1](5E1-outlines.md) |
 | Aura sounds, lightning, Kaioken, the `type` presets and secondary auras | [5E2](5E2-auras.md) |
