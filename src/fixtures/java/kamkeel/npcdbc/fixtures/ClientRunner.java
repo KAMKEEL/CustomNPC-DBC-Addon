@@ -2,10 +2,8 @@ package kamkeel.npcdbc.fixtures;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
-import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.fixtures.crystal.ScreenTrial;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.NetworkSystem;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import noppes.npcs.config.ConfigMain;
@@ -21,14 +19,14 @@ import java.util.List;
  */
 public class ClientRunner {
     private static final int STEP_DELAY = 20;
-    private static final int JOIN_TIMEOUT = 20 * 60;
+    private static final int MENU_DELAY = 60;
 
     private final Deque<String> queue = new ArrayDeque<>();
     private final GameClient client = new GameClient();
     private String mode, world;
     private List<String> report;
     private List<FixtureSteps.Step> steps;
-    private int written, stepIndex, serverTicks, clientTicks, menuTicks;
+    private int written, stepIndex, serverTicks, menuTicks;
     private boolean running;
     private volatile boolean done;
     private volatile ScreenTrial screenTrial;
@@ -43,13 +41,14 @@ public class ClientRunner {
             return;
         Minecraft mc = Minecraft.getMinecraft();
         if (running) {
-            if (++clientTicks > JOIN_TIMEOUT && serverTicks == 0 && !done) {
-                report.add("ERROR the player never joined, screen: " + mc.currentScreen + ", connections of the server: " + serverConnections());
-                finish();
-            }
-            client.retryConnecting(world, report);
-            if (mode.equals("join") && mc.thePlayer != null && screenTrial == null && ++serverTicks > 60)
+            if (mode.equals("join"))
+                client.retryConnecting(world, report);
+            else if (!done)
+                client.retryOpening(world, serverTicks > 0, report);
+            if (mode.equals("join") && mc.thePlayer != null && screenTrial == null && ++serverTicks > 60) {
+                Watchdog.progress("joined " + world, Watchdog.STEP);
                 screenTrial = new ScreenTrial(report, this::connect);
+            }
             if (mode.equals("join") && !done && screenTrial != null && screenTrial.isDone())
                 finish();
             if (report.size() != written) {
@@ -63,9 +62,10 @@ public class ClientRunner {
             }
             return;
         }
-        if (!GameClient.isInMenu() || ++menuTicks < 60)
+        if (!GameClient.isInMenu() || ++menuTicks < MENU_DELAY)
             return;
         if (queue.isEmpty()) {
+            Watchdog.progress("closing", Watchdog.STEP);
             mc.shutdown();
             return;
         }
@@ -73,9 +73,10 @@ public class ClientRunner {
         mode = entry[0];
         world = entry[1];
         report = Collections.synchronizedList(new ArrayList<String>());
+        Watchdog.watching(report, world + "-" + mode, mode.equals("formnumbers") || mode.equals("looks") ? 600 : Watchdog.STEP);
         steps = null;
         screenTrial = null;
-        stepIndex = serverTicks = clientTicks = 0;
+        stepIndex = serverTicks = 0;
         done = false;
         running = true;
         mc.gameSettings.pauseOnLostFocus = false;
@@ -84,13 +85,14 @@ public class ClientRunner {
             return;
         }
         ConfigMain.DatFormat = mode.equals("datreload");
-        GameClient.openWorld(world);
+        client.open(world);
     }
 
     @SubscribeEvent
     public void serverTick(TickEvent.ServerTickEvent event) {
         MinecraftServer server = MinecraftServer.getServer();
-        if (event.phase != TickEvent.Phase.END || !running || done || server == null || server.getConfigurationManager().playerEntityList.isEmpty())
+        if (event.phase != TickEvent.Phase.END || !running || done || server == null || server.getConfigurationManager().playerEntityList.isEmpty()
+            || Watchdog.FAKE.equals("join"))
             return;
         if (screenTrial != null && !screenTrial.isDone())
             return;
@@ -120,14 +122,4 @@ public class ClientRunner {
         done = true;
     }
 
-    /**
-     * 0 while the client is still connected: the server's tick removed the connection before Netty made it active.
-     */
-    private static int serverConnections() {
-        MinecraftServer server = MinecraftServer.getServer();
-        if (server == null)
-            return -1;
-        List<?> connections = ReflectionHelper.getPrivateValue(NetworkSystem.class, server.func_147137_ag(), "networkManagers", "field_151272_f");
-        return connections.size();
-    }
 }

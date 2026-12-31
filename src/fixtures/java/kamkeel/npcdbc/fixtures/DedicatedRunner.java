@@ -21,9 +21,9 @@ import java.util.UUID;
  * Reports what a dedicated server has in memory for the first player, and stops it after that player's second visit.
  */
 public class DedicatedRunner {
-    private static final int GIVE_UP_AFTER = 20 * 60 * 6;
+    private static final int GIVE_UP_AFTER = 20 * 60 * 6, FIRST_LOGIN = 20 * 300, AWAY = 20 * 60;
 
-    private final List<String> report = new ArrayList<>();
+    private final List<String> report = Collections.synchronizedList(new ArrayList<String>());
     private int ticks, joinedAt = -1, logins, emptyTicks;
     private List<String> content;
     private long memory;
@@ -37,6 +37,7 @@ public class DedicatedRunner {
     public void login(PlayerEvent.PlayerLoggedInEvent event) {
         ServerConfigurationManager players = MinecraftServer.getServer().getConfigurationManager();
         logins++;
+        Watchdog.progress("login " + logins, Watchdog.STEP);
         if (joinedAt < 0) {
             joinedAt = ticks;
             players.func_152610_b(event.player.getGameProfile());
@@ -59,8 +60,11 @@ public class DedicatedRunner {
         MinecraftServer server = MinecraftServer.getServer();
         List<?> players = server.getConfigurationManager().playerEntityList;
         ticks++;
+        Watchdog.alive(Watchdog.STEP);
         // Replaces the report of an earlier run.
         if (ticks == 1) {
+            Watchdog.watching(report, "dedicated", Watchdog.STEP);
+            Watchdog.progress("waiting for the client", Watchdog.STEP);
             forged.listen();
             records.create();
             ConfigMain.OpsOnly = true;
@@ -90,7 +94,8 @@ public class DedicatedRunner {
             forbiddenSet |= values.hasKey(ForgedPackets.FORBIDDEN_TAG);
         }
         emptyTicks = players.isEmpty() ? emptyTicks + 1 : 0;
-        if (!stopping && (logins >= 2 && emptyTicks > 100 || ticks > GIVE_UP_AFTER)) {
+        boolean gone = logins >= 2 && emptyTicks > 100 || logins == 1 && emptyTicks > AWAY || logins == 0 && ticks > FIRST_LOGIN;
+        if (!stopping && (gone || ticks > GIVE_UP_AFTER)) {
             stopping = true;
             long grown = (usedMemory() - memory) >> 20;
             check("forged packets arrived", forged.allArrived());

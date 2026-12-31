@@ -51,6 +51,7 @@ public class StartRunner {
         this.target = target;
         server = target.matches("\\d+");
         FixtureMod.started(target + "-start");
+        Watchdog.watching(report, target + "-start", Watchdog.STEP);
     }
 
     @SubscribeEvent
@@ -85,6 +86,8 @@ public class StartRunner {
         }
         if (server)
             client.retryConnecting(target, report);
+        else
+            client.retryOpening(target, mc.thePlayer != null, report);
         if (++ticks > GIVE_UP_AFTER) {
             report.add("ERROR gave up, screen: " + mc.currentScreen);
             finish(mc);
@@ -93,6 +96,8 @@ public class StartRunner {
         if (mc.thePlayer == null)
             return;
         playedTicks++;
+        if (playedTicks % 100 == 0)
+            Watchdog.progress("played " + playedTicks + " ticks", Watchdog.STEP);
         if (playedTicks == 100) {
             sound = new SoundSource("random.click", mc.thePlayer);
             new ClientSound(sound).play(false);
@@ -157,7 +162,7 @@ public class StartRunner {
         if (server)
             client.connect(target);
         else
-            GameClient.openWorld(target);
+            client.open(target);
     }
 
     /** The first of two pieces. */

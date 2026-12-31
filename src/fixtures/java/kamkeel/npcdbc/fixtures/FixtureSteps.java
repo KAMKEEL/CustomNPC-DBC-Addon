@@ -581,7 +581,9 @@ public class FixtureSteps {
         }
 
         public void run(List<String> report) {
+            int errors = Watchdog.stepStarted(name);
             try {
+                fake(report);
                 action.run();
                 report.add("OK    " + name);
             } catch (Throwable t) {
@@ -590,6 +592,14 @@ public class FixtureSteps {
                     if (element.getClassName().startsWith("kamkeel") || element.getClassName().startsWith("noppes"))
                         report.add("        at " + element);
             }
+            Watchdog.stepDone(name, errors);
+        }
+
+        private static void fake(List<String> report) throws InterruptedException {
+            if (Watchdog.FAKE.equals("block"))
+                Thread.sleep(Long.MAX_VALUE);
+            if (Watchdog.FAKE.equals("errors"))
+                report.add("ERROR faked");
         }
     }
 }

@@ -24,6 +24,15 @@ cd ../npcdbc-test && git submodule update --init --recursive && touch .test-chec
 
 Each waits for the others: one game runs at a time on a computer. Reports go to `build/test-reports/<name>/`, which `./gradlew clean` deletes.
 
+## Watching a run
+Follow the script's log to hear of a stall while the run goes on, not after its time limit:
+
+```
+tail -F build/test-reports/<name>/*.log | grep --line-buffered '\[FIXTURE'
+```
+
+`STALL` is a run that ended itself. No `[FIXTURE]` line two minutes after the game task started is a game that hangs before our mod loaded; only the script's `timeout` ends that.
+
 ## Before and after
 Baselines are not stored. Record them on the commit you start from, then run again with your change:
 
