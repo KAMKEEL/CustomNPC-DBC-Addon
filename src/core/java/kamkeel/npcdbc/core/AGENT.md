@@ -81,7 +81,7 @@ Follow outlines and auras:
 - Records are live only if `ContentSystem.usesRecords()`. What is drawn then comes from `Content.CLIENT_PLAYERS` and `Content.CLIENT_RESOLVER`, never from the old controllers.
 
 ## form
-Form records (kind `FORM`): `RecordForm` holds a 1.2.1 form, with the values of a new one there; its looks, sounds and embedded aura, outline and overlay are its `appearance()`. A 1.2.1 file without `formSize` or `keepOriginalSize` means 0 and false, not a new form's values, so the migrator must write both. Magic data and tags are CustomNPC+'s and are not in it.
+Form records (kind `FORM`): `RecordForm` holds a 1.2.1 form, with the values of a new one there; its looks, sounds and embedded aura, outline and overlay are its `appearance()`. A 1.2.1 file without `formSize` or `keepOriginalSize` means 0 and false, not a new form's values, so the migrator must write both. Its `attributes` and `magic` are what `customAttributes` holds; CustomNPC+ reads them, so without it they do nothing. Tags and `formMagicData`, which nothing in 1.2.1 reads, are not in it.
 
 - `previous` and `next` are 1.2.1's `parentID` and `childID`: a record's parent is inheritance and nothing else.
 - Values are not limited to what editors allow: old worlds hold others. A `kiDrainTimer` of 0 crashes 1.2.1, so whoever drains must skip it.

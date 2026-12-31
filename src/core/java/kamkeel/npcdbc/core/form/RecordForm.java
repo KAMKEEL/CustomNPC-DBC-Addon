@@ -24,7 +24,8 @@ import java.util.function.Function;
  */
 public record RecordForm(RecordId id, ResourceKey key, String name, String menuName, int race, int timer, Links links,
                          Multipliers multipliers, Mastery mastery, Stacking stacking, Kaioken kaioken,
-                         Map<String, Stat> stats, Map<String, Float> attributes, FormAppearance appearance) implements Identified {
+                         Map<String, Stat> stats, Map<String, Float> attributes, Map<String, Map<Integer, Float>> magic,
+                         FormAppearance appearance) implements Identified {
     public static final int RACES = 6;
     /** A required state that isn't set. 1.2.1 holds any byte, also negative ones, which no state matches. */
     public static final int NO_STATE = Integer.MIN_VALUE;
@@ -104,7 +105,6 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
         }
     }
 
-    /** An enabled bonus and multiplier for one of DBC's statistics. */
     /**
      * What the form multiplies a speed by. {@code statistic} is Speed or FlySpeed, whose multiplier and bonus in
      * percent come on top of the mastery's movement speed.
@@ -115,6 +115,7 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
         return stat == null || !stat.enabled() ? speed : speed * stat.multiplier() + stat.bonus() * 0.01f;
     }
 
+    /** An enabled bonus and multiplier for one of DBC's statistics. */
     public record Stat(boolean enabled, int bonus, float multiplier) {
     }
 
@@ -221,6 +222,19 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
         ATTRIBUTES = own(Field.list("attributes", entry -> new AbstractMap.SimpleImmutableEntry<>(entry.id(), entry.get(value))));
     }
 
+    /** CustomNPC+'s magic attributes: its key for the attribute, such as {@code magic_damage}, and the magic's ID. */
+    private record Magic(String attribute, int magic, float value) {
+    }
+
+    static final Field<List<Magic>> MAGIC;
+
+    static {
+        Field<String> attribute = Field.text("attribute");
+        Field<Integer> magic = Field.integer("magic", -1, 0, Integer.MAX_VALUE);
+        Field<Float> value = Field.decimal("value", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
+        MAGIC = own(Field.list("magic", entry -> new Magic(entry.get(attribute), entry.get(magic), entry.get(value))));
+    }
+
     static {
         FIELDS.addAll(FormAppearance.fields());
     }
@@ -231,7 +245,8 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
         this(values.id(), values.key(), Objects.toString(values.get(NAME), values.key().toString()), values.get(MENU_NAME),
             values.get(RACE), values.get(TIMER), links(values),
             new Multipliers(values.get(STRENGTH), values.get(DEXTERITY), values.get(WILLPOWER)), mastery(values),
-            stacking(values), kaioken(values), stats(values), attributes(values), FormAppearance.read(values));
+            stacking(values), kaioken(values), stats(values), attributes(values), magic(values),
+            FormAppearance.read(values));
     }
 
     private static Links links(RecordValues values) {
@@ -281,6 +296,16 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
         for (Map.Entry<String, Float> attribute : values.get(ATTRIBUTES))
             attributes.put(attribute.getKey(), attribute.getValue());
         return Collections.unmodifiableMap(attributes);
+    }
+
+    private static Map<String, Map<Integer, Float>> magic(RecordValues values) {
+        Map<String, Map<Integer, Float>> magic = new LinkedHashMap<>();
+        for (Magic each : values.get(MAGIC)) {
+            if (each.attribute() != null && each.magic() >= 0)
+                magic.computeIfAbsent(each.attribute(), attribute -> new LinkedHashMap<>()).put(each.magic(), each.value());
+        }
+        magic.replaceAll((attribute, byMagic) -> Collections.unmodifiableMap(byMagic));
+        return Collections.unmodifiableMap(magic);
     }
 
     private record ScalingFields(Field<Float> flat, Field<Float> perLevel, Field<Float> minOrMax) {

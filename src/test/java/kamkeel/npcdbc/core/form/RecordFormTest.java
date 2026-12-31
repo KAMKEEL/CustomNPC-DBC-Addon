@@ -11,6 +11,10 @@ import kamkeel.npcdbc.core.record.RecordStore;
 import kamkeel.npcdbc.core.record.Value;
 import org.junit.Test;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -51,6 +55,32 @@ public class RecordFormTest {
         assertEquals(3, form.kaioken().multis(new float[]{1, 1, 1, 1, 1, 1, 3})[5], 0);
         assertFalse(form.stats().get("Melee").enabled());
         assertTrue(form.attributes().isEmpty());
+        assertTrue(form.magic().isEmpty());
+    }
+
+    private static Fields magic(String attribute, int magic, float value) {
+        return Fields.builder().set("attribute", Value.constant(attribute)).set("magic", Value.constant(magic))
+            .set("value", Value.constant(value)).build();
+    }
+
+    @Test
+    public void aChildChangesSingleMagicAttributes() {
+        RecordId parent = record("magical", null, Fields.builder()
+            .change("magic", EntryChange.add("fire", magic("magic_damage", 1, 5)))
+            .change("magic", EntryChange.add("ice", magic("magic_damage", 2, 6)))
+            .change("magic", EntryChange.add("ward", magic("magic_defense", 1, 7)))
+            .build());
+        RecordId child = record("apprentice", parent, Fields.builder()
+            .change("magic", EntryChange.edit("fire", Fields.builder().set("value", Value.constant(9)).build()))
+            .change("magic", EntryChange.remove("ward"))
+            .change("magic", EntryChange.add("unfinished", Fields.EMPTY))
+            .build());
+
+        Map<Integer, Float> damage = new HashMap<>();
+        damage.put(1, 9f);
+        damage.put(2, 6f);
+        assertEquals(Collections.singletonMap("magic_damage", damage), form(child).magic());
+        assertEquals(Collections.singletonMap(1, 7f), form(parent).magic().get("magic_defense"));
     }
 
     @Test

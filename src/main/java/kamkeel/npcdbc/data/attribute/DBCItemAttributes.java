@@ -1,13 +1,14 @@
 package kamkeel.npcdbc.data.attribute;
 
 import kamkeel.npcdbc.controllers.BonusController;
+import kamkeel.npcdbc.core.form.RecordForm;
 import kamkeel.npcdbc.data.PlayerBonus;
 import kamkeel.npcdbc.data.attribute.requirements.DBCClassRequirement;
 import kamkeel.npcdbc.data.attribute.requirements.DBCLevelRequirement;
 import kamkeel.npcdbc.data.attribute.requirements.DBCRaceRequirement;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
-import kamkeel.npcdbc.data.form.FormAttributes;
+import kamkeel.npcdbc.form.PlayerForms;
 import kamkeel.npcs.CustomAttributes;
 import kamkeel.npcs.controllers.AttributeController;
 import kamkeel.npcs.controllers.data.attribute.AttributeDefinition;
@@ -107,40 +108,47 @@ public class DBCItemAttributes {
 
     public static void preListener(EntityPlayer player, PlayerAttributeTracker tracker) {
         if (ConfigMain.AttributesEnabled) {
+            // While records are live getForm is null, and otherwise there is no record form
+            RecordForm record = PlayerForms.counting(player);
+            if (record != null)
+                add(tracker, record.attributes(), record.magic());
+
             Form form = DBCData.get(player).getForm();
-            if (form == null) return;
+            if (form != null)
+                add(tracker, form.customAttributes.getAllAttributes(), form.customAttributes.getAllMagic());
+        }
+    }
 
-            FormAttributes fa = form.customAttributes;
+    private static void add(PlayerAttributeTracker tracker, Map<String, Float> attributes,
+                            Map<String, Map<Integer, Float>> magic) {
+        // — flat attributes —
+        for (Map.Entry<String, Float> e : attributes.entrySet()) {
+            AttributeDefinition def = AttributeController.getAttribute(e.getKey());
+            if (def == null) continue;
+            PlayerAttribute inst = tracker.playerAttributes.getAttributeInstance(def);
+            if (inst == null) inst = tracker.playerAttributes.registerAttribute(def, 0f);
+            inst.value += e.getValue();
+        }
 
-            // — flat attributes —
-            for (Map.Entry<String, Float> e : fa.getAllAttributes().entrySet()) {
-                AttributeDefinition def = AttributeController.getAttribute(e.getKey());
-                if (def == null) continue;
-                PlayerAttribute inst = tracker.playerAttributes.getAttributeInstance(def);
-                if (inst == null) inst = tracker.playerAttributes.registerAttribute(def, 0f);
-                inst.value += e.getValue();
-            }
-
-            // — magic attributes —
-            for (Map.Entry<String, Map<Integer, Float>> tagEntry : fa.getAllMagic().entrySet()) {
-                String tag = tagEntry.getKey();
-                tagEntry.getValue().forEach((magicId, v) -> {
-                    switch (tag) {
-                        case CustomAttributes.MAGIC_DAMAGE_KEY:
-                            tracker.magicDamage.merge(magicId, v, Float::sum);
-                            break;
-                        case CustomAttributes.MAGIC_BOOST_KEY:
-                            tracker.magicBoost.merge(magicId, v, Float::sum);
-                            break;
-                        case CustomAttributes.MAGIC_DEFENSE_KEY:
-                            tracker.magicDefense.merge(magicId, v, Float::sum);
-                            break;
-                        case CustomAttributes.MAGIC_RESISTANCE_KEY:
-                            tracker.magicResistance.merge(magicId, v, Float::sum);
-                            break;
-                    }
-                });
-            }
+        // — magic attributes —
+        for (Map.Entry<String, Map<Integer, Float>> tagEntry : magic.entrySet()) {
+            String tag = tagEntry.getKey();
+            tagEntry.getValue().forEach((magicId, v) -> {
+                switch (tag) {
+                    case CustomAttributes.MAGIC_DAMAGE_KEY:
+                        tracker.magicDamage.merge(magicId, v, Float::sum);
+                        break;
+                    case CustomAttributes.MAGIC_BOOST_KEY:
+                        tracker.magicBoost.merge(magicId, v, Float::sum);
+                        break;
+                    case CustomAttributes.MAGIC_DEFENSE_KEY:
+                        tracker.magicDefense.merge(magicId, v, Float::sum);
+                        break;
+                    case CustomAttributes.MAGIC_RESISTANCE_KEY:
+                        tracker.magicResistance.merge(magicId, v, Float::sum);
+                        break;
+                }
+            });
         }
     }
 
