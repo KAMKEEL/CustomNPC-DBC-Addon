@@ -36,6 +36,13 @@ public final class Field<T> {
         });
     }
 
+    public static Field<Long> whole(String name, long fallback) {
+        return new Field<>(name, (node, problems) -> {
+            Number number = constant(node, name, Number.class, "a number", problems);
+            return number == null ? fallback : number.longValue();
+        });
+    }
+
     /** A value outside the limits gives the closest one. */
     public static Field<Float> decimal(String name, float fallback, float min, float max) {
         return new Field<>(name, (node, problems) -> {

@@ -2,6 +2,7 @@ package kamkeel.npcdbc.core.form;
 
 import kamkeel.npcdbc.core.key.ResourceKey;
 import kamkeel.npcdbc.core.record.Field;
+import kamkeel.npcdbc.core.record.Filing;
 import kamkeel.npcdbc.core.record.Identified;
 import kamkeel.npcdbc.core.record.InheritingResolver;
 import kamkeel.npcdbc.core.record.RecordId;
@@ -22,10 +23,10 @@ import java.util.function.Function;
  * A form record, with the values of a new form in 1.2.1. Per race lists have DBC's
  * six races in order. A record's parent is inheritance; the form before this one is {@code previous}.
  */
-public record RecordForm(RecordId id, ResourceKey key, String name, String menuName, int race, int timer, Links links,
+public record RecordForm(RecordId id, ResourceKey key, String name, String menuName, Filing filing, int race, int timer, Links links,
                          Multipliers multipliers, Mastery mastery, Stacking stacking, Kaioken kaioken,
                          Map<String, Stat> stats, Map<String, Float> attributes, Map<String, Map<Integer, Float>> magic,
-                         FormAppearance appearance) implements Identified {
+                         MagicData magicData, FormAppearance appearance) implements Identified {
     public static final int RACES = 6;
     /** A required state that isn't set. 1.2.1 holds any byte, also negative ones, which no state matches. */
     public static final int NO_STATE = Integer.MIN_VALUE;
@@ -113,6 +114,16 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
         float speed = mastery.movementSpeed().at(level);
         Stat stat = stats.get(statistic);
         return stat == null || !stat.enabled() ? speed : speed * stat.multiplier() + stat.bonus() * 0.01f;
+    }
+
+    /**
+     * 1.2.1's {@code formMagicData}, which nothing reads yet: by CustomNPC+'s magic ID, and whether it replaces the
+     * player's own magic.
+     */
+    public record MagicData(boolean overridesPlayer, Map<Integer, MagicShare> magics) {
+    }
+
+    public record MagicShare(float damage, float split) {
     }
 
     /** An enabled bonus and multiplier for one of DBC's statistics. */
@@ -235,7 +246,23 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
         MAGIC = own(Field.list("magic", entry -> new Magic(entry.get(attribute), entry.get(magic), entry.get(value))));
     }
 
+    static final Field<Boolean> MAGIC_OVERRIDE = flag("magicDataOverride", true);
+
+    private record MagicDataEntry(int magic, MagicShare share) {
+    }
+
+    static final Field<List<MagicDataEntry>> MAGIC_DATA;
+
     static {
+        Field<Integer> magic = Field.integer("magic", -1, 0, Integer.MAX_VALUE);
+        Field<Float> damage = Field.decimal("damage", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
+        Field<Float> split = Field.decimal("split", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
+        MAGIC_DATA = own(Field.list("magicData",
+            entry -> new MagicDataEntry(entry.get(magic), new MagicShare(entry.get(damage), entry.get(split)))));
+    }
+
+    static {
+        FIELDS.addAll(Filing.FIELDS);
         FIELDS.addAll(FormAppearance.fields());
     }
 
@@ -243,10 +270,10 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
 
     private RecordForm(RecordValues values) {
         this(values.id(), values.key(), Objects.toString(values.get(NAME), values.key().toString()), values.get(MENU_NAME),
-            values.get(RACE), values.get(TIMER), links(values),
+            Filing.read(values), values.get(RACE), values.get(TIMER), links(values),
             new Multipliers(values.get(STRENGTH), values.get(DEXTERITY), values.get(WILLPOWER)), mastery(values),
             stacking(values), kaioken(values), stats(values), attributes(values), magic(values),
-            FormAppearance.read(values));
+            magicData(values), FormAppearance.read(values));
     }
 
     private static Links links(RecordValues values) {
@@ -306,6 +333,15 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
         }
         magic.replaceAll((attribute, byMagic) -> Collections.unmodifiableMap(byMagic));
         return Collections.unmodifiableMap(magic);
+    }
+
+    private static MagicData magicData(RecordValues values) {
+        Map<Integer, MagicShare> magics = new LinkedHashMap<>();
+        for (MagicDataEntry entry : values.get(MAGIC_DATA)) {
+            if (entry.magic() >= 0)
+                magics.put(entry.magic(), entry.share());
+        }
+        return new MagicData(values.get(MAGIC_OVERRIDE), Collections.unmodifiableMap(magics));
     }
 
     private record ScalingFields(Field<Float> flat, Field<Float> perLevel, Field<Float> minOrMax) {
