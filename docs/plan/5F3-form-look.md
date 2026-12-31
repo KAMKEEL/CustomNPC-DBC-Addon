@@ -1,6 +1,6 @@
 # 5F3 How forms look
 
-**Status:** Built on `p5/form-look`, not reviewed by the owner (Claude Code, the client that built 5C and 5E3).
+**Status:** Merged into `phase-5`, waiting for the owner to compare (Claude Code, the client that built 5C and 5E3).
 **Depends on:** 5F1
 **Branch:** `p5/form-look`
 
@@ -39,4 +39,4 @@ Not done:
 - A player's own colors for a form that allows customizing are not applied to record forms: other clients don't have them.
 - DBC's GUI preview doesn't cap the size of a record form.
 
-Not checked: female and young models, the form wheel's preview, OptiFine, a release jar in the game.
+Not checked: female and young models, the form wheel's preview, OptiFine, and drawing a form with the release jar (it starts and joins with no mixin errors).
