@@ -43,3 +43,5 @@ Migrate as stored, rework later: mastery links "one way / two way"; the possible
 Design approved; storage gaps are being built. Code branch `phase-6` is local only, cut from `phase-5` at `fbfebe0a`. Helpers: PLAN-6-REVIEW `local_cf31e55b-1440-412e-9f59-b791cb5163ec`, A `local_6fa8b027-45b4-4d8a-ba5d-33cd5f978bc0`, B `local_70ecf5e7-7b99-4ae6-a206-d7d51059e08c`. Next for MAIN: check their diffs and tests, merge into `phase-6`, run the checks, ask the owner before pushing code.
 
 A and B are done. Trial merge `p6/merge-check` (`84470a03`, checkout `../npcdbc-p6-merge`): build, 188 unit tests, suite, worldtest and formplay with and without CustomNPC+ pass. The `jrmcStatusEff` and `npcdbcFormTimers` differences show on `phase-6` too. The owner approved: `phase-6` is at `84470a03` and pushed. Still to do: make `worktree.sh` build the fixtures classes (`-Pfixtures` must be set), since a fresh checkout's first run hangs without them.
+
+2026-12-31: the owner said "Do all steps, i trust you": build the rest of PLAN-6 and merge and push `phase-6` as each part passes, without asking between. C is `local_e024c5e5-9c01-4580-a905-c60fba754e6a`.

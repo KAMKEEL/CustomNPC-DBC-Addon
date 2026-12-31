@@ -54,6 +54,7 @@ The code branch of this phase is `phase-6`, off `phase-5`. Each letter works on 
 | --- | --- | --- | --- |
 | A, definitions | 2, 6 | `p6/definitions` | the content records in `core` (form, overlay, aura, outline, skill), their codec and record store, `core/legacy`, the number table and its option |
 | B, player data | 3, 4, 5 | `p6/player-data` | `core/player`, player files in `storage`, `hook/Hooks`, the form wheel, the profile wiring in `main` |
+| C, conversion | 7, 8, 9 | `p6/conversion` | the conversion code and its tests; starts after A and B are merged |
 | REVIEW | every commit | none | reads only |
 
 Both may add to `core/AGENT.md`; keep it short, MAIN resolves it. Anything else both would touch: ask MAIN first.
