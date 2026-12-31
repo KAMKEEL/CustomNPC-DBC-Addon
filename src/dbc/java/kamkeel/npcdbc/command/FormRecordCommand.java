@@ -64,6 +64,12 @@ public final class FormRecordCommand extends SelectableRecordCommand<RecordForm>
         return true;
     }
 
+    @Override
+    protected void give(SelectableBook<RecordForm> book, EntityPlayerMP player, RecordForm form) {
+        super.give(book, player, form);
+        PlayerForms.inheritMastery(player, form);
+    }
+
     /** A taken form is left first. */
     @Override
     protected boolean take(SelectableBook<RecordForm> book, EntityPlayerMP player, RecordForm form) {

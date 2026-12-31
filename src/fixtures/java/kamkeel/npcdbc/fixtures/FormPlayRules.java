@@ -172,6 +172,11 @@ final class FormPlayRules {
         play.checkActive(player, "fixture_linked");
         play.check("a form descended into is linked: " + level(player, "fixture_linked"), level(player, "fixture_linked") == 40);
         PlayerForms.drop(player);
+
+        play.command(MinecraftServer.getServer(), "npcdbcform take " + name + " fixture_low");
+        play.command(MinecraftServer.getServer(), "npcdbcform give " + name + " fixture_low");
+        play.check("a given form takes the linked level: " + level(player, "fixture_low"), level(player, "fixture_low") == 40);
+        PlayerForms.drop(player);
     }
 
     private static float level(EntityPlayerMP player, String name) {

@@ -136,6 +136,21 @@ public class FormBookTest {
     }
 
     @Test
+    public void aGivenFormTakesTheLevelLinkedToIt() {
+        RecordId later = record("later", form());
+        RecordForm low = give("low", form().set("masteryLink.1", Value.reference(later)));
+        RecordForm high = give("high", form().set("masteryLink.1", Value.reference(later)));
+        FormBook.setLevel(player, low, 8);
+        FormBook.setLevel(player, high, 30);
+        player.add(later);
+
+        assertFalse(book.inheritLinked(player, book.form(later), 2));
+        assertTrue(book.inheritLinked(player, book.form(later), 1));
+        assertEquals(30, FormBook.level(player, later), 0);
+        assertFalse(book.inheritLinked(player, book.form(later), 1));
+    }
+
+    @Test
     public void aLinkGivesNoForm() {
         RecordId unowned = record("unowned", form());
         RecordForm linked = give("linked", form().set("masteryLink.1", Value.reference(unowned)));

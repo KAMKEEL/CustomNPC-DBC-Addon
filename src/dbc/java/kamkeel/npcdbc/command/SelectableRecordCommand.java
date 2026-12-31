@@ -58,7 +58,7 @@ public class SelectableRecordCommand<T extends Identified> extends RecordCommand
             T record = find(book, args[2]);
             String who = player.getCommandSenderName() + ": " + record.name();
             if (action.equals("give")) {
-                book.give(player.getUniqueID(), record);
+                give(book, player, record);
                 say(sender, who + " given");
             } else {
                 say(sender, who + (take(book, player, record) ? " taken" : " was not given"));
@@ -71,6 +71,10 @@ public class SelectableRecordCommand<T extends Identified> extends RecordCommand
             return false;
         }
         return true;
+    }
+
+    protected void give(SelectableBook<T> book, EntityPlayerMP player, T record) {
+        book.give(player.getUniqueID(), record);
     }
 
     /** False if the player didn't have it. */

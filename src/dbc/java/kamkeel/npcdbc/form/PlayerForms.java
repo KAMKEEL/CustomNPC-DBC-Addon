@@ -257,6 +257,13 @@ public final class PlayerForms {
         }
     }
 
+    /** For a form the player was just given, see {@link FormBook#inheritLinked}. */
+    public static void inheritMastery(EntityPlayer player, RecordForm form) {
+        PlayerRecords records = records(player);
+        if (book(player).inheritLinked(records, form, data(player).Race))
+            save(player, records);
+    }
+
     /** Leaves every form at once, without what a descend costs. */
     public static void drop(EntityPlayerMP player) {
         PlayerRecords records = records(player);
