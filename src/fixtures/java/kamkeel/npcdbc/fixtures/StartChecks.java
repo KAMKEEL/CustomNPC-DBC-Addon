@@ -8,6 +8,8 @@ import JinRyuu.JRMCore.server.JGPlayerMP;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.ReflectionHelper;
+import kamkeel.npcdbc.core.form.FormBook;
+import kamkeel.npcdbc.core.form.RecordForm;
 import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.api.AbstractDBCAPI;
 import kamkeel.npcdbc.config.ConfigDBCEffects;
@@ -101,6 +103,8 @@ final class StartChecks {
                 overlay(player);
                 aura(player);
             }
+            if (!hasCustomNpcs())
+                form(player);
         } catch (Exception e) {
             e.printStackTrace();
             report.add("ERROR " + e);
@@ -143,6 +147,19 @@ final class StartChecks {
         book.give(player.getUniqueID(), aura);
         check("an aura is selected", book.select(player.getUniqueID(), aura));
         Hooks.PLAYER_DATA.get().apply(player).setSE(4, true);
+    }
+
+    /** Puts the player in a form record, for the client to draw. */
+    private void form(EntityPlayerMP player) throws Exception {
+        SelectableBook<RecordForm> book = new SelectableBook<>(new SelectableBook.Shelf<>(ContentKind.FORM, FormBook.ACTIVE, RecordForm.TYPE),
+            Content.records(), Content.resolver(), Content.players());
+        if (book.find("fixture") == null)
+            Content.records().put(new ContentRecord(RecordId.random(), ContentKind.FORM, ResourceKey.custom("fixture"), null,
+                Fields.builder().set("hairType", Value.constant("ssj3")).set("hairColor", Value.color(0xff20ff))
+                    .set("formSize", Value.constant(1.4f)).set("formWidth", Value.constant(1.4f)).build()));
+        RecordForm form = book.find("fixture");
+        book.give(player.getUniqueID(), form);
+        check("a form is active", book.select(player.getUniqueID(), form));
     }
 
     /** Only main multiplies, so a server without it must not tell clients to. */

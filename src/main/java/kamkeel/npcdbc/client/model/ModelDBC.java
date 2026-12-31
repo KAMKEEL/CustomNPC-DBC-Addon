@@ -3,6 +3,7 @@ package kamkeel.npcdbc.client.model;
 import JinRyuu.JRMCore.JRMCoreClient;
 import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.JRMCoreHJBRA;
+import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.CustomNpcPlusDBC;
 import kamkeel.npcdbc.api.Color;
 import kamkeel.npcdbc.client.ColorMode;
@@ -553,6 +554,17 @@ public class ModelDBC extends ModelBase {
                 ctx.disabledTypes = disabledTypes;
 
             chains.add(ctx.exceptFor = ctx.form.display.overlays);
+        } else if (!ctx.isNPC && ContentSystem.usesRecords() && ctx.drawn() != null) {
+            // The overlay of a form record is among the entity's own, and keeps its types
+            Set<Type> disabledTypes = EnumSet.noneOf(Type.class);
+            for (Type type : Type.values()) {
+                if (ctx.drawn().looks().disabledOverlayTypes().contains(type.name()))
+                    disabledTypes.add(type);
+            }
+            if (!disabledTypes.isEmpty()) {
+                ctx.disabledTypes = disabledTypes;
+                ctx.exceptFor = ctx.dbcData.formOverlayChain();
+            }
         }
 
         return chains;

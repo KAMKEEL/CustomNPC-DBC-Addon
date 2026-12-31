@@ -15,7 +15,9 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -43,17 +45,31 @@ public final class PlayerOverlays {
         return SelectableBook.selected(RecordOverlay.SHELF, ClientRecords.of(player), Content.CLIENT_RESOLVER);
     }
 
+    /** The overlays on the player, bottom first: the selected one, then the form's. Without the disabled ones. */
+    public static List<RecordOverlay> shown(EntityPlayer player) {
+        List<RecordOverlay> shown = new ArrayList<>(2);
+        RecordOverlay selected = selected(player);
+        if (selected != null && selected.enabled())
+            shown.add(selected);
+        DrawnForm form = DrawnForm.selected(player);
+        if (form != null && form.looks().overlay() != null && form.looks().overlay().enabled())
+            shown.add(form.looks().overlay());
+        return shown;
+    }
+
     /** Draws the player's overlay over the model DBC has just drawn. */
     public static void draw(ModelBipedBody model, EntityPlayer player) {
-        RecordOverlay overlay = selected(player);
-        if (overlay == null || !overlay.enabled())
+        List<RecordOverlay> overlays = shown(player);
+        if (overlays.isEmpty())
             return;
         ClientDBCLook look = ClientDBCLook.of(player);
         if (look == null)
             return;
-        for (OverlayLayer layer : overlay.layers()) {
-            if (layer.enabled() && bind(layer.texture(), look.dns()))
-                draw(model, layer, look.dns());
+        for (RecordOverlay overlay : overlays) {
+            for (OverlayLayer layer : overlay.layers()) {
+                if (layer.enabled() && bind(layer.texture(), look.dns()))
+                    draw(model, layer, look.dns());
+            }
         }
         GL11.glColor4f(1, 1, 1, 1);
     }

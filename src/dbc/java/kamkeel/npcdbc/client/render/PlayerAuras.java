@@ -34,9 +34,9 @@ public final class PlayerAuras {
         return drawn;
     }
 
-    /** The player's selected aura record. Null without one. */
+    /** The aura record the player has on. Null without one. */
     public static RecordAura selected(EntityPlayer player) {
-        return SelectableBook.selected(RecordAura.SHELF, ClientRecords.of(player), Content.CLIENT_RESOLVER);
+        return DrawnForm.aura(ClientRecords.of(player), Content.CLIENT_RESOLVER);
     }
 
     /** Whether the player's aura record was drawn a moment ago. */
@@ -69,7 +69,9 @@ public final class PlayerAuras {
 
         boolean charging = JRMCoreH.StusEfcts(1, status) || JRMCoreH.StusEfcts(4, status);
         boolean kaiokenLayer = kaioken && aura.kaioken().enabled();
-        int own = auraColor > 0 ? auraColor : JRMCoreH.Algnmnt_rc(alignment);
+        DrawnForm form = DrawnForm.selected(player);
+        int own = form != null && form.looks().colors().aura() != -1 ? form.looks().colors().aura()
+            : auraColor > 0 ? auraColor : JRMCoreH.Algnmnt_rc(alignment);
         boolean transforming = JRMCoreH.StusEfcts(1, status);
         if (kaiokenLayer)
             addKaioken(world, player, template, aura, state2);

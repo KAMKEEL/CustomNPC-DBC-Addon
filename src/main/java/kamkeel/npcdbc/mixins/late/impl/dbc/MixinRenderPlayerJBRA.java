@@ -23,7 +23,6 @@ import kamkeel.npcdbc.client.model.ModelDBC;
 import kamkeel.npcdbc.client.render.OverlayModelRenderer;
 import kamkeel.npcdbc.client.render.RenderEventHandler;
 import kamkeel.npcdbc.config.ConfigDBCClient;
-import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.TransformController;
 import kamkeel.npcdbc.data.aura.Aura;
 import kamkeel.npcdbc.data.aura.AuraDisplay;
@@ -40,9 +39,7 @@ import kamkeel.npcdbc.items.ItemPotara;
 import kamkeel.npcdbc.scripted.DBCPlayerEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
-import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.entity.RenderPlayer;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -148,6 +145,12 @@ public abstract class MixinRenderPlayerJBRA extends RenderPlayer {
         }
 
         GL11.glScalef(x, y, z);
+    }
+
+    /** The first-person arm takes this player's aura and Kaioken colors. */
+    @Inject(method = "renderFirstPersonArm", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;DBC()Z", ordinal = 0, shift = At.Shift.AFTER, remap = false), remap = true)
+    private void setArmPlayer(EntityPlayer player, CallbackInfo ci) {
+        ClientEventHandler.renderingPlayer = player;
     }
 
     @Inject(method = "glColor3f(I)V", at = @At("HEAD"), cancellable = true)
@@ -262,7 +265,6 @@ public abstract class MixinRenderPlayerJBRA extends RenderPlayer {
 
     @Inject(method = "renderEquippedItemsJBRA", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glPushMatrix()V", ordinal = 0, shift = At.Shift.AFTER))
     private void changeFormData(AbstractClientPlayer par1AbstractClientPlayer, float par2, CallbackInfo ci, @Local(name = "hairback") LocalIntRef hairback, @Local(name = "race") LocalIntRef race, @Local(name = "rg") LocalIntRef rg, @Local(name = "st") LocalIntRef st, @Local(name = "skintype") LocalIntRef skintype, @Local(name = "bodycm") LocalIntRef bodyCM, @Local(name = "bodyc1") LocalIntRef bodyC1, @Local(name = "bodyc2") LocalIntRef bodyC2, @Local(name = "bodyc3") LocalIntRef bodyC3, @Local(name = "msk") LocalBooleanRef mask) {
-        Form form = DBCData.getForm(par1AbstractClientPlayer);
         DBCData data = DBCData.get(par1AbstractClientPlayer);
         data.skinType = (byte) skintype.get();
         //this prevents ssj2 hair animating immediately into ssj1 when going into ssj1 type forms from base
@@ -272,62 +274,6 @@ public abstract class MixinRenderPlayerJBRA extends RenderPlayer {
                     rg.set(0);
             } else
                 rg.set((int) TransformController.rage);
-        }
-        if (form != null) {
-            //set body colors
-            FormDisplay.BodyColor playerColors = data.currentCustomizedColors;
-            FormDisplay display = form.display;
-            if (playerColors.hasAnyColor(display, "bodycm"))
-                bodyCM.set(playerColors.getProperColor(display, "bodycm"));
-            if (playerColors.hasAnyColor(form.display, "bodyC1"))
-                bodyC1.set(playerColors.getProperColor(form.display, "bodyC1"));
-            if (playerColors.hasAnyColor(form.display, "bodyC2"))
-                bodyC2.set(playerColors.getProperColor(form.display, "bodyC2"));
-            if (playerColors.hasAnyColor(form.display, "bodyC3"))
-                bodyC3.set(playerColors.getProperColor(form.display, "bodyC3"));
-
-
-            if (data.Race == DBCRace.NAMEKIAN || data.Race == DBCRace.MAJIN) {
-                data.renderingHairColor = bodyCM.get();
-            }
-
-            //set bodytypes for arcos
-            if (race.get() == 4) {
-                switch (form.display.bodyType) {
-                    case "firstform":
-                        st.set(0);
-                        break;
-                    case "secondform":
-                        st.set(2);
-                        break;
-                    case "thirdform":
-                        st.set(3);
-                        break;
-                    case "finalform":
-                        st.set(4);
-                        break;
-                    case "ultimatecooler":
-                        st.set(5);
-                        break;
-                    case "golden":
-                        st.set(6);
-                        break;
-                }
-
-                if (form.display.hasArcoMask())
-                    mask.set(true);
-                else
-                    mask.set(false);
-
-                //render ssj3 hair for humans/majins
-            } else if ((form.display.hairType.equals("ssj3") || form.display.hairType.equals("raditz")) && (race.get() == 0 || race.get() == 5)) {
-
-                String hairTexture = "normall.png";
-                TextureManager texMan = Minecraft.getMinecraft().renderEngine;
-                texMan.bindTexture(new ResourceLocation((HD ? HDDir + "base/" : "jinryuumodscore:gui/") + hairTexture));
-                String hair = form.display.hairType.equals("raditz") ? "D" : "D01";
-                this.modelMain.renderHairs(0.0625F, hair);
-            }
         }
     }
 
@@ -342,50 +288,10 @@ public abstract class MixinRenderPlayerJBRA extends RenderPlayer {
 
     @Inject(method = "renderEquippedItemsJBRA", at = @At(value = "FIELD", target = "LJinRyuu/JRMCore/JRMCoreConfig;HHWHO:Z", ordinal = 1, shift = At.Shift.BEFORE))
     private void renderSaiyanStates(AbstractClientPlayer par1AbstractClientPlayer, float par2, CallbackInfo ci, @Local(name = "hc") LocalIntRef hairCol, @Local(name = "pl") LocalIntRef pl, @Local(name = "bodycm") LocalIntRef bodyCM, @Local(name = "hairback") LocalIntRef hairback, @Local(name = "race") LocalIntRef race, @Local(name = "gen") LocalIntRef gender, @Local(name = "facen") LocalIntRef nose, @Local(name = "eyes") LocalIntRef eyes) {
-        Form form = DBCData.getForm(par1AbstractClientPlayer);
-        DBCData data = DBCData.get(par1AbstractClientPlayer);
-        boolean usesHumanBody = race.get() == 0 || JRMCoreH.isRaceSaiyan(race.get());
-
         /**
          * @INFO: This fixes base hair color.
          */
-        data.renderingHairColor = hairCol.get();
-
-        if (form != null) {
-            FormDisplay.BodyColor playerColors = data.currentCustomizedColors;
-            FormDisplay display = form.display;
-
-            HD = ConfigDBCClient.EnableHDTextures;
-            int age = 10;
-            boolean isSSJ4 = form.display.hairType.equals("ssj4") && JRMCoreH.isRaceSaiyan(race.get());
-
-            //only saiyans
-            if (race.get() == 1 || race.get() == 2) {
-//                if (form.display.hasBodyFur() || isSSJ4)
-//                    renderBodyFur(form, gender.get(), bodyCM.get(), data, data.skinType);
-
-                //renders all ssj4
-                if (isSSJ4) {
-                    if (form.display.hasEyebrows && data.skinType != 0) {
-//                        if (form.display.furType != 2)
-//                            renderSSJ4Face(par1AbstractClientPlayer, form, gender.get(), nose.get(), eyes.get(), bodyCM.get(), data.renderingHairColor, age, data.DNS, data);
-                    }
-                    if (hairback.get() != 12)
-                        this.modelMain.renderHairsV2(0.0625F, "", 0.0F, 0, 0, pl.get(), race.get(), (RenderPlayerJBRA) (Object) this, par1AbstractClientPlayer);
-                    //all oozaru rendering
-                } else if (form.display.hairType.equals("oozaru")) {
-                    int eyeColor = playerColors.getProperColor(display, "eye");
-                    renderOozaru(bodyCM.get(), eyeColor, playerColors.getFurColor(form.display, data));
-                    //ssj3 hair rendering
-                } else if (form.display.hairType.equals("ssj3") || form.display.hairType.equals("raditz")) {
-                    String hairTexture = "normall.png";
-                    TextureManager texMan = Minecraft.getMinecraft().renderEngine;
-                    texMan.bindTexture(new ResourceLocation((HD ? HDDir + "base/" : "jinryuumodscore:gui/") + hairTexture));
-                    String hair = form.display.hairType.equals("raditz") ? "D" : "D01";
-                    this.modelMain.renderHairs(0.0625F, hair);
-                }
-            }
-        }
+        DBCData.get(par1AbstractClientPlayer).renderingHairColor = hairCol.get();
     }
 
     @Redirect(method = "preRenderCallback(Lnet/minecraft/client/entity/AbstractClientPlayer;F)V", at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/AbstractClientPlayer;onGround:Z", remap = true), remap = true)
@@ -608,25 +514,6 @@ public abstract class MixinRenderPlayerJBRA extends RenderPlayer {
     }
 
     @Unique
-    private void renderOozaru(int bodyCM, int eyeColor, int furColor) {
-        ClientConstants.renderingOozaru = true;
-        ResourceLocation bdyskn = new ResourceLocation(HD ? HDDir + "oozaru/oozaru1.png" : "jinryuudragonbc:cc/oozaru1.png"); //human hairless face
-        this.bindTexture(bdyskn);
-        RenderPlayerJBRA.glColor3f(bodyCM);
-        this.modelMain.renderBody(0.0625F);
-        bdyskn = new ResourceLocation(HD ? HDDir + "oozaru/oozaru2.png" : "jinryuudragonbc:cc/oozaru2.png"); //the fur
-        this.bindTexture(bdyskn);
-        RenderPlayerJBRA.glColor3f(furColor);
-        this.modelMain.renderBody(0.0625F);
-        this.bindTexture(new ResourceLocation((HD ? HDDir : SDDir) + "oozaru/oozarueyes.png")); //eyes
-        RenderPlayerJBRA.glColor3f(eyeColor);
-        this.modelMain.renderHairs(0.0625F, "EYEBASE");
-        RenderPlayerJBRA.glColor3f(bodyCM); //
-        this.modelMain.renderHairs(0.0625F, "OOZARU");
-        ClientConstants.renderingOozaru = false;
-    }
-
-    @Unique
     private void renderSSJ3Face(AbstractClientPlayer player, Form form, int gender, int nose, int eyes, int bodyCM, int defaultHairColor, float age, String dns, DBCData data) {
         FormDisplay display = form.display;
         FacePartData faceData = display.faceData;
@@ -684,137 +571,6 @@ public abstract class MixinRenderPlayerJBRA extends RenderPlayer {
             this.bindTexture(new ResourceLocation((HD ? HDDir + "base/mouth/" : "jinryuumodscore:cc/") + mouthTexture));
             this.modelMain.renderHairs(0.0625F, "FACEMOUTH");
         }
-    }
-
-    @Inject(method = "renderFirstPersonArm", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;DBC()Z", ordinal = 0, shift = At.Shift.AFTER), remap = true)
-    private void changeFormArmData(EntityPlayer par1EntityPlayer, CallbackInfo ci, @Local(name = "race") LocalIntRef race, @Local(name = "State") LocalIntRef st, @Local(name = "bodycm") LocalIntRef bodyCM, @Local(name = "bodyc1") LocalIntRef bodyC1, @Local(name = "bodyc2") LocalIntRef bodyC2, @Local(name = "bodyc3") LocalIntRef bodyC3, @Local(name = "id") LocalIntRef id) {
-        Form form = DBCData.getForm(par1EntityPlayer);
-        ClientEventHandler.renderingPlayer = par1EntityPlayer;
-        if (form != null) {
-            DBCData dbcData = DBCData.get(par1EntityPlayer);
-            if (dbcData == null || dbcData.currentCustomizedColors == null)
-                return;
-
-            FormDisplay.BodyColor playerColors = dbcData.currentCustomizedColors;
-            FormDisplay display = form.display;
-            if (playerColors.hasAnyColor(display, "bodycm"))
-                bodyCM.set(playerColors.getProperColor(display, "bodycm"));
-            if (playerColors.hasAnyColor(form.display, "bodyC1"))
-                bodyC1.set(playerColors.getProperColor(form.display, "bodyC1"));
-            if (playerColors.hasAnyColor(form.display, "bodyC2"))
-                bodyC2.set(playerColors.getProperColor(form.display, "bodyC2"));
-            if (playerColors.hasAnyColor(form.display, "bodyC3"))
-                bodyC3.set(playerColors.getProperColor(form.display, "bodyC3"));
-
-            //arm bodytype for arcosian
-            if (race.get() == 4) {
-                if (form.display.bodyType.equals("firstform"))
-                    st.set(0);
-                else if (form.display.bodyType.equals("secondform"))
-                    st.set(2);
-                else if (form.display.bodyType.equals("thirdform"))
-                    st.set(3);
-                else if (form.display.bodyType.equals("finalform") || form.display.bodyType.equals("golden"))
-                    st.set(4);
-                else if (form.display.bodyType.equals("ultimatecooler"))
-                    st.set(5);
-            }
-        }
-    }
-
-    @Inject(method = "renderFirstPersonArm", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;dnsGender(Ljava/lang/String;)I", ordinal = 0, shift = At.Shift.BEFORE, remap = false), remap = true)
-    private void stopMonkeeArmInWrongForm(EntityPlayer par1EntityPlayer, CallbackInfo ci, @Local(name = "saiOozar") LocalBooleanRef isOozaru, @Local(name = "race") int race) {
-        Form form = DBCData.getForm(par1EntityPlayer);
-
-        if (form != null && (race == 1 || race == 2)) {
-            if (!form.stackable.vanillaStackable)
-                isOozaru.set(false);
-        }
-    }
-
-    @Inject(method = "renderFirstPersonArm", at = @At(value = "FIELD", target = "LJinRyuu/JRMCore/client/config/jrmc/JGConfigClientSettings;CLIENT_DA19:Z", ordinal = 0, shift = At.Shift.BEFORE, remap = false), remap = true)
-    private void renderSaiyanArm(EntityPlayer par1EntityPlayer, CallbackInfo ci, @Local(name = "race") LocalIntRef race, @Local(name = "id") LocalIntRef id, @Local(name = "bodycm") LocalIntRef bodyCM, @Local(name = "gen") LocalIntRef gender) {
-        Form form = DBCData.getForm(par1EntityPlayer);
-        if (form != null && (race.get() == 1 || race.get() == 2)) {
-            if (this.renderManager != null && this.renderManager.renderEngine != null) {
-                if (form.display.hasBodyFur || form.display.hairType.equals("ssj4")) {
-                    renderSSJ4Arm(form, par1EntityPlayer, id.get(), gender.get(), bodyCM.get(), DBCData.get(par1EntityPlayer));
-                } else if (form.display.hairType.equals("oozaru")) {
-                    renderOozaruArm(form, par1EntityPlayer, id.get(), bodyCM.get(), DBCData.get(par1EntityPlayer));
-                }
-            }
-        }
-    }
-
-    @Inject(method = "renderFirstPersonArm", at = @At(value = "INVOKE", target = "LJinRyuu/JBRA/RenderPlayerJBRA;func_aam2(Lnet/minecraft/client/model/ModelRenderer;Lnet/minecraft/client/model/ModelRenderer;IZ)V", ordinal = 11, shift = At.Shift.AFTER, remap = false), remap = true)
-    private void fixLeftSaiyanFurArm(EntityPlayer par1EntityPlayer, CallbackInfo ci, @Local(name = "race") LocalIntRef race, @Local(name = "id") LocalIntRef id, @Local(name = "bodycm") LocalIntRef bodyCM, @Local(name = "gen") LocalIntRef gender) {
-        int idValue = id.get();
-        if (idValue == -1)
-            return;
-
-        if (this.renderManager != null && this.renderManager.renderEngine != null) {
-            Form form = DBCData.getForm(par1EntityPlayer);
-            if (form != null && (race.get() == 1 || race.get() == 2)) {
-                if (form.display.hasBodyFur || form.display.hairType.equals("ssj4")) {
-                    renderSSJ4Arm(form, par1EntityPlayer, id.get(), gender.get(), bodyCM.get(), DBCData.get(par1EntityPlayer));
-                } else if (form.display.hairType.equals("oozaru")) {
-                    renderOozaruArm(form, par1EntityPlayer, id.get(), bodyCM.get(), DBCData.get(par1EntityPlayer));
-                }
-            }
-        }
-    }
-
-    @Unique
-    private void renderSSJ4Arm(Form form, EntityPlayer player, int id, int gender, int bodyCM, DBCData data) {
-        if (data.skinType != 0) {
-            String bodyTexture = (gender == 1 ? "f" : "") + "hum.png";
-            this.bindTexture(new ResourceLocation((HD ? HDDir + "base/" : "jinryuumodscore:cc/") + bodyTexture));
-            RenderPlayerJBRA.glColor3f(bodyCM);
-            renderArm(id, player);
-        }
-        FormDisplay.BodyColor playerColors = DBCData.get(player).currentCustomizedColors;
-
-        int furType = form.display.furType;
-        String fur = "ss4" + (data.skinType == 0 ? "a" : "b") + furType + ".png";
-        this.bindTexture(new ResourceLocation((HD ? HDDir : SDDir) + "ssj4/" + fur));
-        RenderPlayerJBRA.glColor3f(playerColors.getFurColor(form.display, data));
-        renderArm(id, player);
-    }
-
-    @Unique
-    private void renderOozaruArm(Form form, EntityPlayer player, int id, int bodyCM, DBCData data) {
-        ResourceLocation bdyskn = new ResourceLocation((HD ? HDDir + "oozaru/" : "jinryuudragonbc:cc/") + "oozaru1.png");
-        this.bindTexture(bdyskn);
-        RenderPlayerJBRA.glColor3f(bodyCM);
-        renderArm(id, player);
-
-        FormDisplay.BodyColor playerColors = DBCData.get(player).currentCustomizedColors;
-
-
-        bdyskn = new ResourceLocation((HD ? HDDir + "oozaru/" : "jinryuudragonbc:cc/") + "oozaru2.png");
-        this.bindTexture(bdyskn);
-        RenderPlayerJBRA.glColor3f(playerColors.getFurColor(form.display, data));
-        renderArm(id, player);
-    }
-
-    @Unique
-    private void renderArm(int id, EntityPlayer player) {
-        this.modelMain.setRotationAngles(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, player);
-
-        if (id == -1)
-            this.modelMain.RA.render(0.0625F);
-        else {
-            this.func_aam(this.modelMain.RA, this.modelMain.LA, id, true);
-            this.func_aam2(this.modelMain.RA, this.modelMain.LA, id, true);
-        }
-    }
-
-    @Shadow
-    private void func_aam(ModelRenderer ra, ModelRenderer lA, int id, boolean c) {
-    }
-
-    @Shadow
-    private void func_aam2(ModelRenderer ra, ModelRenderer la, int id, boolean c) {
     }
 
     private static float getR() {

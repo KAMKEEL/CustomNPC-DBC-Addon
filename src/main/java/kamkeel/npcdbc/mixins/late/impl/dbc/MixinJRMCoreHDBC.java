@@ -2,12 +2,17 @@ package kamkeel.npcdbc.mixins.late.impl.dbc;
 
 import JinRyuu.JRMCore.JRMCoreHDBC;
 import com.llamalad7.mixinextras.sugar.Local;
+import kamkeel.npcdbc.constants.DBCRace;
+import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.client.render.DrawnForm;
+import kamkeel.npcdbc.core.form.FormAppearance;
 import kamkeel.npcdbc.CommonProxy;
 import kamkeel.npcdbc.CustomNpcPlusDBC;
 import kamkeel.npcdbc.client.ClientCache;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -26,6 +31,11 @@ public class MixinJRMCoreHDBC {
                 DBCData data = DBCData.getClient();
                 Form form = data.getForm();
                 int furColor = 0;
+                if (form == null && ContentSystem.usesRecords()) {
+                    int color = npcdbc$kiBarColor(DrawnForm.selected(data.player), data);
+                    if (color != -1)
+                        ci.setReturnValue(color);
+                }
                 if (form != null) {
                     if (form.display.kiBarColor != -1)
                         ci.setReturnValue(form.display.kiBarColor);
@@ -36,6 +46,20 @@ public class MixinJRMCoreHDBC {
                 }
             }
         }
+    }
+
+    /** A form record's, chosen as for an old form. -1 to leave DBC's. */
+    @Unique
+    private static int npcdbc$kiBarColor(DrawnForm form, DBCData data) {
+        if (form == null)
+            return -1;
+        FormAppearance looks = form.looks();
+        if (looks.colors().kiBar() != -1)
+            return looks.colors().kiBar();
+        String hair = looks.hair().type();
+        if (hair.equals("ssj4") || hair.equals("oozaru"))
+            return form.furColor(data.DNS, data.skinType);
+        return data.Race == DBCRace.NAMEKIAN ? -1 : looks.colors().hair();
     }
 
     @Inject(method = "DBCsizeBasedOnRace(IIZ)F", at = @At(value = "TAIL"), cancellable = true)

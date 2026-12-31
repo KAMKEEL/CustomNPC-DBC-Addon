@@ -7,6 +7,7 @@ import cpw.mods.fml.common.network.FMLNetworkEvent;
 import cpw.mods.fml.relauncher.Side;
 import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.gui.hud.RecordFormWheel;
+import kamkeel.npcdbc.client.sound.FormSounds;
 import kamkeel.npcdbc.client.sound.SoundHandler;
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.hook.Hooks;
@@ -74,5 +75,6 @@ public class DBCClientEvents {
     protected void tickEnded() {
         if (soundTicks++ % 5 == 0)
             SoundHandler.verifySounds();
+        FormSounds.tick();
     }
 }

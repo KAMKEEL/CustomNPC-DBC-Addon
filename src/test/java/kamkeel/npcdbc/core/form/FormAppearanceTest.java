@@ -70,7 +70,7 @@ public class FormAppearanceTest {
 
         assertTrue(form(off).face().disabled(2).isEmpty());
         assertEquals(new HashSet<>(Arrays.asList("Mouth", "LeftEye")), form(on).face().disabled(2));
-        assertEquals(new HashSet<>(Arrays.asList("Nose", "Mouth", "LeftEye")), form(on).face().disabledOnSaiyanFaces(2));
+        assertEquals(new HashSet<>(Arrays.asList("Nose")), form(on).face().disabled().get(FormAppearance.EYE_TYPES));
         assertTrue(form(on).face().disabled(0).isEmpty());
     }
 }

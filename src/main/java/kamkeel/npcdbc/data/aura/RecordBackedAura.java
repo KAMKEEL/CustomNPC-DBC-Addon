@@ -2,6 +2,7 @@ package kamkeel.npcdbc.data.aura;
 
 import kamkeel.npcdbc.api.aura.IAura;
 import kamkeel.npcdbc.client.render.ClientRecords;
+import kamkeel.npcdbc.client.render.DrawnForm;
 import kamkeel.npcdbc.constants.enums.EnumAuraTypes2D;
 import kamkeel.npcdbc.constants.enums.EnumAuraTypes3D;
 import kamkeel.npcdbc.core.Content;
@@ -69,11 +70,11 @@ public final class RecordBackedAura extends Aura {
         display.outlineAlwaysOn = record.outlineAlwaysOn();
     }
 
-    /** The player's selected aura record, on either side. Null without one. */
+    /** The aura record the player has on, on either side. Null without one. */
     public static RecordBackedAura selected(EntityPlayer player) {
         boolean client = player.worldObj.isRemote;
         PlayerRecords records = client ? ClientRecords.of(player) : Content.players().load(player.getUniqueID());
-        return of(SelectableBook.selected(RecordAura.SHELF, records, resolver(client)), client);
+        return of(DrawnForm.aura(records, resolver(client)), client);
     }
 
     private static Resolver resolver(boolean client) {

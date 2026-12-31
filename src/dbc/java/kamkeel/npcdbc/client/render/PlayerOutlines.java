@@ -31,11 +31,20 @@ public final class PlayerOutlines {
         return selected(player, PlayerAuras.isOn(player));
     }
 
-    /** The outline record to draw: the selected aura's while it is on or always, else the selected one. */
+    /**
+     * The outline record to draw, as in 1.2.1: the aura's while it is on, else the form's, else the aura's if it is
+     * always on, else the selected one.
+     */
     public static RecordOutline selected(EntityPlayer player, boolean auraOn) {
         RecordAura aura = PlayerAuras.selected(player);
-        if (aura != null && aura.outline() != null && (auraOn || aura.outlineAlwaysOn()))
-            return aura.outline();
+        RecordOutline fromAura = aura == null ? null : aura.outline();
+        if (fromAura != null && auraOn)
+            return fromAura;
+        DrawnForm form = DrawnForm.selected(player);
+        if (form != null && form.looks().outline() != null)
+            return form.looks().outline();
+        if (fromAura != null && aura.outlineAlwaysOn())
+            return fromAura;
         return SelectableBook.selected(RecordOutline.SHELF, ClientRecords.of(player), Content.CLIENT_RESOLVER);
     }
 

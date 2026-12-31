@@ -23,9 +23,10 @@ public class MixinModelBipedDBCFaceParts {
             return;
         for (RecordOverlay.FacePart part : RecordOverlay.FacePart.values()) {
             if (part.dbcName().equalsIgnoreCase(hair)) {
-                RecordOverlay overlay = PlayerOverlays.selected((EntityPlayer) entity);
-                if (overlay != null && overlay.enabled() && overlay.hidden().contains(part))
-                    ci.setReturnValue("");
+                for (RecordOverlay overlay : PlayerOverlays.shown((EntityPlayer) entity)) {
+                    if (overlay.hidden().contains(part))
+                        ci.setReturnValue("");
+                }
                 return;
             }
         }
