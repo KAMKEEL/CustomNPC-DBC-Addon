@@ -1,6 +1,6 @@
 # 5F4 The rest of what forms do
 
-**Status:** Built, all three steps; the owner reviews after 5F.
+**Status:** Merged into `phase-5`; the owner reviews after 5F.
 **Depends on:** 5F2a
 **Branch:** `p5/form-effects`
 

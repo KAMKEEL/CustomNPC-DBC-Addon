@@ -17,6 +17,7 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 | How a dodge looks and feels, and dodging while riding an NPC mount | [5F4](5F4-form-effects.md) |
 | How a record form's speed feels running and flying, with and without CustomNPC+ | [5F4](5F4-form-effects.md) |
 | The status screen's tooltips in a record form, and an old form's status screen since its text code moved | [5F4](5F4-form-effects.md) |
+| The heat bar while a record form heats up, cools down and overheats, and after logging in again (checked: the server's numbers and one screenshot) | [5F4](5F4-form-effects.md) |
 
 ## Needs two players or a dedicated server
 | What | From |
@@ -26,6 +27,7 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 | Records switched on (`Content System`) on a dedicated server | [5E2](5E2-auras.md) |
 | Record files read back after a dedicated server restarts | [5B](5B-storage.md) |
 | Custom skill records on a dedicated server | [5D](5D-skills.md) |
+| The heat bar, and a form's CustomNPC+ attributes and magic, on a dedicated server | [5F4](5F4-form-effects.md) |
 
 ## Needs another setup
 | What | From |

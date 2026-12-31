@@ -9,7 +9,7 @@ NPCDBC 2.0 rewrites the addon on Minecraft 1.7.10, with full migration of 1.2.1 
 | --- | --- | --- |
 | 1 to 3 | Build update, 1.2.1 test worlds, Crystal trial, record keys | Done, on `rewrite/2.0` |
 | 4 | Modules `api <- core <- dbc <- main`, start without CustomNPC+ | Done on `rewrite/2.0`, touchups merged and reviewed |
-| 5 | Prefab model: records that inherit | 5A to 5E reviewed; 5F1, 5F2a, 5F2b and 5F3 merged; 5F4 built |
+| 5 | Prefab model: records that inherit | 5A to 5E reviewed; 5F1 to 5F4 merged |
 | 6 | Migration of 1.2.1 data | Later, see [`data-model.md`](../data-model.md) |
 | 7 to 9 | Races, in-game editors, CustomNPC+/Scribe integration | Later |
 | Finishing | [GUIs](#the-gui-finishing-phase): every screen of ours redone in CrystalGUI | Later on |
@@ -70,6 +70,7 @@ They need only the 5.0 contracts (`core/AGENT.md`), not each other.
 - **No phase reconnects the legacy script methods to records.** [`data-model.md`](../data-model.md#scripts-and-commands) says old number arguments resolve through the ID table; neither migration (6) nor scripting (9) has that as an item yet. The numbers follow [`record-rules.md`](record-rules.md#numbers-for-scripts).
 - **Rendering still has to move to CrystalGraphics.** 5E1 changes the data model and moves the existing drawing code as it is. At the least, our frame buffers need depth and stencil as a **texture**, not a renderbuffer (today: `client/shader/FrameBuffer.java` and `PostProcessing.java` in `dbc`).
 - **Possible bug: a form's destroyer ki damage setting does nothing to the ki attacks a player fires with DBC's keys.** 1.2.1 multiplies those by the mastery multiplier alone (`destroyerKiDamage` mastery scaling, 1.0 without mastery), while ki attacks fired by script, for NPCs and players, use the setting itself (default 0.8). Record forms do what old forms do with the keys (`PlayerForms.destroyer`).
+- **Phase 6 has to decide about old forms' `formMagicData`** (damage and split per magic). 1.2.1 only loads and saves it, and records don't carry it.
 - **Mastery links may need a rework:** "one way / two way" (the owner's words, to remember). For now the aim is parity with 1.2.1, see [5F4](5F4-form-effects.md#result).
 
 ## The GUI finishing phase
