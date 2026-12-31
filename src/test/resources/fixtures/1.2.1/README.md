@@ -17,4 +17,4 @@ Worlds saved by the unmodified 1.2.1 code, for testing the 2.0 migration. Frozen
 
 The damaged copies hold only `customnpcs/`; the rest of the world is in `base.zip`.
 
-They were made with `./gradlew runClient -Pfixtures=create:npcdbc_1_2_1 -PdevelopmentEnvironmentUserName=FixturePlayer`, then `src/fixtures/tools/variants.py` and `pack.py`.
+They were made with `bash tools/testing/run.sh <who> create:npcdbc_1_2_1`, then `src/fixtures/tools/variants.py` and `pack.py`.

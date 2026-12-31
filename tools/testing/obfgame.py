@@ -27,7 +27,7 @@ for p in glob.glob(D+'/server/world/customnpcs/playerdata/*.json'):
 shutil.copy(ROOT+'run/server/eula.txt',D+'/server')
 open(D+'/server/server.properties','w').write('online-mode=false\nserver-port=25588\nserver-ip=127.0.0.1\nlevel-name=world\nmax-tick-time=-1\n')
 cp=lambda s:os.pathsep.join(open(f'{OBF}cp-{s}.txt').read().split('\n'))
-q=['-Dfml.ignoreInvalidMinecraftCertificates=true','-Dfml.queryResult=confirm','-Dmixin.debug.verbose=true']
+q=['-Dnpcdbc.testrun='+ROOT,'-Dfml.ignoreInvalidMinecraftCertificates=true','-Dfml.queryResult=confirm','-Dmixin.debug.verbose=true']
 sl,cl=open(D+'/server.log','w'),open(D+'/client.log','w')
 def wait(f,pat,t,*ps):
     e=time.time()+t

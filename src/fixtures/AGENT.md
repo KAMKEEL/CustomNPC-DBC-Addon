@@ -5,7 +5,7 @@
 A dev-only mod that opens worlds in the real client, runs steps on the server thread, writes a report and closes the game. It is on the classpath only with `-Pfixtures` and never reaches a jar.
 
 ```
-./gradlew runClient -Pfixtures=mode:world,mode:world -PdevelopmentEnvironmentUserName=FixturePlayer
+bash tools/testing/run.sh <who> mode:world,mode:world
 ```
 
 | Mode | Does |
@@ -57,7 +57,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - `StartRunner`, `StartServerRunner` and `StartChecks` may not use `main` or CustomNPC+. The one exception is `AbstractDBCAPI`, asked for after the class check: it must be null.
 
 ## Dedicated server
-`./gradlew runServer -Pfixtures=dedicated` in one terminal, `./gradlew runClient -Pfixtures=join:<port> ...` in another once the first runs its `runServer` task: the client, also with `start:<port>`, waits until the server has written `run/server/fixture-reports/ready.txt`, so only a fixtures server can be joined. The client uses the CrystalGUI screen, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit. It also stops after 5 minutes without a login, 1 minute without the second visit, or 6 minutes in all.
+`runServer -Pfixtures=dedicated` and `runClient -Pfixtures=join:<port>` run side by side, as `suite.sh` does, both inside one turn of the queue (`tools/testing/withlock.sh`). The client, also with `start:<port>`, starts once the server runs its `runServer` task and waits until the server has written `run/server/fixture-reports/ready.txt`, so only a fixtures server can be joined. The client uses the CrystalGUI screen, changes dimension, gets kicked with the panel open and joins again. The server reports to `run/server/fixture-reports/dedicated.txt` and stops by itself after the second visit. It also stops after 5 minutes without a login, 1 minute without the second visit, or 6 minutes in all.
 
 - `run/server` needs `eula.txt`, accepted by the user, and `online-mode=false`.
 - To use a fixture world, unzip it as `run/server/world` and replace the player's UUID in file names and in `customnpcs/playerdata` with the offline one: an offline server derives it from the name, single-player doesn't.

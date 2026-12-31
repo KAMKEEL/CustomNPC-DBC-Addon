@@ -8,12 +8,25 @@ What each fixtures mode checks: [`src/fixtures/AGENT.md`](../../src/fixtures/AGE
 3. For the dedicated server tests, accept Minecraft's EULA yourself: `run/server/eula.txt` with `eula=true`.
 4. For `release.sh`, run `combat.sh` once first (it unpacks `run/natives`), and set `JAVA8` to the `java` of a JDK 8 and `CNPC_JAR` to the published CustomNPC+ jar (not `lib/`).
 
+`worktree.sh` does steps 1 and 3 for a new checkout, `../npcdbc-<name>`. It copies the `eula.txt` you accepted in another checkout.
+
 ```
-git worktree add ../npcdbc-test <commit>
-cd ../npcdbc-test && git submodule update --init --recursive && touch .test-checkout
+bash tools/testing/worktree.sh <name> <branch> [<base>]
 ```
 
-## Scripts
+## The queue
+Everything that starts the game waits its turn, one at a time on a computer: the scripts below, and `run.sh` for single fixtures. `runClient` and `runServer` with `-Pfixtures` refuse to start outside it.
+
+```
+bash tools/testing/run.sh <who> formplay:s_combat [-PwithoutCNPC]
+bash tools/testing/queue.sh status
+```
+
+- Agents start these as background tasks. The task waits, runs, and its end wakes the session: don't poll. Set `NPCDBC_WHO` to your session's name, so `status` shows who has the queue.
+- Waiters whose process is gone are dropped. A run may take 45 minutes (`NPCDBC_MAXRUN`) and a wait 3 hours (`NPCDBC_MAXWAIT`).
+- A game that a dead or timed-out run left behind is stopped by the next one. Only test games of that checkout are stopped.
+- Builds and unit tests don't queue. Run one build per checkout at a time.
+
 | Script | Checks | Time on a 16 GB laptop |
 | --- | --- | --- |
 | `combat.sh <name>` | Damage, events, saved values, ticks and login | 3 min |
@@ -22,7 +35,7 @@ cd ../npcdbc-test && git submodule update --init --recursive && touch .test-chec
 | `servertest.sh <name>` | Dedicated server and client without CustomNPC+ | 3 min |
 | `release.sh <name>` | The release jar in the obfuscated game, every client and server mix, and a server without our mod | 10 min |
 
-Each waits for the others: one game runs at a time on a computer. Reports go to `build/test-reports/<name>/`, which `./gradlew clean` deletes.
+Reports go to `build/test-reports/<name>/`, which `./gradlew clean` deletes.
 
 ## Watching a run
 Follow the script's log to hear of a stall while the run goes on, not after its time limit:

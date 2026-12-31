@@ -18,9 +18,16 @@ downgradeFixtures.configure { dependsOn "fixturesClasses" }
 // this list, so only a later entry of the same list wins.
 minecraft.extraRunJvmArguments.add("-Dmixin.debug.export=false")
 
+// A game started beside a test run takes its memory and window focus, and can write over its worlds.
+def queued = providers.environmentVariable("NPCDBC_LOCKED")
+
 ["runClient", "runServer"].each {
     tasks.named(it).configure {
         dependsOn downgradeFixtures
+        doFirst {
+            if (!queued.present)
+                throw new GradleException("Fixtures run through the queue: bash tools/testing/run.sh <who> <fixtures>")
+        }
         classpath(files({ downgradeFixtures.get().outputCollection }), sourceSets.fixtures.output.resourcesDir)
         classpath(java8Stubs)
         extraJvmArgs.add("-Dnpcdbc.fixtures=${project.property("fixtures")}")

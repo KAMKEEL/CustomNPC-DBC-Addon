@@ -1,11 +1,11 @@
-# Sourced by the test scripts. Puts the script under the one-game-at-a-time lock and sets ROOT and REPORTS.
+# Sourced by the test scripts. Puts the script in the one-game-at-a-time queue and sets ROOT and REPORTS.
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$TOOLS/../.." && pwd)"
 REPORTS="$ROOT/build/test-reports"
 PYTHON="${PYTHON:-python}"
 [ -f "$ROOT/.test-checkout" ] || { echo "The tests delete worlds under run/. Use a separate worktree and create the file .test-checkout in it."; exit 1; }
 [ -n "$JAVA_HOME" ] || { echo "Set JAVA_HOME to the JDK that runs Gradle (25)."; exit 1; }
-[ -n "$NPCDBC_LOCKED" ] || NPCDBC_LOCKED=1 exec bash "$TOOLS/withlock.sh" "$(basename "$0")" bash "$0" "$@"
+[ -n "$NPCDBC_LOCKED" ] || exec bash "$TOOLS/withlock.sh" "${NPCDBC_WHO:+$NPCDBC_WHO }$(basename "$0")" bash "$0" "$@"
 cd "$ROOT" || exit 1
 mkdir -p "$REPORTS"
 OFFLINE=55aa1ede-1517-348f-a14e-160da783ec73

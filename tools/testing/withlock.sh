@@ -1,11 +1,32 @@
 #!/bin/bash
-# usage: withlock.sh <who> <command...>   One build or game at a time on this computer, first come, first served.
-L=/tmp/npcdbc-test.lock; Q="$L.queue"; who=$1; shift; mkdir -p "$Q"
-T="$(date +%s%N)-$$"; echo "$who $*" > "$Q/$T"; trap 'rm -f "$Q/$T"' EXIT; trap 'exit 1' INT TERM
-mine() { for f in $(ls "$Q"); do [ "$f" = "$T" ] && return 0; kill -0 "${f#*-}" 2>/dev/null && return 1; rm -f "$Q/$f"; done; return 0; }
-# A holder that was killed never releases the lock.
-stale() { if p=$(cat "$L/pid" 2>/dev/null); then kill -0 "$p" 2>/dev/null && return; else [ -n "$(find "$L" -maxdepth 0 -mmin +1 2>/dev/null)" ] || return; fi; rm -f "$L/pid" "$L/owner"; rmdir "$L"; }
-until mine && mkdir "$L" 2>/dev/null; do mine && stale; sleep 2; done
-echo $$ > "$L/pid"
-rm -f "$Q/$T"; echo "$who $(date +%T) $*" > "$L/owner"; trap 'rm -f "$L/pid" "$L/owner"; rmdir "$L"' EXIT
-"$@"
+# usage: withlock.sh <who> <command...>   Waits for its turn in the queue (queue.sh), then runs the command.
+# NPCDBC_MAXRUN is the longest a run may take, NPCDBC_MAXWAIT the longest it waits, both in seconds.
+. "$(dirname "${BASH_SOURCE[0]}")/queue.sh"
+who=$1; shift; mkdir -p "$Q"
+root="${NPCDBC_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+command -v cygpath > /dev/null && root=$(cygpath -m "$root")
+T="$(date +%s%N)-$$"; echo "$who since $(date +%T), $root" > "$Q/$T"
+trap 'rm -f "$Q/$T"' EXIT; trap 'exit 1' INT TERM
+deadline=$((SECONDS + ${NPCDBC_MAXWAIT:-10800})); told=
+until [ "$(waiters | head -n 1)" = "$T" ] && mkdir "$L" 2>/dev/null; do
+    [ "$(waiters | head -n 1)" = "$T" ] && stale
+    [ -n "$told" ] || { told=1; echo "Waiting for the queue: $(cat "$L/owner" 2>/dev/null)"; }
+    [ $SECONDS -lt $deadline ] || { echo "Gave up waiting for the queue, held by: $(cat "$L/owner" 2>/dev/null)"; exit 75; }
+    sleep 2
+done
+echo $$ > "$L/pid"; echo "$root" > "$L/root"; echo "$who since $(date +%T), $root" > "$L/owner"
+rm -f "$Q/$T"; child=
+trap '[ -z "$child" ] || ! kill -0 $child 2>/dev/null || killtree $child; sweep "$root"; release' EXIT
+[ -z "$told" ] || echo "Our turn, after $SECONDS s"
+export NPCDBC_LOCKED=1
+"$@" &
+child=$!; echo $child > "$L/child"
+end=$((SECONDS + ${NPCDBC_MAXRUN:-2700}))
+while kill -0 $child 2>/dev/null; do
+    if [ $SECONDS -ge $end ]; then
+        echo "Stopped: the run took longer than ${NPCDBC_MAXRUN:-2700} s"
+        killtree $child; exit 124
+    fi
+    sleep 1
+done
+wait $child
