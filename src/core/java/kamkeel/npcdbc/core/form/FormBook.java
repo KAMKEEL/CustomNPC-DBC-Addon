@@ -173,6 +173,12 @@ public final class FormBook {
         player.setProgress(form, part.value, rgb < 0 ? null : Value.color(rgb));
     }
 
+    /** Gives {@code to} the colours {@code from} has of this form. */
+    public static void copyColors(PlayerRecords from, PlayerRecords to, RecordId form) {
+        for (FormColor part : FormColor.values())
+            color(from, form, part).ifPresent(rgb -> setColor(to, form, part, rgb));
+    }
+
     public static void clearColors(PlayerRecords player, RecordId form) {
         for (FormColor part : FormColor.values())
             player.setProgress(form, part.value, null);

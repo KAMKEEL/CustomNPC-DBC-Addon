@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.ToIntFunction;
 
 /**
  * How a form looks and sounds, with the values of a new form in 1.2.1 and under its names: {@link RecordForm#appearance}.
@@ -44,6 +45,28 @@ public record FormAppearance(Body body, Hair hair, Face face, Colors colors, Sou
 
     /** Each is -1 where the form leaves the color alone. */
     public record Colors(int bodyCM, int bodyC1, int bodyC2, int bodyC3, int hair, int eye, int fur, int aura, int kiBar) {
+    }
+
+    /**
+     * As a player with their own colours of the form sees it: as in 1.2.1, only a customizable form takes them, each
+     * part they set in place of the form's.
+     *
+     * @param own the player's colour of a part, -1 where they set none
+     */
+    public FormAppearance customized(ToIntFunction<FormColor> own) {
+        if (!customizable)
+            return this;
+        Colors mine = new Colors(pick(own, FormColor.BODY, colors.bodyCM), pick(own, FormColor.BODY_1, colors.bodyC1),
+            pick(own, FormColor.BODY_2, colors.bodyC2), pick(own, FormColor.BODY_3, colors.bodyC3),
+            pick(own, FormColor.HAIR, colors.hair), pick(own, FormColor.EYE, colors.eye),
+            pick(own, FormColor.FUR, colors.fur), colors.aura, colors.kiBar);
+        return new FormAppearance(body, hair, face, mine, sounds, customizable, disabledOverlayTypes, aura, outline,
+            overlay);
+    }
+
+    private static int pick(ToIntFunction<FormColor> own, FormColor part, int form) {
+        int color = own.applyAsInt(part);
+        return color != -1 ? color : form;
     }
 
     public record Sounds(String ascend, String descend) {

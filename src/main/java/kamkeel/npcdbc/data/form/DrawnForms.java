@@ -2,6 +2,7 @@ package kamkeel.npcdbc.data.form;
 
 import kamkeel.npcdbc.client.render.DrawnForm;
 import kamkeel.npcdbc.core.form.FormAppearance;
+import kamkeel.npcdbc.core.form.FormColor;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.overlay.Overlay;
 import net.minecraft.entity.player.EntityPlayer;
@@ -25,8 +26,7 @@ public final class DrawnForms {
     /** With the colors a player customized, if any. */
     public static DrawnForm of(Form form, FormDisplay.BodyColor own) {
         FormDisplay display = form.display;
-        if (own == null)
-            own = new FormDisplay.BodyColor();
+        FormDisplay.BodyColor mine = own == null ? new FormDisplay.BodyColor() : own;
         FormDisplay.BodyColor base = display.bodyColors;
 
         List<Set<String>> disabled = new ArrayList<>();
@@ -46,14 +46,22 @@ public final class DrawnForms {
                 display.hasBodyFur, display.furType, display.hasArcoMask),
             new FormAppearance.Hair(display.hairType, display.hairCode, display.effectMajinHair),
             new FormAppearance.Face(display.hasEyebrows, display.hasPupils, display.isBerserk, disabled),
-            new FormAppearance.Colors(pick(own.bodyCM, base.bodyCM), pick(own.bodyC1, base.bodyC1),
-                pick(own.bodyC2, base.bodyC2), pick(own.bodyC3, base.bodyC3), pick(own.hairColor, base.hairColor),
-                pick(own.eyeColor, base.eyeColor), pick(own.furColor, base.furColor), display.auraColor, display.kiBarColor),
+            new FormAppearance.Colors(base.bodyCM, base.bodyC1, base.bodyC2, base.bodyC3, base.hairColor, base.eyeColor,
+                base.furColor, display.auraColor, display.kiBarColor),
             new FormAppearance.Sounds(form.ascendSound, form.descendSound), display.isCustomizable, overlayTypes,
-            null, null, null), form.stackable.vanillaStackable);
+            null, null, null).customized(part -> mine.getColor(name(part))), form.stackable.vanillaStackable);
     }
 
-    private static int pick(int custom, int form) {
-        return custom != -1 ? custom : form;
+    /** As {@link FormDisplay.BodyColor} names the parts. */
+    private static String name(FormColor part) {
+        return switch (part) {
+            case BODY -> "bodycm";
+            case BODY_1 -> "bodyc1";
+            case BODY_2 -> "bodyc2";
+            case BODY_3 -> "bodyc3";
+            case FUR -> "fur";
+            case HAIR -> "hair";
+            default -> "eye";
+        };
     }
 }

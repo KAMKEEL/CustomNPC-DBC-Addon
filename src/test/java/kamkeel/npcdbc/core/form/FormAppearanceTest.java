@@ -49,6 +49,27 @@ public class FormAppearanceTest {
     }
 
     @Test
+    public void aCustomizableFormTakesThePlayersColorPartByPart() {
+        FormAppearance own = form(record(ContentKind.FORM, "own", null, Fields.builder()
+            .set("isCustomizable", Value.constant(true)).set("hairColor", Value.color(0xff0000))
+            .set("eyeColor", Value.color(0x0000ff)).build()));
+        FormAppearance seen = own.customized(part -> part == FormColor.HAIR || part == FormColor.BODY ? 0 : -1);
+
+        assertEquals(0, seen.colors().hair());
+        assertEquals(0, seen.colors().bodyCM());
+        assertEquals(0x0000ff, seen.colors().eye());
+        assertEquals(-1, seen.colors().fur());
+    }
+
+    @Test
+    public void aFormThatIsNotCustomizableKeepsItsColors() {
+        FormAppearance fixed = form(record(ContentKind.FORM, "fixed", null,
+            Fields.builder().set("hairColor", Value.color(0xff0000)).build()));
+
+        assertEquals(0xff0000, fixed.customized(part -> 0).colors().hair());
+    }
+
+    @Test
     public void aChildKeepsItsParentsLooksAndEmbeds() {
         RecordId aura = record(ContentKind.AURA, "gold", null, Fields.EMPTY);
         RecordId parent = record(ContentKind.FORM, "parent", null, Fields.builder()
