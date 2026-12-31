@@ -7,6 +7,7 @@ import cpw.mods.fml.relauncher.ReflectionHelper;
 import io.netty.buffer.Unpooled;
 import kamkeel.npcdbc.client.render.DrawnForm;
 import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.client.gui.dbc.StatSheetGui;
 import kamkeel.npcdbc.client.KeyHandler;
 import kamkeel.npcdbc.client.render.PlayerAuras;
 import kamkeel.npcdbc.client.render.PlayerOutlines;
@@ -135,10 +136,8 @@ public class StartRunner {
         if (playedTicks == 200)
             mc.displayGuiScreen(new JRMCoreGuiScreen(0));
         if (playedTicks == 240) {
-            // With CustomNPC+ ours replaces DBC's.
-            String expected = StartChecks.hasCustomNpcs() ? "kamkeel.npcdbc." : "JinRyuu.";
             String screen = String.valueOf(mc.currentScreen).replaceAll("@.*", "");
-            checks.check("stat screen stays open: " + screen, screen.startsWith(expected));
+            checks.check("our stat screen replaces DBC's: " + screen, mc.currentScreen instanceof StatSheetGui);
             mc.displayGuiScreen(null);
         }
         if (playedTicks == 260) {

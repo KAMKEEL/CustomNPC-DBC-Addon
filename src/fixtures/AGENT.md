@@ -49,7 +49,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - Not recorded: player bonuses, which stay in the old code, and the maths of a fusion.
 
 ## Start
-`start:<world>` plays in a world and `start:<port>` on a server, where `runServer -Pfixtures=start` checks the player who joins. It opens DBC's stat screen, and the report lists our items (`ITEM`) and the player's DBC values (`DATA`).
+`start:<world>` plays in a world and `start:<port>` on a server, where `runServer -Pfixtures=start` checks the player who joins. It opens DBC's stat screen, where ours must take its place, and the report lists our items (`ITEM`) and the player's DBC values (`DATA`).
 
 - With `-PwithoutCNPC` it also uses every item, which must refuse without being consumed or starting a cooldown. The report names every CustomNPC+ class something looked for, even if the error was caught, and every class of `main` that loaded.
 - **Only on a copy of a world:** `-PwithoutCNPC` answers Forge's question about missing blocks and items, which deletes CustomNPC+'s for good.
