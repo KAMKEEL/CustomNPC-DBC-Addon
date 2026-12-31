@@ -6,6 +6,7 @@ import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import kamkeel.npcdbc.form.KiDrain;
 import kamkeel.npcdbc.form.RecordFormStats;
 import kamkeel.npcdbc.hook.Hooks;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 
 import java.util.LinkedHashMap;
@@ -31,7 +32,7 @@ final class FormPlayMeasure {
         return out;
     }
 
-    static int attribute(EntityPlayerMP player, DBCPlayerData data, int[] base, int attribute) {
+    static int attribute(EntityPlayer player, DBCPlayerData data, int[] base, int attribute) {
         return JRMCoreH.getPlayerAttribute(player, base, attribute, data.State, data.State2, data.Race, data.RacialSkills,
             data.Release, data.ArcReserve, false, false, data.isForm(DBCForm.Kaioken), false, false, false, data.Powertype,
             data.Skills.split(","), false, data.MajinAbsorptionData);

@@ -52,6 +52,7 @@ final class FormPlayParity {
                 .set("kaiokenMultipliesCurrentFormDrain", Value.constant(true)).set("divineStrength", Value.constant(1.5f)).build());
         Content.records().put(record);
 
+        Map<String, Object> previous = null;
         String setting = ConfigDBCGeneral.CONTENT_SYSTEM;
         for (int[] each : new int[][]{{0, 0}, {40, 0}, {40, 1}}) {
             int level = each[0];
@@ -78,6 +79,10 @@ final class FormPlayParity {
 
             report.add((before.equals(after) ? "      " : "ERROR ") + "level " + level + (divine ? ", divine" : "") + ": old " + before);
             report.add("      record " + after);
+            // Without this, a level or a status that does nothing in either system would pass
+            if (before.equals(previous))
+                report.add("ERROR the level or divine changed nothing");
+            previous = before;
         }
         Hooks.PLAYER_DATA.get().apply(player).setForm(DBCForm.Divine, false);
         ConfigDBCGeneral.CONTENT_SYSTEM = setting;
