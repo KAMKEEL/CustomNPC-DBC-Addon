@@ -81,11 +81,11 @@ Follow outlines and auras:
 - Records are live only if `ContentSystem.usesRecords()`. What is drawn then comes from `Content.CLIENT_PLAYERS` and `Content.CLIENT_RESOLVER`, never from the old controllers.
 
 ## form
-Form records (kind `FORM`): `RecordForm` holds the rules of a 1.2.1 form, not its looks or sounds, with the values of a new one there. Magic data and tags are CustomNPC+'s and are not in it.
+Form records (kind `FORM`): `RecordForm` holds a 1.2.1 form, with the values of a new one there; its looks, sounds and embedded aura, outline and overlay are its `appearance()`. A 1.2.1 file without `formSize` or `keepOriginalSize` means 0 and false, not a new form's values, so the migrator must write both. Magic data and tags are CustomNPC+'s and are not in it.
 
 - `previous` and `next` are 1.2.1's `parentID` and `childID`: a record's parent is inheritance and nothing else.
 - Values are not limited to what editors allow: old worlds hold others. A `kiDrainTimer` of 0 crashes 1.2.1, so whoever drains must skip it.
-- 1.2.1 takes the need for a tail, and whether it can be cut, from the hair type `ssj4` or `oozaru`. That is a look, so the rule comes with the looks (5F3).
+- 1.2.1 takes the need for a tail, and whether it can be cut, from the hair type `ssj4` or `oozaru`. That is a look, so the rule is `FormAppearance.needsTail()`.
 - A player's mastery level of a form is the value `mastery` on their entry for it.
 - `FormMasteryRules`, `FormStats`, `FormUpkeep` and `FormTransitions` are the maths, taking plain values. They keep 1.2.1's casts and order of operations: `FormRulesTest` compares them with numbers recorded from 1.2.1 in the game (`src/test/resources/formnumbers`). Don't tidy the arithmetic.
 - 1.2.1 loses some changes of DBC's own state: after an ascend, and after a descend that keeps a custom form, the update to the client reads the saved state again. The functions return what the code computes, and the tables hold what is kept.
