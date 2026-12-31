@@ -1,5 +1,6 @@
 package kamkeel.npcdbc;
 
+import kamkeel.npcdbc.ContentSystem;
 import JinRyuu.JRMCore.entity.EntityCusPar;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -163,13 +164,17 @@ public class ServerEventHandler extends DBCServerEvents {
         if (event.entityLiving.worldObj instanceof WorldServer && event.entityLiving instanceof EntityPlayer) {
             PlayerDBCInfo dbcInfo = PlayerDataUtil.getDBCInfo((EntityPlayer) event.entityLiving);
             DBCData dbcData = DBCData.get((EntityPlayer) event.entityLiving);
-            dbcData.addonFormID = -1;
-            dbcInfo.currentForm = -1;
+            if (!ContentSystem.usesRecords()) {
+                dbcData.addonFormID = -1;
+                dbcInfo.currentForm = -1;
+            }
             dbcInfo.updateClient();
         }
     }
 
     public void handleFormProcesses(EntityPlayer player) {
+        if (ContentSystem.usesRecords())
+            return;
         DBCData dbcData = DBCData.get(player);
         Form form = dbcData.getForm();
 

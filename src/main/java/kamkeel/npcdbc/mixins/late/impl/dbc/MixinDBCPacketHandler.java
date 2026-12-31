@@ -304,26 +304,6 @@ public class MixinDBCPacketHandler {
 
     }
 
-    @Inject(method = "handleDBCenergy", at = @At("HEAD"), cancellable = true)
-    public void fixEnergy10xKi(byte b, byte p, EntityPlayer pl, CallbackInfo ci) {
-        CommonProxy.setCurrentJRMCTickPlayer(pl);
-    }
-
-    @Inject(method = "handleDBCenergy", at = @At("TAIL"), cancellable = true)
-    public void fixEnergy10xKi2(byte b, byte p, EntityPlayer pl, CallbackInfo ci) {
-        CommonProxy.setCurrentJRMCTickPlayer(null);
-    }
-
-    @Inject(method = "handleDBCascend", at = @At("HEAD"), cancellable = true)
-    public void setCurrentPlayer(byte dbcascend, EntityPlayer p, CallbackInfo ci) {
-        CommonProxy.setCurrentJRMCTickPlayer(p);
-    }
-
-    @Inject(method = "handleDBCascend", at = @At("TAIL"), cancellable = true)
-    public void setCurrentPlayerPOST(byte dbcascend, EntityPlayer p, CallbackInfo ci) {
-        CommonProxy.setCurrentJRMCTickPlayer(null);
-    }
-
     @Redirect(method = "handleDBCenergy", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;spawnEntityInWorld(Lnet/minecraft/entity/Entity;)Z", ordinal = 2, remap = true), remap = false)
     public boolean addDestroyerConfigsToAttack(World instance, Entity entity) {
         EntityEnergyAtt kiAttack = (EntityEnergyAtt) entity;

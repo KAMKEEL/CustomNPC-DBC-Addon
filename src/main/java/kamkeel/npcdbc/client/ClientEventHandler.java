@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.client;
 
+import kamkeel.npcdbc.ContentSystem;
 import JinRyuu.DragonBC.common.Npcs.EntityAura2;
 import JinRyuu.DragonBC.common.Npcs.EntityAuraRing;
 import JinRyuu.JRMCore.JRMCoreH;
@@ -63,6 +64,8 @@ public class ClientEventHandler extends DBCClientEvents {
     }
 
     private void performAscend() {
+        if (ContentSystem.usesRecords())
+            return;
         PlayerDBCInfo formData = PlayerDataUtil.getClientDBCInfo();
         Form selectedForm = formData.getSelectedForm();
         Form currentForm = formData.getCurrentForm();

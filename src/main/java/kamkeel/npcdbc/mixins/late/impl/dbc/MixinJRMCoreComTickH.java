@@ -48,18 +48,6 @@ public abstract class MixinJRMCoreComTickH {
         }
     }
 
-    @Redirect(method = "serverTick", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;getPlayerForUsername(Lnet/minecraft/server/MinecraftServer;Ljava/lang/String;)Lnet/minecraft/entity/player/EntityPlayerMP;"))
-    public EntityPlayerMP setCurrentTickPlayerServerPRE(MinecraftServer server, String s) {
-        EntityPlayerMP player = JRMCoreH.getPlayerForUsername(server, s);
-        CommonProxy.setCurrentJRMCTickPlayer(player);
-        return player;
-    }
-
-    @Inject(method = "serverTick", at = @At("RETURN"))
-    public void setCurrentTickPlayerServerPOST(MinecraftServer server, CallbackInfo ci) {
-        CommonProxy.setCurrentJRMCTickPlayer(null);
-    }
-
     @Redirect(method = "updatePlayersData", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;rSai(I)Z"))
     public boolean fixOozaruCustomFormSize(int r) {
         boolean isSaiyan = JRMCoreH.rSai(r);

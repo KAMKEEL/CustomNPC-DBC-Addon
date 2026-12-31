@@ -164,6 +164,12 @@ public final class FormBook {
         return race >= 0 && race < RecordForm.RACES ? form.links().requiredState().get(race) : RecordForm.NO_STATE;
     }
 
+    /** Leaves every form without the rules of a descend. */
+    public void drop(PlayerRecords player) {
+        player.select(STACKED_FROM, null);
+        player.select(ACTIVE, null);
+    }
+
     public static boolean eligible(int formRace, int race) {
         if (formRace == ALL_SAIYANS)
             return race == SAIYAN || race == HALF_SAIYAN;

@@ -1,13 +1,13 @@
 package kamkeel.npcdbc.mixins.late.impl.dbc;
 
+import kamkeel.npcdbc.form.PlayerForms;
+import kamkeel.npcdbc.ContentSystem;
 import JinRyuu.JRMCore.JRMCoreConfig;
 import JinRyuu.JRMCore.JRMCoreH;
-import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
-import JinRyuu.JRMCore.server.config.dbc.JGConfigRaces;
-import JinRyuu.JRMCore.server.config.dbc.JGConfigUltraInstinct;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
-import kamkeel.npcdbc.core.form.FormStats;
+import kamkeel.npcdbc.data.form.OldFormNumbers;
+import kamkeel.npcdbc.form.FormAttributes;
 import kamkeel.npcdbc.CommonProxy;
 import kamkeel.npcdbc.CustomNpcPlusDBC;
 import kamkeel.npcdbc.config.ConfigDBCEffects;
@@ -15,13 +15,11 @@ import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.config.ConfigDBCGeneral;
 import kamkeel.npcdbc.constants.DBCAttribute;
 import kamkeel.npcdbc.constants.DBCForm;
-import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.controllers.FormController;
 import kamkeel.npcdbc.data.PlayerDBCInfo;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.dbcdata.DBCDataBonus;
 import kamkeel.npcdbc.data.form.Form;
-import kamkeel.npcdbc.data.form.FormKaiokenStackableData;
 import kamkeel.npcdbc.data.form.FormMastery;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.util.DBCUtils;
@@ -43,38 +41,21 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-
 import static JinRyuu.JRMCore.JRMCoreH.KaiKFBal;
-import static JinRyuu.JRMCore.JRMCoreH.SklLvl;
-import static JinRyuu.JRMCore.JRMCoreH.SklLvlX;
 import static JinRyuu.JRMCore.JRMCoreH.StusEfcts;
-import static JinRyuu.JRMCore.JRMCoreH.TransFrStBnP;
-import static JinRyuu.JRMCore.JRMCoreH.TransHalfSaiStBnP;
-import static JinRyuu.JRMCore.JRMCoreH.TransHmStBnP;
-import static JinRyuu.JRMCore.JRMCoreH.getArcosianReserveMaxPointPercentage;
 import static JinRyuu.JRMCore.JRMCoreH.getByte;
 import static JinRyuu.JRMCore.JRMCoreH.getCurrentFormName;
 import static JinRyuu.JRMCore.JRMCoreH.getInt;
-import static JinRyuu.JRMCore.JRMCoreH.getMajinAbsorptionValueS;
-import static JinRyuu.JRMCore.JRMCoreH.getStatBonus;
 import static JinRyuu.JRMCore.JRMCoreH.getString;
 import static JinRyuu.JRMCore.JRMCoreH.isFused;
 import static JinRyuu.JRMCore.JRMCoreH.jrmcDam;
 import static JinRyuu.JRMCore.JRMCoreH.nbt;
-import static JinRyuu.JRMCore.JRMCoreH.round;
 import static JinRyuu.JRMCore.JRMCoreH.setByte;
 import static JinRyuu.JRMCore.JRMCoreH.setInt;
 import static kamkeel.npcdbc.util.DBCUtils.lastSetDamage;
 
 @Mixin(value = JRMCoreH.class, remap = false)
 public abstract class MixinJRMCoreH {
-
-    @Shadow
-    public static float[][] TransSaiStBnP;
-    @Shadow
-    public static float[][] TransNaStBnP;
-    @Shadow
-    public static float[][] TransMaStBnP;
 
     @Unique
     private static int currentResult;
@@ -120,13 +101,8 @@ public abstract class MixinJRMCoreH {
             int modifiedValue = value.get();
             Form form = dbcData.getForm();
             if (form != null && form.advanced.isStatEnabled(stat)) {
-                // Multi
-                double bsValue = bs;
-                bsValue *= form.advanced.getStatMulti(stat);
-
-                // Bonus
-                modifiedValue = (int) round(bsValue + (double) getStatBonus(powerType, race, classID, stat, false) * 0.01 * bsValue + (double) getStatBonus(powerType, race, classID, stat, true) * 0.01 * bsValue + bsValue * (double) skillBonus, 0, 0);
-                modifiedValue += form.advanced.getStatBonus(stat);
+                modifiedValue = FormAttributes.statistic(bs, powerType, race, classID, stat, skillBonus,
+                    form.advanced.getStatMulti(stat), form.advanced.getStatBonus(stat));
             }
             value.set(modifiedValue);
         }
@@ -169,7 +145,8 @@ public abstract class MixinJRMCoreH {
         if (DBCUtils.calculatingKiDrain)
             return;
         if (attribute == 0 || attribute == 1 || attribute == 3) {
-            if (player == null)
+            // A record form has counted divine already, and this also runs where MixinFormRecords returns
+            if (player == null || PlayerForms.active(player) != null)
                 return;
             if (!DBCData.get(player).isForm(DBCForm.Divine))
                 return;
@@ -181,7 +158,7 @@ public abstract class MixinJRMCoreH {
 
     @Inject(method = "getPlayerAttribute(Lnet/minecraft/entity/player/EntityPlayer;[IIIIILjava/lang/String;IIZZZZZZI[Ljava/lang/String;ZLjava/lang/String;)I", at = @At("HEAD"), remap = false, cancellable = true)
     private static void onGetPlayerAttribute(EntityPlayer player, int[] currAttributes, int attribute, int st, int st2, int race, String SklX, int currRelease, int arcRel, boolean legendOn, boolean majinOn, boolean kaiokenOn, boolean mysticOn, boolean uiOn, boolean GoDOn, int powerType, String[] Skls, boolean isFused, String majinAbs, CallbackInfoReturnable<Integer> info) {
-        if (DBCUtils.calculatingCost)
+        if (DBCUtils.calculatingCost || ContentSystem.usesRecords())
             return;
 
         if (player == null)
@@ -196,104 +173,14 @@ public abstract class MixinJRMCoreH {
         if (form == null)
             return;
 
-        int skillX = powerType == 1 ? JRMCoreH.SklLvlX(1, SklX) : 0;
-        int mysticLvl = powerType == 1 ? JRMCoreH.SklLvl(10, 1, Skls) : 0;
-        int result = 0;
-
-        int state = form.stackable.vanillaStackable ? st : 0;
-        boolean masteryCalc = JGConfigDBCFormMastery.FM_Enabled;
-        JGConfigDBCFormMastery.FM_Enabled = masteryCalc && form.stackable.vanillaStackable;
-
-        float oldValue = -1f;
-
-        float absorptionMulti = 1;
-
-        if (!form.stackable.vanillaStackable) {
-            oldValue = replaceOldMulti(race, attribute);
-        }
-
-        switch (race) {
-            case 0:
-                result = JRMCoreH.getAttributeHuman(player, currAttributes, attribute, state, skillX, false, mysticLvl, isFused, false, powerType, false);
-                break;
-            case 1:
-                result = JRMCoreH.getAttributeSaiyan(player, currAttributes, attribute, state, skillX, false, mysticLvl, isFused, false, powerType, false);
-                break;
-            case 2:
-                result = JRMCoreH.getAttributeHalfSaiyan(player, currAttributes, attribute, state, skillX, false, mysticLvl, isFused, false, powerType, false);
-                break;
-            case 3:
-                result = JRMCoreH.getAttributeNamekian(player, currAttributes, attribute, state, skillX, false, mysticLvl, isFused, false, powerType, false);
-                break;
-            case 4:
-                result = JRMCoreH.getAttributeArcosian(player, currAttributes, attribute, state, currRelease, 0, skillX, false, mysticLvl, isFused, false, powerType, false);
-                break;
-            case 5:
-                result = JRMCoreH.getAttributeMajin(player, currAttributes, attribute, state, skillX, false, mysticLvl, isFused, false, powerType, false, "");
-                break;
-            default:
-                result = currAttributes[attribute];
-        }
-        if (!form.stackable.vanillaStackable && oldValue > 0) {
-            resetOldMulti(race, attribute, oldValue);
-        }
-
-
-        JGConfigDBCFormMastery.FM_Enabled = masteryCalc;
-
-        if (race == DBCRace.ARCOSIAN) {
-            if (powerType == 1 && currRelease >= 100 && arcRel > 0) {
-                result = customNPC_DBC_Addon$calculateArcosianPowerPoint(result, form, arcRel);
-            }
-        }
-
-        if (race == DBCRace.MAJIN) {
-            if (powerType == 1 && majinAbs.length() > 0 && JGConfigRaces.CONFIG_MAJIN_ENABLED && JGConfigRaces.CONFIG_MAJIN_ABSORPTION_ENABLED && form.mastery.absorptionEnabled) {
-                absorptionMulti = customNPC_DBC_Addon$calculateMajnAbsorption(form, majinAbs);
-            }
-        }
-
         DBCData d = DBCData.get(player);
-        float[] formMulti = form.getAllMulti();
-        float stackableMulti = d.isForm(DBCForm.Kaioken) ? form.stackable.getFormMulti(DBCForm.Kaioken) : d.isForm(DBCForm.UltraInstinct) ? form.stackable.getFormMulti(DBCForm.UltraInstinct) : d.isForm(DBCForm.GodOfDestruction) ? form.stackable.getFormMulti(DBCForm.GodOfDestruction) : d.isForm(DBCForm.Mystic) ? form.stackable.getFormMulti(DBCForm.Mystic) : 1.0f;
-        double fmvalue = 1.0f;
-
-        //don't forget to multiply this by legend/divine/majin formMulti
-        if (uiOn && d.State2 > 0) {
-            fmvalue = JRMCoreH.getFormMasteryAttributeMulti(player, "UltraInstict", st, st2, race, kaiokenOn, mysticOn, uiOn, GoDOn);
-        } else if (GoDOn) {
-            fmvalue = JRMCoreH.getFormMasteryAttributeMulti(player, "GodOfDestruction", st, st2, race, kaiokenOn, mysticOn, uiOn, GoDOn);
-        } else if (mysticOn) {
-            fmvalue = JRMCoreH.getFormMasteryAttributeMulti(player, "Mystic", st, st2, race, kaiokenOn, mysticOn, uiOn, GoDOn);
-        }
-
-        stackableMulti = FormStats.stateMulti(stackableMulti, uiOn && d.State2 > 0 ? d.State2 : 0,
-            form.stackable.getState2Factor(DBCForm.UltraInstinct), JGConfigUltraInstinct.CONFIG_UI_LEVELS, fmvalue);
-
-        if (race == DBCRace.MAJIN && absorptionMulti >= 0) {
-            if (JGConfigRaces.CONFIG_MAJIN_ABSORPTON_MULTIPLIES_BONUS_ATTRIBUTE_MULTIPLIERS) {
-                stackableMulti *= absorptionMulti;
-            } else {
-                result = (int) (result * absorptionMulti);
-            }
-        }
-
-        float kaiokenMulti = 1;
-        double kaiokenMastery = 1;
-        if (kaiokenOn && d.State2 > 0) {
-            kaiokenMulti = ((FormKaiokenStackableData) form.stackable.getKaiokenConfigs()).getCurrentFormMulti(st2 - 1);
-            kaiokenMastery = JRMCoreH.getFormMasteryAttributeMulti(player, "Kaioken", st, st2, race, kaiokenOn, mysticOn, uiOn, GoDOn);
-        }
-        float majin = !majinOn ? 0 : FormStats.statusBonus(form.stackable.useConfigMulti(DBCForm.Majin),
-            JRMCoreConfig.mjn * 0.01F, form.stackable.majinStrength);
-        float legendary = !legendOn ? 0 : FormStats.statusBonus(form.stackable.useConfigMulti(DBCForm.Legendary),
-            JRMCoreConfig.lgnd * 0.01F, form.stackable.legendaryStrength);
-        float divine = !d.isForm(DBCForm.Divine) || DBCUtils.calculatingKiDrain ? 0 : FormStats.statusBonus(
-            form.stackable.useConfigMulti(DBCForm.Divine), ConfigDBCEffects.getDivineMulti() - 1, form.stackable.divineStrength);
-        float statusMulti = FormStats.statusMulti(kaiokenMulti, kaiokenMastery, majin, legendary, divine);
-
+        FormAttributes.Call call = new FormAttributes.Call(player, currAttributes, attribute, st, st2, race, SklX,
+            currRelease, arcRel, legendOn, majinOn, kaiokenOn, mysticOn, uiOn, GoDOn, powerType, Skls, isFused, majinAbs);
+        FormAttributes.States states = new FormAttributes.States(d.isForm(DBCForm.Kaioken), d.isForm(DBCForm.UltraInstinct),
+            d.isForm(DBCForm.GodOfDestruction), d.isForm(DBCForm.Mystic), d.isForm(DBCForm.Divine), d.State2);
         float masteryMulti = ((FormMastery) dbcData.getForm().getMastery()).calculateMulti("attribute", dbcData.addonFormLevel);
-        result = FormStats.attribute(attribute, result, stackableMulti, masteryMulti, formMulti, statusMulti);
+        int result = FormAttributes.of(call, new OldFormNumbers(form, masteryMulti), states,
+            states.divine() && !DBCUtils.calculatingKiDrain, DBCUtils.getMaxAbsorptionLevel());
 
         // Apply player bonuses for custom forms (since applyBonusToDBC won't run)
         if (!DBCUtils.noBonusEffects && !DBCUtils.calculatingKiDrain && !DBCUtils.calculatingCost) {
@@ -304,58 +191,6 @@ public abstract class MixinJRMCoreH {
         }
 
         info.setReturnValue(result);
-    }
-
-    private static float[][] getRightMultiArray(int race) {
-        switch (race) {
-            case 0:
-                return TransHmStBnP;
-            case 1:
-                return TransSaiStBnP;
-            case 2:
-                return TransHalfSaiStBnP;
-            case 3:
-                return TransNaStBnP;
-            case 4:
-                return TransFrStBnP;
-            case 5:
-                return TransMaStBnP;
-
-        }
-        return null;
-    }
-
-    private static void resetOldMulti(int race, int attribute, float oldValue) {
-        float[] array = getRightMultiArray(race)[0];
-        if (attribute < 0)
-            attribute = 0;
-        if (attribute >= array.length)
-            attribute = array.length - 1;
-
-        array[attribute] = oldValue;
-    }
-
-    private static float replaceOldMulti(int race, int attribute) {
-        float[] array = getRightMultiArray(race)[0];
-        if (attribute < 0)
-            attribute = 0;
-        if (attribute >= array.length)
-            attribute = array.length - 1;
-
-        float oldValue = array[attribute];
-        array[attribute] = 1;
-        return oldValue;
-    }
-
-    @Unique
-    private static int customNPC_DBC_Addon$calculateArcosianPowerPoint(int original, Form form, int arcRel) {
-        return FormStats.powerPoints(original, form.mastery.powerPointMultiNormal, form.mastery.powerPointMultiBasedOnPoints,
-            getArcosianReserveMaxPointPercentage(arcRel));
-    }
-
-    @Unique
-    private static float customNPC_DBC_Addon$calculateMajnAbsorption(Form form, String majinAbs) {
-        return FormStats.absorption(form.mastery.absorptionMulti, getMajinAbsorptionValueS(majinAbs), DBCUtils.getMaxAbsorptionLevel());
     }
 
     @Inject(method = "getPlayerAttribute(Lnet/minecraft/entity/player/EntityPlayer;[IIIIILjava/lang/String;IIZZZZZZI[Ljava/lang/String;ZLjava/lang/String;)I", at = @At(value = "FIELD", target = "LJinRyuu/JRMCore/JRMCoreConfig;OverAtrLimit:Z"), remap = false, cancellable = true)
@@ -528,6 +363,9 @@ public abstract class MixinJRMCoreH {
 
     @Inject(method = "getHeatPercentageClient", at = @At("HEAD"), cancellable = true)
     private static void customHeat(CallbackInfoReturnable<Float> cir) {
+        // The saved heat is the old system's
+        if (ContentSystem.usesRecords())
+            return;
         DBCData dbcData = DBCData.getClient();
         if (dbcData == null)
             return;

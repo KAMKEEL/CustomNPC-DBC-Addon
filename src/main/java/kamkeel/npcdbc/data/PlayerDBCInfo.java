@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.data;
 
+import kamkeel.npcdbc.ContentSystem;
 import JinRyuu.JRMCore.JRMCoreH;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
@@ -162,7 +163,8 @@ public class PlayerDBCInfo {
     }
 
     public Form getCurrentForm() {
-        if (currentForm > 0)
+        // The saved form stays as it is for when the old system is live again
+        if (currentForm > 0 && !ContentSystem.usesRecords())
             return (Form) FormController.Instance.get(currentForm);
         return null;
     }

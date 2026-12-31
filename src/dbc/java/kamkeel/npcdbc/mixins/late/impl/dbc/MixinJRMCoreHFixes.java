@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.mixins.late.impl.dbc;
 
+import kamkeel.npcdbc.form.RecordFormStats;
 import JinRyuu.JRMCore.JRMCoreConfig;
 import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.p.DBC.DBCPacketHandlerServer;
@@ -7,7 +8,6 @@ import JinRyuu.JRMCore.server.JGPlayerMP;
 import JinRyuu.JRMCore.server.JGRaceHelper;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import JinRyuu.JRMCore.server.config.dbc.JGConfigUltraInstinct;
-import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentText;
@@ -79,7 +79,7 @@ public abstract class MixinJRMCoreHFixes {
         float kc = KaiKFBal(race, state, state2, skl, strn);
         c += (double) (JRMCoreConfig.sskai ? 0.0F : kc);
         int kaiokenState = !DBC() ? 0 : (mystic ? JRMCoreConfig.KaiokenFormHealthCost[race].length - 1 : state);
-        double cost = 1.0 / (double) cons * (double) might * c * (double) TransKaiDrainRace[race] * (double) TransKaiDrainLevel[state2] * (double) (DBC() ? Hooks.KAIOKEN_DRAIN.get().of(p, race, kaiokenState) : 1.0F);
+        double cost = 1.0 / (double) cons * (double) might * c * (double) TransKaiDrainRace[race] * (double) TransKaiDrainLevel[state2] * (double) (DBC() ? RecordFormStats.kaiokenDrain(p, race, kaiokenState) : 1.0F);
         if (JGConfigDBCFormMastery.FM_Enabled) {
             int kkID = getFormID("Kaioken", race);
             double kkMasteryLevel = getFormMasteryValue(p, kkID);
