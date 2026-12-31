@@ -3,6 +3,9 @@ package kamkeel.npcdbc.controllers;
 import JinRyuu.JRMCore.JRMCoreH;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import kamkeel.npcdbc.core.form.RecordForm;
+import kamkeel.npcdbc.core.form.FormUpkeep;
+import kamkeel.npcdbc.core.form.FormTransitions;
 import kamkeel.npcdbc.CustomNpcPlusDBC;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
 import kamkeel.npcdbc.constants.DBCForm;
@@ -31,7 +34,6 @@ import noppes.npcs.LogWriter;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.util.ValueUtil;
 
-import static JinRyuu.JRMCore.JRMCoreH.isInBaseForm;
 import static JinRyuu.JRMCore.JRMCoreH.rc_arc;
 
 public class TransformController {
@@ -249,28 +251,19 @@ public class TransformController {
             DBCData dbcData = DBCData.get(player);
             boolean allowBypass = form.mastery.canInstantTransform(formData.getFormLevel(form.id)) && ConfigDBCGameplay.InstantTransform;
             if (!allowBypass) {
-                // Check for in Required DBC Form before Transforming
-                if (form.requiredForm.containsKey((int) dbcData.Race)) {
-                    if (form.requiredForm.get((int) dbcData.Race) != dbcData.State)
-                        return;
-                } else {
-                    // Must be in Parent Form to Transform
-                    if (form.isFromParentOnly() && form.parentID != -1 && form.parentID != formData.currentForm)
-                        return;
-                }
+                int race = dbcData.Race;
+                int requiredState = form.requiredForm.containsKey(race) ? form.requiredForm.get(race) : RecordForm.NO_STATE;
+                Integer previous = form.parentID == -1 ? null : form.parentID;
+                if (!FormTransitions.mayAscend(false, requiredState, dbcData.State, form.isFromParentOnly(), previous,
+                    (Integer) formData.currentForm))
+                    return;
             }
 
             // Scale residual heat proportionally when ascending into a heated form
             if (form.mastery.hasHeat() && dbcData.addonCurrentHeat > 0) {
                 Form previousForm = formData.getCurrentForm();
-                if (previousForm != null && previousForm.mastery.hasHeat() && previousForm.mastery.maxHeat > 0) {
-                    // Preserve heat percentage across forms
-                    float heatPercent = dbcData.addonCurrentHeat / previousForm.mastery.maxHeat;
-                    dbcData.setAddonHeat(heatPercent * form.mastery.maxHeat);
-                } else {
-                    // Coming from untransformed with residual heat — clamp to new form's max
-                    dbcData.setAddonHeat(Math.min(dbcData.addonCurrentHeat, form.mastery.maxHeat));
-                }
+                int previousMaxHeat = previousForm == null ? 0 : previousForm.mastery.maxHeat;
+                dbcData.setAddonHeat(FormTransitions.carriedHeat(dbcData.addonCurrentHeat, previousMaxHeat, form.mastery.maxHeat));
             }
             // If new form doesn't use heat, residual heat is kept and decays passively
 
@@ -279,14 +272,7 @@ public class TransformController {
                 return;
 
             PlaySound.play(new SoundSource(form.getAscendSound(), player));
-            if (!isInBaseForm(dbcData.Race, dbcData.State)) {
-                if (!form.stackable.vanillaStackable) {
-                    if (rc_arc(dbcData.Race) && dbcData.State >= 4)
-                        dbcData.State = 4;
-                    else
-                        dbcData.State = 0;
-                }
-            }
+            dbcData.State = (byte) FormTransitions.stateAfterAscend(rc_arc(dbcData.Race), dbcData.State, form.stackable.vanillaStackable);
             if (!form.stackable.godStackable && dbcData.isForm(DBCForm.GodOfDestruction))
                 dbcData.setForm(DBCForm.GodOfDestruction, false);
 
@@ -323,11 +309,8 @@ public class TransformController {
             Form parent = (Form) form.getParent();
             boolean intoParent = parent != null && formData.hasFormUnlocked(form.getParentID());
 
-            if (!intoParent && !form.stackable.vanillaStackable) {
-                if (JRMCoreH.rSai(dbcData.Race) && (dbcData.State == 7 || dbcData.State == 8)) {
-                    dbcData.State = 0;
-                }
-            }
+            dbcData.State = (byte) FormTransitions.stateAfterDescend(JRMCoreH.rSai(dbcData.Race), dbcData.State, intoParent,
+                form.stackable.vanillaStackable);
 
             int prevID = formData.currentForm != 1 ? formData.currentForm : dbcData.State;
             if (DBCEventHooks.onFormChangeEvent(new DBCPlayerEvent.FormChangeEvent(PlayerDataUtil.getIPlayer(player), formData.currentForm != 1, prevID, true, intoParent ? form.getParentID() : -1)))
@@ -336,41 +319,38 @@ public class TransformController {
             PlaySound.play(new SoundSource(form.getDescendSound(), player));
             if (form.mastery.hasHeat() && dbcData.addonCurrentHeat > 0) {
                 float heatRatio = dbcData.addonCurrentHeat / form.mastery.maxHeat;
-                float heatPercent = heatRatio * 100;
 
                 // Only apply pain if heat exceeds the form's configurable threshold
-                if (heatPercent >= form.mastery.painThreshold) {
-                    int painTime = (int) (form.mastery.painTime * 60 / 5
-                        * form.mastery.calculateMulti("pain", formData.getCurrentLevel())
-                        * heatRatio);
+                if (FormUpkeep.hurtsOnDescend(heatRatio, form.mastery.painThreshold)) {
+                    int painTime = FormUpkeep.descendPain(form.mastery.painTime,
+                        form.mastery.calculateMulti("pain", formData.getCurrentLevel()), heatRatio);
                     dbcData.setAddonPain(painTime);
                 }
 
                 // Carry residual heat for passive decay
                 dbcData.setAddonHeat(dbcData.addonCurrentHeat);
             }
-            if (formID == FULL_DESCEND) {
-                formData.currentForm = -1;
-                formData.lastFormBeforeStack = -1;
-            } else if (form.requiredForm.containsKey((int) dbcData.Race)) {
-                formData.currentForm = -1;
-                formData.lastFormBeforeStack = -1;
-                NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descend", "§r ", form.getMenuName());
-                dbcData.State = form.requiredForm.get((int) dbcData.Race);
-            } else {
-                int realStackedFrom = formData.lastFormBeforeStack;
-                formData.lastFormBeforeStack = -1;
-
-                if (realStackedFrom != -1 && FormController.Instance.has(realStackedFrom)) {
-                    Form previousForm = (Form) FormController.Instance.get(realStackedFrom);
+            int stackedFrom = formData.lastFormBeforeStack;
+            formData.lastFormBeforeStack = -1;
+            switch (FormTransitions.descent(formID == FULL_DESCEND, form.requiredForm.containsKey((int) dbcData.Race),
+                stackedFrom != -1 && FormController.Instance.has(stackedFrom), intoParent, formData.getTimer(form.id) == 0)) {
+                case UNTRANSFORM -> formData.currentForm = -1;
+                case REQUIRED_STATE -> {
+                    formData.currentForm = -1;
+                    NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descend", "§r ", form.getMenuName());
+                    dbcData.State = form.requiredForm.get((int) dbcData.Race);
+                }
+                case STACKED_FROM -> {
+                    Form previousForm = (Form) FormController.Instance.get(stackedFrom);
                     NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descend", "§r ", previousForm.getMenuName());
-                    formData.currentForm = realStackedFrom;
-                } else if (intoParent) {
+                    formData.currentForm = stackedFrom;
+                }
+                case PREVIOUS -> {
                     NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descend", "§r ", form.getParent().getMenuName());
                     formData.currentForm = form.getParentID();
-                } else if (formData.getTimer(form.id) == 0) {
-                    NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.timeExpired");
-                } else {
+                }
+                case TIMED_OUT -> NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.timeExpired");
+                case BASE -> {
                     NetworkUtility.sendInfoMessage(player, "§c", "npcdbc.descendFrom", "§r ", form.getMenuName());
                     formData.currentForm = -1;
                 }

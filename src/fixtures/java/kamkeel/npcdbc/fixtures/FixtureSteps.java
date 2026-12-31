@@ -98,6 +98,15 @@ public class FixtureSteps {
             add("player saved as dat", this::saveAsDat);
             // The save thread reads the format again, so it is restored one step later
             add("dat format off", () -> ConfigMain.DatFormat = false);
+        } else if (mode.equals("formnumbers")) {
+            FormNumbers numbers = new FormNumbers(player, report);
+            add("mastery scaling", numbers::scaling);
+            add("mastery gains", numbers::gains);
+            add("attributes", () -> GameClient.whileClientWaits(numbers::attributes));
+            add("heat, pain and ki drain", () -> GameClient.whileClientWaits(numbers::upkeep));
+            add("kaioken", () -> GameClient.whileClientWaits(numbers::kaioken));
+            add("transitions", numbers::transitions);
+            return steps;
         } else if (mode.equals("resave")) {
             add("resave everything", this::resave);
         } else if (mode.equals("stack")) {
