@@ -18,6 +18,7 @@ import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.core.form.FormUpkeep;
 import kamkeel.npcdbc.core.form.RecordForm;
+import kamkeel.npcdbc.core.player.PlayerRecords;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
 import kamkeel.npcdbc.hook.Hooks;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -36,10 +37,18 @@ public final class FormUpkeepHandler {
             && ContentSystem.usesRecords()) {
             Integer last = lastTicked.put(player, player.ticksExisted);
             if (last == null || last != player.ticksExisted) {
+                takeCarried(player);
                 tick(player);
                 sendHeat(player);
             }
         }
+    }
+
+    private static void takeCarried(EntityPlayerMP player) {
+        PlayerRecords records = PlayerForms.records(player);
+        if (CarriedState.any(records)
+            && CarriedState.move(records, Hooks.PLAYER_DATA.get().apply(player).getRawCompound()))
+            PlayerForms.save(player, records);
     }
 
     /** What the player's client was told last. */

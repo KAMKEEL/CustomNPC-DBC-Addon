@@ -6,6 +6,8 @@ import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.Value;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -28,6 +30,8 @@ public final class PlayerCodec {
         out.put("selected", selected);
         if (!records.dbcForms().isEmpty())
             out.put("dbcForms", new LinkedHashMap<>(records.dbcForms()));
+        if (records.carriedHeat() != 0)
+            out.put("carriedHeat", (double) records.carriedHeat());
         return out;
     }
 
@@ -58,11 +62,17 @@ public final class PlayerCodec {
     /** @throws IllegalArgumentException for anything this version does not understand, so that saving can't lose it */
     public static PlayerRecords read(Object tree) {
         Map<?, ?> in = map(tree, "a player's records");
-        if (in.containsKey("dbcForms"))
-            keys(in, "owned", "progress", "selected", "dbcForms");
-        else
-            keys(in, "owned", "progress", "selected");
+        List<String> expected = new ArrayList<>(Arrays.asList("owned", "progress", "selected"));
+        for (String optional : new String[]{"dbcForms", "carriedHeat"})
+            if (in.containsKey(optional))
+                expected.add(optional);
+        keys(in, expected.toArray(new String[0]));
         PlayerRecords records = new PlayerRecords();
+        if (in.containsKey("carriedHeat")) {
+            if (!(in.get("carriedHeat") instanceof Number heat) || !Float.isFinite(heat.floatValue()))
+                throw new IllegalArgumentException("Not an amount of heat: " + in.get("carriedHeat"));
+            records.setCarriedHeat(heat.floatValue());
+        }
         readOwned(records, in, false);
         if (in.containsKey("dbcForms"))
             map(in.get("dbcForms"), "dbcForms").forEach((slot, form) -> {

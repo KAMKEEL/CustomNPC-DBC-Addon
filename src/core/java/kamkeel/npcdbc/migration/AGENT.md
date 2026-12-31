@@ -15,3 +15,10 @@
 - The text files aren't JSON: see `NbtText`. A string ending in a backslash made 1.2.1 lose the file; it is read and reported.
 - Overlay scripts have no fixture: 1.2.1 has no way to create one short of code.
 - What has no old number gets an ID derived from where it was (a form's overlay, from the form's ID), so that a later run knows it again. Never take the ID of a record with the same key: it may be another record.
+
+## Players
+- `PlayerConversion` writes 2.0 player data only; the player's 1.2.1 files stay, and 2.0 still reads them for what isn't a record (bonuses, flight settings, DBC's own values).
+- `run` takes CustomNPC+'s `DatFormat` setting. A player file in the other format is stale and only reported.
+- The active profile slot comes from the two player files, the others from the profile. A player with something damaged and nothing to replace it is left out whole, so a later run can convert them.
+- 1.2.1's "current" aura is the one it shows; the "selected" aura and, beside a selected custom form, the selected DBC form are kept in private slots that nothing reads yet.
+- Form timers and heat are per profile slot, but 2.0 keeps them in the player's tags, which the conversion does not write. They wait in the records (`carriedTimer`, `carriedHeat`) until `form/CarriedState` moves them when the slot is played.

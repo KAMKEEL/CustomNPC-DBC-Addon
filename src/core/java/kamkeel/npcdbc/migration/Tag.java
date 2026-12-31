@@ -159,6 +159,13 @@ final class Tag {
         return numbers;
     }
 
+    /** A list of compounds that each hold one number, as CustomNPC+ saves a set. */
+    List<Integer> numbers(String key, String member) {
+        List<Integer> numbers = new ArrayList<>();
+        compounds(key).forEach(each -> numbers.add(each.integer(member)));
+        return numbers;
+    }
+
     /** Counts a key as read that is left out on purpose. */
     void ignore(String... keys) {
         for (String key : keys)

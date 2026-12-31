@@ -8,6 +8,7 @@ import kamkeel.npcdbc.core.record.Fields;
 import kamkeel.npcdbc.core.record.NumberTable;
 import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.storage.FileNumberTable;
+import kamkeel.npcdbc.storage.FilePlayerStore;
 import kamkeel.npcdbc.storage.FileRecordStore;
 import org.junit.Rule;
 import org.junit.Test;
@@ -55,7 +56,7 @@ public class RepeatRunTest {
 
     private Report run() {
         load();
-        return Conversion.run(world.toPath(), records, numbers);
+        return Conversion.run(world.toPath(), records, new FilePlayerStore(new File(world, "npcdbc"), records, storageReports::add), numbers, false);
     }
 
     private ContentRecord form(String name) {

@@ -21,3 +21,4 @@ What being in a record form does to a player, with and without CustomNPC+. `Mixi
 - A client without CustomNPC+ has no player data, so its attributes go by what DBC asks with.
 - What else raises an attribute (`Hooks.FORM_BONUSES`) and which of DBC's calculations leave forms out (`Hooks.CALCULATION`) come from `main`. Without it there are neither.
 - Our stat sheet (`client/gui/dbc/StatSheetGui`) reads forms through `Hooks.STAT_SHEET_FORMS`: record forms by default, `main`'s `OldStatSheetForm` adds the old ones. It takes the player's DBC values from `JRMCoreH`, never from `DBCPlayerData`; addon bonuses come from there and so are empty without CustomNPC+. `MixinStatSheetScreen` puts the sheet in place of DBC's.
+- `CarriedState` takes over the heat and form timers that the conversion of a 1.2.1 world left in a slot's records; a tag that holds something already wins.

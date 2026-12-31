@@ -10,6 +10,7 @@ import kamkeel.npcdbc.core.record.NumberTable;
 import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.Value;
 import kamkeel.npcdbc.storage.FileNumberTable;
+import kamkeel.npcdbc.storage.FilePlayerStore;
 import kamkeel.npcdbc.storage.FileRecordStore;
 import org.junit.Rule;
 import org.junit.Test;
@@ -61,7 +62,7 @@ public class DefinitionConversionTest {
         FileNumberTable table = new FileNumberTable(folder, NumberTable.Mode.MIGRATED, storageReports::add);
         table.reload();
         numbers = table;
-        return Conversion.run(world.toPath(), records, numbers);
+        return Conversion.run(world.toPath(), records, new FilePlayerStore(folder, records, storageReports::add), numbers, false);
     }
 
     @Test
