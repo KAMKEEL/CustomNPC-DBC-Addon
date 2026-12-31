@@ -3,6 +3,7 @@ package kamkeel.npcdbc.data;
 import JinRyuu.JRMCore.JRMCoreH;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
+import kamkeel.npcdbc.core.form.FormMasteryRules;
 import kamkeel.npcdbc.config.ConfigDBCGeneral;
 import kamkeel.npcdbc.constants.DBCForm;
 import kamkeel.npcdbc.controllers.AuraController;
@@ -28,7 +29,6 @@ import net.minecraftforge.common.util.Constants;
 import noppes.npcs.NBTTags;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.controllers.data.PlayerData;
-import noppes.npcs.util.ValueUtil;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -216,7 +216,7 @@ public class PlayerDBCInfo {
         float playerLevel = formLevels.get(f.id);
         float fullGain = fm.calculateFullGain(gainType, playerLevel, data.MND);
 
-        playerLevel = ValueUtil.clamp(playerLevel + fullGain, 0, fm.maxLevel); //updated level
+        playerLevel = FormMasteryRules.clampLevel(playerLevel + fullGain, fm.maxLevel); //updated level
         formLevels.replace(f.id, playerLevel);
         updateClient();
     }
@@ -225,7 +225,7 @@ public class PlayerDBCInfo {
         Form form = FormController.getInstance().customForms.get(formID);
         if (form != null) {
             float current = formLevels.get(formID);
-            float updated = ValueUtil.clamp(current + amount, 0, ((FormMastery) form.getMastery()).maxLevel);
+            float updated = FormMasteryRules.clampLevel(current + amount, ((FormMastery) form.getMastery()).maxLevel);
             formLevels.put(formID, updated);
             updateClient();
         }
@@ -238,7 +238,7 @@ public class PlayerDBCInfo {
     public void setFormLevel(int formID, float amount, boolean updateClient) {
         Form form = FormController.getInstance().customForms.get(formID);
         if (form != null) {
-            float updated = ValueUtil.clamp(amount, 0, ((FormMastery) form.getMastery()).maxLevel);
+            float updated = FormMasteryRules.clampLevel(amount, ((FormMastery) form.getMastery()).maxLevel);
             formLevels.put(formID, updated);
             if (updateClient)
                 updateClient();

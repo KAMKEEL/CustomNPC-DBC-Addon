@@ -1,5 +1,7 @@
 package kamkeel.npcdbc.data.form;
 
+import kamkeel.npcdbc.core.form.FormUpkeep;
+import kamkeel.npcdbc.core.form.FormMasteryRules;
 import kamkeel.npcdbc.api.form.IFormMastery;
 import kamkeel.npcdbc.api.form.IFormMasteryLinkData;
 import net.minecraft.nbt.NBTTagCompound;
@@ -94,7 +96,7 @@ public class FormMastery implements IFormMastery {
 
     @Override
     public boolean hasHeat() {
-        return maxHeat > 1;
+        return FormUpkeep.hasHeat(maxHeat);
     }
 
     @Override
@@ -580,43 +582,19 @@ public class FormMastery implements IFormMastery {
     }
 
     public boolean canInstantTransform(float curLevel) {
-        return curLevel >= instantTransformationUnlockLevel;
+        return FormMasteryRules.canInstantTransform(curLevel, instantTransformationUnlockLevel);
     }
 
     public float calculateMulti(String type, float playerLevel) {
-        float flat = getMulti(type, "flat");
-        float perLevel = getMulti(type, "perlevel");
-        float minOrMax = getMulti(type, "minormax");
-        float value = perLevel * playerLevel + flat;
-
-        boolean downwards = perLevel < 0.0;
-        if (downwards ? value < minOrMax : value > minOrMax)
-            value = minOrMax;
-
-        return value;
+        return FormMasteryRules.scale(getMulti(type, "flat"), getMulti(type, "perlevel"), getMulti(type, "minormax"), playerLevel);
     }
 
     public float calculateGainMindMulti(String type, int playerMind) {
-        float max = getGain(type, "max");
-        if (max <= 0.0)
-            return max;
-
-        float flat = getGain(type, "flat");
-        float perMind = getGain(type, "permind");
-        float multi = playerMind * perMind + flat;
-
-        return multi > max ? max : multi;
+        return FormMasteryRules.mindMulti(playerMind, getGain(type, "flat"), getGain(type, "permind"), getGain(type, "max"));
     }
 
     public float calculateMultipliedGain(String type, float playerLevel) {
-        float gain = getGain(type, "gain");
-        float multiDivPlus = getGain(type, "multidivplus");
-        if (multiDivPlus != 0.0 && gain != 0.0) {
-            float lossFromLevel = playerLevel / (playerLevel + multiDivPlus);
-            return gain - gain * lossFromLevel;
-        }
-        return gain;
-
+        return FormMasteryRules.levelledGain(getGain(type, "gain"), getGain(type, "multidivplus"), playerLevel);
     }
 
     public float calculateFullGain(String type, float playerLevel, int playerMind) {

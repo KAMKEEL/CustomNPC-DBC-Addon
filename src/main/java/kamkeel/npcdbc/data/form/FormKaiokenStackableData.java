@@ -1,6 +1,7 @@
 package kamkeel.npcdbc.data.form;
 
 import JinRyuu.JRMCore.JRMCoreH;
+import kamkeel.npcdbc.core.form.FormStats;
 import kamkeel.npcdbc.api.form.IFormKaiokenStackables;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.hook.KaiokenDrain;
@@ -31,9 +32,8 @@ public class FormKaiokenStackableData implements IFormKaiokenStackables {
         if (form == null)
             return KaiokenDrain.DBC.of(player, race, state);
         FormKaiokenStackableData data = form.stackable.kaiokenData;
-        if (data.isMultiplyingCurrentFormDrain())
-            return data.getKaioDrain() * KaiokenDrain.DBC.of(player, race, state);
-        return data.getKaioDrain();
+        boolean multiplies = data.isMultiplyingCurrentFormDrain();
+        return FormStats.kaiokenDrain(multiplies, data.getKaioDrain(), multiplies ? KaiokenDrain.DBC.of(player, race, state) : 1);
     }
 
     public FormKaiokenStackableData(Form parent, FormStackable formStackable) {
@@ -197,15 +197,6 @@ public class FormKaiokenStackableData implements IFormKaiokenStackables {
      * @param state2 0 - Lowest kaioken state (Ex. Kaioken x2), 5 - highest kaioken state
      */
     public float getCurrentFormMulti(int state2) {
-        if (state2 < 0)
-            return 1;
-        if (state2 >= kaiokenMultis.length)
-            return 1;
-
-        if (isUsingGlobalAttributeMultis) {
-            return JRMCoreH.TransKaiDmg[state2 + 1] * attributeMultiScalar;
-        } else {
-            return kaiokenMultis[state2] * attributeMultiScalar;
-        }
+        return FormStats.kaiokenMulti(state2, isUsingGlobalAttributeMultis, JRMCoreH.TransKaiDmg, kaiokenMultis, attributeMultiScalar);
     }
 }

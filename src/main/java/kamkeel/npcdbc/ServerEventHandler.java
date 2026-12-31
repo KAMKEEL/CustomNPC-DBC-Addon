@@ -5,6 +5,7 @@ import JinRyuu.JRMCore.server.config.dbc.JGConfigDBCFormMastery;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
+import kamkeel.npcdbc.core.form.FormUpkeep;
 import kamkeel.npcdbc.combat.Dodge;
 import kamkeel.npcdbc.config.ConfigDBCEffects;
 import kamkeel.npcdbc.config.ConfigDBCGameplay;
@@ -175,7 +176,7 @@ public class ServerEventHandler extends DBCServerEvents {
         if (form == null) {
             // Passive heat decay when not in any form (-5 per second)
             if (dbcData.addonCurrentHeat > 0 && player.ticksExisted % 20 == 0) {
-                dbcData.setAddonHeat(Math.max(dbcData.addonCurrentHeat - 5, 0));
+                dbcData.setAddonHeat(FormUpkeep.cooled(dbcData.addonCurrentHeat));
             }
             return;
         }
@@ -222,25 +223,19 @@ public class ServerEventHandler extends DBCServerEvents {
             if (player.ticksExisted % form.mastery.kiDrainTimer == 0) { // i changed the timer
                 double might = DBCUtils.calculateKiDrainMight(dbcData, player);
 
-                double cost = might * form.mastery.getKiDrain();
+                float masteryMulti = JGConfigDBCFormMastery.FM_Enabled ? form.mastery.calculateMulti("kiDrain", formData.getCurrentLevel()) : 1;
 
-                if (JGConfigDBCFormMastery.FM_Enabled) {
-                    cost *= form.mastery.calculateMulti("kiDrain", formData.getCurrentLevel());
-                }
-
-                int actualCost = (int) Math.floor(-cost);
-
-                dbcData.stats.restoreKiFlat(actualCost);
+                dbcData.stats.restoreKiFlat(FormUpkeep.kiChange(might, form.mastery.getKiDrain(), masteryMulti));
             }
         }
 
         if (form.mastery.hasHeat() && player.ticksExisted % 20 == 0) {
             float heatToAdd = form.mastery.calculateMulti("heat", formData.getCurrentLevel());
-            float newHeat = ValueUtil.clamp(dbcData.addonCurrentHeat + heatToAdd, 0, form.mastery.maxHeat);
+            float newHeat = FormUpkeep.heated(dbcData.addonCurrentHeat, heatToAdd, form.mastery.maxHeat);
 
             // Max heat reached: apply full pain and force descend
             if (newHeat >= form.mastery.maxHeat) {
-                int painTime = (int) (form.mastery.painTime * 60f / 5f * form.mastery.calculateMulti("pain", formData.getCurrentLevel()));
+                int painTime = FormUpkeep.overheatPain(form.mastery.painTime, form.mastery.calculateMulti("pain", formData.getCurrentLevel()));
                 dbcData.setAddonPain(painTime);
                 // Reset heat before descend so descend handler doesn't re-process it
                 dbcData.setAddonHeat(0);
@@ -251,7 +246,7 @@ public class ServerEventHandler extends DBCServerEvents {
             dbcData.setAddonHeat(newHeat);
         } else if (!form.mastery.hasHeat() && dbcData.addonCurrentHeat > 0 && player.ticksExisted % 20 == 0) {
             // Passive heat decay while in a non-heated form (prevents exploit: swap to non-heated form to dodge heat)
-            dbcData.setAddonHeat(Math.max(dbcData.addonCurrentHeat - 5, 0));
+            dbcData.setAddonHeat(FormUpkeep.cooled(dbcData.addonCurrentHeat));
         }
 
         if ((form.display.hairType.equals("ssj4") || form.display.hairType.equals("oozaru")) && DBCRace.isSaiyan(dbcData.Race) && !dbcData.hasTail()) {
