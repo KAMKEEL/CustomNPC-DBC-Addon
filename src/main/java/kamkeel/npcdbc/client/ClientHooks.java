@@ -59,6 +59,11 @@ final class ClientHooks {
             }
 
             @Override
+            public boolean transformBypass() {
+                return ClientCache.allowTransformBypass;
+            }
+
+            @Override
             public float divineMulti() {
                 return ClientCache.divineMulti;
             }

@@ -7,6 +7,10 @@ import kamkeel.npcdbc.core.record.Resolver;
 import kamkeel.npcdbc.core.record.SelectableBook;
 import kamkeel.npcdbc.core.record.Value;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 /**
  * Which form records a player has, has selected and is transformed into, with 1.2.1's rules for transforming. The
  * slot {@code form} is what the player would transform into next; {@link #ACTIVE} is what they are in now. Methods
@@ -18,6 +22,8 @@ public final class FormBook {
     public static final String ACTIVE = "activeForm";
     /** The form a custom stack came from. A slot, because the stacked form needn't be one the player has. */
     static final String STACKED_FROM = "stackedFrom";
+    public static final int WHEEL_SLOTS = 6;
+    private static final String WHEEL = PlayerRecords.PRIVATE + "formWheel";
 
     private static final int SAIYAN = 1, HALF_SAIYAN = 2, ALL_SAIYANS = 12;
 
@@ -59,6 +65,53 @@ public final class FormBook {
     /** The form the player is in, or null. */
     public RecordForm active(PlayerRecords player) {
         return form(player.selected(ACTIVE));
+    }
+
+    /** The form chosen to transform into, or null. */
+    public RecordForm selected(PlayerRecords player) {
+        return form(player.selected(SHELF.slot()));
+    }
+
+    /**
+     * What holding the ascend key works towards: the selected form, or once in it, or in a form that follows it, the
+     * one after the form the player is in. Null if there is none.
+     */
+    public RecordForm target(PlayerRecords player) {
+        RecordForm selected = selected(player);
+        RecordForm current = active(player);
+        if (selected == null || current == null || !leadsTo(selected, current))
+            return selected;
+        return form(current.links().next());
+    }
+
+    /** Whether {@code to} is {@code from} or follows it, and {@code from} has forms after it. */
+    private boolean leadsTo(RecordForm from, RecordForm to) {
+        Set<RecordId> seen = new HashSet<>();
+        for (RecordForm form = from; form != null && form.links().next() != null && seen.add(form.id());
+             form = form(form.links().next()))
+            if (form.id().equals(to.id()) || form.links().next().equals(to.id()))
+                return true;
+        return false;
+    }
+
+    /** The form in a slot of the player's Form Wheel, or null. */
+    public static RecordId wheel(PlayerRecords player, int slot) {
+        return player.selected(WHEEL + slot);
+    }
+
+    /**
+     * Fills the whole wheel; a null entry empties its slot. False, changing nothing, if there are not
+     * {@link #WHEEL_SLOTS} entries or the player lacks one of the records.
+     */
+    public static boolean setWheel(PlayerRecords player, List<RecordId> slots) {
+        if (slots.size() != WHEEL_SLOTS)
+            return false;
+        for (RecordId id : slots)
+            if (id != null && !player.owns(id))
+                return false;
+        for (int i = 0; i < WHEEL_SLOTS; i++)
+            player.select(WHEEL + i, slots.get(i));
+        return true;
     }
 
     public static float level(PlayerRecords player, RecordId form) {
@@ -139,14 +192,17 @@ public final class FormBook {
             return Refusal.SPECTATOR;
         if (body.release() <= 0 || body.ki() <= 0)
             return Refusal.NO_ENERGY;
-        RecordForm.Scaled health = form.mastery().healthRequirement();
-        float most = health.value() >= 100 || health.value() <= 0 ? 150
-            : health.value() * health.scaling().at(level(player, partner, form.id()));
-        if (body.healthPercent() > most)
+        if (body.healthPercent() > healthLimit(form, level(player, partner, form.id())))
             return Refusal.TOO_HEALTHY;
         if (FormUpkeep.hasHeat(form.mastery().maxHeat()) && body.pain() > 0)
             return Refusal.IN_PAIN;
         return doesNotStack(form.stacking(), body) ? Refusal.STATE_DOES_NOT_STACK : null;
+    }
+
+    /** The most health in percent with which the form can be taken; above 100 without a requirement. */
+    public static float healthLimit(RecordForm form, float level) {
+        RecordForm.Scaled health = form.mastery().healthRequirement();
+        return health.value() >= 100 || health.value() <= 0 ? 150 : health.value() * health.scaling().at(level);
     }
 
     private static Refusal originRefusal(PlayerRecords player, RecordForm form, Body body, PlayerRecords partner,

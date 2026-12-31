@@ -1,5 +1,8 @@
 package kamkeel.npcdbc.mixins.late.impl.dbc;
 
+import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.core.form.FormUpkeep;
+
 import JinRyuu.DragonBC.common.DBCConfig;
 import JinRyuu.JRMCore.JRMCoreH;
 import JinRyuu.JRMCore.entity.EntityEnergyAtt;
@@ -68,7 +71,8 @@ public class MixinDBCPacketHandler {
         DBCData data = DBCData.get(p);
 
         boolean update = false;
-        int race = data.Race, selected = dbc.selectedDBCForm;
+        // 1.2.1's selected DBC form; its wheel isn't used with record forms, so what it saved doesn't count there
+        int race = data.Race, selected = ContentSystem.usesRecords() ? -1 : dbc.selectedDBCForm;
         if (selected != -1 && st.get() != selected) {
             //  data.setForm(GodOfDestruction, true);
             NBTTagCompound nbt = JRMCoreH.nbt(p);
@@ -325,8 +329,7 @@ public class MixinDBCPacketHandler {
             Form form = dbcData.getForm();
             if (form.stackable.kaiokenStackable) {
                 int oldStrain = JRMCoreH.getInt(Player, string);
-                int strain = (int) ((12 + 20 - kaiokenSkillLevel) * strainMulti);
-                s = strain + oldStrain;
+                s = FormUpkeep.kaiokenStrain(oldStrain, kaiokenSkillLevel, strainMulti);
             }
         }
 

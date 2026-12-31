@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.mixins.late.impl.dbc;
 
+import kamkeel.npcdbc.ContentSystem;
 import JinRyuu.DragonBC.common.DBCKiTech;
 import JinRyuu.JRMCore.JRMCoreConfig;
 import JinRyuu.JRMCore.JRMCoreH;
@@ -55,6 +56,11 @@ public abstract class MixinDBCKiTech {
 
     @Shadow
     public static void setThrowableHeading(Entity e, double par1, double par3, double par5, float par7, float par8) {}
+
+    /** 1.2.1's selected DBC form; its wheel isn't used with record forms, so what it saved doesn't count there. */
+    private static int selectedDBCForm(PlayerDBCInfo dbc) {
+        return ContentSystem.usesRecords() ? -1 : dbc.selectedDBCForm;
+    }
 
     @Redirect(method = "Ascend", at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/EntityClientPlayerMP;rotationPitch:F", remap = true, ordinal = 0))
     private static float disableOozaruTransformInCustomForm(EntityClientPlayerMP instance) {
@@ -175,7 +181,7 @@ public abstract class MixinDBCKiTech {
     @Inject(method = "Ascend", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;isRaceMajin()Z", ordinal = 0), cancellable = true)
     private static void fixSomeFormsNotAscendingProperly4(KeyBinding K, CallbackInfo ci, @Local(name = "isInBase") LocalBooleanRef isInBase, @Local(name = "isInKaioken") LocalBooleanRef isInKaioken, @Local(name = "isInMystic") LocalBooleanRef isInMystic, @Local(name = "isInGoD") LocalBooleanRef isInGoD, @Local(name = "isInUI") LocalBooleanRef isInUI, @Local(name = "useGodOfDestruction") LocalBooleanRef useGodOfDestruction, @Local(name = "isInUltraInstinct") LocalBooleanRef isInUltraInstinct) {
         PlayerDBCInfo dbc = PlayerDataUtil.getClientDBCInfo();
-        int id = dbc.selectedDBCForm;
+        int id = selectedDBCForm(dbc);
         if (id != -1) {
             if (id == DBCForm.GodOfDestruction || (id >= UltraInstinct && id <= UltraInstinct + 10)) {
                 isInBase.set(true);
@@ -191,7 +197,7 @@ public abstract class MixinDBCKiTech {
     @Redirect(method = "Ascend", at = @At(value = "INVOKE", target = "LJinRyuu/JRMCore/JRMCoreH;StusEfctsMe(I)Z", ordinal = 2))
     private static boolean fixSomeFormsNotAscendingProperly5(int ste, @Local(name = "useUltraInstinct2") LocalBooleanRef useUltraInstinct2) {
         PlayerDBCInfo dbc = PlayerDataUtil.getClientDBCInfo();
-        int id = dbc.selectedDBCForm;
+        int id = selectedDBCForm(dbc);
         if (id != -1) {
             if ((id >= UltraInstinct && id <= UltraInstinct + 10) && ste == 5) {
                 useUltraInstinct2.set(true);
@@ -208,8 +214,8 @@ public abstract class MixinDBCKiTech {
         PlayerDBCInfo dbc = PlayerDataUtil.getClientDBCInfo();
         DBCData data = DBCData.getClient();
         byte state = JRMCoreH.State;
-        if (dbc.selectedDBCForm != -1) {
-            if (state == 4 && data.Race == DBCRace.MAJIN && dbc.selectedDBCForm != state)
+        if (selectedDBCForm(dbc) != -1) {
+            if (state == 4 && data.Race == DBCRace.MAJIN && selectedDBCForm(dbc) != state)
                 return 3;
 
             if (data.Race == DBCRace.ARCOSIAN && (state == 5 || state == 6))
@@ -224,7 +230,7 @@ public abstract class MixinDBCKiTech {
     private static byte fixSomeFormsNotAscendingProperly3() {
         PlayerDBCInfo dbc = PlayerDataUtil.getClientDBCInfo();
         byte state = JRMCoreH.State;
-        if (dbc.selectedDBCForm != -1 && dbc.selectedDBCForm != state) {
+        if (selectedDBCForm(dbc) != -1 && selectedDBCForm(dbc) != state) {
             if (JRMCoreH.Race == DBCRace.ARCOSIAN && state > 3)
                 return 3;
 
@@ -238,7 +244,7 @@ public abstract class MixinDBCKiTech {
         PlayerDBCInfo dbc = PlayerDataUtil.getClientDBCInfo();
         DBCData data = DBCData.getClient();
         if (state == 4) { //SSG2/SSJ4/SSBE condition
-            if (dbc.selectedDBCForm != -1 && dbc.selectedDBCForm != JRMCoreH.State)
+            if (selectedDBCForm(dbc) != -1 && selectedDBCForm(dbc) != JRMCoreH.State)
                 return true;
         }
         if (data.Race == DBCRace.ARCOSIAN && (state == 5 || state == 6))
@@ -247,7 +253,7 @@ public abstract class MixinDBCKiTech {
         if (state == 2 && data.Race == DBCRace.MAJIN && (data.State == DBCForm.MajinPure || data.State == DBCForm.MajinFullPower))
             return true;
 
-        if (dbc.selectedDBCForm != -1 && dbc.selectedDBCForm != JRMCoreH.State) {
+        if (selectedDBCForm(dbc) != -1 && selectedDBCForm(dbc) != JRMCoreH.State) {
             if (state == 0 && (data.Race == DBCRace.NAMEKIAN || data.Race == DBCRace.HUMAN || data.Race == DBCRace.MAJIN))
                 return true;
             else
@@ -262,6 +268,8 @@ public abstract class MixinDBCKiTech {
      */
     @Inject(method = "Ascend", at = @At("HEAD"), cancellable = true)
     private static void Ascend(KeyBinding K, CallbackInfo ci) {
+        if (ContentSystem.usesRecords())
+            return;
         PlayerDBCInfo dbc = PlayerDataUtil.getClientDBCInfo();
         if (K.getIsKeyPressed()) {
             if (dbc.selectedForm != -1)

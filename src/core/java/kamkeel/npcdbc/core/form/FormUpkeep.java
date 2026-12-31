@@ -18,6 +18,11 @@ public final class FormUpkeep {
         return (int) Math.floor(-cost);
     }
 
+    /** DBC's Kaioken strain after a step up in a form that stacks with it, on top of what there is. */
+    public static int kaiokenStrain(int strain, int skillLevel, float strainMulti) {
+        return strain + (int) ((12 + 20 - skillLevel) * strainMulti);
+    }
+
     /** A form with a maximum of 1 or less has no heat. */
     public static boolean hasHeat(int maxHeat) {
         return maxHeat > 1;

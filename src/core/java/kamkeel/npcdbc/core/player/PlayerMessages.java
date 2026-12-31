@@ -27,10 +27,13 @@ public final class PlayerMessages {
         return TreeBytes.bytes(tree);
     }
 
-    /** For everyone: only what others can see, which is what is selected. */
+    /** For everyone: only what others can see, which is what is selected, without the private slots. */
     public static byte[] visible(UUID player, PlayerRecords records) {
         PlayerRecords selected = new PlayerRecords();
-        records.selections().forEach(selected::select);
+        records.selections().forEach((slot, id) -> {
+            if (!slot.startsWith(PlayerRecords.PRIVATE))
+                selected.select(slot, id);
+        });
         return message(player, selected, false);
     }
 

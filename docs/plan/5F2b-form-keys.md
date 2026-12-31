@@ -12,7 +12,13 @@ Players select, transform into and revert from new forms as they do old ones: ke
 
 ## Work
 - The client may ask the server to transform into a form, to revert and to select a form (allowed by the owner, see `DECISIONS.md`). The server checks that the player has the form and meets its requirements, and takes nothing else from the client.
+- The fourth request, saving the Form Wheel, the owner allowed later. The wheel is a small new one that shows names; redoing the full one is listed in the [plan](README.md) under "Later".
 - What DBC's own keys do to a record form, which 5F2a left: an ascend leaves a form that doesn't stack with DBC's, Kaioken strains, and the descend key must not set release to 0 in a form that doesn't stack.
+
+## Left to do
+- The tail requirement and the other effects (5F4), looks and sounds (5F3).
+- The rage charge is timed by the client only, as in 1.2.1: a changed client can skip it.
+- The client no longer tells the server the rage meter's value (`jrmcSaiRg`), as 1.2.1's does: that packet needs CustomNPC+, and sending it here would be a fifth request.
 
 ## Test
 - By hand, and in the fixtures with and without CustomNPC+.

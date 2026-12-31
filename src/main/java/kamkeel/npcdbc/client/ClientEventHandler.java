@@ -138,7 +138,7 @@ public class ClientEventHandler extends DBCClientEvents {
         if (mc.currentScreen != null)
             return;
 
-        if (KeyHandler.FormWheelKey.isPressed()) {
+        if (!ContentSystem.usesRecords() && KeyHandler.FormWheelKey.isPressed()) {
             if (PlayerDataUtil.getClientDBCInfo() != null)
                 mc.displayGuiScreen(new HUDFormWheel());
         }
@@ -147,7 +147,7 @@ public class ClientEventHandler extends DBCClientEvents {
     @SubscribeEvent
     public void onKeyPress(InputEvent.KeyInputEvent e) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.currentScreen == null) {
+        if (mc.currentScreen == null && !ContentSystem.usesRecords()) {
             PlayerDBCInfo formData = PlayerDataUtil.getClientDBCInfo();
             if (formData != null) {
                 if (KeyHandler.FormWheelKey.isPressed()) {

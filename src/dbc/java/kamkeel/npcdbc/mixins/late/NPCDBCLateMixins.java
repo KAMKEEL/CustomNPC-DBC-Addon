@@ -60,6 +60,8 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
             withoutCustomNpcs("dbc.client.MixinModelBipedDBCOutline");
             withoutCustomNpcs("dbc.client.MixinRenderPlayerJBRAOverlay");
             mixins.add("dbc.client.MixinModelBipedDBCFaceParts");
+            mixins.add("dbc.client.MixinFormKeys");
+            mixins.add("dbc.client.MixinFormRelease");
             withoutCustomNpcs("dbc.client.MixinDBCKiTechAura");
             withoutCustomNpcs("dbc.client.MixinEntityAura2Style");
             withoutCustomNpcs("dbc.client.MixinRenderAura2Style");
@@ -82,6 +84,7 @@ public class NPCDBCLateMixins implements ILateMixinLoader {
         withCustomNpcs("dbc.MixinDBCPacketHandler");
         mixins.add("dbc.MixinDBCPacketHandlerEvents");
         mixins.add("dbc.MixinFormRecords");
+        mixins.add("dbc.MixinFormAscend");
         mixins.add("dbc.MixinDBCTickPlayer");
         mixins.add("dbc.MixinDBCServerTickPlayer");
         withCustomNpcs("dbc.MixinEntityCusPar");

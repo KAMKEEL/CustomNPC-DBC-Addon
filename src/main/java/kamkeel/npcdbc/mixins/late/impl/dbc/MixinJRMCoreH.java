@@ -212,7 +212,7 @@ public abstract class MixinJRMCoreH {
     // fix for descending from a CF sets release to 0 as game registers you as base in a CF
     @Inject(method = "Rls", at = @At("HEAD"), cancellable = true)
     private static void fix0ReleaseOnCFDescend(byte b, CallbackInfo ci) {
-        if (b == 0) {
+        if (b == 0 && !ContentSystem.usesRecords()) {
             PlayerDBCInfo formData = PlayerDataUtil.getClientDBCInfo();
             if (formData != null && formData.isInCustomForm())
                 ci.cancel();

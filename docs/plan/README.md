@@ -66,6 +66,7 @@ They need only the 5.0 contracts (`core/AGENT.md`), not each other.
 - Before merging into `phase-5`, merge `phase-5` into your branch and run the build again.
 
 ## Later, in no item yet
+- **The Form Wheel has to be redone.** 5F2b gave record forms a small one that shows names (`client/gui/hud/RecordFormWheel` in `dbc`). The old wheel (`client/gui/hud/formWheel/` in `main`) is kept for old forms and as reference: icons, looks, DBC forms in the wheel, scrolling through a form's line.
 - **Rendering still has to move to CrystalGraphics.** 5E1 changes the data model and moves the existing drawing code as it is. At the least, our frame buffers need depth and stencil as a **texture**, not a renderbuffer (today: `client/shader/FrameBuffer.java` and `PostProcessing.java` in `dbc`).
 
 ## What phase 5 ends with

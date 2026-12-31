@@ -49,6 +49,7 @@ public class DBCClientProxy extends CommonProxy {
 
     protected void registerEvents() {
         FMLCommonHandler.instance().bus().register(new DBCClientEvents());
+        KeyHandler.registerKeys();
         MinecraftForge.EVENT_BUS.register(new OutlinePass());
         PlayerOverlays.watchResources();
     }

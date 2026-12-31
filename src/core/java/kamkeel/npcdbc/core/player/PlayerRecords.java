@@ -12,6 +12,9 @@ import java.util.function.Predicate;
  * What one player has of the records: which ones, numbers such as a level for each, and which are selected.
  */
 public final class PlayerRecords {
+    /** A selection slot that starts with this is nobody else's business, so it is not sent to other players. */
+    public static final String PRIVATE = "own.";
+
     private final Map<RecordId, Map<String, Value>> owned = new LinkedHashMap<>();
     private final Map<String, RecordId> selected = new LinkedHashMap<>();
 

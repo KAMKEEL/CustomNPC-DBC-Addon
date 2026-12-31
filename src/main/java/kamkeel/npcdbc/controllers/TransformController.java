@@ -4,6 +4,7 @@ import JinRyuu.JRMCore.JRMCoreH;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcdbc.core.form.RecordForm;
+import kamkeel.npcdbc.core.form.FormMasteryRules;
 import kamkeel.npcdbc.core.form.FormUpkeep;
 import kamkeel.npcdbc.core.form.FormTransitions;
 import kamkeel.npcdbc.CustomNpcPlusDBC;
@@ -139,18 +140,8 @@ public class TransformController {
     }
 
     public static float getRageMeterIncrementation(Form form, float formLevel) {
-        float maxLevel = form.getMastery().getMaxLevel();
-        float ratio = formLevel / maxLevel;
-
-        if (form.getMastery().hasInstantTransformationUnlockLevel())
-            if (form.mastery.canInstantTransform(formLevel))
-                return 15;
-
-        if (Utility.percentBetween(formLevel, maxLevel, 0, 5))
-            return 1;
-        else if (Utility.percentBetween(formLevel, maxLevel, 5, 101))
-            return 15 * ratio;
-        return 0;
+        return FormMasteryRules.rageStep(formLevel, form.getMastery().getMaxLevel(),
+            form.mastery.instantTransformationUnlockLevel);
     }
 
     private static Form getStackForm(Form current, Form selected) {

@@ -42,4 +42,19 @@ public final class FormMasteryRules {
     public static boolean canInstantTransform(float level, float unlockLevel) {
         return level >= unlockLevel;
     }
+
+    /**
+     * How much of 100 the rage meter gains in a tick of holding the ascend key, as 1.2.1 charges.
+     *
+     * @param unlockLevel the level from which the form is taken fast, or -1 for none
+     */
+    public static float rageStep(float level, float maxLevel, float unlockLevel) {
+        if (unlockLevel > -1 && canInstantTransform(level, unlockLevel))
+            return 15;
+        if (level >= 0 && level < maxLevel / 100.0 * 5)
+            return 1;
+        if (level >= maxLevel / 100.0 * 5 && level < maxLevel / 100.0 * 101)
+            return 15 * (level / maxLevel);
+        return 0;
+    }
 }

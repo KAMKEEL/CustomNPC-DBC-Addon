@@ -13,7 +13,11 @@ import kamkeel.npcdbc.core.record.RecordStore;
 import kamkeel.npcdbc.core.record.Value;
 import org.junit.Test;
 
+import java.util.Arrays;
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
 
 public class FormBookTest {
@@ -190,5 +194,42 @@ public class FormBookTest {
         assertEquals(0, FormBook.level(player, form.id()), 0);
         FormBook.setLevel(player, form, 25);
         assertEquals(20, FormBook.level(player, form.id()), 0);
+    }
+
+    @Test
+    public void theHeldKeyWorksTowardsTheNextFormOfTheSelectedLine() {
+        RecordId second = record("second", form());
+        RecordId third = record("third", form());
+        RecordId first = record("first", form().set("next", Value.reference(second)));
+        records.put(new ContentRecord(second, ContentKind.FORM, ResourceKey.custom("second"), null,
+            form().set("next", Value.reference(third)).build()));
+        RecordForm other = give("other", form());
+        player.add(first);
+
+        assertNull("nothing selected", book.target(player));
+        player.select(FormBook.SHELF.slot(), first);
+        assertEquals(first, book.target(player).id());
+        player.select(FormBook.ACTIVE, first);
+        assertEquals(second, book.target(player).id());
+        player.select(FormBook.ACTIVE, second);
+        assertEquals(third, book.target(player).id());
+        player.select(FormBook.ACTIVE, third);
+        assertNull("the line ends", book.target(player));
+        player.select(FormBook.ACTIVE, other.id());
+        assertEquals("from a form of another line", first, book.target(player).id());
+    }
+
+    @Test
+    public void theWheelHoldsOnlyWhatThePlayerHas() {
+        RecordForm form = give("mine", form());
+        RecordId foreign = record("foreign", form());
+
+        assertFalse(FormBook.setWheel(player, Arrays.asList(form.id(), null)));
+        assertFalse(FormBook.setWheel(player, Arrays.asList(form.id(), foreign, null, null, null, null)));
+        assertNull(FormBook.wheel(player, 0));
+        assertTrue(FormBook.setWheel(player, Arrays.asList(null, form.id(), null, null, null, form.id())));
+        assertEquals(form.id(), FormBook.wheel(player, 5));
+        player.remove(form.id());
+        assertNull("taken away", FormBook.wheel(player, 1));
     }
 }

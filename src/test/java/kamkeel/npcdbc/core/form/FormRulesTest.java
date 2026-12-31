@@ -67,6 +67,16 @@ public class FormRulesTest {
     }
 
     @Test
+    public void rageChargesByMasteryAsIn121() {
+        assertEquals(1, FormMasteryRules.rageStep(0, 100, -1), 0);
+        assertEquals(1, FormMasteryRules.rageStep(4.9f, 100, -1), 0);
+        assertEquals(0.75f, FormMasteryRules.rageStep(5, 100, -1), 1e-6);
+        assertEquals(15, FormMasteryRules.rageStep(100, 100, -1), 0);
+        assertEquals("from the unlock level", 15, FormMasteryRules.rageStep(10, 100, 10), 0);
+        assertEquals(1, FormMasteryRules.rageStep(0, 100, 10), 0);
+    }
+
+    @Test
     public void scaling() throws IOException {
         for (Row row : table("scaling"))
             assertEquals(row.name, row.f("result"),

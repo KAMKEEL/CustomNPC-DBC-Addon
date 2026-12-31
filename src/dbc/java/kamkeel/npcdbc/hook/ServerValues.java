@@ -13,6 +13,9 @@ public interface ServerValues {
 
     float divineMulti();
 
+    /** Whether enough mastery lets a form be taken from anywhere. */
+    boolean transformBypass();
+
     HashMap<Integer, HashMap<String, Boolean>> divineApplicableForms();
 
     /** Null or empty if the server sent none. */
@@ -22,10 +25,12 @@ public interface ServerValues {
         private float divineMulti = 1;
         private HashMap<Integer, HashMap<String, Boolean>> divineApplicableForms = new HashMap<>();
         private String discordURL;
+        private boolean transformBypass;
 
         @Override
         public void received(LoginInfo values) {
             divineMulti = values.divineMulti;
+            transformBypass = values.transformBypass;
             divineApplicableForms = values.divineApplicableForms;
             discordURL = values.discordURL;
         }
@@ -33,8 +38,14 @@ public interface ServerValues {
         @Override
         public void disconnected() {
             divineMulti = 1;
+            transformBypass = false;
             divineApplicableForms = new HashMap<>();
             discordURL = null;
+        }
+
+        @Override
+        public boolean transformBypass() {
+            return transformBypass;
         }
 
         @Override

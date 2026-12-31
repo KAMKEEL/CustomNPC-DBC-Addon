@@ -51,6 +51,20 @@ public class PlayerSharingTest {
     }
 
     @Test
+    public void privateSlotsReachOnlyTheirOwner() {
+        UUID first = join(UUID.randomUUID());
+        UUID other = join(UUID.randomUUID());
+        RecordId record = RecordId.random();
+        PlayerRecords records = having(record);
+        records.select(PlayerRecords.PRIVATE + "wheel", record);
+        store.save(first, records);
+
+        assertEquals(record, clients.get(first).own().selected(PlayerRecords.PRIVATE + "wheel"));
+        assertNull(clients.get(other).get(first).selected(PlayerRecords.PRIVATE + "wheel"));
+        assertEquals(record, clients.get(other).get(first).selected("outline"));
+    }
+
+    @Test
     public void ownersGetEverythingAndOthersTheSelections() {
         UUID first = join(UUID.randomUUID());
         RecordId record = RecordId.random();

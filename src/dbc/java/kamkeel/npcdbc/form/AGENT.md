@@ -8,5 +8,9 @@ What being in a record form does to a player, with and without CustomNPC+. `Mixi
 - The old system stands down by `PlayerDBCInfo.getCurrentForm` and `DBCData.getForm` returning null. What 1.2.1 saved about a player's form and heat stays as it is; record forms have their own tags, `npcdbcFormHeat` and `npcdbcFormTimers`.
 - `active` is the form the player is in, `counting` the one whose numbers apply (fusion and statuses can swap it). As in 1.2.1, attributes take the multipliers of the active form and the mastery multiplier of the counting one.
 - Mastery gains are kept in memory and saved every 10 s, on logout, at server stop, and with anything else that saves the player. So read records through `PlayerForms.records`, never straight from the store, or a level looks old and a save undoes gains. A crash loses up to 10 s of gain, and a client learns its level as late.
+- A client asks by `FormRequest` and `FormRequests` checks it: it never names the form to transform into, the server takes the selected one. The rage charge is timed by the client only, as in 1.2.1.
+- DBC's keys: `client/FormKeys` holds what they do, `MixinFormKeys` and `MixinFormRelease` hook DBC on the client, `MixinFormAscend` on the server. The old keys' code in `main` stands aside by `ContentSystem.usesRecords`.
+- The client says why a form can't be taken by running `FormBook.ascend` on a copy of its records. It doesn't know pain or fusion, so those are told only by the server's answer.
+- A selection slot that starts with `PlayerRecords.PRIVATE`, such as the Form Wheel's, is sent to its owner only.
 - A client without CustomNPC+ has no player data, so its attributes go by what DBC asks with.
 - What else raises an attribute (`Hooks.FORM_BONUSES`) and which of DBC's calculations leave forms out (`Hooks.CALCULATION`) come from `main`. Without it there are neither.

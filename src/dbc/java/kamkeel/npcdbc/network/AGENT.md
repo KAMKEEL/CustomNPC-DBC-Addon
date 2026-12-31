@@ -10,6 +10,7 @@ The mod's code sends through `DBCNetwork`, not `DBCPacketHandler.Instance` (the 
 - **The REQUEST channel edits content.** `Hooks.MAY_REQUEST` decides who may use it, and without the hook nobody may. A packet that changes content must also ask `Hooks.MAY_EDIT` in `receiveData`, which leaves the answer to CustomNPC+ (later Scribe) and refuses without it.
 - **Packet IDs are the ordinals of the `EnumPacket...` enums.** Only add at the end. `DBCPacketHandler` registers packets free of CustomNPC+, `LegacyPackets` in `main` the rest.
 - **Register packets only the server sends** with `registerClientOnly`. The server then drops them unread. Checking the direction in `receiveData` is too late.
+- `FormRequest` is all a client may ask about record forms: transform, revert, select and save the Form Wheel (`DECISIONS.md`). Another request needs the owner's yes.
 - `DBCSetValPacket` accepts three values from clients, always for the sender. Add new ones there one by one.
 - **No Java serialization.** Reading it can run code the sender chose. Write plain values, as `CapsuleInfo` does.
 - **Never reserve memory from a claimed size** without a limit.

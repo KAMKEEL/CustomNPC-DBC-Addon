@@ -1,13 +1,17 @@
 package kamkeel.npcdbc.client;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.InputEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
 import cpw.mods.fml.relauncher.Side;
+import kamkeel.npcdbc.ContentSystem;
+import kamkeel.npcdbc.client.gui.hud.RecordFormWheel;
 import kamkeel.npcdbc.client.sound.SoundHandler;
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.hook.Hooks;
 import kamkeel.npcdbc.network.LargeAbstractPacket;
+import net.minecraft.client.Minecraft;
 
 import java.util.Collections;
 
@@ -20,6 +24,7 @@ public class DBCClientEvents {
         // The records of the last server go before the next one sends its own.
         Content.CLIENT.all(Collections.emptyList());
         Content.CLIENT_PLAYERS.clear();
+        FormKeys.reset();
         connected();
     }
 
@@ -35,6 +40,30 @@ public class DBCClientEvents {
     }
 
     protected void connected() {
+    }
+
+    @SubscribeEvent
+    public void formWheelKey(InputEvent.KeyInputEvent event) {
+        openFormWheel();
+    }
+
+    @SubscribeEvent
+    public void formWheelButton(InputEvent.MouseInputEvent event) {
+        openFormWheel();
+    }
+
+    /** The old wheel is {@code ClientEventHandler}'s. */
+    private void openFormWheel() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.currentScreen == null && mc.thePlayer != null && ContentSystem.usesRecords()
+            && KeyHandler.FormWheelKey.isPressed())
+            mc.displayGuiScreen(new RecordFormWheel());
+    }
+
+    @SubscribeEvent
+    public void formKeys(TickEvent.ClientTickEvent event) {
+        if (event.phase == TickEvent.Phase.START)
+            FormKeys.tick();
     }
 
     protected void disconnected() {
