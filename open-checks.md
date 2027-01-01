@@ -33,4 +33,5 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 | Whether CustomNPC+'s logout `NullPointerException`s on a server-only install happen without T7 too | [T7](plans/PLAN-T7-modern-java/plan.md) |
 | The release jar on Java 17 with lwjgl3ify, `runClient17`, `21` and `25` | [T7](plans/PLAN-T7-modern-java/plan.md#not-checked) |
 | The Javadoc workflow, the TypeScript generator on records, an addon or script using a record from `api` | [T7](plans/PLAN-T7-modern-java/plan.md#not-checked) |
+| `release.sh` and Linux after the `core` sweep | [T7](plans/PLAN-T7-modern-java/plan.md#the-core-sweep-plan-t7-sweep-2027-01-01) |
 | The CrystalGUI step in CI, `Run Client (IJ Native)` | [T2](plans/PLAN-T2-team-setup/plan.md) |
