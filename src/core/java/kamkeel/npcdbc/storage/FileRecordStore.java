@@ -126,10 +126,10 @@ public final class FileRecordStore extends RecordStore {
 
     private static Deletion readDeletion(Path file) throws IOException {
         Object tree = JsonFiles.read(file);
-        if (!(tree instanceof Map) || ((Map<?, ?>) tree).size() != 2)
+        if (!(tree instanceof Map<?, ?> map) || map.size() != 2)
             throw new IllegalArgumentException("A deletion has a policy and a record");
-        ContentRecord record = RecordCodec.read(((Map<?, ?>) tree).get("record"));
-        ChildPolicy policy = ChildPolicy.valueOf(String.valueOf(((Map<?, ?>) tree).get("policy")).toUpperCase(Locale.ROOT));
+        ContentRecord record = RecordCodec.read(map.get("record"));
+        ChildPolicy policy = ChildPolicy.valueOf(String.valueOf(map.get("policy")).toUpperCase(Locale.ROOT));
         return new Deletion(record.id(), record.kind(), record.key(), policy, record.parent(), record.fields());
     }
 
@@ -182,7 +182,7 @@ public final class FileRecordStore extends RecordStore {
                 readDeletion(file);
             JsonFiles.write(file, tree);
         } catch (IOException | IllegalArgumentException e) {
-            throw new UncheckedIOException("Can't save the deletion of " + deletion.key(), e instanceof IOException ? (IOException) e : new IOException(e));
+            throw new UncheckedIOException("Can't save the deletion of " + deletion.key(), e instanceof IOException io ? io : new IOException(e));
         }
     }
 }
