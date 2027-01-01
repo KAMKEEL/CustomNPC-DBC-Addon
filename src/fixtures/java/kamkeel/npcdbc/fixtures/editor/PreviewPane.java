@@ -97,11 +97,10 @@ final class PreviewPane extends UIElement {
         DraftPreview.base = DraftPreview.Base.OWN;
         showLook(true);
         // The picture's size follows the view's, which is known only after a layout.
-        onConnected(() -> document().animation().every(this, dt -> {
+        onConnected(() -> document().scheduler().afterLayout(this, dt -> {
             Box box = view.box();
             if (box != null && box.height() != fitted)
                 apply();
-            return true;
         }));
         apply();
     }

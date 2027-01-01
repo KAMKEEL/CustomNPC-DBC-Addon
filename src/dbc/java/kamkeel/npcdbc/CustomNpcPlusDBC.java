@@ -39,7 +39,7 @@ import java.util.Map;
     modid = CustomNpcPlusDBC.ID,
     name = CustomNpcPlusDBC.name,
     version = CustomNpcPlusDBC.version,
-    dependencies = "after:customnpcs;required-after:jinryuujrmcore;required-after:jinryuudragonblockc;required-after:crystalgraphics@[0.0.2-dev.3ee6c33aa.2];required-after:crystalgui@[0.0.2-dev.3ee6c33aa.2];"
+    dependencies = "after:customnpcs;required-after:jinryuujrmcore;required-after:jinryuudragonblockc;required-after:crystalgraphics@[0.0.2-dev.799d1169a.3];required-after:crystalgui@[0.0.2-dev.799d1169a.3];"
 )
 public class CustomNpcPlusDBC {
 

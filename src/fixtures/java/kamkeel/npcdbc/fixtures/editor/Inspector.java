@@ -9,6 +9,7 @@ import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.config.Configurator;
 import com.crystalgui.widget.config.ConfiguratorGroup;
 import com.crystalgui.widget.config.ConfiguratorPanel;
+import com.crystalgui.widget.config.ConfigControl;
 import com.crystalgui.widget.config.control.ColorControl;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.layout.Tab;
@@ -265,11 +266,10 @@ final class Inspector extends UIElement {
 
     private UIElement slot(FieldDef field) {
         Entry shown = entry;
-        UIElement row = new UIElement();
         // Shaped like Crystal's own rows, so that its sheet lines this one up with them.
-        row.addClass("__configurator__");
+        UIElement row = new UIElement(Configurator.NAME);
         UIText label = new UIText(field.label());
-        label.addClass("__label__");
+        label.addClass(Configurator.LABEL_CLASS);
         UIElement slot = new UIElement();
         slot.addClass("slot");
         slot.setId("slot-" + field.id());
@@ -283,10 +283,10 @@ final class Inspector extends UIElement {
             changed();
         });
         UIElement control = new UIElement();
-        control.addClass("__config-control__");
+        control.setState(ConfigControl.CONTROL_STATE, true);
         control.append(slot);
         UIElement inline = new UIElement();
-        inline.addClass("__inline__");
+        inline.addClass(Configurator.INLINE_CLASS);
         inline.append(control);
         row.append(label, inline);
         marks(row, field, clear);

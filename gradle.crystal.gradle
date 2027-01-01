@@ -10,11 +10,12 @@ interface CrystalProcesses {
 
 def version = project.property("crystalVersion")
 def commit = project.property("crystalCommit")
+def graphicsCommit = project.property("crystalGraphicsCommit")
 def folder = new File(gradle.gradleUserHomeDir, "crystal/$version")
 def mavenFolder = new File(folder, "maven")
 def source = new File(folder, "source")
 def patches = fileTree("crystal-patches").files.sort()
-def built = commit + "\n" + patches*.getText("UTF-8").join("\n").normalize()
+def built = commit + "\n" + graphicsCommit + "\n" + patches*.getText("UTF-8").join("\n").normalize()
 // Holds what was built. Written last, so an interrupted build doesn't count.
 def complete = new File(folder, "complete")
 
@@ -86,6 +87,10 @@ tasks.register("buildCrystal") {
         git("fetch", "--depth", "1", "https://github.com/CrystalGraphics/CrystalGUI.git", commit)
         git("checkout", "--quiet", "--force", commit)
         git("submodule", "update", "--init", "--recursive", "--force", "--depth", "1")
+        git("-C", "CrystalGraphics", "fetch", "--depth", "1", "https://github.com/CrystalGraphics/CrystalGraphics.git",
+            graphicsCommit)
+        git("-C", "CrystalGraphics", "checkout", "--quiet", "--force", graphicsCommit)
+        git("-C", "CrystalGraphics", "submodule", "update", "--init", "--recursive", "--force", "--depth", "1")
 
         ["", "CrystalGraphics/"].each {
             def properties = new File(source, "${it}gradle.properties")

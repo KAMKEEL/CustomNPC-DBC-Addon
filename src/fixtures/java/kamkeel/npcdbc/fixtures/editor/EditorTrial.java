@@ -18,7 +18,7 @@ final class EditorTrial {
 
     // Crystal gives every application's screen a "Show in a window" button, on a layer the page's sheets don't reach.
     private static final StyleSheet NO_WINDOW = StyleSheet.parse(
-        ".__app-screen__.__app-npcdbcfixtures-editor-trial__ > .__app-screen-bar__ { display: none; }");
+        ".app-screen.app-npcdbcfixtures-editor-trial > .app-screen-bar { display: none; }");
     private static boolean prepared;
 
     private EditorTrial() {

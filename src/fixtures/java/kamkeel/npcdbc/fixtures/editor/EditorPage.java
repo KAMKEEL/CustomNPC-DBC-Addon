@@ -36,23 +36,23 @@ final class EditorPage extends UIElement {
         .editor .hint { font-size: 16px; color: #505050; }
         .editor .library-tabs, .editor .inspector-tabs { width: 100%; height: 0px; flex-grow: 1; }
         .editor .inspector-body { height: 0px; flex-grow: 1; }
-        .editor tabview .__panes__ { height: 0px; flex-grow: 1; color: #E8E8E8; }
-        .editor tabview .__pane__ { width: 100%; height: 100%; padding: 4px; }
+        .editor tabview .tab-panes { height: 0px; flex-grow: 1; color: #E8E8E8; }
+        .editor tabview .tab-pane { width: 100%; height: 100%; padding: 4px; }
         .editor tabview tab { font-size: 16px; padding-left: 5px; padding-right: 5px; }
         .editor treeview { width: 100%; height: 100%; }
         .editor .record-row { flex-direction: row; gap: 6px; align-items: center; width: 100%; }
         .editor .record-row:hover { background-color: #FFFFFF20; }
-        .editor .record-row.__selected__ { background-color: #3C8527C0; }
+        .editor .record-row:state(selected) { background-color: #3C8527C0; }
         .editor .record-twisty { width: 16px; }
         .editor .record-row textfield { width: 200px; }
         .editor .preview-view { width: 100%; height: 0px; flex-grow: 1; background-color: #202028E0; }
         .editor .preview-card { width: 100%; height: 0px; flex-grow: 1; padding: 16px; gap: 6px; color: #E8E8E8;
             background-color: #202028E0; }
         .editor .fields { width: 100%; height: 100%; color: #E8E8E8; }
-        .editor .fields .__configurator__ { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%;
+        .editor .fields configurator { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%;
             padding: 2px 4px; }
-        .editor .fields .__label__ { width: 40%; flex-shrink: 0; white-space: normal; }
-        .editor .fields .__inline__ { width: 0px; flex-grow: 1; }
+        .editor .fields .config-label { width: 40%; flex-shrink: 0; white-space: normal; }
+        .editor .fields .config-value { width: 0px; flex-grow: 1; }
         .editor .fields .marks { width: 102px; flex-shrink: 0; flex-direction: row; justify-content: flex-end; }
         .editor .fields .clearing { width: 28px; flex-shrink: 0; flex-direction: row; justify-content: center; }
         .editor .fields .marks button { font-size: 16px; min-height: 28px; }
@@ -60,13 +60,13 @@ final class EditorPage extends UIElement {
         .editor .fields .origin { width: 100%; flex-direction: row; justify-content: flex-end; }
         .editor .fields .origin-end { width: 120px; flex-shrink: 0; }
         .editor .fields slider { padding-left: 10px; padding-right: 10px; }
-        .editor .fields slider .__thumb__, .editor .fields slider::part(thumb) {
+        .editor .fields slider::part(thumb) {
             width: 20px; height: 22px; margin-left: -10px; margin-right: -10px; }
         /* Unsaved is a yellow bar and tint; the selection keeps its green fill and only gets the bar. */
         .editor .record-row { border-left: 6px #00000000; }
         .editor .record-row.unsaved { border-left: 6px #ffd21f; background-color: #d9b52e59; }
         .editor .record-row.unsaved:hover { background-color: #d9b52e80; }
-        .editor .record-row.unsaved.__selected__ { background-color: #3c7a28; }
+        .editor .record-row.unsaved:state(selected) { background-color: #3c7a28; }
         .editor .heading.unsaved { background-color: #d9b52e59; }
         .editor tabview tab.unsaved { border-bottom: 5px #ffd21f; }
         .editor .record-row.context { opacity: 0.5; }
@@ -82,10 +82,10 @@ final class EditorPage extends UIElement {
         .editor .cost-cell .hint, .editor .cost-cell button { width: 78px; flex-shrink: 0; }
         .editor .cost-cell button { font-size: 16px; min-height: 28px; }
         .editor .cost-cell .dimmed { opacity: 0.5; }
-        .editor .inherited-value .__inline__ { opacity: 0.5; }
+        .editor .inherited-value .config-value { opacity: 0.5; }
         .editor .own-value { background-color: #3C852740; }
         .editor .look { width: 100%; max-height: 330px; color: #E8E8E8; background-color: #202028E0; }
-        .editor .look .__configurator__ { flex-direction: row; width: 100%; padding: 2px 4px; }
+        .editor .look configurator { flex-direction: row; width: 100%; padding: 2px 4px; }
         .editor .slot { width: 100%; height: 36px; justify-content: center; padding: 4px; outline: 2px #808080; }
         .editor .slot.accepting { outline: 3px #6CC349; background-color: #3C852760; }
         """);
