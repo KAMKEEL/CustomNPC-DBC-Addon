@@ -79,4 +79,11 @@ What to try:
 - Checked: `test`, `build`, `suite.sh` (215 unit tests, 0 errors); `formplay:s_combat` with and without CustomNPC+ (own size, multiplied, revert, Nether and back, death); `convertplay` also after profile changes; joining into a form covers a relog; `looks` `large` draws as before.
 - **Not checked in the game:** Oozaru states, and another player's client.
 - The dedicated fixtures server loads the step classes: a client class in one of them crashes it (`suite.sh` caught it).
-- `convertplay` after `looks` in one `run.sh` call fails the mastery of forms 1 and 4 (16.27 for 10.54 and 13.5), twice out of twice; alone it passes. Seen before this change. Cause not found.
+- `convertplay` after `looks` in one `run.sh` call failed the mastery of forms 1 and 4; explained below.
+
+## The two high mastery values (16.27)
+A test artefact, fixed on `p6/mastery` (off `f2a1a42d`), reviewed, not pushed or merged. Conversion and storage are sound.
+
+- DBC's `JRMCoreComTickH` has a `private static int tick` that survives world changes and times the passive mastery gain. After `looks` it fell 8 ticks after joining: `fx_full` 13.5 + 2.77, and the link raised `fx_default` from 10.54. 1.2.1 links the same way on that gain.
+- `ConvertSteps.prepare` now resets it. That only buys DBC's 100-tick window: a later comparison could still meet a gain.
+- **A real difference, not changed:** 1.2.1 applies a mastery link on login as well (`updateClient` calls `handleLinkedFormMastery`). Records apply it only on a gain, transform or descend, so a player who joins already in a linked form gets it within about 5 s, and one not in a form only on entering it.
