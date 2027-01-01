@@ -92,10 +92,10 @@ Proposed, not yet agreed:
 - The form holds a list of race looks, each keyed by a race's name (such as `dbc:saiyan`), never by DBC's number or six fixed slots.
 - "Inherit": the entry holds only the changed values, laid over the general display. "Replace": it stands alone, and what it doesn't set is a new form's value.
 - A child form first inherits from its parent as usual, then the race's entry is laid on the general display. So a parent's race hair still wins over a child's change to the general hair.
-- Today a form's `race` is one race, both Saiyan races or any. With custom races it should become a list; 1.2.1's values convert without loss.
+- Agreed (owner, 2027-01-02): a form's races are picked from a multiselect list, not one race, both Saiyan races or any. 1.2.1's values convert without loss. Proposed with it: a separate "Any race" that also covers races added later, so an empty list means no race.
 - Record part: session B (milestone 3). Editor part: a race choice in the Display tab that the preview follows, session D. Drawing it in game needs a work item too.
 
-## Tags (open)
+## Tags (open, on hold: the owner wants to wait, 2027-01-02)
 Records keep 1.2.1's CustomNPC+ tag UUIDs (`Filing`), whose names only CustomNPC+ knows. To add tags without it, the editor needs names. Proposed: 2.0's own text tags, with the old ones converted by name.
 
 ## Building the editor (2027-01-01)
