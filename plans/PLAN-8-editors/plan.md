@@ -33,6 +33,7 @@ One in-game editor that makes and edits forms, auras, outlines, overlays and cus
 - A new design, somewhat like Crystal's editor (the owner wrote `CgEditor`) but made for DBC content only: a library of what was made, a tab per kind, things can be dragged. "Unity editor style".
 - OreUI theme or close to it, to keep the Minecraft look.
 - Editing may use new requests from the client. Who may edit: CustomNPC+'s permission when installed, server operators without it.
+- The layout is liked so far (2027-01-01). Expect many rounds of touching up: that is how it gets polished.
 
 ## Design (proposed)
 ```
@@ -45,7 +46,7 @@ One in-game editor that makes and edits forms, auras, outlines, overlays and cus
 | tree by parent   |                           |        Save  Cancel |
 +------------------+---------------------------+---------------------+
 ```
-- **Own application** from Crystal's widgets, not Crystal's whole workbench, which is built around files. Panels can be resized.
+- **A full screen,** like other Minecraft screens, never a window on Crystal's desktop (owner, 2027-01-01). Built from Crystal's widgets, not Crystal's workbench, which is built around files. Panels can be resized.
 - **Theme:** `crystalgui:ore`, which Crystal already ships (a port of LDLib2's Ore theme, with the Minecraft font).
 - **Library:** one tab per kind, a tree by parent with search. Open records get tabs above the preview, each with its own draft.
 - **Dragging:** a record from the library onto a slot (aura, outline, overlay, next or previous form, fusion and the like); onto another record to change its parent, after a warning that the look changes; entries within lists to reorder.
