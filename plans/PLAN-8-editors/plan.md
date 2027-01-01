@@ -76,6 +76,28 @@ A good starting point; the layout is fairly okay. To change:
 3. Slider knobs about half their size.
 4. Design work on these screens uses Crystal's `cgui-design` skill (`.claude/skills/cgui-design` in the owner's CrystalGUI checkout).
 
+## Owner's feedback on round five, 2027-01-02
+1. Edited records also get a small yellow notch on their left.
+2. Changing the menu name updates the tree at once.
+3. The search bar's hint text is a lighter gray.
+4. Right-click creates and deletes records.
+5. Tags need a place to be added.
+6. Setting the preview to your own race still shows the default colours, not your player's.
+7. The preview's colours can be cleared.
+
+## Race-specific display (asked by the owner 2027-01-02)
+One form used by several races needs its own look per race. It lives inside the form and is no content kind of its own. A race's look either inherits the general display or replaces it completely. Custom races are planned, so it must stay modular.
+
+Proposed, not yet agreed:
+- The form holds a list of race looks, each keyed by a race's name (such as `dbc:saiyan`), never by DBC's number or six fixed slots.
+- "Inherit": the entry holds only the changed values, laid over the general display. "Replace": it stands alone, and what it doesn't set is a new form's value.
+- A child form first inherits from its parent as usual, then the race's entry is laid on the general display. So a parent's race hair still wins over a child's change to the general hair.
+- Today a form's `race` is one race, both Saiyan races or any. With custom races it should become a list; 1.2.1's values convert without loss.
+- Record part: session B (milestone 3). Editor part: a race choice in the Display tab that the preview follows, session D. Drawing it in game needs a work item too.
+
+## Tags (open)
+Records keep 1.2.1's CustomNPC+ tag UUIDs (`Filing`), whose names only CustomNPC+ knows. To add tags without it, the editor needs names. Proposed: 2.0's own text tags, with the old ones converted by name.
+
 ## Building the editor (2027-01-01)
 After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
 
