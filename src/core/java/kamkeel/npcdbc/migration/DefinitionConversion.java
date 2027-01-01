@@ -65,7 +65,7 @@ final class DefinitionConversion {
             int saved = skill ? tag.integer(idKey) : tag.has(idKey) ? tag.integer(idKey) : LegacyEntry.NO_ID;
             entries.put(new LegacyEntry(definition.category(), definition.fileName(), tag.text(skill ? "s_id" : "name"), saved), definition);
         }
-        LegacyKeys keys = new LegacyKeys(kind, entries.keySet(), map, current);
+        var keys = new LegacyKeys(kind, entries.keySet(), map, current);
 
         entries.forEach((entry, definition) -> {
             ResourceKey key = keys.keyOf(entry);
@@ -142,7 +142,7 @@ final class DefinitionConversion {
     }
 
     private void convert() {
-        FormConversion forms = new FormConversion(ids, report);
+        var forms = new FormConversion(ids, report);
         List<ContentRecord> overlays = new ArrayList<>();
         Set<ResourceKey> overlayKeys = new LinkedHashSet<>();
         for (Named named : definitions) {

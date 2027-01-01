@@ -64,12 +64,12 @@ final class Tag {
             return missing;
         if (value instanceof Float || value instanceof Double)
             return (int) Math.floor(((Number) value).doubleValue());
-        return value instanceof Number ? ((Number) value).intValue() : 0;
+        return value instanceof Number number ? number.intValue() : 0;
     }
 
     long whole(String key) {
         Object value = get(key);
-        return value instanceof Number ? ((Number) value).longValue() : 0;
+        return value instanceof Number number ? number.longValue() : 0;
     }
 
     boolean flag(String key) {
@@ -89,9 +89,9 @@ final class Tag {
         Object value = get(key);
         if (value == null)
             return missing;
-        if (!(value instanceof Number))
+        if (!(value instanceof Number boxed))
             return 0f;
-        float number = ((Number) value).floatValue();
+        float number = boxed.floatValue();
         if (Float.isNaN(number) || Float.isInfinite(number)) {
             report.repaired(path + "." + key, value + " can't be kept, so the value of a new record is used");
             return null;
@@ -101,8 +101,8 @@ final class Tag {
 
     String text(String key) {
         Object value = get(key);
-        if (value instanceof String)
-            return (String) value;
+        if (value instanceof String text)
+            return text;
         return value instanceof Number ? value.toString() : "";
     }
 
@@ -111,7 +111,7 @@ final class Tag {
         Object value = get(key);
         List<Tag> known = children.get(key);
         if (known == null) {
-            Map<?, ?> map = value instanceof Map ? (Map<?, ?>) value : new HashMap<>();
+            Map<?, ?> map = value instanceof Map<?, ?> found ? found : new HashMap<>();
             known = new ArrayList<>();
             known.add(new Tag(map, path + "." + key, report));
             children.put(key, known);
@@ -124,10 +124,10 @@ final class Tag {
         List<Tag> known = children.get(key);
         if (known == null) {
             known = new ArrayList<>();
-            if (value instanceof List) {
-                for (Object each : (List<?>) value) {
-                    if (each instanceof Map)
-                        known.add(new Tag((Map<?, ?>) each, path + "." + key + "[" + known.size() + "]", report));
+            if (value instanceof List<?> list) {
+                for (Object each : list) {
+                    if (each instanceof Map<?, ?> map)
+                        known.add(new Tag(map, path + "." + key + "[" + known.size() + "]", report));
                 }
             }
             children.put(key, known);
@@ -138,10 +138,10 @@ final class Tag {
     List<String> texts(String key) {
         List<String> texts = new ArrayList<>();
         Object value = get(key);
-        if (value instanceof List) {
-            for (Object each : (List<?>) value) {
-                if (each instanceof String)
-                    texts.add((String) each);
+        if (value instanceof List<?> list) {
+            for (Object each : list) {
+                if (each instanceof String text)
+                    texts.add(text);
             }
         }
         return texts;
@@ -150,10 +150,10 @@ final class Tag {
     List<Integer> numbers(String key) {
         List<Integer> numbers = new ArrayList<>();
         Object value = get(key);
-        if (value instanceof List) {
-            for (Object each : (List<?>) value) {
-                if (each instanceof Number)
-                    numbers.add(((Number) each).intValue());
+        if (value instanceof List<?> list) {
+            for (Object each : list) {
+                if (each instanceof Number number)
+                    numbers.add(number.intValue());
             }
         }
         return numbers;

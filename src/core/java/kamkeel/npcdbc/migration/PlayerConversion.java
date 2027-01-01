@@ -108,12 +108,12 @@ final class PlayerConversion {
         Tag vanilla = world.binary(vanillaFile);
         boolean npcLost = npcFile != null && npc == null;
         boolean vanillaLost = Files.exists(vanillaFile) && vanilla == null;
-        Sources live = new Sources(npc == null ? null : npc.compound("DBCInfo"),
+        var live = new Sources(npc == null ? null : npc.compound("DBCInfo"),
             vanilla == null ? null : vanilla.compound("ForgeData").compound(PERSISTED));
 
-        PlayerSlots slots = new PlayerSlots();
+        var slots = new PlayerSlots();
         int active = profile == null ? 0 : profile.integer("CurrentSlotId");
-        Sources copy = new Sources(null, null);
+        var copy = new Sources(null, null);
         if (profile != null) {
             slots.activate(active);
             Tag all = profile.compound("Slots");
@@ -126,7 +126,7 @@ final class PlayerConversion {
                     continue;
                 }
                 Tag components = all.compound(key).compound("Components");
-                Sources sources = new Sources(
+                var sources = new Sources(
                     components.has("CNPC+") ? components.compound("CNPC+").compound("DBCInfo") : null,
                     components.has("DBC") ? components.compound("DBC") : null);
                 if (slot == active)
@@ -161,7 +161,7 @@ final class PlayerConversion {
     }
 
     private PlayerRecords records(Sources sources) {
-        PlayerRecords records = new PlayerRecords();
+        var records = new PlayerRecords();
         if (sources.info() != null)
             info(records, sources.info());
         if (sources.persisted() != null)
