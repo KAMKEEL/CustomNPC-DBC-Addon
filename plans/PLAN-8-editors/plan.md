@@ -96,6 +96,8 @@ Rough edges carried over: drawing a draft needs its own hook (with records live 
 ## Owner's feedback while trying round four, 2027-01-01
 1. A colour can be wiped (set to none, which is not the same as taking the parent's).
 2. No alpha in colour pickers, except where it is really used.
+3. Controls in the inspector share their left and right edges, whatever buttons a row has.
+4. Fields that hold whole numbers step, drag and show whole numbers only.
 
 ## Saving with several items and several people (agreed by the owner 2027-01-01)
 - Every open item has its own draft, marked on its tab while unsaved. Save saves that item; Save all saves every draft.
