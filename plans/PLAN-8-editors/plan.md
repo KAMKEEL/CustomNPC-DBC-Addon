@@ -104,6 +104,7 @@ Rough edges carried over: drawing a draft needs its own hook (with records live 
 - Only a value that both changed is a conflict: the editor shows theirs beside yours and asks which to keep. No locks.
 - Others' saves show at once in open items where you haven't changed that value.
 - If a record you are editing is deleted, the draft stays and can be saved as a new one.
+- A saved record never points at one that was never saved. Saving such an item lists the new records it needs (an aura, a parent, and what those need) and saves them together, or cancels. A record that already exists and has unsaved changes is not saved along: its draft stays, and others see its saved version.
 
 ## Risks, why milestone 2 is first
 - Only four Crystal widgets have been tried on 1.7.10. Lists, trees, tabs, dragging and the 3D view have not.
