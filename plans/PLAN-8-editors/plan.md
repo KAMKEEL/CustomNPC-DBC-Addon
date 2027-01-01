@@ -62,6 +62,14 @@ A good starting point; the layout is fairly okay. To change:
 - Categories use the old editors' names (for forms: General, Display, Mastery, Stackable, Advanced, Attributes), not the trial's made-up ones.
 - Stats are split into subcategories, such as a tree that unfolds inside the tab, or something like it.
 
+## Owner's feedback on round two, 2027-01-01
+1. Clicking away closes the colour picker, above all when another one is clicked.
+2. Dropdown lists are far too small.
+3. The menu name must never be left empty.
+4. The preview can switch race and the character's "default" values.
+5. A switch between the aura renderers, revamp and DBC.
+6. Outlines in the preview lack their bloom.
+
 ## Risks, why milestone 2 is first
 - Only four Crystal widgets have been tried on 1.7.10. Lists, trees, tabs, dragging and the 3D view have not.
 - Whether DBC's player drawing works inside Crystal's 3D view is unknown, and drawing an unsaved draft needs a new hook.
