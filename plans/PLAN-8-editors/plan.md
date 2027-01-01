@@ -88,11 +88,11 @@ A good starting point; the layout is fairly okay. To change:
 9. Tags take one line unless being edited, with a drop-down for editing them.
 
 ## Race-specific display (asked by the owner 2027-01-02)
-One form used by several races needs its own look per race. It lives inside the form and is no content kind of its own. A race's look either inherits the general display or replaces it completely. Custom races are planned, so it must stay modular.
+One form used by several races needs its own look per race. It lives inside the form and is no content kind of its own. A race's look is a child of the general display (agreed 2027-01-02; an earlier "replace completely" choice was dropped). Custom races are planned, so it must stay modular.
 
 Proposed, not yet agreed:
 - The form holds a list of race looks, each keyed by a race's name (such as `dbc:saiyan`), never by DBC's number or six fixed slots.
-- "Inherit": the entry holds only the changed values, laid over the general display. "Replace": it stands alone, and what it doesn't set is a new form's value.
+- Agreed: the entry holds only what differs, laid over the general display. A value is taken from general, set by the race, or removed by the race, so that race keeps its normal look there (no skin tint for Saiyans, say).
 - A child form first inherits from its parent as usual, then the race's entry is laid on the general display. So a parent's race hair still wins over a child's change to the general hair.
 - Agreed (owner, 2027-01-02): a form's races are picked from a multiselect list, not one race, both Saiyan races or any. 1.2.1's values convert without loss. Proposed with it: a separate "Any race" that also covers races added later, so an empty list means no race.
 - Record part: session B (milestone 3). Editor part: a race choice in the Display tab that the preview follows, session D. Drawing it in game needs a work item too.
