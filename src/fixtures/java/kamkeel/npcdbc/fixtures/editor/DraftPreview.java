@@ -48,6 +48,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL30;
 
+import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.Collections;
@@ -166,6 +167,7 @@ final class DraftPreview {
             return;
         installed = true;
         Function<EntityPlayer, DrawnForm> looks = Hooks.DRAWN_FORM.get();
+        // A chosen base look shows without a draft form too, over the form the player is really in.
         wrap(Hooks.DRAWN_FORM, (Function<EntityPlayer, DrawnForm>) player ->
             player == drawing && (current.form != null || !looked.equals(Base.OWN)) ? drawnForm(current.form)
                 : looks.apply(player));
@@ -476,6 +478,18 @@ final class DraftPreview {
         return aura;
     }
 
+    private static final Field AGE = age();
+
+    private static Field age() {
+        try {
+            Field age = EntityAura2.class.getDeclaredField("Age");
+            age.setAccessible(true);
+            return age;
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** DBC's renderer's entity, set up as the mod spawns one, but never added to the world. */
     private static EntityAura2 dbcAura(EntityPlayer player, AuraDraft draft) {
         var display = record(draft).display;
@@ -575,7 +589,20 @@ final class DraftPreview {
                 SubGuiAuraDisplay.useGUIAura = true;
                 data.Release = 100;
                 settings.thirdPersonView = 1;
-                ((IRenderEntityAura2) RenderManager.instance.getEntityRenderObject(made)).renderParticle(made, 1);
+                var renderer = (IRenderEntityAura2) RenderManager.instance.getEntityRenderObject(made);
+                // One of these lives as many ticks as its speed and the mod spawns one every five, so what is seen is
+                // several of different ages. None is in the world to age, so each age is drawn in turn.
+                for (int age = player.ticksExisted % 5; age < made.getSpd(); age += 5) {
+                    AGE.setInt(made, age);
+                    GL11.glPushMatrix();
+                    try {
+                        renderer.renderParticle(made, 1);
+                    } finally {
+                        GL11.glPopMatrix();
+                    }
+                }
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
             } finally {
                 SubGuiAuraDisplay.useGUIAura = guiAura;
                 data.Release = release;

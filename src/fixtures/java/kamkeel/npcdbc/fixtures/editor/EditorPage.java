@@ -24,7 +24,7 @@ import java.util.Map;
  */
 final class EditorPage extends UIElement {
     private static final StyleSheet STYLE = StyleSheet.parse("""
-        .editor { width: 100%; height: 100%; padding: 12px; gap: 8px; background-color: #101014A0; }
+        .editor { width: 100%; height: 100%; padding: 12px; gap: 8px; background-color: #101014F0; }
         .editor .bar { flex-direction: row; gap: 8px; align-items: center; flex-shrink: 0; }
         .editor .grow { flex-grow: 1; }
         .editor-split { width: 100%; height: 0px; flex-grow: 1; }
@@ -47,16 +47,31 @@ final class EditorPage extends UIElement {
         .editor .preview-card { width: 100%; height: 0px; flex-grow: 1; padding: 16px; gap: 6px; color: #E8E8E8;
             background-color: #202028E0; }
         .editor .fields { width: 100%; height: 100%; color: #E8E8E8; }
-        .editor .fields .__configurator__ { flex-direction: row; flex-wrap: wrap; width: 100%; padding: 4px; }
-        .editor .fields .marks { width: 100%; flex-direction: row; justify-content: flex-end; align-items: center; gap: 8px;
-            padding-right: 14px; }
-        .editor .fields .marks .hint { color: #A0A0A0; }
+        .editor .fields .__configurator__ { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%;
+            padding: 2px 4px; }
+        .editor .fields .__label__, .editor .slot-label { width: 40%; flex-shrink: 0; white-space: normal; }
+        .editor .fields .__inline__ { width: 0px; flex-grow: 1; }
+        .editor .fields .marks { width: 74px; flex-shrink: 0; flex-direction: row; justify-content: flex-end; }
+        .editor .fields .marks button { font-size: 16px; min-height: 28px; }
+        .editor .fields .hint { color: #A0A0A0; }
+        .editor .fields .origin { width: 100%; text-align: right; padding-right: 78px; }
+        .editor .fields slider { padding-left: 10px; padding-right: 10px; }
+        .editor .fields slider .__thumb__, .editor .fields slider::part(thumb) {
+            width: 20px; height: 20px; margin-left: -10px; margin-right: -10px; }
+        .editor .costs { width: 100%; padding: 4px; gap: 2px; flex-shrink: 0; }
+        .editor .cost-line { width: 100%; flex-direction: row; align-items: center; gap: 6px; }
+        .editor .cost-level { width: 66px; flex-shrink: 0; }
+        .editor .cost-head { width: 0px; flex-grow: 1; }
+        .editor .cost-cell { width: 0px; flex-grow: 1; flex-direction: row; align-items: center; gap: 4px; padding: 2px; }
+        .editor .cost-cell numbercontrol { width: 0px; flex-grow: 1; }
+        .editor .cost-cell .hint, .editor .cost-cell button { width: 78px; flex-shrink: 0; }
+        .editor .cost-cell button { font-size: 16px; min-height: 28px; }
+        .editor .cost-cell .dimmed { opacity: 0.5; }
         .editor .inherited-value .__inline__ { opacity: 0.5; }
         .editor .own-value { background-color: #3C852740; }
         .editor .look { width: 100%; max-height: 330px; color: #E8E8E8; background-color: #202028E0; }
         .editor .look .__configurator__ { flex-direction: row; width: 100%; padding: 2px 4px; }
         .editor .slot-row { width: 100%; padding: 4px; flex-shrink: 0; }
-        .editor .slot-label { width: 150px; }
         .editor .slot { flex-grow: 1; height: 36px; justify-content: center; padding: 4px; outline: 2px #808080; }
         .editor .slot.accepting { outline: 3px #6CC349; background-color: #3C852760; }
         """);
@@ -224,13 +239,13 @@ final class EditorPage extends UIElement {
     }
 
     private List<String> skill(Entry entry) {
-        int levels = (int) number(entry, "maxLevel"), tp = (int) number(entry, "tpCost");
-        int mind = (int) number(entry, "mindCost");
+        int levels = (int) number(entry, "maxLevel");
         var lines = new ArrayList<String>();
         lines.add("A skill has no look, so this is its card.");
         lines.add(text(entry, "description"));
         for (int level = 1; level <= levels; level++)
-            lines.add("Level " + level + ":  " + tp + " TP, " + mind + " mind");
+            lines.add("Level " + level + ":  " + entry.cost("tpCost", level).value() + " TP, "
+                + entry.cost("mindCost", level).value() + " mind");
         return lines;
     }
 

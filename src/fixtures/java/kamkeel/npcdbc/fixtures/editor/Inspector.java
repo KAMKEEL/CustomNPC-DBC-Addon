@@ -95,6 +95,8 @@ final class Inspector extends UIElement {
                 : groups.computeIfAbsent(field.group(), title -> group(panel, title)).content();
             if (field.type() == SampleData.Type.SLOT)
                 parent.append(slot(field));
+            else if (field.type() == SampleData.Type.COSTS)
+                parent.append(costs());
             else
                 row(panel, parent, field);
         }
@@ -138,12 +140,12 @@ final class Inspector extends UIElement {
                 property(shown, field, String.class));
             case TEXT -> panel.propTo(parent, ConfigDescriptor.text(field.id(), field.label()),
                 field.id().equals("menuName") ? menuName(shown, field) : property(shown, field, String.class));
-            case SLOT -> throw new IllegalStateException("A slot is no row");
+            case SLOT, COSTS -> throw new IllegalStateException("Not a row of one value");
         };
         row.setId("field-" + field.id());
         if (row.control() instanceof ColorControl color)
             color.zeroLabel("player's own");
-        row.append(marks(row, field));
+        marks(row, row, field);
         popups.dress(row);
         if (field.id().equals("menuName"))
             showOnBlur(row.control(), shown, field);
@@ -179,29 +181,38 @@ final class Inspector extends UIElement {
         });
     }
 
-    /** Where the value comes from, with reset on an own one. */
-    private UIElement marks(UIElement row, FieldDef field) {
+    private UIElement costs() {
+        CostTable table = new CostTable(data, entry, this::changed);
+        marks.add(table::refresh);
+        return table;
+    }
+
+    /** Reset beside an own value, and under an inherited one where it comes from. */
+    private void marks(UIElement row, UIElement beside, FieldDef field) {
         Entry shown = entry;
         UIElement line = new UIElement();
         line.addClass("marks");
         UIText origin = new UIText("");
         origin.addClass("hint");
+        origin.addClass("origin");
         Button reset = new Button("Reset");
         reset.setId("reset-" + field.id());
         reset.onPressed.connect(() -> {
             shown.own.remove(field.id());
             changed();
         });
-        line.append(origin, reset);
+        line.append(reset);
+        beside.append(line);
+        row.append(origin);
         marks.add(() -> {
             Entry source = shown.source(field);
             boolean own = source == shown;
             mark(row, "own-value", own);
             mark(row, "inherited-value", !own && source != null);
-            origin.setText(own ? "Changed here" : source != null ? "From " + source.name : "Default");
+            origin.setDisplayed(!own && source != null);
+            origin.setText(source == null ? "" : "From " + source.name);
             reset.setDisplayed(own);
         });
-        return line;
     }
 
     private UIElement slot(FieldDef field) {
@@ -225,7 +236,8 @@ final class Inspector extends UIElement {
         UIElement line = new UIElement();
         line.addClass("bar");
         line.append(label, slot, clear);
-        row.append(line, marks(row, field));
+        row.append(line);
+        marks(row, line, field);
         slot.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
             Entry dragged = TransferData.find(event.getPayload(), Entry.class);
             if (dragged != null && dragged.kind == field.slot() && dragged != shown) {
@@ -260,7 +272,7 @@ final class Inspector extends UIElement {
         edited.run();
     }
 
-    private static void mark(UIElement element, String name, boolean on) {
+    static void mark(UIElement element, String name, boolean on) {
         if (on)
             element.addClass(name);
         else

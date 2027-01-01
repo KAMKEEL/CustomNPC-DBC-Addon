@@ -8,6 +8,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.Configurator;
 import com.crystalgui.widget.config.control.ColorControl;
+import com.crystalgui.widget.config.control.NumberControl;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.overlay.Dialog;
 import com.crystalgui.widget.overlay.Dropdown;
@@ -161,6 +162,8 @@ public class EditorTest {
         shot("editor-p14-attributes");
         popupsAndName();
         previewChoices();
+        ticking();
+        costs();
 
         steps.add(() -> press(page -> divider(page), 0.5f, 0.5f, 0));
         steps.add(() -> move(60, 0, true));
@@ -279,6 +282,67 @@ public class EditorTest {
         shot("editor-q13-own-colors");
         steps.add(() -> click(page -> element(page, "look-reset")));
         shot("editor-q14-own-again");
+    }
+
+    /** The aura some ticks apart, in both renderers. */
+    private void ticking() {
+        record("God aura", Kind.AURA);
+        for (String renderer : new String[]{"dbc", "revamp"}) {
+            steps.add(() -> DraftPreview.dbcAura = renderer.equals("dbc"));
+            for (int frame = 1; frame <= 3; frame++) {
+                steps.add(() -> { });
+                steps.add(() -> { });
+                shot("editor-r1-tick-" + renderer + "-" + frame);
+            }
+        }
+        steps.add(() -> DraftPreview.dbcAura = true);
+    }
+
+    private void costs() {
+        record("Super Kamehameha", Kind.SKILL);
+        shot("editor-r2-costs");
+        steps.add(() -> check("levels take the parent's cost and the one below", page -> {
+            var entry = page.inspector.entry;
+            return entry.cost("tpCost", 1).value() == 100 && entry.cost("tpCost", 2).value() == 900
+                && entry.cost("tpCost", 3).value() == 500 && entry.cost("tpCost", 5).value() == 500;
+        }));
+        steps.add(() -> check("a row for each level up to the max", page -> element(page, "cost-tpCost.5") != null
+            && search(element(page, "costs"), NumberControl.class) != null && rows(element(page, "costs")) == 6));
+        steps.add(() -> click(page -> inside(element(page, "cost-tpCost.4"), TextField.class)));
+        steps.add(() -> key(CgKeyCodes.KEY_END, 1));
+        steps.add(() -> key(CgKeyCodes.KEY_BACK, 12));
+        steps.add(() -> type("750"));
+        steps.add(() -> click(page -> page.status));
+        steps.add(() -> { });
+        steps.add(() -> check("a typed cost is the level's own and the ones above follow", page -> {
+            var entry = page.inspector.entry;
+            return entry.cost("tpCost", 4).value() == 750 && entry.cost("tpCost", 5).value() == 750;
+        }));
+        shot("editor-r3-costs-typed");
+        steps.add(() -> click(page -> element(page, "reset-tpCost.4")));
+        steps.add(() -> check("reset inherits the level's cost again",
+            page -> page.inspector.entry.cost("tpCost", 4).value() == 500));
+    }
+
+    /** Typed characters, which the screen's public key method doesn't carry. */
+    private static void type(String text) {
+        try {
+            var input = CgUiScreen.class.getDeclaredMethod("input");
+            input.setAccessible(true);
+            Object keyboard = input.invoke(null);
+            var send = keyboard.getClass().getDeclaredMethod("hostKey", CgSystemInput.Keyboard.Event.class);
+            send.setAccessible(true);
+            for (char c : text.toCharArray())
+                for (boolean pressed : new boolean[]{true, false})
+                    send.invoke(keyboard, new CgSystemInput.Keyboard.Event(c, c == '0' ? CgKeyCodes.KEY_0
+                        : c - '1' + CgKeyCodes.KEY_1, pressed, false, System.currentTimeMillis()));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static int rows(UIElement costs) {
+        return costs.children().size();
     }
 
     private static <T> T inside(UIElement element, Class<T> type) {

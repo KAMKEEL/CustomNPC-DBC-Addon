@@ -22,7 +22,7 @@ final class SampleData {
         }
     }
 
-    enum Type { SELECT, COLOR, NUMBER, INTEGER, FLAG, TEXT, SLOT }
+    enum Type { SELECT, COLOR, NUMBER, INTEGER, FLAG, TEXT, SLOT, COSTS }
 
     /**
      * A field under the category and name the old editor of its kind gives it. {@code group} unfolds inside the
@@ -30,6 +30,10 @@ final class SampleData {
      */
     record FieldDef(String id, String label, String tab, String group, Type type, Object fallback, float min, float max,
                     List<String> options, Kind slot) {
+    }
+
+    /** A level's cost, the record that sets it and the level it is set at; no record where none does. */
+    record Cost(int value, Entry from, int level) {
     }
 
     static final class Entry {
@@ -65,6 +69,21 @@ final class SampleData {
         Object value(FieldDef field) {
             Entry source = source(field);
             return source == null ? field.fallback() : source.own.get(field.id());
+        }
+
+        /**
+         * The cost of a level as the record reads it: a level's own or a parent's, and without either the closest lower
+         * level's.
+         */
+        Cost cost(String id, int wanted) {
+            Cost cost = new Cost(0, null, 0);
+            for (int level = 1; level <= wanted; level++)
+                for (Entry at = this; at != null; at = at.parent)
+                    if (at.own.get(id + "." + level) instanceof Integer value) {
+                        cost = new Cost(value, at, level);
+                        break;
+                    }
+            return cost;
         }
 
         /** Setting what is already shown leaves an inherited value inherited. */
@@ -109,9 +128,11 @@ final class SampleData {
             "part", "Chest", "color", 0xFF30D5C8, "glow", true);
         add(Kind.OVERLAY, "Savior eyes", chest, "texture", "npcdbc:textures/sd/savior/savioreyes.png", "part", "Face",
             "color", 0xFFE8334A);
-        add(Kind.SKILL, "Kamehameha", null, "description", "A ki wave fired from both hands.", "maxLevel", 5.0);
+        Entry wave = add(Kind.SKILL, "Kamehameha", null, "description", "A ki wave fired from both hands.",
+            "maxLevel", 5.0, "tpCost.1", 100, "tpCost.3", 500, "mindCost.1", 2);
+        add(Kind.SKILL, "Super Kamehameha", wave, "tpCost.2", 900);
         add(Kind.SKILL, "Instant transmission", null, "description", "Move to a ki signature at once.",
-            "tpCost", 5000.0);
+            "tpCost.1", 5000);
 
         Entry ssj = add(Kind.FORM, "Super Saiyan", null, "hairType", "SSJ", "hairColor", 0xFFFFE45C,
             "eyeColor", 0xFF30D5C8, "aura", gold, "strength", 2.0, "dexterity", 2.0, "willpower", 2.0,
@@ -361,9 +382,8 @@ final class SampleData {
     /** No old editor has skills, so these are the names of what a skill holds. */
     private static void skillFields(Fields f) {
         f.text("description", "Description");
-        f.integer("maxLevel", "Max level", 10, 1, 10);
-        f.integer("tpCost", "TP cost per level", 100, 0, 100000);
-        f.integer("mindCost", "Mind cost per level", 1, 0, 1000);
+        f.integer("maxLevel", "Max level", 1, 1, 10);
+        f.costs();
     }
 
     /** Adds fields to one kind's list, under the category and group last named. */
@@ -412,6 +432,11 @@ final class SampleData {
 
         void flag(String id, String label, boolean fallback) {
             add(id, label, Type.FLAG, fallback, 0, 0, List.of(), null);
+        }
+
+        /** The per level costs, which are one table. */
+        void costs() {
+            add("costs", "Costs", Type.COSTS, null, 0, 0, List.of(), null);
         }
 
         void text(String id, String label) {
