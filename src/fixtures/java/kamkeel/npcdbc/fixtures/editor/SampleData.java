@@ -1,10 +1,15 @@
 package kamkeel.npcdbc.fixtures.editor;
 
+import kamkeel.npcdbc.core.key.KeyNames;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Made-up records with inheritance, kept in memory only. Not the real record model: it is here to try the editor.
@@ -39,6 +44,12 @@ final class SampleData {
     static final class Entry {
         String name;
         final Kind kind;
+        /** As a record's key, it is made from the first name and stays. */
+        final String key;
+        /** The number 1.2.1 and its scripts know it by; 0 for none. */
+        int number;
+        /** A record's own; it has its parents' too. */
+        final Set<String> tags = new LinkedHashSet<>();
         Entry parent;
         final List<Entry> children = new ArrayList<>();
         final Map<String, Object> own = new LinkedHashMap<>();
@@ -47,8 +58,26 @@ final class SampleData {
             this.kind = kind;
             this.name = name;
             this.parent = parent;
+            key = "custom/" + KeyNames.from(name, kind.noun);
             if (parent != null)
                 parent.children.add(this);
+        }
+
+        Set<String> allTags() {
+            Set<String> all = new LinkedHashSet<>();
+            for (Entry at = this; at != null; at = at.parent)
+                all.addAll(at.tags);
+            return all;
+        }
+
+        /** Whether the text is part of its name, a tag or its key, or is its number. */
+        boolean matches(String query) {
+            if (isTop())
+                return false;
+            String text = query.toLowerCase(Locale.ROOT);
+            return name.toLowerCase(Locale.ROOT).contains(text) || key.contains(text)
+                || allTags().stream().anyMatch(tag -> tag.contains(text))
+                || number != 0 && (text.equals("#" + number) || text.equals(Integer.toString(number)));
         }
 
         /** The invisible top of a kind's tree, which is no record. */
@@ -96,6 +125,12 @@ final class SampleData {
     private static final List<String> STATS = List.of("Melee", "Defense", "Body", "Stamina", "EnergyPower",
         "EnergyPool", "Speed", "RegenRateBody", "RegenRateStamina", "RegenRateEnergy", "FlySpeed");
 
+    /** A record as it was last saved, its children in their order. */
+    private record Saved(String name, Entry parent, Map<String, Object> own, List<Entry> children) {
+    }
+
+    private final int[] numbered = new int[Kind.values().length];
+    private final Map<Entry, Saved> saved = new LinkedHashMap<>();
     private final Map<Kind, Entry> tops = new LinkedHashMap<>();
     private final Map<Kind, List<FieldDef>> fields = new LinkedHashMap<>();
 
@@ -109,13 +144,74 @@ final class SampleData {
         outlineFields(new Fields(fields.get(Kind.OUTLINE)).in("Outline", ""));
         overlayFields(new Fields(fields.get(Kind.OVERLAY)).in("Overlay", ""));
         skillFields(new Fields(fields.get(Kind.SKILL)).in("Skill", ""));
-        restore();
+        addSamples();
+        save();
     }
 
-    /** Back to the records it started with, under the same tops. */
-    void restore() {
-        tops.values().forEach(top -> top.children.clear());
+    void save() {
+        saved.clear();
+        tops.values().forEach(this::save);
+    }
 
+    private void save(Entry entry) {
+        saved.put(entry, new Saved(entry.name, entry.parent, new LinkedHashMap<>(entry.own),
+            List.copyOf(entry.children)));
+        entry.children.forEach(this::save);
+    }
+
+    /** Back to what was last saved, under the same tops. */
+    void revert() {
+        saved.forEach((entry, was) -> {
+            entry.name = was.name();
+            entry.parent = was.parent();
+            entry.own.clear();
+            entry.own.putAll(was.own());
+            entry.children.clear();
+            entry.children.addAll(was.children());
+        });
+    }
+
+    /** Whether the record is new, or its name, parent, own values or children's order differ from the saved ones. */
+    boolean unsaved(Entry entry) {
+        Saved was = saved.get(entry);
+        return was == null || !entry.name.equals(was.name()) || entry.parent != was.parent()
+            || !same(entry.own, was.own()) || reordered(entry.children, was.children());
+    }
+
+    /** Only the order of those who were and still are children counts. */
+    private static boolean reordered(List<Entry> now, List<Entry> was) {
+        return !now.stream().filter(was::contains).toList().equals(was.stream().filter(now::contains).toList());
+    }
+
+    /** Whether a record of the kind is unsaved or was deleted. */
+    boolean unsaved(Kind kind) {
+        int[] records = new int[1];
+        if (anyUnsaved(tops.get(kind), records))
+            return true;
+        return records[0] != saved.keySet().stream().filter(entry -> entry.kind == kind).count();
+    }
+
+    private boolean anyUnsaved(Entry at, int[] records) {
+        records[0]++;
+        if (unsaved(at))
+            return true;
+        for (Entry child : at.children)
+            if (anyUnsaved(child, records))
+                return true;
+        return false;
+    }
+
+    /** A number typed back is the same value, whatever class it now has. */
+    private static boolean same(Map<String, Object> now, Map<String, Object> was) {
+        if (!now.keySet().equals(was.keySet()))
+            return false;
+        return now.entrySet().stream().allMatch(value -> value.getValue() instanceof Number number
+            && was.get(value.getKey()) instanceof Number before
+            ? number.doubleValue() == before.doubleValue()
+            : Objects.equals(value.getValue(), was.get(value.getKey())));
+    }
+
+    private void addSamples() {
         Entry edge = add(Kind.OUTLINE, "Black edge", null, "innerColor", 0xFF101010, "outerColor", 0xFF303030);
         Entry glow = add(Kind.OUTLINE, "White glow", edge, "innerColor", 0xFFFFFFFF, "outerColor", 0xFF66CCFF,
             "size", 2.0);
@@ -148,6 +244,10 @@ final class SampleData {
         add(Kind.FORM, "Super Saiyan Blue", god, "hairType", "SSJ", "hairColor", 0xFF3AB6FF, "eyeColor", 0xFF3AB6FF);
         add(Kind.FORM, "Berserker", null, "hairType", "Raditz", "bodyColor", 0xFF7FB35A, "size", 1.4, "width", 1.3,
             "eyeMode", "Berserk", "hairColor", 0xFF2E7D32);
+
+        tag("saiyan", ssj, find(Kind.AURA, "Golden aura"), wave);
+        tag("god", god, find(Kind.AURA, "God aura"), find(Kind.AURA, "Blue aura"));
+        tag("boss", find(Kind.FORM, "Berserker"));
     }
 
     /** Whether the record is still in its tree. */
@@ -177,6 +277,18 @@ final class SampleData {
         return fields.get(kind).stream().filter(field -> field.id().equals(id)).findFirst().orElseThrow();
     }
 
+    /** How many records of the kind the search finds. */
+    int matches(Kind kind, String query) {
+        return matches(tops.get(kind), query);
+    }
+
+    private static int matches(Entry at, String query) {
+        int found = at.matches(query) ? 1 : 0;
+        for (Entry child : at.children)
+            found += matches(child, query);
+        return found;
+    }
+
     /** Depth first, so null where no record has the name. */
     Entry find(Kind kind, String name) {
         return find(tops.get(kind), name);
@@ -195,11 +307,18 @@ final class SampleData {
 
     private Entry add(Kind kind, String name, Entry parent, Object... values) {
         Entry entry = new Entry(kind, name, parent == null ? tops.get(kind) : parent);
+        if (kind != Kind.OVERLAY)
+            entry.number = ++numbered[kind.ordinal()];
         if (fields.get(kind).stream().anyMatch(field -> field.id().equals("menuName")))
             entry.own.put("menuName", name);
         for (int i = 0; i < values.length; i += 2)
             entry.own.put((String) values[i], values[i + 1]);
         return entry;
+    }
+
+    private static void tag(String tag, Entry... entries) {
+        for (Entry entry : entries)
+            entry.tags.add(tag);
     }
 
     private static void formFields(Fields f) {

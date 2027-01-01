@@ -58,7 +58,10 @@ final class Inspector extends UIElement {
         marks.clear();
         body.removeAll();
         name.setText(entry.name);
-        parent.setText(entry.parent.isTop() ? "No parent" : "Child of " + entry.parent.name);
+        var tags = entry.allTags();
+        parent.setText((entry.parent.isTop() ? "No parent" : "Child of " + entry.parent.name)
+            + (entry.number == 0 ? "" : ", ID " + entry.number) + ", " + entry.key
+            + (tags.isEmpty() ? "" : ", tags: " + String.join(", ", tags)));
 
         Map<String, List<FieldDef>> categories = new LinkedHashMap<>();
         for (FieldDef field : data.fields(entry.kind))
@@ -122,6 +125,11 @@ final class Inspector extends UIElement {
         body.removeAll();
         name.setText("Nothing open");
         parent.setText("");
+    }
+
+    void title(boolean unsaved) {
+        name.setText(unsaved ? entry.name + " *" : entry.name);
+        mark(name, "unsaved", unsaved);
     }
 
     void refreshMarks() {

@@ -10,6 +10,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.Configurator;
 import com.crystalgui.widget.config.control.ColorControl;
 import com.crystalgui.widget.config.control.NumberControl;
+import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.overlay.Dialog;
 import com.crystalgui.widget.overlay.Dropdown;
@@ -30,6 +31,7 @@ import org.lwjgl.opengl.DisplayMode;
 import java.io.File;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
@@ -195,7 +197,9 @@ public class EditorTest {
         steps.add(() -> check("cancel brings the sample data back", page -> find(page, "Berserker").parent.isTop()
             && "Golden aura".equals(name(find(page, "Super Saiyan"), page, "aura"))));
         steps.add(() -> screenshot("editor-10b-cancelled"));
+        marksAndSearch();
 
+        record("God aura", Kind.AURA);
         steps.add(() -> click(page -> element(page, "close")));
         steps.add(this::showWorld);
         steps.add(() -> {
@@ -261,6 +265,51 @@ public class EditorTest {
         shot("editor-q5-name-back");
     }
 
+    /** The star and tint of unsaved records, and the search box. */
+    private void marksAndSearch() {
+        record("God aura", Kind.AURA);
+        steps.add(() -> click(page -> element(page, "save")));
+        steps.add(() -> check("a saved record has no mark", page -> !page.data.unsaved(Kind.AURA)));
+        steps.add(() -> click(page -> inside(element(page, "field-hasLightning"), Checkbox.class)));
+        steps.add(() -> check("an edit marks the record", page -> page.data.unsaved(page.inspector.entry)
+            && page.tabs.get(Kind.AURA).getText().equals("Auras *")));
+        shot("editor-u1-unsaved");
+        // A second unsaved record: one is selected and one is not, beside saved ones.
+        record("Blue aura", Kind.AURA);
+        steps.add(() -> click(page -> inside(element(page, "field-hasLightning"), Checkbox.class)));
+        shot("editor-u1b-two-unsaved");
+        record("Golden aura", Kind.AURA);
+        shot("editor-u1c-saved-selected");
+        record("God aura", Kind.AURA);
+        steps.add(() -> click(page -> element(page, "save")));
+        steps.add(() -> check("saving takes the mark away", page -> !page.data.unsaved(page.inspector.entry)
+            && page.tabs.get(Kind.AURA).getText().equals("Auras")));
+        search("saiyan");
+        steps.add(() -> check("a tag is found",
+            page -> page.data.matches(Kind.AURA, "saiyan") > 0 && page.found.getText().isEmpty()));
+        shot("editor-u2-search-tag");
+        search("kame");
+        steps.add(() -> check("matches in other kinds are named",
+            page -> page.found.getText().equals("None in Auras. 2 in Skills.")));
+        shot("editor-u3-search-elsewhere");
+        search("lightning");
+        shot("editor-u4-search-parents");
+        search("");
+        steps.add(() -> on(page -> {
+            var top = page.data.top(Kind.AURA);
+            Collections.swap(top.children, 0, 1);
+            return true;
+        }));
+        steps.add(() -> check("reordering siblings is unsaved", page -> page.data.unsaved(page.data.top(Kind.AURA))));
+        steps.add(() -> click(page -> element(page, "cancel")));
+        steps.add(() -> check("cancel puts the order back", page -> !page.data.unsaved(Kind.AURA)));
+    }
+
+    private void search(String text) {
+        steps.add(() -> on(page -> page.search.setText(text)));
+        steps.add(() -> { });
+    }
+
     private void previewChoices() {
         record("God aura", Kind.AURA);
         steps.add(() -> click(page -> element(page, "preview-toggle")));
@@ -273,6 +322,11 @@ public class EditorTest {
         record("Super Saiyan", Kind.FORM);
         steps.add(() -> click(page -> element(page, "preview-toggle")));
         shot("editor-q8-dbc-form");
+        // A form drawn larger than its player: the aura stays on its feet.
+        steps.add(() -> on(page -> find(page, "Berserker").own.put("aura", page.data.find(Kind.AURA, "Golden aura"))));
+        record("Berserker", Kind.FORM);
+        shot("editor-q8b-dbc-tall");
+        record("Super Saiyan", Kind.FORM);
         steps.add(() -> click(page -> element(page, "preview-renderer")));
         shot("editor-q9-revamp-form");
         steps.add(() -> click(page -> element(page, "preview-toggle")));
@@ -288,6 +342,11 @@ public class EditorTest {
             steps.add(() -> click(page -> inside(element(page, "field-look-race"), Dropdown.class).getMenu()
                 .getItems().get(race)));
             shot("editor-q12-race-" + race);
+            steps.add(() -> DraftPreview.dbcAura = true);
+            steps.add(() -> click(page -> element(page, "preview-toggle")));
+            shot("editor-q12b-race-" + race + "-aura");
+            steps.add(() -> click(page -> element(page, "preview-toggle")));
+            steps.add(() -> DraftPreview.dbcAura = false);
         }
         record("Black edge", Kind.OUTLINE);
         steps.add(() -> DraftPreview.base = DraftPreview.base.color(0, 0xFFFF40FF).color(2, 0xFF60C060));

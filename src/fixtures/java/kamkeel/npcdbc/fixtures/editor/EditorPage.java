@@ -1,6 +1,8 @@
 package kamkeel.npcdbc.fixtures.editor;
 
 import com.crystalgui.application.AppContext;
+import java.util.Arrays;
+import com.crystalgui.widget.control.TextField;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
@@ -59,7 +61,18 @@ final class EditorPage extends UIElement {
         .editor .fields .origin-end { width: 120px; flex-shrink: 0; }
         .editor .fields slider { padding-left: 10px; padding-right: 10px; }
         .editor .fields slider .__thumb__, .editor .fields slider::part(thumb) {
-            width: 20px; height: 20px; margin-left: -10px; margin-right: -10px; }
+            width: 20px; height: 22px; margin-left: -10px; margin-right: -10px; }
+        /* Unsaved is a yellow bar and tint; the selection keeps its green fill and only gets the bar. */
+        .editor .record-row { border-left: 6px #00000000; }
+        .editor .record-row.unsaved { border-left: 6px #ffd21f; background-color: #d9b52e59; }
+        .editor .record-row.unsaved:hover { background-color: #d9b52e80; }
+        .editor .record-row.unsaved.__selected__ { background-color: #3c7a28; }
+        .editor .heading.unsaved { background-color: #d9b52e59; }
+        .editor tabview tab.unsaved { border-bottom: 5px #ffd21f; }
+        .editor .record-row.context { opacity: 0.5; }
+        .editor #search { width: 100%; flex-shrink: 0; }
+        .editor #search { --field-placeholder: #b4b4b4; }
+        .editor #found { width: 100%; flex-shrink: 0; }
         .editor .costs { width: 100%; padding: 4px; gap: 2px; flex-shrink: 0; }
         .editor .cost-line { width: 100%; flex-direction: row; align-items: center; gap: 6px; }
         .editor .cost-level { width: 66px; flex-shrink: 0; }
@@ -83,6 +96,8 @@ final class EditorPage extends UIElement {
     final PreviewPane preview;
     final Inspector inspector;
     final TabView library = new TabView();
+    final TextField search = new TextField();
+    final UIText found = new UIText("");
     final SplitView split = new SplitView();
     final UIText status = new UIText("Trial: sample data, nothing is sent to the server or saved");
     private boolean formAura, auraCharacter;
@@ -118,12 +133,21 @@ final class EditorPage extends UIElement {
         space.addClass("grow");
         UIElement top = new UIElement();
         top.addClass("bar");
-        top.append(title, space, button("save", "Save", () -> status.setText("Trial: Save would send the draft; nothing is saved")),
+        top.append(title, space, button("save", "Save", this::save),
             button("cancel", "Cancel", this::reset), button("close", "Close", app::close));
 
         UIElement left = new UIElement();
         left.addClass("panel");
         library.addClass("library-tabs");
+        search.setId("search");
+        search.setPlaceholder("Search name, tag or ID");
+        search.setPlaceholderShownUnfocused(true);
+        search.onTextChanged.connect(text -> search());
+        library.onTabSelected.connect(tab -> search());
+        found.addClass("hint");
+        found.setId("found");
+        left.append(search);
+        left.append(found);
         left.append(library);
         split.addClass("editor-split");
         split.first(left).second(preview);
@@ -143,11 +167,34 @@ final class EditorPage extends UIElement {
         for (Kind kind : Kind.values()) {
             Tab tab = library.addTab(kind.tab);
             tab.setId("kind-" + kind.noun);
-            RecordTree tree = new RecordTree(data.top(kind), this::open, status::setText);
+            RecordTree tree = new RecordTree(data.top(kind), this::open, status::setText, data::unsaved);
             tab.content().append(tree);
             trees.put(kind, tree);
             tabs.put(kind, tab);
         }
+    }
+
+    private void search() {
+        String query = search.getText().trim();
+        trees.values().forEach(tree -> tree.search(query.isEmpty() ? null : entry -> entry.matches(query)));
+        sayElsewhere();
+    }
+
+    private void sayElsewhere() {
+        String query = search.getText().trim();
+        found.setText(query.isEmpty() ? "" : elsewhere(query));
+    }
+
+    /** Where the matches are when the shown kind has none. */
+    private String elsewhere(String query) {
+        Kind shown = tabs.entrySet().stream().filter(tab -> tab.getValue() == library.getSelectedTab())
+            .map(Map.Entry::getKey).findFirst().orElse(null);
+        if (shown == null || data.matches(shown, query) > 0)
+            return "";
+        var others = Arrays.stream(Kind.values()).filter(kind -> data.matches(kind, query) > 0)
+            .map(kind -> data.matches(kind, query) + " in " + kind.tab).toList();
+        return others.isEmpty() ? "Nothing matches, in any kind."
+            : "None in " + shown.tab + ". " + String.join(", ", others) + ".";
     }
 
     /** Null only refreshes what is open, after the tree changed. */
@@ -167,6 +214,7 @@ final class EditorPage extends UIElement {
 
     /** The preview follows the kind of what is open. */
     private void showDraft() {
+        markUnsaved();
         Entry entry = inspector.entry;
         preview.card(null);
         if (entry == null) {
@@ -281,11 +329,30 @@ final class EditorPage extends UIElement {
         return button;
     }
 
+    private void save() {
+        data.save();
+        markUnsaved();
+        status.setText("Trial: saved until the screen closes; nothing is sent to the server");
+    }
+
+    /** Also after anything that may change what a search finds. */
+    private void markUnsaved() {
+        sayElsewhere();
+        trees.values().forEach(RecordTree::mark);
+        tabs.forEach((kind, tab) -> {
+            boolean changed = data.unsaved(kind);
+            tab.setText(changed ? kind.tab + " *" : kind.tab);
+            Inspector.mark(tab, "unsaved", changed);
+        });
+        if (inspector.entry != null)
+            inspector.title(data.unsaved(inspector.entry));
+    }
+
     private void reset() {
-        data.restore();
+        data.revert();
         trees.values().forEach(RecordTree::reload);
         formAura = auraCharacter = false;
         open(data.find(Kind.FORM, "Super Saiyan 2"));
-        status.setText("Trial: the sample data is back as it was");
+        status.setText("Trial: back to what was last saved");
     }
 }

@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.fixtures.editor;
 
+import com.crystalgui.core.collection.tree.FilteredTreeSource;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.ui.dom.UIElement;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * One kind's records as a tree by parent: drag onto a record to change its parent, between records to reorder, and out
@@ -29,13 +31,21 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
     private final TreeEditing<Entry> editing;
     private final Consumer<Entry> opened;
     private final Consumer<String> told;
+    private final Entry top;
+    private final FilteredTreeSource<Entry> filtered;
+    private final Predicate<Entry> unsaved;
+    /** What the search box looks for; null while it is empty. */
+    private Predicate<Entry> searched;
     private final TreeClipboard<Entry> clipboard = new TreeClipboard<>();
 
     private record Row(UIText twisty, UIText label, TextField field, Entry[] item) {
     }
 
-    RecordTree(Entry top, Consumer<Entry> opened, Consumer<String> told) {
-        super(source(top));
+    RecordTree(Entry top, Consumer<Entry> opened, Consumer<String> told, Predicate<Entry> unsaved) {
+        super(new FilteredTreeSource<>(source(top)));
+        this.top = top;
+        filtered = (FilteredTreeSource<Entry>) getSource();
+        this.unsaved = unsaved;
         this.opened = opened;
         this.told = told;
         editing = new TreeEditing<>(this, element -> rows.containsKey(element) ? rows.get(element).item()[0] : null,
@@ -53,7 +63,7 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
                 Row parts = rows.get(template);
                 parts.item()[0] = entry;
                 parts.twisty().setText(!row.expandable() ? "" : row.expanded() ? "-" : "+");
-                parts.label().setText(entry.name);
+                name(template, parts, entry);
                 editing.bindRow(template, parts.label(), parts.field(), entry);
             }
         });
@@ -63,6 +73,37 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
             if (row != null && !row.item().isTop())
                 opened.accept(row.item());
         });
+    }
+
+    /** Shows only the matching records and their parents; null shows all. */
+    void search(Predicate<Entry> match) {
+        if (match == null && searched == null)
+            return;
+        searched = match;
+        filtered.setFilter(match);
+        // What was folded stays so unless a match may be inside.
+        if (match != null)
+            expandSubtrees(filtered.roots());
+        refresh();
+        mark();
+    }
+
+    /** Stars the unsaved records among the rows on screen, without rebuilding them. */
+    void mark() {
+        for (UIElement element : realisedRows().values()) {
+            Row row = rows.get(element);
+            if (row != null && row.item()[0] != null)
+                name(element, row, row.item()[0]);
+        }
+    }
+
+    private void name(UIElement element, Row row, Entry entry) {
+        // The top stands for the order of the records right under it.
+        boolean changed = unsaved.test(entry);
+        row.label().setText(changed ? entry.name + " *" : entry.name);
+        Inspector.mark(element, "unsaved", changed);
+        // A parent that is only there to show where a match is.
+        Inspector.mark(element, "context", searched != null && !searched.test(entry));
     }
 
     private UIElement template() {
@@ -195,6 +236,7 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
         for (Entry item : items) {
             Entry copy = new Entry(item.kind, item.name + " copy", to.parent());
             copy.own.putAll(item.own);
+            copy.tags.addAll(item.tags);
             to.parent().children.remove(copy);
             to.parent().children.add(index++, copy);
         }
@@ -213,7 +255,7 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
         }
         // A paste would bring a deleted record back.
         clipboard.clear();
-        changed(getSource().roots().get(0));
+        changed(top);
     }
 
     @Override
