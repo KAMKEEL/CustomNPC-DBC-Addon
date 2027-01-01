@@ -80,6 +80,8 @@ public class FixtureSteps {
     public List<Step> forMode(String mode) {
         if (mode.equals("combat"))
             return new CombatSteps(player, report).all();
+        if (mode.equals("guis"))
+            return new GuiSteps(player, report).all();
         if (mode.equals("looks"))
             return new LooksSteps(player, report).all();
         if (ConvertSteps.handles(mode))
