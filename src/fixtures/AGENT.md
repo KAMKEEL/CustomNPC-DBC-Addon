@@ -23,6 +23,8 @@ bash tools/testing/run.sh <who> mode:world,mode:world
 | `convertplay` | The same with the player put into the timed form with heat first, then plays: screenshots, leaving and entering, both profile slots. Changes the world, so use a copy |
 | `convertold` | The same player under the old system, not converted: compare its `STATE`, `MEASURE` lines and screenshots with `convertplay`'s. Changes the world, so use a copy |
 | `screen` | Tries CrystalGUI, see [`crystal/AGENT.md`](java/kamkeel/npcdbc/fixtures/crystal/AGENT.md) |
+| `editor` | Alone in the list. Opens the editor trial (PLAN-8) for a person, and again on `/editor`; sample data, and Save keeps nothing. Makes the player a Saiyan and empties the inventory, so use a copy. The run ends after 15 minutes |
+| `editortest` | Alone in the list. Uses that screen by itself at GUI scales 2 and 3: checks, screenshots, frame rates |
 | `start` | Alone in the list. Checks that the game starts, see below. Takes `-PwithoutCNPC` |
 | `multi` | A dedicated server and two clients, see below |
 | `join` | Joins a server on this computer, given its port instead of a world: `join:25577` |
@@ -91,7 +93,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 ## Traps
 - In single-player the client's HUD works out attributes on its own thread, and DBC's multiplier arrays and `FM_Enabled` are changed for a moment each time. A step that calls them many times gets results that differ between runs; run it inside `GameClient.whileClientWaits`.
 - The first `runServer -Pfixtures=...` after a clean build can start without the fixtures mod on its classpath: no report, and the script waits for its timeout. Run it again.
-- Only `ClientRunner`, `MultiClientRunner`, `StartRunner`, `GameClient` and `ScreenTrial` may use client classes. `FormKeysPage` uses only Crystal, and the server never runs it. Everything else here also loads on a dedicated server.
+- Only `ClientRunner`, `MultiClientRunner`, `StartRunner`, `GameClient`, `ScreenTrial`, `EditorRunner` and the `editor` package may use client classes. `FormKeysPage` uses only Crystal, and the server never runs it. Everything else here also loads on a dedicated server.
 - In single-player the client and server share the controllers. When the login data arrives, seconds after joining, the client replaces every form, aura and outline object, and a record made in between is lost. Look records up again instead of keeping them.
 - Minecraft closes every screen while the player stands in a portal.
 - CustomNPC+ saves player files on another thread. Restore a config you changed one step later, or the save sees the restored value.

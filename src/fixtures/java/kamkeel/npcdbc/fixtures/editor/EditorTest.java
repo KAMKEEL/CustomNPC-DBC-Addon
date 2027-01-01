@@ -1,0 +1,348 @@
+package kamkeel.npcdbc.fixtures.editor;
+
+import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.screen.CgUiScreen;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.config.Configurator;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+import cpw.mods.fml.relauncher.ReflectionHelper;
+import kamkeel.npcdbc.fixtures.Watchdog;
+import kamkeel.npcdbc.fixtures.editor.SampleData.Entry;
+import kamkeel.npcdbc.fixtures.editor.SampleData.Kind;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.ScreenShotHelper;
+import net.minecraftforge.client.ClientCommandHandler;
+import org.joml.Vector3f;
+import org.lwjgl.opengl.Display;
+import org.lwjgl.opengl.DisplayMode;
+
+import java.io.File;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+/**
+ * Uses the trial screen with real input events at two GUI scales, takes screenshots and counts frames.
+ */
+public class EditorTest {
+    private static final long STEP_MILLIS = 600;
+    private static final int MEASURE_MILLIS = 5000;
+    private static final int MAX_WAITS = 40;
+
+    private final Minecraft mc = Minecraft.getMinecraft();
+    private final List<String> report;
+    private final List<Runnable> steps = new ArrayList<>();
+    private int index, waits, frames, errors, printed = -1;
+    private long nextAt, framesSince;
+    private float[] at;
+    private volatile boolean done;
+
+    public EditorTest(List<String> report) {
+        this.report = report;
+        nextAt = System.currentTimeMillis() + 5000;
+        steps.add(() -> {
+            mc.gameSettings.limitFramerate = 260;
+            Display.setVSyncEnabled(false);
+            resize(1600, 900);
+        });
+        steps.add(this::showWorld);
+        steps.add(this::showWorld);
+        measureFrames("world before");
+        open(2);
+        steps.add(() -> screenshot("editor-1-scale2"));
+        measureFrames("screen");
+
+        steps.add(() -> click(page -> element(page, "tab-Links")));
+        drag("God aura onto the aura slot", Kind.AURA, "God aura", page -> element(page, "slot-aura"), 0.5f);
+        steps.add(() -> check("the aura slot holds the dragged aura",
+            page -> "God aura".equals(name(page.inspector.entry, page, "aura"))));
+        steps.add(() -> click(page -> element(page, "reset-aura")));
+        steps.add(() -> check("reset inherits the aura again",
+            page -> "Golden aura".equals(name(page.inspector.entry, page, "aura"))));
+
+        steps.add(() -> click(page -> page.tabs.get(Kind.FORM)));
+        drag("a form onto the next form slot", Kind.FORM, "Berserker", page -> element(page, "slot-next"), 0.5f);
+        steps.add(() -> check("the next form slot holds it",
+            page -> "Berserker".equals(name(page.inspector.entry, page, "next"))));
+        steps.add(() -> check("dragging did not switch the inspector",
+            page -> page.inspector.entry.name.equals("Super Saiyan 2")));
+
+        drag("Berserker onto Super Saiyan God", Kind.FORM, "Berserker",
+            page -> page.trees.get(Kind.FORM).rowOf("Super Saiyan God"), 0.5f);
+        steps.add(() -> check("dropping on a record makes it the parent",
+            page -> find(page, "Berserker").parent.name.equals("Super Saiyan God")));
+        steps.add(() -> screenshot("editor-2-reparented"));
+        drag("Super Saiyan God above Super Saiyan", Kind.FORM, "Super Saiyan God",
+            page -> page.trees.get(Kind.FORM).rowOf("Super Saiyan"), 0.1f);
+        steps.add(() -> check("dropping between records reorders",
+            page -> page.data.top(Kind.FORM).children.get(0).name.equals("Super Saiyan God")));
+
+        steps.add(() -> click(page -> page.trees.get(Kind.FORM).rowOf("Super Saiyan Blue")));
+        steps.add(() -> check("a click opens the record", page -> page.inspector.entry.name.equals("Super Saiyan Blue")));
+        steps.add(() -> click(page -> element(page, "tab-Looks")));
+        steps.add(() -> screenshot("editor-3-inherited"));
+        steps.add(() -> click(page -> element(page, "reset-hairColor")));
+        steps.add(() -> check("reset drops the own value",
+            page -> !page.inspector.entry.own.containsKey("hairColor")));
+        steps.add(() -> screenshot("editor-4-reset"));
+
+        steps.add(() -> press(page -> page.preview.children().get(1), 0.5f, 0.5f, 0));
+        steps.add(() -> move(-100, 0, true));
+        steps.add(() -> move(-150, 0, true));
+        steps.add(() -> pointer(0, false));
+        steps.add(() -> check("dragging the preview turns the player", page -> page.preview.yaw > 60));
+        steps.add(() -> screenshot("editor-5-turned"));
+        steps.add(() -> wheel(page -> page.preview.children().get(1), -1));
+        steps.add(() -> wheel(page -> page.preview.children().get(1), -1));
+        steps.add(() -> wheel(page -> page.preview.children().get(1), -1));
+        steps.add(() -> check("the wheel up zooms in", page -> page.preview.zoom > 1.2f));
+        steps.add(() -> screenshot("editor-6-zoomed"));
+        steps.add(() -> click(page -> element(page, "view-head")));
+        steps.add(() -> screenshot("editor-7-head"));
+        steps.add(() -> click(page -> element(page, "view-back")));
+        steps.add(() -> screenshot("editor-8-back"));
+        steps.add(() -> click(page -> element(page, "view-front")));
+        steps.add(() -> click(page -> page.trees.get(Kind.FORM).rowOf("Berserker")));
+        steps.add(() -> screenshot("editor-9-berserker"));
+
+        steps.add(() -> press(page -> divider(page), 0.5f, 0.5f, 0));
+        steps.add(() -> move(60, 0, true));
+        steps.add(() -> move(120, 0, true));
+        steps.add(() -> pointer(0, false));
+        steps.add(() -> report.add("      library width after dragging the divider: "
+            + on(page -> page.split.first().box().width())));
+        steps.add(() -> screenshot("editor-10-resized"));
+
+        steps.add(() -> on(page -> {
+            page.trees.get(Kind.AURA).delete(List.of(page.data.find(Kind.AURA, "Golden aura")));
+            return true;
+        }));
+        steps.add(() -> check("deleting an aura leaves no link to it",
+            page -> name(find(page, "Super Saiyan"), page, "aura") == null));
+        steps.add(() -> click(page -> element(page, "cancel")));
+        steps.add(() -> check("cancel brings the sample data back", page -> find(page, "Berserker").parent.isTop()
+            && "Golden aura".equals(name(find(page, "Super Saiyan"), page, "aura"))));
+        steps.add(() -> screenshot("editor-10b-cancelled"));
+
+        steps.add(() -> click(page -> element(page, "close")));
+        steps.add(this::showWorld);
+        steps.add(() -> {
+            mc.gameSettings.thirdPersonView = 2;
+            mc.thePlayer.rotationPitch = 0;
+        });
+        steps.add(() -> screenshot("editor-11-world-after"));
+        steps.add(() -> mc.gameSettings.thirdPersonView = 0);
+        measureFrames("world after");
+        open(3);
+        steps.add(() -> screenshot("editor-12-scale3"));
+        steps.add(() -> click(page -> element(page, "view-fps")));
+        steps.add(() -> { });
+        steps.add(() -> screenshot("editor-13-scale3-fps"));
+        measureFrames("screen at scale 3");
+        // The popups: a list and a color picker, each closed by a click beside it.
+        steps.add(() -> click(page -> ((Configurator) element(page, "field-hairType")).control()));
+        steps.add(() -> { });
+        steps.add(() -> screenshot("editor-13b-list"));
+        steps.add(() -> click(page -> page.status));
+        steps.add(() -> click(page -> ((Configurator) element(page, "field-eyeColor")).control()));
+        steps.add(() -> { });
+        steps.add(() -> screenshot("editor-13c-color"));
+        steps.add(() -> click(page -> page.status));
+        steps.add(() -> click(page -> element(page, "close")));
+        // As a person gets it: by itself after joining, then by the command.
+        steps.add(EditorHands::new);
+        opened("the screen opens by itself for a person");
+        steps.add(() -> click(page -> element(page, "close")));
+        steps.add(() -> ClientCommandHandler.instance.executeCommand(mc.thePlayer, "/editor"));
+        opened("/editor opens it again");
+        steps.add(() -> screenshot("editor-14-command"));
+        steps.add(() -> click(page -> element(page, "close")));
+        FMLCommonHandler.instance().bus().register(this);
+    }
+
+    public boolean isDone() {
+        return done;
+    }
+
+    @SubscribeEvent
+    public void renderTick(TickEvent.RenderTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || done)
+            return;
+        frames++;
+        if (System.currentTimeMillis() < nextAt)
+            return;
+        nextAt = System.currentTimeMillis() + STEP_MILLIS;
+        String name = "editor step " + index;
+        if (printed != index) {
+            printed = index;
+            errors = Watchdog.stepStarted(name);
+        }
+        try {
+            steps.get(index).run();
+        } catch (Throwable t) {
+            report.add("ERROR " + name + ": " + t);
+            t.printStackTrace();
+        }
+        if (++index != printed)
+            Watchdog.stepDone(name, errors);
+        if (index == steps.size()) {
+            FMLCommonHandler.instance().bus().unregister(this);
+            done = true;
+        }
+    }
+
+    private void open(int guiScale) {
+        steps.add(() -> {
+            mc.gameSettings.guiScale = guiScale;
+            EditorTrial.open();
+        });
+        steps.add(() -> {
+            if (CgUiScreen.presentedFrames() == 0 && ++waits < MAX_WAITS) {
+                index--;
+                return;
+            }
+            waits = 0;
+            report.add("      editor open at GUI scale " + guiScale);
+        });
+        steps.add(() -> { });
+    }
+
+    private void opened(String what) {
+        for (int i = 0; i < 5; i++)
+            steps.add(() -> { });
+        steps.add(() -> check(what, page -> page.inspector.entry.name.equals("Super Saiyan 2")));
+    }
+
+    private void drag(String what, Kind kind, String source, Function<EditorPage, UIElement> target, float down) {
+        steps.add(() -> click(page -> page.tabs.get(kind)));
+        steps.add(() -> press(page -> page.trees.get(kind).rowOf(source), 0.3f, 0.5f, 0));
+        steps.add(() -> move(0, 12, true));
+        steps.add(() -> glide(target, down));
+        steps.add(() -> move(2, 0, true));
+        steps.add(() -> screenshot("editor-drag-" + what.replace(' ', '-')));
+        steps.add(() -> pointer(0, false));
+    }
+
+    private static UIElement element(EditorPage page, String id) {
+        UIElement found = page.document().getElementById(id);
+        if (found == null)
+            throw new IllegalStateException("No element " + id);
+        return found;
+    }
+
+    /** The bar between the library and the preview, which is the split's second child. */
+    private static UIElement divider(EditorPage page) {
+        return page.split.children().get(1);
+    }
+
+    private static Entry find(EditorPage page, String name) {
+        return page.data.find(Kind.FORM, name);
+    }
+
+    private static String name(Entry entry, EditorPage page, String field) {
+        Entry held = (Entry) entry.value(page.data.field(entry.kind, field));
+        return held == null ? null : held.name;
+    }
+
+    private <T> T on(Function<EditorPage, T> work) {
+        AtomicReference<T> result = new AtomicReference<>();
+        AtomicReference<RuntimeException> failure = new AtomicReference<>();
+        boolean shown = CgUiScreen.runOnScreen(document -> {
+            try {
+                result.set(work.apply((EditorPage) document.getElementById("editor")));
+            } catch (RuntimeException e) {
+                failure.set(e);
+            }
+        });
+        if (!shown)
+            throw new IllegalStateException("No Crystal screen, but " + mc.currentScreen);
+        if (failure.get() != null)
+            throw failure.get();
+        return result.get();
+    }
+
+    private void check(String what, Predicate<EditorPage> passed) {
+        report.add((on(passed::test) ? "OK    " : "ERROR ") + what);
+    }
+
+    private float[] place(Function<EditorPage, UIElement> which, float across, float down) {
+        return on(page -> {
+            UIElement element = which.apply(page);
+            Box box = element.box();
+            Vector3f point = box.localToWorld().transformPosition(new Vector3f(box.width() * across, box.height() * down, 0));
+            return new float[]{point.x, point.y};
+        });
+    }
+
+    private void press(Function<EditorPage, UIElement> which, float across, float down, int button) {
+        at = place(which, across, down);
+        pointer(-1, false);
+        pointer(button, true);
+    }
+
+    private void click(Function<EditorPage, UIElement> which) {
+        press(which, 0.5f, 0.5f, 0);
+        pointer(0, false);
+    }
+
+    private void move(float x, float y, boolean held) {
+        at = new float[]{at[0] + x, at[1] + y};
+        pointer(-1, held);
+    }
+
+    private void glide(Function<EditorPage, UIElement> target, float down) {
+        at = place(target, 0.5f, down);
+        pointer(-1, true);
+    }
+
+    private void pointer(int button, boolean pressed) {
+        UIDocument document = on(page -> page.document());
+        CgUiScreen.hostPointer(document, at[0], at[1], button, pressed);
+    }
+
+    /** One notch, -1 for the wheel rolled up. The screen fills the window, so its pixels are the window's. */
+    private void wheel(Function<EditorPage, UIElement> which, int delta) {
+        at = place(which, 0.5f, 0.5f);
+        pointer(-1, false);
+        CgUiScreen.mouse().consumeMouseEvent(new CgSystemInput.Mouse.Event(Math.round(at[0]), Math.round(at[1]), 0, 0,
+            -1, false, delta, System.currentTimeMillis()));
+    }
+
+    private void measureFrames(String what) {
+        steps.add(() -> {
+            frames = 0;
+            framesSince = System.nanoTime();
+            nextAt = System.currentTimeMillis() + MEASURE_MILLIS;
+        });
+        steps.add(() -> report.add("      frames per second, " + what + ": "
+            + Math.round(frames * 1e10 / (System.nanoTime() - framesSince)) / 10.0));
+    }
+
+    private void resize(int width, int height) {
+        try {
+            Display.setDisplayMode(new DisplayMode(width, height));
+            Method resize = ReflectionHelper.findMethod(Minecraft.class, mc, new String[]{"resize", "func_71370_a"},
+                int.class, int.class);
+            resize.invoke(mc, width, height);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private void showWorld() {
+        mc.displayGuiScreen(null);
+        mc.inGameHasFocus = true;
+    }
+
+    private void screenshot(String name) {
+        ScreenShotHelper.saveScreenshot(new File(mc.mcDataDir, "fixture-reports"), name + ".png", mc.displayWidth,
+            mc.displayHeight, mc.getFramebuffer());
+    }
+}

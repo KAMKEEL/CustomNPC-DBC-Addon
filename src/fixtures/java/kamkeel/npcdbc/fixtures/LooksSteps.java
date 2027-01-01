@@ -30,7 +30,6 @@ import kamkeel.npcdbc.util.PlayerDataUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ScreenShotHelper;
 
 import java.util.ArrayList;
@@ -201,16 +200,7 @@ class LooksSteps {
     }
 
     private void set(int race, Consumer<FormDisplay> look) {
-        // On top of what the player has: DBC reads keys a new character doesn't list
-        NBTTagCompound nbt = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
-        NBTTagCompound character = Characters.character(1000);
-        for (Object key : character.func_150296_c())
-            nbt.setTag((String) key, character.getTag((String) key).copy());
-        nbt.setByte("jrmcRace", (byte) race);
-        nbt.setByte("jrmcTlmd", (byte) 0);
-        // With a skin of DBC's own, or body colors don't show
-        nbt.setString("jrmcDNS", FixtureSteps.DNS.substring(0, 13) + "1" + FixtureSteps.DNS.substring(14));
-        player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, nbt);
+        Characters.wearOwnSkin(player, race);
 
         PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(player);
         if (ContentSystem.usesRecords()) {

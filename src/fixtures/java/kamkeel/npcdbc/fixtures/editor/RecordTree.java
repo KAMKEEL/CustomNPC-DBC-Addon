@@ -1,0 +1,230 @@
+package kamkeel.npcdbc.fixtures.editor;
+
+import com.crystalgui.core.collection.tree.TreeDataSource;
+import com.crystalgui.core.collection.tree.TreeRow;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.widget.collection.tree.TreeClipboard;
+import com.crystalgui.widget.collection.tree.TreeEditModel;
+import com.crystalgui.widget.collection.tree.TreeEditing;
+import com.crystalgui.widget.collection.tree.TreeRenderer;
+import com.crystalgui.widget.collection.tree.TreeView;
+import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.text.UIText;
+import kamkeel.npcdbc.fixtures.editor.SampleData.Entry;
+
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.function.Consumer;
+
+/**
+ * One kind's records as a tree by parent: drag onto a record to change its parent, between records to reorder, and out
+ * of the tree onto a slot. A click without a drag opens the record.
+ */
+final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
+    private static final float CLICK_PIXELS = 6;
+
+    private final Map<UIElement, Row> rows = new WeakHashMap<>();
+    private final TreeEditing<Entry> editing;
+    private final Consumer<Entry> opened;
+    private final Consumer<String> told;
+    private final TreeClipboard<Entry> clipboard = new TreeClipboard<>();
+
+    private record Row(UIText twisty, UIText label, TextField field, Entry[] item) {
+    }
+
+    RecordTree(Entry top, Consumer<Entry> opened, Consumer<String> told) {
+        super(source(top));
+        this.opened = opened;
+        this.told = told;
+        editing = new TreeEditing<>(this, element -> rows.containsKey(element) ? rows.get(element).item()[0] : null,
+            this::refresh, clipboard);
+        editing.setModel(this);
+        setItemHeight(30);
+        setRenderer(new TreeRenderer<Entry>() {
+            @Override
+            public UIElement createTemplate() {
+                return template();
+            }
+
+            @Override
+            public void bind(Entry entry, TreeRow<Entry> row, int index, UIElement template) {
+                Row parts = rows.get(template);
+                parts.item()[0] = entry;
+                parts.twisty().setText(!row.expandable() ? "" : row.expanded() ? "-" : "+");
+                parts.label().setText(entry.name);
+                editing.bindRow(template, parts.label(), parts.field(), entry);
+            }
+        });
+        expandSubtrees(List.of(top));
+        onRowActivated.connect(index -> {
+            TreeRow<Entry> row = index == null ? null : rowAt(index);
+            if (row != null && !row.item().isTop())
+                opened.accept(row.item());
+        });
+    }
+
+    private UIElement template() {
+        UIElement row = new UIElement();
+        row.addClass("record-row");
+        UIText twisty = new UIText("");
+        twisty.addClass("record-twisty");
+        UIText label = new UIText("");
+        TextField field = new TextField();
+        field.setMaxLength(40);
+        Entry[] item = new Entry[1];
+        rows.put(row, new Row(twisty, label, field, item));
+        twisty.events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
+            event.stopPropagation();
+            requestToggleAt(indexOfRowElement(row));
+        }, false, false);
+        row.append(twisty);
+        row.append(label);
+        editing.installRow(row, null, label, field);
+        row.append(field);
+        float[] pressed = new float[2];
+        row.events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
+            pressed[0] = event.getPosition().x();
+            pressed[1] = event.getPosition().y();
+        }, false, true);
+        // Opening on the press would swap the inspector away from the slot a drag is meant for.
+        row.events.getGroup(MouseEvent.Up.class).attachListener((element, event) -> {
+            float x = event.getPosition().x() - pressed[0], y = event.getPosition().y() - pressed[1];
+            if (item[0] != null && !item[0].isTop() && x * x + y * y < CLICK_PIXELS * CLICK_PIXELS)
+                opened.accept(item[0]);
+        }, false, true);
+        return row;
+    }
+
+    /** The records under the top were replaced. */
+    void reload() {
+        clipboard.clear();
+        expandSubtrees(getSource().roots());
+        refresh();
+    }
+
+    /** The row now showing this record, for the trial's own test. */
+    UIElement rowOf(String name) {
+        for (UIElement element : realisedRows().values()) {
+            Row row = rows.get(element);
+            if (row != null && row.item()[0] != null && row.item()[0].name.equals(name))
+                return element;
+        }
+        throw new IllegalStateException("No row for " + name);
+    }
+
+    private static TreeDataSource<Entry> source(Entry top) {
+        return new TreeDataSource<Entry>() {
+            @Override
+            public List<Entry> roots() {
+                return List.of(top);
+            }
+
+            @Override
+            public List<Entry> children(Entry parent) {
+                return parent.children;
+            }
+
+            @Override
+            public boolean hasChildren(Entry entry) {
+                return !entry.children.isEmpty();
+            }
+        };
+    }
+
+    @Override
+    public boolean isOrdered() {
+        return true;
+    }
+
+    @Override
+    public Entry parentOf(Entry entry) {
+        return entry.parent;
+    }
+
+    @Override
+    public int indexOf(Entry entry) {
+        return entry.parent == null ? -1 : entry.parent.children.indexOf(entry);
+    }
+
+    @Override
+    public boolean isContainer(Entry entry) {
+        return true;
+    }
+
+    @Override
+    public boolean canEdit(Entry entry) {
+        return !entry.isTop();
+    }
+
+    @Override
+    public String nameOf(Entry entry) {
+        return entry.name;
+    }
+
+    @Override
+    public Object transfer(List<Entry> items) {
+        return items.size() == 1 ? items.get(0) : null;
+    }
+
+    @Override
+    public void move(List<Entry> items, Target<Entry> to) {
+        Entry parent = to.parent();
+        int index = to.index() < 0 ? parent.children.size() : to.index();
+        for (Entry item : items) {
+            Entry old = item.parent;
+            if (old == parent && old.children.indexOf(item) < index)
+                index--;
+            old.children.remove(item);
+            parent.children.add(index++, item);
+            item.parent = parent;
+            if (old == parent)
+                told.accept("Moved " + item.name + " within " + parent.name);
+            else if (parent.isTop())
+                told.accept(item.name + " has no parent now: it keeps only its own values");
+            else
+                told.accept(item.name + " is now under " + parent.name + ": what it doesn't set follows that");
+        }
+        changed(parent);
+    }
+
+    @Override
+    public void copy(List<Entry> items, Target<Entry> to) {
+        int index = to.index() < 0 ? to.parent().children.size() : to.index();
+        for (Entry item : items) {
+            Entry copy = new Entry(item.kind, item.name + " copy", to.parent());
+            copy.own.putAll(item.own);
+            to.parent().children.remove(copy);
+            to.parent().children.add(index++, copy);
+        }
+        changed(to.parent());
+    }
+
+    @Override
+    public void delete(List<Entry> items) {
+        for (Entry item : items) {
+            for (Entry child : item.children) {
+                child.parent = item.parent;
+                item.parent.children.add(child);
+            }
+            item.children.clear();
+            item.parent.children.remove(item);
+        }
+        // A paste would bring a deleted record back.
+        clipboard.clear();
+        changed(getSource().roots().get(0));
+    }
+
+    @Override
+    public void rename(Entry entry, String name) {
+        entry.name = name;
+        changed(entry.parent);
+    }
+
+    private void changed(Entry parent) {
+        setExpanded(parent, true);
+        refresh();
+        opened.accept(null);
+    }
+}

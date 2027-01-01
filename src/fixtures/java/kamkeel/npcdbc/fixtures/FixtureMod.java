@@ -46,6 +46,11 @@ public class FixtureMod {
                 FMLCommonHandler.instance().bus().register(new StartServerRunner());
             return;
         }
+        if (entries.startsWith("editor")) {
+            if (event.getSide().isClient())
+                FMLCommonHandler.instance().bus().register(new EditorRunner(entries));
+            return;
+        }
         if (entries.startsWith("multi")) {
             if (event.getSide().isClient())
                 FMLCommonHandler.instance().bus().register(new MultiClientRunner(entries.substring("multi:".length())));

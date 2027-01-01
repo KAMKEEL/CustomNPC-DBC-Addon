@@ -1,11 +1,25 @@
 package kamkeel.npcdbc.fixtures;
 
 import JinRyuu.JRMCore.JRMCoreH;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 
 /** A Saiyan's DBC values. Without CustomNPC+ types, so that every mode can use it. */
 final class Characters {
     private Characters() {
+    }
+
+    /** Makes the player this race, with a skin of DBC's own: on another skin body and eye colors don't show. */
+    static void wearOwnSkin(EntityPlayer player, int race) {
+        // On top of what the player has: DBC reads keys a new character doesn't list
+        NBTTagCompound nbt = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+        NBTTagCompound character = character(1000);
+        for (Object key : character.func_150296_c())
+            nbt.setTag((String) key, character.getTag((String) key).copy());
+        nbt.setByte("jrmcRace", (byte) race);
+        nbt.setByte("jrmcTlmd", (byte) 0);
+        nbt.setString("jrmcDNS", FixtureSteps.DNS.substring(0, 13) + "1" + FixtureSteps.DNS.substring(14));
+        player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, nbt);
     }
 
     static NBTTagCompound character(int stat) {
