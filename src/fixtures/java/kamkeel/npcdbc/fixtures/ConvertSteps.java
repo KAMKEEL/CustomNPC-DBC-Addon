@@ -1,5 +1,7 @@
 package kamkeel.npcdbc.fixtures;
 
+import JinRyuu.JRMCore.JRMCoreComTickH;
+import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.config.ConfigDBCGeneral;
 import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.core.form.FormBook;
@@ -78,6 +80,9 @@ class ConvertSteps {
         ConfigDBCGeneral.CONTENT_SYSTEM = !handles(mode) ? contentSystem : mode.equals("convertold") ? "old" : "new";
         if (!handles(mode))
             return;
+        // DBC counts the ticks for its passive mastery across worlds, so after another world a gain, which also raises
+        // the linked form, could land before the mastery is compared
+        ReflectionHelper.setPrivateValue(JRMCoreComTickH.class, null, 0, "tick");
         try {
             if (!mode.equals("convert"))
                 intoTheTimedForm(world);
