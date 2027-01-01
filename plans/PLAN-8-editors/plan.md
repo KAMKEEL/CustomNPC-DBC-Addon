@@ -100,7 +100,7 @@ Rough edges carried over: drawing a draft needs its own hook (with records live 
 4. Fields that hold whole numbers step, drag and show whole numbers only.
 5. Not Minecraft's GUI scale (asked, then rejected on trying it): the screen adapts with CSS `@media` queries. The pinned CrystalGUI predates them, so the pin moves to the latest.
 6. Slider knobs 2px taller.
-7. Records with unsaved changes are marked: a star and a yellow row.
+7. Records with unsaved changes are marked: a star and a yellow row. The selected one still shows as selected.
 8. Search is very important: by name, tag, ID and kind.
 9. The preview's DBC aura sits at head height; it belongs at the player's.
 
