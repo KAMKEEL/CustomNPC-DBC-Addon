@@ -227,6 +227,11 @@ public class EditorTest {
         steps.add(() -> screenshot("editor-13c-color"));
         steps.add(() -> click(page -> page.status));
         steps.add(() -> click(page -> element(page, "close")));
+        atSize(1280, 720);
+        atSize(1024, 700);
+        atSize(854, 480);
+        atSize(640, 480);
+        steps.add(() -> resize(1600, 900));
         // As a person gets it: by itself after joining, then by the command.
         steps.add(EditorHands::new);
         opened("the screen opens by itself for a person");
@@ -522,6 +527,47 @@ public class EditorTest {
             FMLCommonHandler.instance().bus().unregister(this);
             done = true;
         }
+    }
+
+    /** The screen in one window size, popups and dragging included. */
+    private void atSize(int width, int height) {
+        String name = width + "x" + height;
+        steps.add(this::showWorld);
+        steps.add(() -> resize(width, height));
+        open(2);
+        record("Super Saiyan 2", Kind.FORM);
+        steps.add(() -> check(name + ": the three panes fit the window",
+            page -> rightEdge(element(page, "close")) <= width && rightEdge(page.inspector) <= width));
+        shot("editor-s-" + name + "-1-general");
+        steps.add(() -> click(page -> element(page, "tab-Display")));
+        // In a small window the slot starts below the fold.
+        steps.add(() -> on(page -> {
+            element(page, "slot-aura").box().scrollIntoView();
+            return null;
+        }));
+        steps.add(() -> { });
+        drag("God aura onto the slot " + name, Kind.AURA, "God aura", page -> element(page, "slot-aura"), 0.5f);
+        steps.add(() -> { });
+        steps.add(() -> check(name + ": a record can be dragged onto a slot",
+            page -> "God aura".equals(name(page.inspector.entry, page, "aura"))));
+        shot("editor-s-" + name + "-2-display");
+        record("White glow", Kind.OUTLINE);
+        steps.add(() -> click(page -> inside(element(page, "field-innerColor"), ColorControl.class).swatch()));
+        shot("editor-s-" + name + "-3-picker");
+        steps.add(() -> check(name + ": the picker opens", page -> openPickers(page) == 1));
+        steps.add(() -> click(page -> page.status));
+        record("God aura", Kind.AURA);
+        steps.add(() -> click(page -> inside(element(page, "field-type3D"), Dropdown.class)));
+        shot("editor-s-" + name + "-4-list");
+        steps.add(() -> click(page -> page.status));
+        record("Super Kamehameha", Kind.SKILL);
+        shot("editor-s-" + name + "-5-costs");
+        steps.add(() -> click(page -> element(page, "close")));
+    }
+
+    private static float rightEdge(UIElement element) {
+        Box box = element.box();
+        return box.localToWorld().transformPosition(new Vector3f(box.width(), 0, 0)).x;
     }
 
     private void open(int guiScale) {

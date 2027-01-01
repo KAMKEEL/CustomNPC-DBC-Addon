@@ -73,6 +73,7 @@ final class Inspector extends UIElement {
             return;
         }
         TabView tabs = new TabView();
+        tabs.setTabOverflow(TabView.TabOverflow.WRAP);
         tabs.addClass("inspector-tabs");
         String wanted = openTab;
         Tab reopen = null;

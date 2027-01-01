@@ -38,7 +38,7 @@ final class EditorPage extends UIElement {
         .editor .inspector-body { height: 0px; flex-grow: 1; }
         .editor tabview .tab-panes { height: 0px; flex-grow: 1; color: #E8E8E8; }
         .editor tabview .tab-pane { width: 100%; height: 100%; padding: 4px; }
-        .editor tabview tab { font-size: 16px; padding-left: 5px; padding-right: 5px; }
+        .editor tabview tab { font-size: 16px; padding-left: 4px; padding-right: 4px; }
         .editor treeview { width: 100%; height: 100%; }
         .editor .record-row { flex-direction: row; gap: 6px; align-items: center; width: 100%; }
         .editor .record-row:hover { background-color: #FFFFFF20; }
@@ -88,6 +88,38 @@ final class EditorPage extends UIElement {
         .editor .look configurator { flex-direction: row; width: 100%; padding: 2px 4px; }
         .editor .slot { width: 100%; height: 36px; justify-content: center; padding: 4px; outline: 2px #808080; }
         .editor .slot.accepting { outline: 3px #6CC349; background-color: #3C852760; }
+        .editor .preview .bar { flex-wrap: wrap; }
+        /* The page's size is the window's, in pixels. A third of it is the inspector. */
+        @media (max-width: 1300px) {
+            .editor { padding: 6px; gap: 6px; }
+            .editor .heading { font-size: 24px; }
+            .editor .fields { --config-control-min-width: 0px; }
+            /* A label takes its own line, and its control and buttons the next. */
+            .editor .fields .config-label { flex-basis: 100%; }
+            .editor .preview .bar { gap: 4px; }
+        }
+        @media (max-width: 900px) {
+            .editor .hint { font-size: 14px; }
+            .editor tabview tab { font-size: 14px; padding-left: 3px; padding-right: 3px; }
+            /* And the buttons the line after the control. */
+            .editor .fields .config-value, .editor .fields .marks { width: 100%; }
+            .editor .fields .origin-end { width: 0px; }
+            .editor .look text { white-space: normal; }
+            .editor .cost-level { width: 56px; }
+            .editor .cost-cell { flex-direction: column; align-items: stretch; }
+            .editor .cost-cell numbercontrol, .editor .cost-cell .hint, .editor .cost-cell button { width: 100%; }
+            .editor .cost-cell numbercontrol { flex-grow: 0; }
+        }
+        @media (max-width: 700px) {
+            /* Panes give up their content's width, so that the inspector keeps enough for a row. */
+            .editor .split-pane { min-width: 0px; }
+            .editor .inspector-pane { min-width: 270px; }
+        }
+        @media (max-height: 600px) {
+            .editor { padding: 4px; gap: 4px; }
+            .editor .heading { font-size: 20px; }
+            .editor .look { max-height: 140px; }
+        }
         """);
 
     final SampleData data = new SampleData();
@@ -139,6 +171,7 @@ final class EditorPage extends UIElement {
         UIElement left = new UIElement();
         left.addClass("panel");
         library.addClass("library-tabs");
+        library.setTabOverflow(TabView.TabOverflow.WRAP);
         search.setId("search");
         search.setPlaceholder("Search name, tag or ID");
         search.setPlaceholderShownUnfocused(true);
@@ -151,11 +184,14 @@ final class EditorPage extends UIElement {
         left.append(library);
         split.addClass("editor-split");
         split.first(left).second(preview);
-        split.addPane().append(inspector);
+        var right = split.addPane();
+        right.addClass("inspector-pane");
+        right.append(inspector);
         split.setWeights(27, 40, 33);
-        split.setPaneSizeLimits(0, 220, 100000);
-        split.setPaneSizeLimits(1, 220, 100000);
-        split.setPaneSizeLimits(2, 300, 100000);
+        // Together under 640, the narrowest window Minecraft opens.
+        split.setPaneSizeLimits(0, 150, 100000);
+        split.setPaneSizeLimits(1, 180, 100000);
+        split.setPaneSizeLimits(2, 260, 100000);
         status.addClass("hint");
         status.setId("status");
         append(top, split, status);
