@@ -131,7 +131,8 @@ final class Inspector extends UIElement {
     private void row(ConfiguratorPanel panel, UIElement parent, FieldDef field) {
         Entry shown = entry;
         Configurator row = switch (field.type()) {
-            case NUMBER, INTEGER -> panel.propTo(parent, number(field), property(shown, field, Double.class));
+            case NUMBER -> panel.propTo(parent, number(field), property(shown, field, Double.class));
+            case INTEGER -> panel.propTo(parent, number(field), whole(shown, field));
             case COLOR -> panel.propTo(parent, ConfigDescriptor.color(field.id(), field.label()), color(shown, field));
             case FLAG -> panel.propTo(parent, ConfigDescriptor.bool(field.id(), field.label()),
                 property(shown, field, Boolean.class));
@@ -145,9 +146,8 @@ final class Inspector extends UIElement {
         if (row.control() instanceof ColorControl color)
             color.zeroLabel("player's own");
         // A color whose fallback is 0 may be none; outlines and overlays always have one.
-        if (field.type() == SampleData.Type.COLOR && (Integer) field.fallback() == 0)
-            none(row, shown, field);
-        marks(row, row, field);
+        boolean mayBeNone = field.type() == SampleData.Type.COLOR && (Integer) field.fallback() == 0;
+        marks(row, field, mayBeNone ? none(shown, field) : null);
         popups.dress(row);
         if (field.id().equals("menuName"))
             showOnBlur(row.control(), shown, field);
@@ -171,6 +171,7 @@ final class Inspector extends UIElement {
 
     private static ConfigDescriptor number(FieldDef field) {
         var number = ConfigDescriptor.number(field.id(), field.label())
+            .integral(field.type() == SampleData.Type.INTEGER)
             .decimals(field.type() == SampleData.Type.INTEGER ? 0 : 3);
         // A slider over thousands moves in steps nobody wants, so those are typed.
         return field.max() - field.min() <= 200 ? number.range(field.min(), field.max()) : number;
@@ -191,15 +192,23 @@ final class Inspector extends UIElement {
     }
 
     /** No color, so DBC's or the player's own shows. Reset takes the parent's instead. */
-    private void none(UIElement row, Entry shown, FieldDef field) {
+    private Button none(Entry shown, FieldDef field) {
         Button clear = new Button("x");
         clear.setId("clear-" + field.id());
         clear.onPressed.connect(() -> {
             shown.own.put(field.id(), 0);
             changed();
         });
-        row.append(clear);
         marks.add(() -> clear.setDisplayed((Integer) shown.value(field) != 0));
+        return clear;
+    }
+
+    /** Crystal's integral rounds what is shown and dragged, but hands on a typed fraction as it is. */
+    private Property<Double> whole(Entry shown, FieldDef field) {
+        return Property.derived(() -> (Double) shown.value(field), value -> {
+            shown.set(field, (double) Math.round(value));
+            changed();
+        });
     }
 
     private UIElement costs() {
@@ -209,28 +218,38 @@ final class Inspector extends UIElement {
     }
 
     /** Reset beside an own value, and under an inherited one where it comes from. */
-    private void marks(UIElement row, UIElement beside, FieldDef field) {
+    private void marks(UIElement row, FieldDef field, Button clear) {
         Entry shown = entry;
         UIElement line = new UIElement();
         line.addClass("marks");
         UIText origin = new UIText("");
         origin.addClass("hint");
-        origin.addClass("origin");
+        // Padding does nothing on a text, so a spacer ends it under the control.
+        UIElement originLine = new UIElement();
+        originLine.addClass("origin");
+        UIElement beneathButtons = new UIElement();
+        beneathButtons.addClass("origin-end");
+        originLine.append(origin, beneathButtons);
         Button reset = new Button("Reset");
         reset.setId("reset-" + field.id());
         reset.onPressed.connect(() -> {
             shown.own.remove(field.id());
             changed();
         });
-        line.append(reset);
-        beside.append(line);
-        row.append(origin);
+        // Every row keeps room for both buttons, shown or not, so all controls end at the same place.
+        UIElement clearing = new UIElement();
+        clearing.addClass("clearing");
+        if (clear != null)
+            clearing.append(clear);
+        line.append(clearing, reset);
+        row.append(line);
+        row.append(originLine);
         marks.add(() -> {
             Entry source = shown.source(field);
             boolean own = source == shown;
             mark(row, "own-value", own);
             mark(row, "inherited-value", !own && source != null);
-            origin.setDisplayed(!own && source != null);
+            originLine.setDisplayed(!own && source != null);
             origin.setText(source == null ? "" : "From " + source.name);
             reset.setDisplayed(own);
         });
@@ -239,9 +258,10 @@ final class Inspector extends UIElement {
     private UIElement slot(FieldDef field) {
         Entry shown = entry;
         UIElement row = new UIElement();
-        row.addClass("slot-row");
+        // Shaped like Crystal's own rows, so that its sheet lines this one up with them.
+        row.addClass("__configurator__");
         UIText label = new UIText(field.label());
-        label.addClass("slot-label");
+        label.addClass("__label__");
         UIElement slot = new UIElement();
         slot.addClass("slot");
         slot.setId("slot-" + field.id());
@@ -254,11 +274,14 @@ final class Inspector extends UIElement {
             shown.own.put(field.id(), null);
             changed();
         });
-        UIElement line = new UIElement();
-        line.addClass("bar");
-        line.append(label, slot, clear);
-        row.append(line);
-        marks(row, line, field);
+        UIElement control = new UIElement();
+        control.addClass("__config-control__");
+        control.append(slot);
+        UIElement inline = new UIElement();
+        inline.addClass("__inline__");
+        inline.append(control);
+        row.append(label, inline);
+        marks(row, field, clear);
         slot.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
             Entry dragged = TransferData.find(event.getPayload(), Entry.class);
             if (dragged != null && dragged.kind == field.slot() && dragged != shown) {
@@ -278,7 +301,7 @@ final class Inspector extends UIElement {
         }, false, true);
         marks.add(() -> {
             Entry value = (Entry) shown.value(field);
-            held.setText(value == null ? "Drop " + article(field.slot().noun) + " here" : value.name);
+            held.setText(value == null ? "Drop " + article(field.slot().noun) : value.name);
             clear.setDisplayed(value != null);
         });
         return row;

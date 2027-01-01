@@ -49,12 +49,14 @@ final class EditorPage extends UIElement {
         .editor .fields { width: 100%; height: 100%; color: #E8E8E8; }
         .editor .fields .__configurator__ { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%;
             padding: 2px 4px; }
-        .editor .fields .__label__, .editor .slot-label { width: 40%; flex-shrink: 0; white-space: normal; }
+        .editor .fields .__label__ { width: 40%; flex-shrink: 0; white-space: normal; }
         .editor .fields .__inline__ { width: 0px; flex-grow: 1; }
-        .editor .fields .marks { width: 74px; flex-shrink: 0; flex-direction: row; justify-content: flex-end; }
+        .editor .fields .marks { width: 102px; flex-shrink: 0; flex-direction: row; justify-content: flex-end; }
+        .editor .fields .clearing { width: 28px; flex-shrink: 0; flex-direction: row; justify-content: center; }
         .editor .fields .marks button { font-size: 16px; min-height: 28px; }
         .editor .fields .hint { color: #A0A0A0; }
-        .editor .fields .origin { width: 100%; text-align: right; padding-right: 78px; }
+        .editor .fields .origin { width: 100%; flex-direction: row; justify-content: flex-end; }
+        .editor .fields .origin-end { width: 120px; flex-shrink: 0; }
         .editor .fields slider { padding-left: 10px; padding-right: 10px; }
         .editor .fields slider .__thumb__, .editor .fields slider::part(thumb) {
             width: 20px; height: 20px; margin-left: -10px; margin-right: -10px; }
@@ -71,8 +73,7 @@ final class EditorPage extends UIElement {
         .editor .own-value { background-color: #3C852740; }
         .editor .look { width: 100%; max-height: 330px; color: #E8E8E8; background-color: #202028E0; }
         .editor .look .__configurator__ { flex-direction: row; width: 100%; padding: 2px 4px; }
-        .editor .slot-row { width: 100%; padding: 4px; flex-shrink: 0; }
-        .editor .slot { flex-grow: 1; height: 36px; justify-content: center; padding: 4px; outline: 2px #808080; }
+        .editor .slot { width: 100%; height: 36px; justify-content: center; padding: 4px; outline: 2px #808080; }
         .editor .slot.accepting { outline: 3px #6CC349; background-color: #3C852760; }
         """);
 

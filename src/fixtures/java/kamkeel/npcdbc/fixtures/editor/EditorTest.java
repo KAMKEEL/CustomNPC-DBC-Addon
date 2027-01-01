@@ -2,6 +2,7 @@ package kamkeel.npcdbc.fixtures.editor;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.widget.control.Slider;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -99,6 +100,8 @@ public class EditorTest {
         steps.add(() -> check("reset drops the own value",
             page -> !page.inspector.entry.own.containsKey("eyeColor")));
         steps.add(() -> screenshot("editor-4-reset"));
+        steps.add(() -> check("set, unset, list and slot controls share their edges",
+            page -> sameEdges(page, "field-eyeColor", "field-auraColor", "field-eyeMode", "slot-aura")));
         steps.add(() -> click(page -> element(page, "clear-eyeColor")));
         steps.add(() -> check("a child can have no color where its parent has one",
             page -> Integer.valueOf(0).equals(page.inspector.entry.own.get("eyeColor"))
@@ -172,6 +175,7 @@ public class EditorTest {
         previewChoices();
         ticking();
         costs();
+        wholeNumbers();
 
         steps.add(() -> press(page -> divider(page), 0.5f, 0.5f, 0));
         steps.add(() -> move(60, 0, true));
@@ -304,6 +308,51 @@ public class EditorTest {
             }
         }
         steps.add(() -> DraftPreview.dbcAura = true);
+    }
+
+    /** A whole number field takes no fraction, typed or dragged. */
+    private void wholeNumbers() {
+        record("God aura", Kind.AURA);
+        steps.add(() -> click(page -> inside(element(page, "field-alpha"), TextField.class)));
+        steps.add(() -> key(CgKeyCodes.KEY_END, 1));
+        steps.add(() -> key(CgKeyCodes.KEY_BACK, 12));
+        steps.add(() -> type("12.5"));
+        steps.add(() -> click(page -> page.status));
+        steps.add(() -> { });
+        // 13 rather than 125, so the point did arrive.
+        steps.add(() -> check("a typed fraction is rounded", page -> whole(page, "alpha")
+            && (Double) page.inspector.entry.value(page.data.field(Kind.AURA, "alpha")) == 13));
+        steps.add(() -> press(page -> inside(element(page, "field-speed"), Slider.class), 0.377f, 0.5f, 0));
+        steps.add(() -> pointer(0, false));
+        steps.add(() -> { });
+        steps.add(() -> check("a slider stops on whole numbers", page -> whole(page, "speed")));
+        shot("editor-r4-whole");
+    }
+
+    private static boolean whole(EditorPage page, String field) {
+        double value = (Double) page.inspector.entry.value(page.data.field(Kind.AURA, field));
+        System.out.println("[editortest] " + field + " = " + value);
+        return value == Math.rint(value);
+    }
+
+    private static boolean sameEdges(EditorPage page, String... ids) {
+        float[] first = null;
+        boolean same = true;
+        for (String id : ids) {
+            UIElement element = element(page, id);
+            if (element instanceof Configurator row) {
+                ColorControl color = search(row.control(), ColorControl.class);
+                element = color != null ? color.swatch() : search(row.control(), Dropdown.class);
+            }
+            Box box = element.box();
+            float[] edges = {box.localToWorld().transformPosition(new Vector3f(0, 0, 0)).x,
+                box.localToWorld().transformPosition(new Vector3f(box.width(), 0, 0)).x};
+            System.out.println("[editortest] " + id + " " + edges[0] + " to " + edges[1]);
+            if (first == null)
+                first = edges;
+            same &= Math.abs(edges[0] - first[0]) < 3 && Math.abs(edges[1] - first[1]) < 3;
+        }
+        return same;
     }
 
     private void costs() {

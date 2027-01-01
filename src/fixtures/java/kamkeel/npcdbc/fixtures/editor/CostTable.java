@@ -57,7 +57,7 @@ final class CostTable extends UIElement {
     private UIElement cell(String id, int level) {
         String key = id + "." + level;
         NumberControl number = new NumberControl(
-            ConfigDescriptor.number(key, "").decimals(0).range(0, 1_000_000_000), 0);
+            ConfigDescriptor.number(key, "").integral(true).decimals(0).range(0, 1_000_000_000), 0);
         number.setId("cost-" + key);
         number.changed.connect(value -> {
             int typed = (int) (double) value;
