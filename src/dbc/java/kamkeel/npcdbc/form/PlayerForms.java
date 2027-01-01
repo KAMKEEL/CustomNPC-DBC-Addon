@@ -276,6 +276,15 @@ public final class PlayerForms {
         return level(player, records(player), active(player).id());
     }
 
+    /**
+     * For a player whose data was just loaded, at login or into another profile slot: links the mastery of the form
+     * they are in right away and tells them, as 1.2.1 did soon after.
+     */
+    public static void linkLoadedMastery(EntityPlayer player) {
+        linkMastery(player);
+        flush(player.getUniqueID());
+    }
+
     /** Gives the active form and what its mastery is linked to the higher of their levels. */
     public static void linkMastery(EntityPlayer player) {
         RecordForm form = active(player);

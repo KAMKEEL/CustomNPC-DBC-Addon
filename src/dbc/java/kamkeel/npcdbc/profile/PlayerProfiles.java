@@ -22,8 +22,10 @@ public final class PlayerProfiles {
     public static void activate(EntityPlayer player, int slot) {
         boolean[] changed = new boolean[1];
         change(player.getUniqueID(), players -> changed[0] = players.activate(player.getUniqueID(), slot));
-        if (changed[0])
+        if (changed[0]) {
+            PlayerForms.linkLoadedMastery(player);
             Hooks.RECALCULATE_ATTRIBUTES.get().accept(player);
+        }
     }
 
     /** As {@link #activate(EntityPlayer, int)}, for a player who is not there. */

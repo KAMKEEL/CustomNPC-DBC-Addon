@@ -28,6 +28,7 @@ public class DBCServerEvents {
         RecordSync.join((EntityPlayerMP) event.player);
         PlayerSync.join((EntityPlayerMP) event.player);
         login((EntityPlayerMP) event.player);
+        PlayerForms.linkLoadedMastery(event.player);
     }
 
     @SubscribeEvent
