@@ -45,6 +45,12 @@ Paths: `M` is `src/main/java/kamkeel/npcdbc`, `D` is `src/dbc/java/kamkeel/npcdb
 | 8 | Nothing calls the conversion; NPCs, conditions, item data and scripts are not converted | The player and definition conversion exists (PLAN-6) |
 | 9 | Old controllers and definitions, commands (`M/command`), sync packets, `usesRecords` branches in transforming, upkeep and combat, `ContentSystem` | Transforming, upkeep, combat, sync and commands exist; command by command parity is not compared |
 
+## Script API (step 6)
+As the owner described it on 2027-01-01; the details get their own plan.
+- A new API over records, without CustomNPC+ types, in the `api` module.
+- The legacy API stays, member for member, as thin adapters that call the new one and hold no logic or data of their own. Those with CustomNPC+ types in their signatures stay where CustomNPC+ is (`main`), so they exist only with it.
+- Legacy calls name content by the old numbers, through `NumberTable`.
+
 ## Must stay or move before deleting
 - The converter (`core/migration`, `core/legacy`, `NumberTable`, `CarriedState`) reads the old files itself and needs no old class.
 - Old player files still hold bonuses, flight settings and DBC values, so the code reading those stays or moves (`PlayerDBCInfo`, `DBCData`).
