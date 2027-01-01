@@ -29,7 +29,7 @@ touches: [build, core]
 4. ✅ release.sh on a real Java 8 game
 5. ⬜ Release jar starts on Java 17 with lwjgl3ify
 6. ⬜ Javadoc workflow checked
-7. ⬜ Sweep: port core, later main (`core` claimed by PLAN-T7-SWEEP on 2027-01-01, on `p5/t7-sweep` off `phase-6`)
+7. ⬜ Sweep: port core, later main (`core` done on `p5/t7-sweep`, not merged; `main` and the other modules remain)
 
 ## Picks
 | Question | Pick | Why |
@@ -68,6 +68,18 @@ Port existing code to the newer syntax where possible.
 - The Javadoc workflow still works.
 
 Then start the sweep with `core`: most accessors there are already named like record accessors.
+
+## The `core` sweep (PLAN-T7-SWEEP, 2027-01-01)
+On `p5/t7-sweep`, 10 commits on `phase-6` with its storage fix (a874dcdb). Not pushed, not merged.
+
+- Records: `ContentRecord`, `Deletion`, `Resolved.Property`, `Resolved.Embedded`. Besides them `instanceof` patterns, switch expressions and `var`.
+- `var` only where the initializer names the type (`new X(...)`) and in `Map.Entry` loops.
+- Left as classes: those with identity used as a map key (`LegacyEntry`), a private constructor a record would open (`RecordId`, `ResourceKey`, `Value`, `Embed`, `EntryChange`), or mutable state. The 1.2.1 data classes in `data` keep their public fields.
+- `build` passes. `compareApi`: only the four records, which extend the stand-in and gain `equals`, `hashCode` and `toString`.
+- Combat on the final commits is identical to a run from before. The suite differs in random record IDs, one memory figure and clock values of the screen test. The world test matches a second run from before; the first one also had a CustomNPC+ profile backup, which comes and goes.
+- Not checked: `release.sh`, and Linux.
+
+Left over: `tools/testing/compare.py` stops with `UnicodeEncodeError` on a cp1252 console when a differing line has other characters. Set `PYTHONIOENCODING=utf-8`.
 
 ## What it costs
 - IntelliJ "Run Client/Server (IJ Native)" and hotswap would put Java 25 classes into a Java 8 game. Use the Gradle run tasks.
