@@ -115,7 +115,7 @@ Converted on copies at `4c9860d3`. **No difference from 1.2.1 found that needs a
 **Not checked:** transforming with DBC's keys or the wheel, another player's view, NPCs without the old system.
 
 ### Opening the converted copy
-In the checkout `npcdbc-p6c2` (`phase-6` `4c9860d3`), world folder `run/saves/owner_converted`, converted and never opened. Its `run/config/CustomNpcPlus/dbc/general.cfg` has `Content System` at `new`; set it back to `auto` before running game tests there. The player files were renamed to the development client's player, so keep the name below. In PowerShell:
+In the checkout `npcdbc-p6c2` (now on `p6/guidraw`), world folder `run/saves/owner_converted`, converted and never opened. Its `run/config/CustomNpcPlus/dbc/general.cfg` is at `auto` again; set `Content System` to `new` to play it with records, and back before game tests. The player files were renamed to the development client's player, so keep the name below. In PowerShell:
 ```powershell
 cd C:\Users\somehussar\Desktop\Java\Minecraft\npcdbc-p6c2
 ```
@@ -126,3 +126,13 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.4"
 .\gradlew.bat runClient -PdevelopmentEnvironmentUserName=FixturePlayer
 ```
 
+## Three bugs the owner hit in the editor trial (world `s_base`, old system live)
+None comes from phase 6. Fixed on `p6/guidraw` off `4c9860d3`: `29bf9cb4` (hair code), `20f75c33` (test character). REVIEW approved.
+
+1. **GL stack overflow looking at `fx_full` in the old editor.** `fx_full`'s hair code is the fixtures' filler text. `DBCHair.dnsHair2` read past its end, and CustomNPC+'s `RenderNPCInterface` catches and drops what drawing throws, so 4 matrices and 1 attribute set stayed pushed each frame. 1.2.1 has the same `dnsHair2`: any cut-off hair code does this. Same numbers on phase-5 without the fix. Auras and outlines are clean on their own.
+2. **Player not drawn in a form's editor.** The same throw: drawing stops after the head, as the editor preview shows. The colour customiser and our stat sheet drew fine in my run, also after the leak; whether the leak alone breaks them on the owner's screen is not shown.
+3. **No descending, racial skill ERROR.** The fixtures characters had `jrmcSSltX` = `SS5`. DBC knows only `TR<level>`: its screen shows "error" for anything else, and holding descend left the state unchanged with `SS5` and dropped it to base with `TR5`, on phase-5 and on phase-6; with the fix also with records live. The committed 1.2.1 base world still has `SS5`. `editor:s_base` in the trial writes the fixtures character over the player, so it needs this commit.
+
+New fixtures modes: `guis`, `descend`. Passed: test, build, `suite.sh`, `combat.sh`, `formplay:s_combat`.
+
+**Traps for game checks:** DBC reads its keys only in game with focus, and may open a screen of its own; and in a custom form the descend key leaves that first. Each made a descend check give a wrong answer here.
