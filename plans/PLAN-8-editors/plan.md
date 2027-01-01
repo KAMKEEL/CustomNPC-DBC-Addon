@@ -98,7 +98,7 @@ Rough edges carried over: drawing a draft needs its own hook (with records live 
 2. No alpha in colour pickers, except where it is really used.
 3. Controls in the inspector share their left and right edges, whatever buttons a row has.
 4. Fields that hold whole numbers step, drag and show whole numbers only.
-5. The screen follows Minecraft's GUI scale, like other screens.
+5. Not Minecraft's GUI scale (asked, then rejected on trying it): the screen adapts with CSS `@media` queries. The pinned CrystalGUI predates them, so the pin moves to the latest.
 6. Slider knobs 2px taller.
 7. Records with unsaved changes are marked: a star and a yellow row.
 8. Search is very important: by name, tag, ID and kind.
