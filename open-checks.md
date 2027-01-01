@@ -24,10 +24,6 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 ## Needs two players or a dedicated server
 | What | From |
 | --- | --- |
-| Two players at once: seeing another player's outline and aura, and what a later joiner gets and a reload of player data (both unit tested only) | [5E0](plans/PLAN-5E0-player-sync/plan.md), [5E2](plans/PLAN-5E2-auras/plan.md), [T6](plans/PLAN-T6-close-phase-4/plan.md) |
-| Seeing another player's overlay | [5E3](plans/PLAN-5E3-overlays/plan.md) |
-| Records switched on (`Content System`) on a dedicated server | [5E2](plans/PLAN-5E2-auras/plan.md) |
-| Record files read back after a dedicated server restarts | [5B](plans/PLAN-5B-storage/plan.md) |
 | Custom skill records on a dedicated server | [5D](plans/PLAN-5D-skills/plan.md) |
 | The heat bar, and a form's CustomNPC+ attributes and magic, on a dedicated server | [5F4](plans/PLAN-5F4-form-effects/plan.md) |
 
