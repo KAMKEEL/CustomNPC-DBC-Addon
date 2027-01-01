@@ -76,7 +76,7 @@ public final class PlayerSlots {
     }
 
     public PlayerSlots copy() {
-        PlayerSlots copy = new PlayerSlots();
+        var copy = new PlayerSlots();
         slots.forEach((slot, records) -> copy.slots.put(slot, records.copy()));
         copy.active = active;
         copy.bound = bound;
