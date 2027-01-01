@@ -10,11 +10,53 @@ finished:
 superseded-by:
 parent:
 depends-on: [PLAN-6]
-touches: [core, dbc]
+touches: [core, dbc, main]
 ---
 # PLAN-8: In-game editors for records
 
-Screens that make and edit forms, auras, outlines and overlays as records, so nobody edits files by hand. Step 2 of PLAN-10. The design is being made with the owner; no code until they approve it.
+One in-game editor that makes and edits forms, auras, outlines, overlays and custom skills as records, so nobody edits files by hand. Step 2 of PLAN-10. The design is not approved yet: no code until the owner approves it.
 
 ## Milestones
 1. ⬜ Design approved by the owner
+2. ⬜ Trial in the game: Ore theme, split panels, drag and drop, a 3D player preview showing an unsaved form. Go or rethink
+3. ⬜ What an editor needs from records: a description of each field (type, limits, default, label), reset to inherited, list changes, limits checked on the server
+4. ⬜ Edit requests and their permission check
+5. ⬜ The editor itself: content library, inspector, preview, save
+6. ⬜ Forms
+7. ⬜ Auras and outlines
+8. ⬜ Overlays and custom skills
+9. ⬜ Tried in the game, with two players
+
+## Decided by the owner, 2027-01-01
+- All five kinds, forms first.
+- Edits are a draft with a preview; Save applies them to everyone, Cancel drops them.
+- A new design, somewhat like Crystal's editor (the owner wrote `CgEditor`) but made for DBC content only: a library of what was made, a tab per kind, things can be dragged. "Unity editor style".
+- OreUI theme or close to it, to keep the Minecraft look.
+- Editing may use new requests from the client. Who may edit: CustomNPC+'s permission when installed, server operators without it.
+
+## Design (proposed)
+```
++------------------+---------------------------+---------------------+
+| Library          | Preview                   | Inspector           |
+| [Forms][Auras]   |                           | name, parent        |
+| [Outlines]...    |   3D player, drag to      | [Looks][Stats]...   |
+| search, new,     |   turn, scroll to zoom    | value    (reset)    |
+| copy, delete     |   play transform          | aura: [drop here]   |
+| tree by parent   |                           |        Save  Cancel |
++------------------+---------------------------+---------------------+
+```
+- **Own application** from Crystal's widgets, not Crystal's whole workbench, which is built around files. Panels can be resized.
+- **Theme:** `crystalgui:ore`, which Crystal already ships (a port of LDLib2's Ore theme, with the Minecraft font).
+- **Library:** one tab per kind, a tree by parent with search. Open records get tabs above the preview, each with its own draft.
+- **Dragging:** a record from the library onto a slot (aura, outline, overlay, next or previous form, fusion and the like); onto another record to change its parent, after a warning that the look changes; entries within lists to reorder.
+- **Inheritance:** inherited values are greyed and name their parent; changed ones are marked and have reset.
+- **Save:** refused if someone else saved that record since the draft was started; the editor then shows theirs.
+- **Delete:** shows children and users first, and asks what happens to the children.
+- **Requests** are our own packets (DECISIONS.md: Crystal's networking waits for a release). The server checks the permission and the limits on every request.
+- **Open:** a command, and a button where the old editors are when CustomNPC+ is installed.
+
+## Risks, why milestone 2 is first
+- Only four Crystal widgets have been tried on 1.7.10. Lists, trees, tabs, dragging and the 3D view have not.
+- Whether DBC's player drawing works inside Crystal's 3D view is unknown, and drawing an unsaved draft needs a new hook.
+- A form has about 220 values: they are described once and the inspector is built from that, not written by hand.
+- Crystal screens drop the frame rate noticeably with our build.
