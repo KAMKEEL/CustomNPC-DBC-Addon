@@ -56,7 +56,7 @@ public record FormAppearance(Body body, Hair hair, Face face, Colors colors, Sou
     public FormAppearance customized(ToIntFunction<FormColor> own) {
         if (!customizable)
             return this;
-        Colors mine = new Colors(pick(own, FormColor.BODY, colors.bodyCM), pick(own, FormColor.BODY_1, colors.bodyC1),
+        var mine = new Colors(pick(own, FormColor.BODY, colors.bodyCM), pick(own, FormColor.BODY_1, colors.bodyC1),
             pick(own, FormColor.BODY_2, colors.bodyC2), pick(own, FormColor.BODY_3, colors.bodyC3),
             pick(own, FormColor.HAIR, colors.hair), pick(own, FormColor.EYE, colors.eye),
             pick(own, FormColor.FUR, colors.fur), colors.aura, colors.kiBar);
