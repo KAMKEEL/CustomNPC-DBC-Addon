@@ -5,6 +5,7 @@ import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.widget.composite.ColorSelector;
 import com.crystalgui.widget.config.control.ColorControl;
 import com.crystalgui.widget.overlay.Dialog;
 import com.crystalgui.widget.overlay.Dropdown;
@@ -37,10 +38,22 @@ final class Popups {
         }, true, false);
     }
 
+    /** The pickers show no alpha, and give 0 alpha to a color picked over none. */
+    static int opaque(int argb) {
+        return argb == 0 ? 0 : argb | 0xFF000000;
+    }
+
     /** Takes every list and color field at or under {@code element}. */
     void dress(UIElement element) {
-        if (element instanceof ColorControl color)
+        if (element instanceof ColorControl color) {
             colors.add(color);
+            dress(color.picker());
+        }
+        // No color here has an alpha of its own, so neither the strip under a swatch nor the picker's fourth row.
+        if (element.hasClass(ColorControl.ALPHA_BAR_CLASS))
+            element.setDisplayed(false);
+        if (element.hasClass(ColorSelector.CHANNELS_CLASS))
+            element.children().get(3).setDisplayed(false);
         if (element instanceof Dropdown list)
             dress(list);
         element.children().forEach(this::dress);

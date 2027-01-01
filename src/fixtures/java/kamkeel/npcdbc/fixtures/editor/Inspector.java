@@ -132,8 +132,7 @@ final class Inspector extends UIElement {
         Entry shown = entry;
         Configurator row = switch (field.type()) {
             case NUMBER, INTEGER -> panel.propTo(parent, number(field), property(shown, field, Double.class));
-            case COLOR -> panel.propTo(parent, ConfigDescriptor.color(field.id(), field.label()),
-                property(shown, field, Integer.class));
+            case COLOR -> panel.propTo(parent, ConfigDescriptor.color(field.id(), field.label()), color(shown, field));
             case FLAG -> panel.propTo(parent, ConfigDescriptor.bool(field.id(), field.label()),
                 property(shown, field, Boolean.class));
             case SELECT -> panel.propTo(parent, ConfigDescriptor.select(field.id(), field.label(), field.options()),
@@ -145,6 +144,9 @@ final class Inspector extends UIElement {
         row.setId("field-" + field.id());
         if (row.control() instanceof ColorControl color)
             color.zeroLabel("player's own");
+        // A color whose fallback is 0 may be none; outlines and overlays always have one.
+        if (field.type() == SampleData.Type.COLOR && (Integer) field.fallback() == 0)
+            none(row, shown, field);
         marks(row, row, field);
         popups.dress(row);
         if (field.id().equals("menuName"))
@@ -179,6 +181,25 @@ final class Inspector extends UIElement {
             shown.set(field, value);
             changed();
         });
+    }
+
+    private Property<Integer> color(Entry shown, FieldDef field) {
+        return Property.derived(() -> (Integer) shown.value(field), value -> {
+            shown.set(field, Popups.opaque(value));
+            changed();
+        });
+    }
+
+    /** No color, so DBC's or the player's own shows. Reset takes the parent's instead. */
+    private void none(UIElement row, Entry shown, FieldDef field) {
+        Button clear = new Button("x");
+        clear.setId("clear-" + field.id());
+        clear.onPressed.connect(() -> {
+            shown.own.put(field.id(), 0);
+            changed();
+        });
+        row.append(clear);
+        marks.add(() -> clear.setDisplayed((Integer) shown.value(field) != 0));
     }
 
     private UIElement costs() {

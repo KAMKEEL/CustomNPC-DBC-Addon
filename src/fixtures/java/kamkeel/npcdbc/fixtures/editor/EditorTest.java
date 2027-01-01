@@ -99,6 +99,14 @@ public class EditorTest {
         steps.add(() -> check("reset drops the own value",
             page -> !page.inspector.entry.own.containsKey("eyeColor")));
         steps.add(() -> screenshot("editor-4-reset"));
+        steps.add(() -> click(page -> element(page, "clear-eyeColor")));
+        steps.add(() -> check("a child can have no color where its parent has one",
+            page -> Integer.valueOf(0).equals(page.inspector.entry.own.get("eyeColor"))
+                && (Integer) page.inspector.entry.parent.value(page.data.field(Kind.FORM, "eyeColor")) != 0));
+        shot("editor-4b-no-color");
+        steps.add(() -> click(page -> element(page, "reset-eyeColor")));
+        steps.add(() -> check("reset takes the parent's color back",
+            page -> !page.inspector.entry.own.containsKey("eyeColor")));
 
         steps.add(() -> press(page -> page.preview.children().get(1), 0.5f, 0.5f, 0));
         steps.add(() -> move(-100, 0, true));

@@ -162,7 +162,7 @@ final class PreviewPane extends UIElement {
     private void color(ConfiguratorPanel panel, ConfiguratorGroup group, String id, String label,
                        Supplier<Integer> get, Consumer<Integer> set) {
         Configurator row = panel.propTo(group.content(), ConfigDescriptor.color("look-" + id, label),
-            Property.derived(get, set));
+            Property.derived(get, value -> set.accept(Popups.opaque(value))));
         row.setId("field-look-" + id);
         if (row.control() instanceof ColorControl color)
             color.zeroLabel("my own");
