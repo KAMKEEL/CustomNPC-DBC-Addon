@@ -564,14 +564,14 @@ final class DraftPreview {
             }
             if (current.aura != null) {
                 if (dbcAura)
-                    drawDbcAura(player);
+                    drawDbcAura(player, event.y);
                 else if (AuraRenderer.Instance != null)
                     drawAura(player);
             }
             bloom();
         }
 
-        private static void drawDbcAura(EntityPlayer player) {
+        private static void drawDbcAura(EntityPlayer player, double feet) {
             var made = dbcAura(player, current.aura);
             // Drawn as the old editor draws it: the mod's GUI flag, at full release and not as a first person's
             // own aura, which DBC all but hides.
@@ -585,6 +585,8 @@ final class DraftPreview {
             GL11.glStencilFunc(GL11.GL_GREATER, player.getEntityId() % 256, 0xFF);
             GL11.glStencilMask(0x0);
             GL11.glPushMatrix();
+            // The draw's origin is at the player's eyes, and DBC's aura is drawn from the feet.
+            GL11.glTranslated(0, feet, 0);
             try {
                 SubGuiAuraDisplay.useGUIAura = true;
                 data.Release = 100;
