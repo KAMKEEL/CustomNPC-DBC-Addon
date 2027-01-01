@@ -93,7 +93,7 @@ public class NumberTable implements RecordListener {
     public int number(ContentKind kind, RecordId id) {
         int number = -1;
         if (state != null) {
-            for (Map.Entry<Integer, RecordId> entry : state.of(kind).ids().entrySet()) {
+            for (var entry : state.of(kind).ids().entrySet()) {
                 if (entry.getValue().equals(id))
                     number = entry.getKey();
             }
@@ -128,7 +128,7 @@ public class NumberTable implements RecordListener {
                 throw new IllegalArgumentException(kind.getName() + " records have no numbers");
             SortedMap<Integer, RecordId> ids = new TreeMap<>(state.of(kind).ids());
             int highest = Math.max(state.of(kind).last(), last.getOrDefault(kind, 0));
-            for (Map.Entry<Integer, RecordId> entry : old.getOrDefault(kind, Collections.emptyMap()).entrySet()) {
+            for (var entry : old.getOrDefault(kind, Collections.emptyMap()).entrySet()) {
                 RecordId taken = ids.put(entry.getKey(), entry.getValue());
                 if (entry.getKey() < 0 || taken != null && !taken.equals(entry.getValue()))
                     throw new IllegalArgumentException(kind.getName() + " " + entry.getKey() + " can't be " + entry.getValue()

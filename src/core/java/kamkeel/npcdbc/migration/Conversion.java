@@ -24,18 +24,18 @@ public final class Conversion {
      */
     public static Report run(Path world, RecordStore records, FilePlayerStore players, NumberTable numbers,
                              boolean datPlayerFiles) {
-        Report report = new Report();
-        OldWorld old = new OldWorld(world, report);
+        var report = new Report();
+        var old = new OldWorld(world, report);
         if (!Files.isDirectory(old.customNpcs))
             return report;
         if (!numbers.usable()) {
             report.skipped("numbers.json", "nothing is converted while the number table can't be read");
             return report;
         }
-        Ids ids = new Ids(numbers);
-        DefinitionConversion definitions = new DefinitionConversion(old, records, ids, report);
+        var ids = new Ids(numbers);
+        var definitions = new DefinitionConversion(old, records, ids, report);
         definitions.read();
-        PlayerConversion holders = new PlayerConversion(old, ids, players, datPlayerFiles, report);
+        var holders = new PlayerConversion(old, ids, players, datPlayerFiles, report);
         holders.read();
         try {
             // Also the numbers that only players refer to.

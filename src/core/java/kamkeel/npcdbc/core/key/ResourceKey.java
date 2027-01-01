@@ -82,7 +82,7 @@ public final class ResourceKey implements Comparable<ResourceKey> {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof ResourceKey && compareTo((ResourceKey) other) == 0;
+        return other instanceof ResourceKey key && compareTo(key) == 0;
     }
 
     @Override

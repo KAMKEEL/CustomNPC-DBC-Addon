@@ -34,7 +34,7 @@ public final class PlayerMessages {
      * colours of the form they are in.
      */
     public static byte[] visible(UUID player, PlayerRecords records) {
-        PlayerRecords selected = new PlayerRecords();
+        var selected = new PlayerRecords();
         records.selections().forEach((slot, id) -> {
             if (!slot.startsWith(PlayerRecords.PRIVATE))
                 selected.select(slot, id);

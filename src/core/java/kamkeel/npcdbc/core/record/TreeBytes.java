@@ -20,8 +20,8 @@ public final class TreeBytes {
     }
 
     public static byte[] bytes(Object tree) {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (DataOutputStream out = new DataOutputStream(bytes)) {
+        var bytes = new ByteArrayOutputStream();
+        try (var out = new DataOutputStream(bytes)) {
             write(out, tree);
         } catch (IOException e) {
             throw new IllegalStateException(e);
@@ -30,24 +30,23 @@ public final class TreeBytes {
     }
 
     private static void write(DataOutputStream out, Object tree) throws IOException {
-        if (tree instanceof Map) {
-            Map<?, ?> map = (Map<?, ?>) tree;
+        if (tree instanceof Map<?, ?> map) {
             out.writeByte(MAP);
             out.writeInt(map.size());
-            for (Map.Entry<?, ?> entry : map.entrySet()) {
+            for (var entry : map.entrySet()) {
                 writeText(out, (String) entry.getKey());
                 write(out, entry.getValue());
             }
-        } else if (tree instanceof List) {
+        } else if (tree instanceof List<?> list) {
             out.writeByte(LIST);
-            out.writeInt(((List<?>) tree).size());
-            for (Object element : (List<?>) tree)
+            out.writeInt(list.size());
+            for (Object element : list)
                 write(out, element);
-        } else if (tree instanceof String) {
+        } else if (tree instanceof String text) {
             out.writeByte(TEXT);
-            writeText(out, (String) tree);
-        } else if (tree instanceof Boolean) {
-            out.writeByte((Boolean) tree ? TRUE : FALSE);
+            writeText(out, text);
+        } else if (tree instanceof Boolean flag) {
+            out.writeByte(flag ? TRUE : FALSE);
         } else if (tree instanceof Double || tree instanceof Float) {
             out.writeByte(DECIMAL);
             out.writeDouble(((Number) tree).doubleValue());
@@ -72,32 +71,26 @@ public final class TreeBytes {
         if (depth > MAX_DEPTH)
             throw new IOException("Too deeply nested");
         int tag = in.readUnsignedByte();
-        switch (tag) {
-            case MAP: {
+        return switch (tag) {
+            case MAP -> {
                 Map<String, Object> map = new LinkedHashMap<>();
                 for (int left = in.readInt(); left > 0; left--)
                     map.put(readText(in), read(in, depth + 1));
-                return map;
+                yield map;
             }
-            case LIST: {
+            case LIST -> {
                 List<Object> list = new ArrayList<>();
                 for (int left = in.readInt(); left > 0; left--)
                     list.add(read(in, depth + 1));
-                return list;
+                yield list;
             }
-            case TEXT:
-                return readText(in);
-            case WHOLE:
-                return in.readLong();
-            case DECIMAL:
-                return in.readDouble();
-            case TRUE:
-                return true;
-            case FALSE:
-                return false;
-            default:
-                throw new IOException("Unknown tag " + tag);
-        }
+            case TEXT -> readText(in);
+            case WHOLE -> in.readLong();
+            case DECIMAL -> in.readDouble();
+            case TRUE -> true;
+            case FALSE -> false;
+            default -> throw new IOException("Unknown tag " + tag);
+        };
     }
 
     private static String readText(DataInputStream in) throws IOException {

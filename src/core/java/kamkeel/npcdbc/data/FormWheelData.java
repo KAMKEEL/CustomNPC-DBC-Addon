@@ -14,7 +14,7 @@ public class FormWheelData {
     }
 
     public NBTTagCompound writeToNBT(NBTTagCompound compound) {
-        NBTTagCompound wheel = new NBTTagCompound();
+        var wheel = new NBTTagCompound();
         wheel.setInteger("slot", slot);
         wheel.setInteger("formID", formID);
         wheel.setBoolean("isDBC", isDBC);

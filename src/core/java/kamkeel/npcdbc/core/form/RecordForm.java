@@ -320,7 +320,7 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
 
     private static Map<String, Float> attributes(RecordValues values) {
         Map<String, Float> attributes = new LinkedHashMap<>();
-        for (Map.Entry<String, Float> attribute : values.get(ATTRIBUTES))
+        for (var attribute : values.get(ATTRIBUTES))
             attributes.put(attribute.getKey(), attribute.getValue());
         return Collections.unmodifiableMap(attributes);
     }

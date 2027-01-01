@@ -135,7 +135,7 @@ public final class PlayerRecords {
     }
 
     public PlayerRecords copy() {
-        PlayerRecords copy = new PlayerRecords();
+        var copy = new PlayerRecords();
         owned.forEach((id, values) -> copy.owned.put(id, new LinkedHashMap<>(values)));
         progress.forEach((id, values) -> copy.progress.put(id, new LinkedHashMap<>(values)));
         copy.selected.putAll(selected);

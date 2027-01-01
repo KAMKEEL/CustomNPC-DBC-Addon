@@ -34,8 +34,8 @@ public final class InheritingResolver implements Resolver, RecordListener {
         Resolved result = results.get(id);
         ContentRecord record = result == null ? source.get(id) : null;
         if (record != null) {
-            Build build = new Build();
-            Resolved.Node root = new Resolved.Node();
+            var build = new Build();
+            var root = new Resolved.Node();
             boolean enabled = build.inherit(record, root);
             result = new Resolved(record, enabled, build.problems, root);
             results.put(id, result);
@@ -111,7 +111,7 @@ public final class InheritingResolver implements Resolver, RecordListener {
                     problem(by, list + " already has the entry " + change.id());
                     return;
                 }
-                Resolved.Entry entry = new Resolved.Entry(change.id(), by.id());
+                var entry = new Resolved.Entry(change.id(), by.id());
                 apply(entry.node(), change.fields(), by);
                 int place = place(list, entries, change, by);
                 entries.add(place < 0 ? entries.size() : place, entry);
@@ -176,7 +176,7 @@ public final class InheritingResolver implements Resolver, RecordListener {
             } else if (open.contains(target)) {
                 problem(by, "the record in " + slot + " would contain itself");
             } else {
-                Resolved.Node inner = new Resolved.Node();
+                var inner = new Resolved.Node();
                 if (inherit(record, inner))
                     return new Resolved.Embedded(record, inner);
                 problem(by, "the record in " + slot + " is disabled");

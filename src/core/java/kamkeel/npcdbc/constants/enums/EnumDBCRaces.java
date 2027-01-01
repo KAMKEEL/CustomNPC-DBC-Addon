@@ -5,22 +5,15 @@ public enum EnumDBCRaces {
 
     @Override
     public String toString() {
-        switch (this) {
-            case HUMAN:
-                return "display.human";
-            case SAIYAN:
-                return "display.saiyan";
-            case HALFSAIYAN:
-                return "display.halfsaiyan";
-            case NAMEKIAN:
-                return "display.namekian";
-            case ARCOSIAN:
-                return "display.arcosian";
-            case MAJIN:
-                return "display.majin";
-            default:
-                return name();
-        }
+        return switch (this) {
+            case HUMAN -> "display.human";
+            case SAIYAN -> "display.saiyan";
+            case HALFSAIYAN -> "display.halfsaiyan";
+            case NAMEKIAN -> "display.namekian";
+            case ARCOSIAN -> "display.arcosian";
+            case MAJIN -> "display.majin";
+            default -> name();
+        };
     }
 
     public static EnumDBCRaces fromOrdinal(int ordinal) {

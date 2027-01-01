@@ -59,7 +59,7 @@ public final class Value {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof Value && kind == ((Value) other).kind && data.equals(((Value) other).data);
+        return other instanceof Value value && kind == value.kind && data.equals(value.data);
     }
 
     @Override

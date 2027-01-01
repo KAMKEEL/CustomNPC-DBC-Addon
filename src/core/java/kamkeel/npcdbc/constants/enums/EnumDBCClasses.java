@@ -5,16 +5,12 @@ public enum EnumDBCClasses {
 
     @Override
     public String toString() {
-        switch (this) {
-            case MARTIAL_ARTIST:
-                return "condition.class.martial_artist";
-            case SPIRITUALIST:
-                return "condition.class.spiritualist";
-            case WARRIOR:
-                return "condition.class.warrior";
-            default:
-                return name();
-        }
+        return switch (this) {
+            case MARTIAL_ARTIST -> "condition.class.martial_artist";
+            case SPIRITUALIST -> "condition.class.spiritualist";
+            case WARRIOR -> "condition.class.warrior";
+            default -> name();
+        };
     }
 
     public static EnumDBCClasses fromOrdinal(int ordinal) {

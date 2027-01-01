@@ -34,9 +34,9 @@ public final class RecordCodec {
 
     /** @throws IllegalArgumentException if the tree is not a record this version understands */
     public static ContentRecord read(Object tree) {
-        Reader in = new Reader(tree, "record");
+        var in = new Reader(tree, "record");
         Object format = in.take("format");
-        if (!(format instanceof Number) || ((Number) format).doubleValue() != FORMAT)
+        if (!(format instanceof Number number) || number.doubleValue() != FORMAT)
             throw new IllegalArgumentException("Unknown record format " + format);
         RecordId id = id(in.take("id"));
         ContentKind kind = ContentKind.valueOf(text(in.take("kind")).toUpperCase(Locale.ROOT));
@@ -74,13 +74,13 @@ public final class RecordCodec {
     }
 
     private static Fields readFields(Object tree) {
-        Reader in = new Reader(tree, "fields");
+        var in = new Reader(tree, "fields");
         Fields.Builder fields = Fields.builder();
         in.each("values", (name, value) -> fields.set(name, readValue(value)));
         in.each("lists", (name, list) -> {
-            if (!(list instanceof List))
+            if (!(list instanceof List<?> changes))
                 throw new IllegalArgumentException("List " + name + " is not a list");
-            for (Object change : (List<?>) list)
+            for (Object change : changes)
                 fields.change(name, readChange(change));
         });
         in.each("embeds", (slot, embed) -> fields.embed(slot, readEmbed(embed)));
@@ -97,24 +97,22 @@ public final class RecordCodec {
 
     /** @throws IllegalArgumentException as {@link #read} */
     public static Value readValue(Object tree) {
-        if (!(tree instanceof Map) || ((Map<?, ?>) tree).size() != 1)
+        if (!(tree instanceof Map<?, ?> map) || map.size() != 1)
             throw new IllegalArgumentException("A value is written with its kind: " + tree);
-        Map.Entry<?, ?> entry = ((Map<?, ?>) tree).entrySet().iterator().next();
+        Map.Entry<?, ?> entry = map.entrySet().iterator().next();
         Value.Kind kind = Value.Kind.valueOf(text(entry.getKey()).toUpperCase(Locale.ROOT));
         Object data = entry.getValue();
-        switch (kind) {
-            case CONSTANT:
-                return Value.constant(data);
-            case COLOR:
+        return switch (kind) {
+            case CONSTANT -> Value.constant(data);
+            case COLOR -> {
                 // Some readers give every number as a double.
-                if (!(data instanceof Number) || ((Number) data).doubleValue() != ((Number) data).intValue())
+                if (!(data instanceof Number number) || number.doubleValue() != number.intValue())
                     throw new IllegalArgumentException("Not a color: " + data);
-                return Value.color(((Number) data).intValue());
-            case REFERENCE:
-                return Value.reference(id(data));
-            default:
-                return Value.reserved(kind, text(data));
-        }
+                yield Value.color(number.intValue());
+            }
+            case REFERENCE -> Value.reference(id(data));
+            default -> Value.reserved(kind, text(data));
+        };
     }
 
     private static Map<String, Object> writeChange(EntryChange change) {
@@ -130,7 +128,7 @@ public final class RecordCodec {
     }
 
     private static EntryChange readChange(Object tree) {
-        Reader in = new Reader(tree, "list change");
+        var in = new Reader(tree, "list change");
         EntryChange change = null;
         for (EntryChange.Type type : EntryChange.Type.values()) {
             Object id = in.take(type.name().toLowerCase(Locale.ROOT));
@@ -173,7 +171,7 @@ public final class RecordCodec {
     }
 
     private static Embed readEmbed(Object tree) {
-        Reader in = new Reader(tree, "embed");
+        var in = new Reader(tree, "embed");
         Object none = in.take("none");
         Embed embed;
         if (none != null) {
@@ -190,9 +188,9 @@ public final class RecordCodec {
     }
 
     private static String text(Object value) {
-        if (!(value instanceof String))
+        if (!(value instanceof String text))
             throw new IllegalArgumentException("Not a text: " + value);
-        return (String) value;
+        return text;
     }
 
     private static RecordId id(Object value) {
@@ -212,9 +210,9 @@ public final class RecordCodec {
         private final String what;
 
         Reader(Object tree, String what) {
-            if (!(tree instanceof Map))
+            if (!(tree instanceof Map<?, ?> map))
                 throw new IllegalArgumentException("Not a " + what + ": " + tree);
-            left = new LinkedHashMap<>((Map<?, ?>) tree);
+            left = new LinkedHashMap<>(map);
             this.what = what;
         }
 
@@ -226,9 +224,9 @@ public final class RecordCodec {
             Object map = take(name);
             if (map == null)
                 return;
-            if (!(map instanceof Map))
+            if (!(map instanceof Map<?, ?> entries))
                 throw new IllegalArgumentException(name + " is not a map");
-            ((Map<?, ?>) map).forEach((key, value) -> each.accept(text(key), value));
+            entries.forEach((key, value) -> each.accept(text(key), value));
         }
 
         void done() {

@@ -71,7 +71,7 @@ final class JsonFiles {
         // Some Windows editors start a file with a byte order mark.
         if (text.startsWith("\uFEFF"))
             text = text.substring(1);
-        try (JsonReader in = new JsonReader(new StringReader(text))) {
+        try (var in = new JsonReader(new StringReader(text))) {
             Object tree = next(in, 0);
             if (in.peek() != JsonToken.END_DOCUMENT)
                 throw new IOException("More than one value");
@@ -84,8 +84,8 @@ final class JsonFiles {
     private static Object next(JsonReader in, int depth) throws IOException {
         if (depth > MAX_DEPTH)
             throw new IOException("Nested too deep");
-        switch (in.peek()) {
-            case BEGIN_OBJECT:
+        return switch (in.peek()) {
+            case BEGIN_OBJECT -> {
                 Map<String, Object> map = new LinkedHashMap<>();
                 in.beginObject();
                 while (in.hasNext()) {
@@ -95,26 +95,26 @@ final class JsonFiles {
                         throw new IOException("Twice in one object: " + name);
                 }
                 in.endObject();
-                return map;
-            case BEGIN_ARRAY:
+                yield map;
+            }
+            case BEGIN_ARRAY -> {
                 List<Object> list = new ArrayList<>();
                 in.beginArray();
                 while (in.hasNext())
                     list.add(next(in, depth + 1));
                 in.endArray();
-                return list;
-            case STRING:
-                return in.nextString();
-            case NUMBER:
+                yield list;
+            }
+            case STRING -> in.nextString();
+            case NUMBER -> {
                 String number = in.nextString();
                 if (number.indexOf('.') < 0 && number.indexOf('e') < 0 && number.indexOf('E') < 0)
-                    return Long.valueOf(number);
-                return Double.valueOf(number);
-            case BOOLEAN:
-                return in.nextBoolean();
-            default:
-                throw new IOException("Nothing is written as null");
-        }
+                    yield Long.valueOf(number);
+                yield Double.valueOf(number);
+            }
+            case BOOLEAN -> in.nextBoolean();
+            default -> throw new IOException("Nothing is written as null");
+        };
     }
 
     static Path backup(Path file) {

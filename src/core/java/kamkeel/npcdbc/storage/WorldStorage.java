@@ -23,7 +23,7 @@ public final class WorldStorage {
     }
 
     public static void start(File world, NumberTable.Mode numberMode, Consumer<String> report) {
-        File folder = new File(world, FOLDER);
+        var folder = new File(world, FOLDER);
         records = new FileRecordStore(folder, report);
         records.reload();
         players = new FilePlayerStore(folder, records, report);

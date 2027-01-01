@@ -23,13 +23,13 @@ final class NbtBinary {
 
     static Map<String, Object> read(byte[] file) throws IOException {
         // All of it first, so that a cut off file fails here.
-        ByteArrayOutputStream unzipped = new ByteArrayOutputStream();
+        var unzipped = new ByteArrayOutputStream();
         try (InputStream in = new GZIPInputStream(new ByteArrayInputStream(file))) {
             byte[] buffer = new byte[8192];
             for (int read = in.read(buffer); read != -1; read = in.read(buffer))
                 unzipped.write(buffer, 0, read);
         }
-        DataInputStream in = new DataInputStream(new ByteArrayInputStream(unzipped.toByteArray()));
+        var in = new DataInputStream(new ByteArrayInputStream(unzipped.toByteArray()));
         if (in.readByte() != 10)
             throw new IOException("Not a compound");
         in.readUTF();
@@ -48,42 +48,32 @@ final class NbtBinary {
     private static Object value(DataInputStream in, int type, int depth) throws IOException {
         if (depth > MAX_DEPTH)
             throw new IOException("Nested too deep");
-        switch (type) {
-            case 1:
-                return in.readByte();
-            case 2:
-                return in.readShort();
-            case 3:
-                return in.readInt();
-            case 4:
-                return in.readLong();
-            case 5:
-                return in.readFloat();
-            case 6:
-                return in.readDouble();
-            case 7:
-            case 11: {
+        return switch (type) {
+            case 1 -> in.readByte();
+            case 2 -> in.readShort();
+            case 3 -> in.readInt();
+            case 4 -> in.readLong();
+            case 5 -> in.readFloat();
+            case 6 -> in.readDouble();
+            case 7, 11 -> {
                 int length = length(in);
                 List<Object> list = new ArrayList<>();
                 for (int i = 0; i < length; i++)
                     list.add(type == 7 ? (Object) in.readByte() : (Object) in.readInt());
-                return list;
+                yield list;
             }
-            case 8:
-                return in.readUTF();
-            case 9: {
+            case 8 -> in.readUTF();
+            case 9 -> {
                 int of = in.readByte();
                 int length = length(in);
                 List<Object> list = new ArrayList<>();
                 for (int i = 0; i < length; i++)
                     list.add(value(in, of, depth + 1));
-                return list;
+                yield list;
             }
-            case 10:
-                return compound(in, depth);
-            default:
-                throw new IOException("Unknown tag type " + type);
-        }
+            case 10 -> compound(in, depth);
+            default -> throw new IOException("Unknown tag type " + type);
+        };
     }
 
     private static int length(DataInputStream in) throws IOException {

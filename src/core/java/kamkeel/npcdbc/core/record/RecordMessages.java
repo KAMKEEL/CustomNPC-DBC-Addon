@@ -30,19 +30,19 @@ public final class RecordMessages {
 
     /** @throws IOException if the message can't be read; the receiver is then untouched */
     public static void apply(byte[] message, RecordReceiver to) throws IOException {
-        DataInputStream in = new DataInputStream(new ByteArrayInputStream(message));
+        var in = new DataInputStream(new ByteArrayInputStream(message));
         int type = in.readUnsignedByte();
         Object tree = TreeBytes.read(in);
         try {
-            if (type == ALL && tree instanceof List) {
+            if (type == ALL && tree instanceof List<?> trees) {
                 List<ContentRecord> records = new ArrayList<>();
-                for (Object record : (List<?>) tree)
+                for (Object record : trees)
                     records.add(RecordCodec.read(record));
                 to.all(records);
             } else if (type == CHANGED) {
                 to.changed(RecordCodec.read(tree));
             } else {
-                RecordId id = type == REMOVED && tree instanceof String ? RecordId.parse((String) tree) : null;
+                RecordId id = type == REMOVED && tree instanceof String text ? RecordId.parse(text) : null;
                 if (id == null)
                     throw new IOException("Unknown record message " + type);
                 to.removed(id);

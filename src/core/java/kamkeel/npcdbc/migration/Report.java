@@ -30,7 +30,7 @@ public final class Report {
     private final Map<String, Integer> counts = new LinkedHashMap<>();
 
     void add(Kind kind, String where, String what) {
-        Line line = new Line(kind, where, what);
+        var line = new Line(kind, where, what);
         if (!lines.contains(line))
             lines.add(line);
     }

@@ -67,7 +67,7 @@ public final class PlayerCodec {
             if (in.containsKey(optional))
                 expected.add(optional);
         keys(in, expected.toArray(new String[0]));
-        PlayerRecords records = new PlayerRecords();
+        var records = new PlayerRecords();
         if (in.containsKey("carriedHeat")) {
             if (!(in.get("carriedHeat") instanceof Number heat) || !Float.isFinite(heat.floatValue()))
                 throw new IllegalArgumentException("Not an amount of heat: " + in.get("carriedHeat"));
@@ -94,10 +94,10 @@ public final class PlayerCodec {
         Map<?, ?> in = map(tree, "a player file");
         Object format = in.get("format");
         double version = format instanceof Number number ? number.doubleValue() : 0;
-        PlayerSlots player = new PlayerSlots();
+        var player = new PlayerSlots();
         if (version == 1) {
             keys(in, "format", "owned", "selected");
-            PlayerRecords records = new PlayerRecords();
+            var records = new PlayerRecords();
             readOwned(records, in, true);
             player.put(0, records);
             return player;
@@ -153,13 +153,13 @@ public final class PlayerCodec {
     }
 
     private static Map<?, ?> map(Object tree, String what) {
-        if (!(tree instanceof Map))
+        if (!(tree instanceof Map<?, ?> map))
             throw new IllegalArgumentException("Missing or not a map: " + what);
-        return (Map<?, ?>) tree;
+        return map;
     }
 
     private static RecordId id(Object text) {
-        RecordId id = text instanceof String ? RecordId.parse((String) text) : null;
+        RecordId id = text instanceof String string ? RecordId.parse(string) : null;
         if (id == null)
             throw new IllegalArgumentException("Not a record ID: " + text);
         return id;

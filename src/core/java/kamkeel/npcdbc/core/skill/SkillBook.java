@@ -71,9 +71,9 @@ public final class SkillBook {
 
     private static int level(PlayerRecords owned, Skill skill) {
         Value value = owned.get(skill.id(), LEVEL);
-        if (value == null || !(value.data() instanceof Number))
+        if (value == null || !(value.data() instanceof Number number))
             return 0;
-        return (int) Math.max(0, Math.min(((Number) value.data()).longValue(), skill.maxLevel()));
+        return (int) Math.max(0, Math.min(number.longValue(), skill.maxLevel()));
     }
 
     public int usedMind(UUID player) {
