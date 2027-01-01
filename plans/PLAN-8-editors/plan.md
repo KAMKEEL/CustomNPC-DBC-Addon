@@ -14,10 +14,10 @@ touches: [core, dbc, main]
 ---
 # PLAN-8: In-game editors for records
 
-One in-game editor that makes and edits forms, auras, outlines, overlays and custom skills as records, so nobody edits files by hand. Step 2 of PLAN-10. The design is not approved yet: no code until the owner approves it.
+One in-game editor that makes and edits forms, auras, outlines, overlays and custom skills as records, so nobody edits files by hand. Step 2 of PLAN-10. The owner said to build the trial on 2027-01-01; the editor itself waits for their verdict on it.
 
 ## Milestones
-1. ⬜ Design approved by the owner
+1. ✅ Design approved by the owner, as it stands: "build it" for the trial
 2. ⬜ Trial in the game: Ore theme, split panels, drag and drop, a 3D player preview showing an unsaved form. Go or rethink
 3. ⬜ What an editor needs from records: a description of each field (type, limits, default, label), reset to inherited, list changes, limits checked on the server
 4. ⬜ Edit requests and their permission check
