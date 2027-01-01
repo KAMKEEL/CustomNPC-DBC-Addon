@@ -1,5 +1,9 @@
 package kamkeel.npcdbc.fixtures;
 
+import kamkeel.npcdbc.data.form.FormMasteryLinkData;
+import kamkeel.npcdbc.data.form.Form;
+import kamkeel.npcdbc.controllers.FormController;
+import java.util.HashMap;
 import JinRyuu.JRMCore.JRMCoreComTickH;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.config.ConfigDBCGeneral;
@@ -176,6 +180,9 @@ class ConvertSteps {
         step("slot 1 client", () -> LooksSteps.client(this::arrivedOnTheClient));
         step("slot 0", () -> slot(0));
         step("slot 0 size", () -> measure(false));
+        step("levels made apart", this::madeApart);
+        step("away to slot 1", () -> slot(1));
+        step("linked on a profile change", this::loadedLinked);
         step("slot 0 again", () -> {
             check("back in slot 0, with its forms", records().owns(id(ContentKind.FORM, TIMED)));
             report.add("      timer of form " + TIMED + ": " + timer(TIMED));
@@ -191,7 +198,7 @@ class ConvertSteps {
 
         same("forms", ids(ContentKind.FORM, info.unlockedForms), owned(ContentKind.FORM, records));
         same("auras", ids(ContentKind.AURA, info.unlockedAuras), owned(ContentKind.AURA, records));
-        info.formLevels.forEach((number, level) -> {
+        linked(info).forEach((number, level) -> {
             float now = FormBook.level(records, id(ContentKind.FORM, number));
             // The active form may have gained a little since it was loaded
             check("mastery of form " + number + ": " + level + " then, " + now + " now", Math.abs(now - level) < 0.1f);
@@ -236,6 +243,36 @@ class ConvertSteps {
         check("the heat is carried over", persisted().getFloat("addonCurrentHeat") <= 0 || heat >= HEAT);
     }
 
+    /** 1.2.1's levels, with the form the player is in and what it links to at the higher of both, as on a load. */
+    private Map<Integer, Float> linked(PlayerDBCInfo info) {
+        Map<Integer, Float> levels = new HashMap<>(info.formLevels);
+        Form form = info.currentForm < 0 ? null : (Form) FormController.getInstance().get(info.currentForm);
+        int race = DBCData.get(player).Race;
+        FormMasteryLinkData.LinkData link = form == null ? null : form.mastery.masteryLink.masteryLinks.get(race);
+        if (link == null || !link.isCustomLink || FormController.getInstance().get(link.formID) == null)
+            return levels;
+        float higher = Math.max(levels.getOrDefault(form.id, 0f), levels.getOrDefault(link.formID, 0f));
+        levels.put(form.id, higher);
+        levels.put(link.formID, higher);
+        return levels;
+    }
+
+    /** Levels made apart without linking them, then another slot and back, in the form. */
+    private void madeApart() {
+        enter(TIMED);
+        PlayerRecords records = records();
+        records.setProgress(id(ContentKind.FORM, 1), RecordForm.LEVEL, Value.constant(1f));
+        PlayerForms.save(player, records);
+    }
+
+    /** At once, before any gain could link them. */
+    private void loadedLinked() {
+        slot(0);
+        float one = FormBook.level(records(), id(ContentKind.FORM, 1));
+        float timed = FormBook.level(records(), id(ContentKind.FORM, TIMED));
+        check("linked again on loading the slot: " + one + " and " + timed, one == timed && one > 1);
+    }
+
     private void arrivedOnTheClient() {
         PlayerRecords server = records();
         PlayerRecords client = Content.CLIENT_PLAYERS.own();
@@ -252,6 +289,7 @@ class ConvertSteps {
         if (old) {
             PlayerDBCInfo info = PlayerDataUtil.getDBCInfo(player);
             check("in form " + TIMED + " (" + DBCData.get(player).addonFormID + ")", DBCData.get(player).addonFormID == TIMED);
+            report.add("      mastery of forms 1 and " + TIMED + ": " + info.formLevels.get(1) + ", " + info.formLevels.get(TIMED));
             report.add("STATE tick " + player.ticksExisted + " timer " + info.formTimers.get(TIMED) + " heat "
                 + persisted.getFloat("addonCurrentHeat"));
         } else {
