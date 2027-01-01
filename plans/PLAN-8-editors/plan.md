@@ -99,6 +99,9 @@ Rough edges carried over: drawing a draft needs its own hook (with records live 
 3. Controls in the inspector share their left and right edges, whatever buttons a row has.
 4. Fields that hold whole numbers step, drag and show whole numbers only.
 5. The screen follows Minecraft's GUI scale, like other screens.
+6. Slider knobs 2px taller.
+7. Records with unsaved changes are marked: a star and a yellow row.
+8. Search is very important: by name, tag, ID and kind.
 
 ## Saving with several items and several people (agreed by the owner 2027-01-01)
 - Every open item has its own draft, marked on its tab while unsaved. Save saves that item; Save all saves every draft.
