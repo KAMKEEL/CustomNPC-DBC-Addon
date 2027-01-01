@@ -51,7 +51,7 @@ One in-game editor that makes and edits forms, auras, outlines, overlays and cus
 - **Library:** one tab per kind, a tree by parent with search. Open records get tabs above the preview, each with its own draft.
 - **Dragging:** a record from the library onto a slot (aura, outline, overlay, next or previous form, fusion and the like); onto another record to change its parent, after a warning that the look changes; entries within lists to reorder.
 - **Inheritance:** inherited values are greyed and name their parent; changed ones are marked and have reset.
-- **Save:** refused if someone else saved that record since the draft was started; the editor then shows theirs.
+- **Save:** see the saving rules below.
 - **Delete:** shows children and users first, and asks what happens to the children.
 - **Requests** are our own packets (DECISIONS.md: Crystal's networking waits for a release). The server checks the permission and the limits on every request.
 - **Open:** a command, and a button where the old editors are when CustomNPC+ is installed.
@@ -84,7 +84,7 @@ The code branch is `phase-8`, off `phase-6` with the trial merged in. Each lette
 | Letter | Milestones | Branch | Does | Files |
 | --- | --- | --- | --- | --- |
 | B | 3 | `p8/fields` | Describes every field of the five kinds once (type, limits, default, label, the old editors' category and group), reset to inherited, list changes, and a check of a record against the limits | `core/record`, `core/form`, `aura`, `outline`, `overlay`, `skill` and their tests |
-| C | 4 | `p8/requests` | Create, save, delete and reparent requests; permission on each (CustomNPC+'s, operators without it); save refused if the record changed since the draft; two-player test | `dbc` network and hooks, `main` only to fill the permission, fixtures |
+| C | 4 | `p8/requests` | Create, save, delete and reparent requests; permission on each (CustomNPC+'s, operators without it); save applies only the changed values and asks about a value both changed (saving rules below); two-player test | `dbc` network and hooks, `main` only to fill the permission, fixtures |
 | D | 5, 6 | `p8/editor` | The screen moved out of the fixtures, real records, hooks for drawing a draft, forms | `dbc` client; starts after B and C are merged |
 | E | 7, 8 | `p8/kinds` | Auras, outlines, overlays, skills | `dbc` client; after D |
 | REVIEW | every commit | none | reads only |
@@ -97,7 +97,7 @@ Rough edges carried over: drawing a draft needs its own hook (with records live 
 1. A colour can be wiped (set to none, which is not the same as taking the parent's).
 2. No alpha in colour pickers, except where it is really used.
 
-## Saving with several items and several people (proposed, asked by the owner 2027-01-01)
+## Saving with several items and several people (agreed by the owner 2027-01-01)
 - Every open item has its own draft, marked on its tab while unsaved. Save saves that item; Save all saves every draft.
 - Closing an item with changes asks: save or discard. Closing the screen keeps the drafts until the world is left.
 - A draft holds only the values that were changed. Saving puts them on the record as it is now, so two people changing different values of one record both keep their work.
