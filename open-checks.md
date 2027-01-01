@@ -5,6 +5,7 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 ## Needs a person at the game
 | What | From |
 | --- | --- |
+| Converted 1.2.1 forms by hand, best on a world with forms the owner made: sounds, aura motion, transforming, moving | [PLAN-6](plans/PLAN-6-migration/plan.md) |
 | Record forms (5F): the owner will test them later (noted 2026-12-31). Their code review comes after phase 6 | [README](plans/PLAN-5-prefab-model/plan.md) |
 | Outlines and auras on other races, in transformations and with OptiFine | [5E1](plans/PLAN-5E1-outlines/plan.md), [5E2](plans/PLAN-5E2-auras/plan.md) |
 | The sounds of record forms, by ear | [5F3](plans/PLAN-5F3-form-look/plan.md) |

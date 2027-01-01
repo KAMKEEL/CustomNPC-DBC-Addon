@@ -1,12 +1,12 @@
 ---
 id: PLAN-6
 title: Migration of 1.2.1 data
-status: started
+status: finished
 owner: somehussar
 agent: PLAN-6-MAIN
 created: 2026-12-31
 started: 2026-12-31
-finished:
+finished: 2027-01-01
 superseded-by:
 parent:
 depends-on: []
@@ -26,10 +26,17 @@ Every world saved by 1.2.1 loads in 2.0 with the same values. What must be moved
 7. ✅ Definition conversion, checked field by field on the 1.2.1 worlds (add a 1.2.1 world for any field they lack)
 8. ✅ Player conversion with every profile slot, checked for references and counts
 9. ✅ Damaged worlds, a second run changing nothing, the report of what stayed unresolved
-10. ⬜ Converted forms tried in the game; `DECISIONS.md` and `record-rules.md` updated
+10. ✅ Converted forms tried in the game (by the automated runs; by hand is in open-checks); `DECISIONS.md` and `record-rules.md` updated
 11. ✅ Record forms draw each player's own form colours
 12. ✅ Record forms resize the player's hitbox as the old forms do (asked by the owner 2027-01-01; C)
 13. ✅ Record forms link mastery when a player's data is loaded, as 1.2.1 does (asked by the owner 2027-01-01; C)
+
+## Result, 2027-01-01
+All of it is on `phase-6` (last merge `4c9860d3`, pushed). Nothing converts a real world by itself yet: only the fixtures call the conversion, on the 1.2.1 test worlds.
+
+The owner closed the hand test for now: without editors, trying record forms means editing files. The converted world was checked by the automated runs only.
+
+Still needed before records can replace the old system: editors, commands and script methods that write records; `ConditionForm` reading record state; NPCs and effects on records; without CustomNPC+ the built-in overlays and ki bar colour of record forms; mind of custom skills counted by DBC.
 
 ## Scope
 Conversion code and the storage it needs. Not here: backup, first start and rollout (just before release); moving NPCs, ability conditions, effects and the script API to records (their own phases, each adding its conversion). Until then the old system stays as it is.
