@@ -24,6 +24,7 @@ import kamkeel.npcdbc.util.DBCUtils;
 import kamkeel.npcdbc.util.PlayerDataUtil;
 import kamkeel.npcs.controllers.ProfileController;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.CompressedStreamTools;
@@ -169,6 +170,7 @@ class ConvertSteps {
         step("slot 1 arrives", this::arrived);
         step("slot 1 client", () -> LooksSteps.client(this::arrivedOnTheClient));
         step("slot 0", () -> slot(0));
+        step("slot 0 size", () -> measure(false));
         step("slot 0 again", () -> {
             check("back in slot 0, with its forms", records().owns(id(ContentKind.FORM, TIMED)));
             report.add("      timer of form " + TIMED + ": " + timer(TIMED));
@@ -263,7 +265,19 @@ class ConvertSteps {
             if (old)
                 measured.put("might", DBCUtils.calculateKiDrainMight(DBCData.get(player), player));
             report.add("MEASURE " + measured);
+            report.add("SIZE server " + size(player) + ", client " + OnTheClient.size());
         });
+    }
+
+    private static String size(EntityPlayer player) {
+        return player.width + " x " + player.height + " eyes " + player.getEyeHeight();
+    }
+
+    /** Apart, because a dedicated server loads the steps but can't load the client's classes. */
+    private static final class OnTheClient {
+        static String size() {
+            return ConvertSteps.size(Minecraft.getMinecraft().thePlayer);
+        }
     }
 
     private void select(int number) {

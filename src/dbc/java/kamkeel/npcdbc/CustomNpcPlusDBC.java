@@ -61,7 +61,7 @@ public class CustomNpcPlusDBC {
             proxy = (CommonProxy) create(hasCustomNpcs() ? "kamkeel.npcdbc.client.ClientProxy" : "kamkeel.npcdbc.client.DBCClientProxy");
     }
 
-    private static boolean hasCustomNpcs() {
+    public static boolean hasCustomNpcs() {
         return Loader.isModLoaded("customnpcs");
     }
 

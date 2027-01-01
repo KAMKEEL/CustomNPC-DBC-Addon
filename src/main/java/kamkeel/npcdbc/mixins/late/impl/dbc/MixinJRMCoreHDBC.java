@@ -1,13 +1,11 @@
 package kamkeel.npcdbc.mixins.late.impl.dbc;
 
 import JinRyuu.JRMCore.JRMCoreHDBC;
-import com.llamalad7.mixinextras.sugar.Local;
 import kamkeel.npcdbc.constants.DBCRace;
 import kamkeel.npcdbc.ContentSystem;
 import kamkeel.npcdbc.client.render.DrawnForm;
 import kamkeel.npcdbc.core.form.FormAppearance;
 import kamkeel.npcdbc.CommonProxy;
-import kamkeel.npcdbc.CustomNpcPlusDBC;
 import kamkeel.npcdbc.client.ClientCache;
 import kamkeel.npcdbc.data.dbcdata.DBCData;
 import kamkeel.npcdbc.data.form.Form;
@@ -62,45 +60,4 @@ public class MixinJRMCoreHDBC {
         return data.Race == DBCRace.NAMEKIAN ? -1 : looks.colors().hair();
     }
 
-    @Inject(method = "DBCsizeBasedOnRace(IIZ)F", at = @At(value = "TAIL"), cancellable = true)
-    private static void setCustomFormWidth(int race, int state, boolean divine, CallbackInfoReturnable<Float> cir, @Local(name = "f2") float size) {
-        if (CommonProxy.getCurrentJRMCTickPlayer() != null) {
-            float sz = size;
-            Form form = DBCData.get(CommonProxy.getCurrentJRMCTickPlayer()).getForm();
-
-            if (form != null) {
-                if (form.display.keepOriginalSize && form.stackable.vanillaStackable) {
-                    cir.setReturnValue(sz *= form.display.formWidth);
-                } else {
-                    cir.setReturnValue(sz = form.display.formWidth);
-                }
-            }
-
-            if (CustomNpcPlusDBC.proxy.isRenderingGUI()) {
-                if (sz > 1.35f)
-                    cir.setReturnValue(1.35f);
-            }
-        }
-    }
-
-    @Inject(method = "DBCsizeBasedOnRace2(IIZ)F", at = @At(value = "TAIL"), cancellable = true)
-    private static void setCustomFormSize(int race, int state, boolean divine, CallbackInfoReturnable<Float> cir, @Local(name = "f3") float size) {
-        if (CommonProxy.getCurrentJRMCTickPlayer() != null) {
-            float sz = size;
-            Form form = DBCData.get(CommonProxy.getCurrentJRMCTickPlayer()).getForm();
-
-            if (form != null) {
-                if (form.display.keepOriginalSize && form.stackable.vanillaStackable) {
-                    cir.setReturnValue(sz *= form.display.formSize);
-                } else {
-                    cir.setReturnValue(sz = form.display.formSize);
-                }
-            }
-
-            if (CustomNpcPlusDBC.proxy.isRenderingGUI()) {
-                if (sz > 1.35f)
-                    cir.setReturnValue(1.35f);
-            }
-        }
-    }
 }

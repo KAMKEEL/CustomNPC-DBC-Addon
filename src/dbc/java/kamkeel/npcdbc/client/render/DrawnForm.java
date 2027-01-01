@@ -60,11 +60,6 @@ public record DrawnForm(FormAppearance looks, boolean vanillaStackable) {
         };
     }
 
-    /** DBC's size with {@code own} of the form in it. */
-    public float size(float dbc, float own) {
-        return looks.body().keepOriginalSize() && vanillaStackable ? dbc * own : own;
-    }
-
     /** The form's fur color, or else the player's own where they have one. */
     public int furColor(String dns, int skinType) {
         if (looks.colors().fur() != -1)

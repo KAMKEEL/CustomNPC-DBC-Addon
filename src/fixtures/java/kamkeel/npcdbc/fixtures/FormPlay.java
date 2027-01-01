@@ -42,6 +42,7 @@ final class FormPlay {
     final FormPlayKeys keys;
     private final FormPlayRules rules;
     private final FormPlayLook look;
+    private final FormPlaySize size;
 
     FormPlay(List<String> report, boolean customNpcs) {
         this.report = report;
@@ -49,6 +50,7 @@ final class FormPlay {
         keys = new FormPlayKeys(report);
         rules = new FormPlayRules(this, report, customNpcs);
         look = new FormPlayLook(this, report);
+        size = new FormPlaySize(this, report);
     }
 
     /** Runs the next step. Ticks to wait, -1 to leave and open the world again, or null when all are done. */
@@ -214,6 +216,8 @@ final class FormPlay {
                     wait = look.step(player);
                 if (wait == null)
                     wait = keys.step(player);
+                if (wait == null)
+                    wait = size.step(player);
                 if (wait != null || !customNpcs)
                     return wait;
                 profiles = new FormPlayProfiles(this, report);

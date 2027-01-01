@@ -7,6 +7,7 @@ import kamkeel.npcdbc.client.gui.dbc.RecordStatSheetForm;
 import kamkeel.npcdbc.client.gui.dbc.StatSheetForms;
 import kamkeel.npcdbc.core.key.ContentKind;
 import kamkeel.npcdbc.data.dbcdata.DBCPlayerData;
+import kamkeel.npcdbc.core.form.FormSizing;
 import kamkeel.npcdbc.form.PlayerForms;
 import kamkeel.npcdbc.client.render.DrawnForm;
 import net.minecraft.entity.player.EntityPlayer;
@@ -43,6 +44,9 @@ public final class Hooks {
 
     /** With CustomNPC+ always the player's one {@code DBCData}. */
     public static final Hook<Function<EntityPlayer, DBCPlayerData>> PLAYER_DATA = add("PLAYER_DATA", false, DBCPlayerData::withoutCustomNpcs);
+
+    /** How the custom form a player is in sizes them, on both sides; null if they are in none. */
+    public static final Hook<Function<EntityPlayer, FormSizing>> FORM_SIZING = add("FORM_SIZING", false, PlayerForms::sizing);
 
     public static final Hook<PlayerEvents> PLAYER_EVENTS = add("PLAYER_EVENTS", false, PlayerEvents.NONE);
 
