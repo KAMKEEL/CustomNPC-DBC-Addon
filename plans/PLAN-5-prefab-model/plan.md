@@ -30,7 +30,7 @@ NPCDBC 2.0 rewrites the addon on Minecraft 1.7.10, with full migration of 1.2.1 
 | 4 | Modules `api <- core <- dbc <- main`, start without CustomNPC+ | Done on `rewrite/2.0`, touchups merged and reviewed |
 | 5 | Prefab model: records that inherit | 5A to 5E reviewed; 5F1 to 5F4 merged |
 | 6 | Migration of 1.2.1 data | Later, see `docs/data-model.md` |
-| 7 to 9 | Races, in-game editors, CustomNPC+/Scribe integration | Later |
+| 7 to 9 | Races, in-game editors, CustomNPC+/Scribe integration | Later. Races can wait (owner, 2027-01-01): in no public release, a feature for some day, so nothing waits for them |
 | Finishing | [GUIs](#the-gui-finishing-phase): every screen of ours redone in CrystalGUI | Later on |
 | Sweep | Port existing code to modern Java ([T7](../../plans/PLAN-T7-modern-java/plan.md#the-sweep-a-new-phase)) | `core` after T7; `main` after phase 9 |
 
