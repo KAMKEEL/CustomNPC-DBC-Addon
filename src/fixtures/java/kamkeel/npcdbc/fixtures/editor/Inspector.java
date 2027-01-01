@@ -6,6 +6,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.DragEvent;
 import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.widget.config.Configurator;
+import com.crystalgui.widget.config.ConfiguratorGroup;
 import com.crystalgui.widget.config.ConfiguratorPanel;
 import com.crystalgui.widget.config.control.ColorControl;
 import com.crystalgui.widget.control.Button;
@@ -16,12 +17,16 @@ import kamkeel.npcdbc.fixtures.editor.SampleData.Entry;
 import kamkeel.npcdbc.fixtures.editor.SampleData.FieldDef;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * The open record's fields, a tab per group. An inherited value is greyed and names its parent; an own one has reset.
+ * The open record's fields, a tab per category of the old editor, with groups that unfold inside one. An inherited value
+ * is greyed and names its parent; an own one has reset.
  */
 final class Inspector extends UIElement {
     private final SampleData data;
@@ -30,6 +35,7 @@ final class Inspector extends UIElement {
     private final UIText name = new UIText("");
     private final UIText parent = new UIText("");
     private final UIElement body = new UIElement();
+    private final Set<String> unfolded = new HashSet<>();
     private String openTab;
     Entry entry;
 
@@ -51,26 +57,23 @@ final class Inspector extends UIElement {
         name.setText(entry.name);
         parent.setText(entry.parent.isTop() ? "No parent" : "Child of " + entry.parent.name);
 
-        Map<String, List<FieldDef>> groups = new LinkedHashMap<>();
+        Map<String, List<FieldDef>> categories = new LinkedHashMap<>();
         for (FieldDef field : data.fields(entry.kind))
-            groups.computeIfAbsent(field.tab(), tab -> new ArrayList<>()).add(field);
+            categories.computeIfAbsent(field.tab(), tab -> new ArrayList<>()).add(field);
+        if (categories.size() == 1) {
+            body.append(panel(categories.values().iterator().next()));
+            refreshMarks();
+            return;
+        }
         TabView tabs = new TabView();
         tabs.addClass("inspector-tabs");
         String wanted = openTab;
         Tab reopen = null;
-        for (var group : groups.entrySet()) {
-            Tab tab = tabs.addTab(group.getKey());
-            tab.setId("tab-" + group.getKey());
-            ConfiguratorPanel panel = new ConfiguratorPanel();
-            panel.addClass("fields");
-            for (FieldDef field : group.getValue()) {
-                if (field.type() == SampleData.Type.SLOT)
-                    panel.append(slot(field));
-                else
-                    row(panel, field);
-            }
-            tab.content().append(panel);
-            if (group.getKey().equals(wanted))
+        for (var category : categories.entrySet()) {
+            Tab tab = tabs.addTab(category.getKey());
+            tab.setId("tab-" + category.getKey());
+            tab.content().append(panel(category.getValue()));
+            if (category.getKey().equals(wanted))
                 reopen = tab;
         }
         tabs.onTabSelected.connect(tab -> openTab = tab == null ? null : tab.getText());
@@ -78,6 +81,34 @@ final class Inspector extends UIElement {
             tabs.selectTab(reopen);
         body.append(tabs);
         refreshMarks();
+    }
+
+    private ConfiguratorPanel panel(List<FieldDef> fields) {
+        ConfiguratorPanel panel = new ConfiguratorPanel();
+        panel.addClass("fields");
+        Map<String, ConfiguratorGroup> groups = new HashMap<>();
+        for (FieldDef field : fields) {
+            UIElement parent = field.group().isEmpty() ? panel
+                : groups.computeIfAbsent(field.group(), title -> group(panel, title)).content();
+            if (field.type() == SampleData.Type.SLOT)
+                parent.append(slot(field));
+            else
+                row(panel, parent, field);
+        }
+        return panel;
+    }
+
+    private ConfiguratorGroup group(ConfiguratorPanel panel, String title) {
+        ConfiguratorGroup group = new ConfiguratorGroup(title, !unfolded.contains(title));
+        group.setId("group-" + title.replace(' ', '-'));
+        group.collapsedChanged.connect(collapsed -> {
+            if (collapsed)
+                unfolded.remove(title);
+            else
+                unfolded.add(title);
+        });
+        panel.append(group);
+        return group;
     }
 
     void clear() {
@@ -92,23 +123,31 @@ final class Inspector extends UIElement {
         marks.forEach(Runnable::run);
     }
 
-    private void row(ConfiguratorPanel panel, FieldDef field) {
+    private void row(ConfiguratorPanel panel, UIElement parent, FieldDef field) {
         Entry shown = entry;
         Configurator row = switch (field.type()) {
-            case NUMBER -> panel.prop(ConfigDescriptor.number(field.id(), field.label()).range(field.min(), field.max())
-                    .decimals(2),
-                property(shown, field, Double.class));
-            case COLOR -> panel.prop(ConfigDescriptor.color(field.id(), field.label()), property(shown, field, Integer.class));
-            case FLAG -> panel.prop(ConfigDescriptor.bool(field.id(), field.label()), property(shown, field, Boolean.class));
-            case SELECT -> panel.prop(ConfigDescriptor.select(field.id(), field.label(), field.options()),
+            case NUMBER, INTEGER -> panel.propTo(parent, number(field), property(shown, field, Double.class));
+            case COLOR -> panel.propTo(parent, ConfigDescriptor.color(field.id(), field.label()),
+                property(shown, field, Integer.class));
+            case FLAG -> panel.propTo(parent, ConfigDescriptor.bool(field.id(), field.label()),
+                property(shown, field, Boolean.class));
+            case SELECT -> panel.propTo(parent, ConfigDescriptor.select(field.id(), field.label(), field.options()),
                 property(shown, field, String.class));
-            case TEXT -> panel.prop(ConfigDescriptor.text(field.id(), field.label()), property(shown, field, String.class));
+            case TEXT -> panel.propTo(parent, ConfigDescriptor.text(field.id(), field.label()),
+                property(shown, field, String.class));
             case SLOT -> throw new IllegalStateException("A slot is no row");
         };
         row.setId("field-" + field.id());
         if (row.control() instanceof ColorControl color)
             color.zeroLabel("player's own");
         row.append(marks(row, field));
+    }
+
+    private static ConfigDescriptor number(FieldDef field) {
+        var number = ConfigDescriptor.number(field.id(), field.label())
+            .decimals(field.type() == SampleData.Type.INTEGER ? 0 : 3);
+        // A slider over thousands moves in steps nobody wants, so those are typed.
+        return field.max() - field.min() <= 200 ? number.range(field.min(), field.max()) : number;
     }
 
     private <T> Property<T> property(Entry shown, FieldDef field, Class<T> type) {

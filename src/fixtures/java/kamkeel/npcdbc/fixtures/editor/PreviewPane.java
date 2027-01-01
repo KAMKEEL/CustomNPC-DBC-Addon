@@ -13,8 +13,11 @@ import com.crystalgui.widget.display.FrameStatsOverlay;
 import com.crystalgui.widget.game.EntityView;
 import com.crystalgui.widget.text.UIText;
 
+import java.util.List;
+
 /**
- * The player in the draft: left drag turns, right drag moves up and down, the wheel zooms.
+ * What the open record looks like: the player in the draft, or a card for a kind that has no picture. Left drag turns,
+ * right drag moves up and down, the wheel zooms.
  */
 final class PreviewPane extends UIElement {
     private static final float MAX_ZOOM = 4, PLAYER_HEIGHT = 1.9f;
@@ -22,6 +25,11 @@ final class PreviewPane extends UIElement {
     private final EntityView view = new EntityView(CgEntityPicture.of(CgEntityRef.player()).hook(DraftPreview.HOOK));
     private final UIText title = new UIText("");
     private final UIText state = new UIText("");
+    private final UIElement card = new UIElement();
+    private final UIElement buttons = new UIElement();
+    private final Button toggle = new Button("");
+    Runnable onToggle = () -> { };
+    private boolean wide;
     float yaw = 20, tilt, zoom = 1, pan;
     private float fitted, size = 1;
 
@@ -52,13 +60,18 @@ final class PreviewPane extends UIElement {
             apply();
         }, false, true);
 
-        UIElement buttons = new UIElement();
+        card.addClass("preview-card");
+        card.setId("card");
+        card.setDisplayed(false);
         buttons.addClass("bar");
+        toggle.setId("preview-toggle");
+        toggle.onPressed.connect(() -> onToggle.run());
+        buttons.append(toggle);
         buttons.append(button("view-front", "Front", () -> look(0, 1, false)));
         buttons.append(button("view-back", "Back", () -> look(180, 1, false)));
         buttons.append(button("view-head", "Head", () -> look(20, 3, true)));
         buttons.append(button("view-fps", "FPS", () -> FrameStatsOverlay.toggleOn(document())));
-        append(title, view, state, buttons);
+        append(title, view, card, state, buttons);
         // The picture's size follows the view's, which is known only after a layout.
         onConnected(() -> document().animation().every(this, dt -> {
             Box box = view.box();
@@ -71,6 +84,31 @@ final class PreviewPane extends UIElement {
 
     void title(String text) {
         title.setText(text);
+    }
+
+    /** The button that shows or hides what goes along with the record; null hides it. */
+    void toggle(String label) {
+        toggle.setDisplayed(label != null);
+        if (label != null)
+            toggle.setText(label);
+    }
+
+    /** An aura reaches far past the player, so the picture steps back for one. */
+    void wide(boolean wide) {
+        this.wide = wide;
+        apply();
+    }
+
+    /** Text in place of the picture; null brings the picture back. */
+    void card(List<String> lines) {
+        card.removeAll();
+        if (lines != null)
+            for (String line : lines)
+                card.append(new UIText(line));
+        card.setDisplayed(lines != null);
+        view.setDisplayed(lines == null);
+        state.setDisplayed(lines == null);
+        buttons.setDisplayed(lines == null);
     }
 
     /** A bigger form grows from its feet, so the picture moves down by half of the growth. */
@@ -90,9 +128,9 @@ final class PreviewPane extends UIElement {
         apply();
     }
 
-    private static float fit(Box box) {
+    private float fit(Box box) {
         // The view's own fit is the bare player's; DBC's hair and wider forms need room.
-        return box.height() * 0.6f / PLAYER_HEIGHT;
+        return box.height() * (wide ? 0.27f : 0.6f) / PLAYER_HEIGHT;
     }
 
     private void apply() {
@@ -100,7 +138,7 @@ final class PreviewPane extends UIElement {
         Box box = view.box();
         fitted = box == null ? 0 : box.height();
         view.entityPicture().scale(box == null ? 0 : fit(box) * zoom);
-        DraftPreview.panY = pan + (box == null ? 0 : fit(box) * zoom * (size - 1) * PLAYER_HEIGHT / 2);
+        DraftPreview.panY = pan + (wide && box != null ? box.height() * 0.17f : 0) + (box == null ? 0 : fit(box) * zoom * (size - 1) * PLAYER_HEIGHT / 2);
         state.setText("Turned " + Math.round(((yaw % 360) + 360) % 360) + "°   zoom " + Math.round(zoom * 100)
             + "%   drag: turn, right drag: move, wheel: zoom");
     }

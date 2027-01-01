@@ -59,7 +59,7 @@ public class EditorTest {
         steps.add(() -> screenshot("editor-1-scale2"));
         measureFrames("screen");
 
-        steps.add(() -> click(page -> element(page, "tab-Links")));
+        steps.add(() -> click(page -> element(page, "tab-Display")));
         drag("God aura onto the aura slot", Kind.AURA, "God aura", page -> element(page, "slot-aura"), 0.5f);
         steps.add(() -> check("the aura slot holds the dragged aura",
             page -> "God aura".equals(name(page.inspector.entry, page, "aura"))));
@@ -68,9 +68,10 @@ public class EditorTest {
             page -> "Golden aura".equals(name(page.inspector.entry, page, "aura"))));
 
         steps.add(() -> click(page -> page.tabs.get(Kind.FORM)));
-        drag("a form onto the next form slot", Kind.FORM, "Berserker", page -> element(page, "slot-next"), 0.5f);
-        steps.add(() -> check("the next form slot holds it",
-            page -> "Berserker".equals(name(page.inspector.entry, page, "next"))));
+        steps.add(() -> click(page -> element(page, "tab-General")));
+        drag("a form onto the child form slot", Kind.FORM, "Berserker", page -> element(page, "slot-childForm"), 0.5f);
+        steps.add(() -> check("the child form slot holds it",
+            page -> "Berserker".equals(name(page.inspector.entry, page, "childForm"))));
         steps.add(() -> check("dragging did not switch the inspector",
             page -> page.inspector.entry.name.equals("Super Saiyan 2")));
 
@@ -86,11 +87,11 @@ public class EditorTest {
 
         steps.add(() -> click(page -> page.trees.get(Kind.FORM).rowOf("Super Saiyan Blue")));
         steps.add(() -> check("a click opens the record", page -> page.inspector.entry.name.equals("Super Saiyan Blue")));
-        steps.add(() -> click(page -> element(page, "tab-Looks")));
+        steps.add(() -> click(page -> element(page, "tab-Display")));
         steps.add(() -> screenshot("editor-3-inherited"));
-        steps.add(() -> click(page -> element(page, "reset-hairColor")));
+        steps.add(() -> click(page -> element(page, "reset-eyeColor")));
         steps.add(() -> check("reset drops the own value",
-            page -> !page.inspector.entry.own.containsKey("hairColor")));
+            page -> !page.inspector.entry.own.containsKey("eyeColor")));
         steps.add(() -> screenshot("editor-4-reset"));
 
         steps.add(() -> press(page -> page.preview.children().get(1), 0.5f, 0.5f, 0));
@@ -111,6 +112,48 @@ public class EditorTest {
         steps.add(() -> click(page -> element(page, "view-front")));
         steps.add(() -> click(page -> page.trees.get(Kind.FORM).rowOf("Berserker")));
         steps.add(() -> screenshot("editor-9-berserker"));
+
+        record("Super Saiyan", Kind.FORM);
+        shot("editor-p1-form");
+        steps.add(() -> click(page -> element(page, "preview-toggle")));
+        shot("editor-p2-form-aura");
+        steps.add(() -> check("the form's aura was drawn", page -> DraftPreview.auras > 0));
+        steps.add(() -> click(page -> element(page, "preview-toggle")));
+        record("God aura", Kind.AURA);
+        shot("editor-p3-aura-alone");
+        steps.add(() -> click(page -> element(page, "preview-toggle")));
+        shot("editor-p4-aura-character");
+        steps.add(() -> click(page -> element(page, "preview-toggle")));
+        record("Blue aura", Kind.AURA);
+        shot("editor-p5-blue-aura");
+        record("Golden lightning", Kind.AURA);
+        shot("editor-p5b-lightning");
+        record("White glow", Kind.OUTLINE);
+        shot("editor-p6-outline-white");
+        steps.add(() -> check("the outline was drawn", page -> DraftPreview.outlines > 0));
+        record("Black edge", Kind.OUTLINE);
+        shot("editor-p7-outline-black");
+        record("Savior chest", Kind.OVERLAY);
+        shot("editor-p8-overlay");
+        record("Savior eyes", Kind.OVERLAY);
+        steps.add(() -> click(page -> element(page, "view-head")));
+        shot("editor-p8b-overlay-eyes");
+        steps.add(() -> click(page -> element(page, "view-front")));
+        record("Kamehameha", Kind.SKILL);
+        shot("editor-p9-skill");
+        record("Super Saiyan", Kind.FORM);
+        shot("editor-p10-form-after");
+        steps.add(() -> click(page -> element(page, "tab-Mastery")));
+        steps.add(() -> click(page -> element(page, "group-Ki-Drain-Settings").children().get(0)));
+        shot("editor-p11-mastery");
+        steps.add(() -> click(page -> element(page, "tab-Stackable")));
+        shot("editor-p12-stackable");
+        steps.add(() -> click(page -> element(page, "tab-Advanced")));
+        steps.add(() -> click(page -> element(page, "group-Melee").children().get(0)));
+        shot("editor-p13-advanced");
+        steps.add(() -> click(page -> element(page, "tab-Attributes")));
+        steps.add(() -> click(page -> element(page, "group-Attributes").children().get(0)));
+        shot("editor-p14-attributes");
 
         steps.add(() -> press(page -> divider(page), 0.5f, 0.5f, 0));
         steps.add(() -> move(60, 0, true));
@@ -147,11 +190,13 @@ public class EditorTest {
         steps.add(() -> screenshot("editor-13-scale3-fps"));
         measureFrames("screen at scale 3");
         // The popups: a list and a color picker, each closed by a click beside it.
-        steps.add(() -> click(page -> ((Configurator) element(page, "field-hairType")).control()));
+        record("God aura", Kind.AURA);
+        steps.add(() -> click(page -> ((Configurator) element(page, "field-type3D")).control()));
         steps.add(() -> { });
         steps.add(() -> screenshot("editor-13b-list"));
         steps.add(() -> click(page -> page.status));
-        steps.add(() -> click(page -> ((Configurator) element(page, "field-eyeColor")).control()));
+        record("White glow", Kind.OUTLINE);
+        steps.add(() -> click(page -> ((Configurator) element(page, "field-innerColor")).control()));
         steps.add(() -> { });
         steps.add(() -> screenshot("editor-13c-color"));
         steps.add(() -> click(page -> page.status));
@@ -228,6 +273,19 @@ public class EditorTest {
         steps.add(() -> move(2, 0, true));
         steps.add(() -> screenshot("editor-drag-" + what.replace(' ', '-')));
         steps.add(() -> pointer(0, false));
+    }
+
+    /** Opens a record through the library, as a person would; children need their parent unfolded. */
+    private void record(String name, Kind kind) {
+        steps.add(() -> click(page -> page.tabs.get(kind)));
+        steps.add(() -> click(page -> page.trees.get(kind).rowOf(name)));
+        steps.add(() -> check(name + " is open", page -> page.inspector.entry.name.equals(name)));
+    }
+
+    /** After a moment for the picture to be drawn again. */
+    private void shot(String name) {
+        steps.add(() -> { });
+        steps.add(() -> screenshot(name));
     }
 
     private static UIElement element(EditorPage page, String id) {

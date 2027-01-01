@@ -13,7 +13,9 @@ import com.crystalgui.widget.text.UIText;
 import kamkeel.npcdbc.fixtures.editor.SampleData.Entry;
 import kamkeel.npcdbc.fixtures.editor.SampleData.Kind;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -34,7 +36,7 @@ final class EditorPage extends UIElement {
         .editor .inspector-body { height: 0px; flex-grow: 1; }
         .editor tabview .__panes__ { height: 0px; flex-grow: 1; color: #E8E8E8; }
         .editor tabview .__pane__ { width: 100%; height: 100%; padding: 4px; }
-        .editor .library-tabs tab { font-size: 16px; padding-left: 5px; padding-right: 5px; }
+        .editor tabview tab { font-size: 16px; padding-left: 5px; padding-right: 5px; }
         .editor treeview { width: 100%; height: 100%; }
         .editor .record-row { flex-direction: row; gap: 6px; align-items: center; width: 100%; }
         .editor .record-row:hover { background-color: #FFFFFF20; }
@@ -42,7 +44,9 @@ final class EditorPage extends UIElement {
         .editor .record-twisty { width: 16px; }
         .editor .record-row textfield { width: 200px; }
         .editor .preview-view { width: 100%; height: 0px; flex-grow: 1; background-color: #202028E0; }
-        .editor .fields { width: 100%; height: 100%; }
+        .editor .preview-card { width: 100%; height: 0px; flex-grow: 1; padding: 16px; gap: 6px; color: #E8E8E8;
+            background-color: #202028E0; }
+        .editor .fields { width: 100%; height: 100%; color: #E8E8E8; }
         .editor .fields .__configurator__ { flex-direction: row; flex-wrap: wrap; width: 100%; padding: 4px; }
         .editor .fields .marks { width: 100%; flex-direction: row; justify-content: flex-end; align-items: center; gap: 8px;
             padding-right: 14px; }
@@ -63,8 +67,7 @@ final class EditorPage extends UIElement {
     final TabView library = new TabView();
     final SplitView split = new SplitView();
     final UIText status = new UIText("Trial: sample data, nothing is sent to the server or saved");
-    /** The form the preview shows, which stays while another kind is inspected. */
-    private Entry form;
+    private boolean formAura, auraCharacter;
 
     EditorPage(AppContext app) {
         addClass("editor");
@@ -81,6 +84,13 @@ final class EditorPage extends UIElement {
             };
         });
         inspector = new Inspector(data, this::showDraft);
+        preview.onToggle = () -> {
+            if (inspector.entry.kind == Kind.AURA)
+                auraCharacter = !auraCharacter;
+            else
+                formAura = !formAura;
+            showDraft();
+        };
 
         UIText title = new UIText("Record editor (trial)");
         title.addClass("heading");
@@ -98,7 +108,7 @@ final class EditorPage extends UIElement {
         split.addClass("editor-split");
         split.first(left).second(preview);
         split.addPane().append(inspector);
-        split.setWeights(28, 41, 31);
+        split.setWeights(27, 40, 33);
         split.setPaneSizeLimits(0, 220, 100000);
         split.setPaneSizeLimits(1, 220, 100000);
         split.setPaneSizeLimits(2, 300, 100000);
@@ -125,35 +135,122 @@ final class EditorPage extends UIElement {
         if (entry == null)
             data.forgetDeleted();
         var forms = data.top(Kind.FORM).children;
-        Entry first = forms.isEmpty() ? null : forms.get(0);
-        if (form != null && !SampleData.holds(form))
-            form = first;
         Entry target = entry != null ? entry : inspector.entry;
         if (target == null || !SampleData.holds(target))
-            target = first;
-        if (target == null) {
+            target = forms.isEmpty() ? null : forms.get(0);
+        if (target == null)
             inspector.clear();
-            showDraft();
-            return;
-        }
-        if (target.kind == Kind.FORM)
-            form = target;
-        inspector.open(target);
+        else
+            inspector.open(target);
         showDraft();
     }
 
+    /** The preview follows the kind of what is open. */
     private void showDraft() {
-        if (form == null) {
-            preview.title("Preview: no form");
-            preview.size(1);
-            DraftPreview.clear();
+        Entry entry = inspector.entry;
+        preview.card(null);
+        if (entry == null) {
+            preview("Preview: nothing open", null, DraftPreview.Shown.PLAIN, 1);
             return;
         }
-        preview.title("Preview: " + form.name);
-        preview.size(((Double) value("size")).floatValue());
-        DraftPreview.publish((String) value("hairType"), (Integer) value("hairColor"), (Integer) value("eyeColor"),
-            (Integer) value("bodyColor"), (Integer) value("furColor"), ((Double) value("size")).floatValue(),
-            ((Double) value("width")).floatValue(), (Boolean) value("berserk"));
+        String title = "Preview: " + entry.name;
+        switch (entry.kind) {
+            case FORM -> {
+                Entry aura = linked(entry, "aura");
+                boolean on = formAura && aura != null;
+                boolean outlined = aura != null && (on || flag(aura, "outlineAlwaysOn"));
+                Entry overlay = linked(entry, "overlay");
+                preview(title, aura == null ? null : on ? "Hide aura" : "Show aura",
+                    new DraftPreview.Shown(form(entry), on ? aura(aura, color(entry, "auraColor")) : null,
+                        outlined ? outline(linked(aura, "outline")) : null,
+                        overlay == null ? null : overlay(overlay), true),
+                    (float) number(entry, "size"));
+            }
+            case AURA -> {
+                Entry outline = linked(entry, "outline");
+                preview(title, auraCharacter ? "Hide character" : "Show character",
+                    new DraftPreview.Shown(null, aura(entry, 0), auraCharacter ? outline(outline) : null, null,
+                        auraCharacter), 1);
+            }
+            case OUTLINE -> preview(title, null, new DraftPreview.Shown(null, null, outline(entry), null, true), 1);
+            case OVERLAY -> preview(title, null, new DraftPreview.Shown(null, null, null, overlay(entry), true), 1);
+            case SKILL -> {
+                preview(title, null, DraftPreview.Shown.PLAIN, 1);
+                preview.card(skill(entry));
+            }
+        }
+    }
+
+    private void preview(String title, String toggle, DraftPreview.Shown shown, float size) {
+        preview.title(title);
+        preview.toggle(toggle);
+        preview.wide(shown.aura() != null);
+        preview.size(size);
+        DraftPreview.publish(shown);
+    }
+
+    private DraftPreview.Form form(Entry entry) {
+        return new DraftPreview.Form(text(entry, "hairType").toLowerCase(), color(entry, "hairColor"),
+            color(entry, "eyeColor"), color(entry, "bodyColor"), color(entry, "bodyC1"), color(entry, "bodyC2"),
+            color(entry, "bodyC3"), color(entry, "furColor"), (float) number(entry, "size"),
+            (float) number(entry, "width"), flag(entry, "eyebrows"), text(entry, "eyeMode").equals("Pupils"),
+            text(entry, "eyeMode").equals("Berserk"), flag(entry, "hasFur"),
+            List.of("GT", "Daima", "Legend").indexOf(text(entry, "furType")));
+    }
+
+    /** {@code formColor} is the form's own aura color, which goes before the aura's. */
+    private DraftPreview.AuraDraft aura(Entry entry, int formColor) {
+        return new DraftPreview.AuraDraft(text(entry, "type3D"), formColor != 0 ? formColor : color(entry, "color1"),
+            color(entry, "color2"), color(entry, "color3"), (int) number(entry, "alpha"),
+            (int) number(entry, "speed"), (float) number(entry, "size"), flag(entry, "hasLightning"),
+            color(entry, "lightningColor"), (int) number(entry, "lightningAlpha"));
+    }
+
+    private DraftPreview.OutlineDraft outline(Entry entry) {
+        return entry == null ? null : new DraftPreview.OutlineDraft(color(entry, "innerColor") & 0xFFFFFF,
+            color(entry, "outerColor") & 0xFFFFFF, (float) number(entry, "size"), (float) number(entry, "speed"),
+            (float) number(entry, "noiseSize"), (float) number(entry, "colorSmoothness"),
+            (float) number(entry, "colorInterpolation"), (float) number(entry, "pulsingSpeed"));
+    }
+
+    private DraftPreview.OverlayDraft overlay(Entry entry) {
+        return new DraftPreview.OverlayDraft(text(entry, "texture"), text(entry, "part"), text(entry, "colorType"),
+            color(entry, "color"), (float) number(entry, "alpha"), flag(entry, "glow"));
+    }
+
+    private List<String> skill(Entry entry) {
+        int levels = (int) number(entry, "maxLevel"), tp = (int) number(entry, "tpCost");
+        int mind = (int) number(entry, "mindCost");
+        var lines = new ArrayList<String>();
+        lines.add("A skill has no look, so this is its card.");
+        lines.add(text(entry, "description"));
+        for (int level = 1; level <= levels; level++)
+            lines.add("Level " + level + ":  " + tp + " TP, " + mind + " mind");
+        return lines;
+    }
+
+    private Object value(Entry entry, String field) {
+        return entry.value(data.field(entry.kind, field));
+    }
+
+    private double number(Entry entry, String field) {
+        return (Double) value(entry, field);
+    }
+
+    private int color(Entry entry, String field) {
+        return (Integer) value(entry, field);
+    }
+
+    private boolean flag(Entry entry, String field) {
+        return (Boolean) value(entry, field);
+    }
+
+    private String text(Entry entry, String field) {
+        return (String) value(entry, field);
+    }
+
+    private Entry linked(Entry entry, String field) {
+        return (Entry) value(entry, field);
     }
 
     private Button button(String id, String label, Runnable action) {
@@ -163,14 +260,10 @@ final class EditorPage extends UIElement {
         return button;
     }
 
-    private Object value(String field) {
-        return form.value(data.field(Kind.FORM, field));
-    }
-
     private void reset() {
         data.restore();
         trees.values().forEach(RecordTree::reload);
-        form = null;
+        formAura = auraCharacter = false;
         open(data.find(Kind.FORM, "Super Saiyan 2"));
         status.setText("Trial: the sample data is back as it was");
     }
