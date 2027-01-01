@@ -93,6 +93,18 @@ B and C run side by side. C calls B's record check through one method, agreed fi
 
 Rough edges carried over: drawing a draft needs its own hook (with records live too, for overlays), previewing another race must not write DBC's shared arrays, the screen ignores the GUI scale, and Crystal lacks per-entry labels in its array field and a way to hide "Show in a window".
 
+## Owner's feedback while trying round four, 2027-01-01
+1. A colour can be wiped (set to none, which is not the same as taking the parent's).
+2. No alpha in colour pickers, except where it is really used.
+
+## Saving with several items and several people (proposed, asked by the owner 2027-01-01)
+- Every open item has its own draft, marked on its tab while unsaved. Save saves that item; Save all saves every draft.
+- Closing an item with changes asks: save or discard. Closing the screen keeps the drafts until the world is left.
+- A draft holds only the values that were changed. Saving puts them on the record as it is now, so two people changing different values of one record both keep their work.
+- Only a value that both changed is a conflict: the editor shows theirs beside yours and asks which to keep. No locks.
+- Others' saves show at once in open items where you haven't changed that value.
+- If a record you are editing is deleted, the draft stays and can be saved as a new one.
+
 ## Risks, why milestone 2 is first
 - Only four Crystal widgets have been tried on 1.7.10. Lists, trees, tabs, dragging and the 3D view have not.
 - Whether DBC's player drawing works inside Crystal's 3D view is unknown, and drawing an unsaved draft needs a new hook.
