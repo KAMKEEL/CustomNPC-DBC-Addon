@@ -76,6 +76,23 @@ A good starting point; the layout is fairly okay. To change:
 3. Slider knobs about half their size.
 4. Design work on these screens uses Crystal's `cgui-design` skill (`.claude/skills/cgui-design` in the owner's CrystalGUI checkout).
 
+## Building the editor (2027-01-01)
+After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
+
+The code branch is `phase-8`, off `phase-6` with the trial merged in. Each letter works on its own branch; merges are MAIN's. A was the trial.
+
+| Letter | Milestones | Branch | Does | Files |
+| --- | --- | --- | --- | --- |
+| B | 3 | `p8/fields` | Describes every field of the five kinds once (type, limits, default, label, the old editors' category and group), reset to inherited, list changes, and a check of a record against the limits | `core/record`, `core/form`, `aura`, `outline`, `overlay`, `skill` and their tests |
+| C | 4 | `p8/requests` | Create, save, delete and reparent requests; permission on each (CustomNPC+'s, operators without it); save refused if the record changed since the draft; two-player test | `dbc` network and hooks, `main` only to fill the permission, fixtures |
+| D | 5, 6 | `p8/editor` | The screen moved out of the fixtures, real records, hooks for drawing a draft, forms | `dbc` client; starts after B and C are merged |
+| E | 7, 8 | `p8/kinds` | Auras, outlines, overlays, skills | `dbc` client; after D |
+| REVIEW | every commit | none | reads only |
+
+B and C run side by side. C calls B's record check through one method, agreed first: a record in, a list of problems out.
+
+Rough edges carried over: drawing a draft needs its own hook (with records live too, for overlays), previewing another race must not write DBC's shared arrays, the screen ignores the GUI scale, and Crystal lacks per-entry labels in its array field and a way to hide "Show in a window".
+
 ## Risks, why milestone 2 is first
 - Only four Crystal widgets have been tried on 1.7.10. Lists, trees, tabs, dragging and the 3D view have not.
 - Whether DBC's player drawing works inside Crystal's 3D view is unknown, and drawing an unsaved draft needs a new hook.
