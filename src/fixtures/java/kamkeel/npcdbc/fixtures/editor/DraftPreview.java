@@ -4,12 +4,18 @@ import com.crystalgraphics.mc.entity.CgEntityHook;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
+import JinRyuu.DragonBC.common.Npcs.EntityAura2;
 import JinRyuu.JBRA.RenderPlayerJBRA;
+import JinRyuu.JRMCore.JRMCoreH;
+import kamkeel.npcdbc.client.gui.global.auras.SubGuiAuraDisplay;
 import kamkeel.npcdbc.client.ClientConstants;
+import kamkeel.npcdbc.client.render.AuraPresets;
 import kamkeel.npcdbc.client.render.AuraRenderer;
+import kamkeel.npcdbc.client.render.ClientDBCLook;
 import kamkeel.npcdbc.client.render.DrawnForm;
 import kamkeel.npcdbc.client.render.PlayerOutlines;
 import kamkeel.npcdbc.client.render.Stencil;
+import kamkeel.npcdbc.client.shader.PostProcessing;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 import kamkeel.npcdbc.constants.enums.EnumAuraTypes3D;
 import kamkeel.npcdbc.core.form.FormAppearance;
@@ -26,14 +32,20 @@ import kamkeel.npcdbc.data.overlay.OverlayChain;
 import kamkeel.npcdbc.entity.EntityAura;
 import kamkeel.npcdbc.hook.Hook;
 import kamkeel.npcdbc.hook.Hooks;
+import kamkeel.npcdbc.mixins.late.IEntityAura;
+import kamkeel.npcdbc.mixins.late.IRenderEntityAura2;
 import kamkeel.npcdbc.scripted.DBCPlayerEvent;
 import kamkeel.npcdbc.util.PlayerDataUtil;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.common.MinecraftForge;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL30;
 
 import java.nio.ByteBuffer;
@@ -50,7 +62,8 @@ import java.util.function.Function;
  * real. The drawing itself is the game's and this mod's own.</p>
  *
  * <p>Outlines and auras are cut out with the stencil buffer, which Crystal's picture has none of, so the player is drawn
- * into a buffer of the trial's own that has one. Bloom, which draws into the main screen, is off meanwhile.</p>
+ * into a buffer of the trial's own that has one. Bloom is made for the main screen, so for the draw it is pointed at
+ * that buffer instead.</p>
  *
  * <p>Only for a game whose content isn't in records yet: with records the overlay loop reads them past the hooks, so a
  * draft overlay isn't drawn. A form the player is really in also still lends the preview its overlays and aura color.</p>
@@ -81,11 +94,37 @@ final class DraftPreview {
         static final Shown PLAIN = new Shown(null, null, null, null, true);
     }
 
+    /** Of the race list, after "Own". DBC's numbers. */
+    static final List<String> RACES = List.of("My own", "Human", "Saiyan", "Half-Saiyan", "Namekian", "Arcosian",
+        "Majin");
+    /** Stand-ins for the races the player isn't: hair, eye, body, C1, C2, C3. */
+    private static final int[][] RACE_COLORS = {
+        {0, 0, 0xF2C48D, 0, 0, 0}, {0, 0, 0xF2C48D, 0, 0, 0}, {0, 0, 0xF2C48D, 0, 0, 0},
+        {0, 0, 0x7CC95A, 0xE8807A, 0xE8C070, 0}, {0, 0, 0xF2F2F2, 0x9B4FB0, 0xE8807A, 0xF2F2F2},
+        {0, 0, 0xF2A0C0, 0, 0, 0}};
+
+    /** The preview's character. Race -1 and colors 0 are the player's own. */
+    record Base(int race, int hair, int eye, int body, int bodyC1, int bodyC2, int bodyC3) {
+        static final Base OWN = new Base(-1, 0, 0, 0, 0, 0, 0);
+
+        Base race(int race) {
+            return new Base(race, hair, eye, body, bodyC1, bodyC2, bodyC3);
+        }
+
+        Base color(int part, int value) {
+            int[] parts = {hair, eye, body, bodyC1, bodyC2, bodyC3};
+            parts[part] = value;
+            return new Base(race, parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]);
+        }
+    }
+
+    static volatile Base base = Base.OWN;
+    static volatile boolean dbcAura;
     private static volatile Shown shown = Shown.PLAIN;
     /** The draw's offset in the view's units, down positive. */
     static volatile float panY;
     /** How many auras and outlines the preview has drawn, for the test. */
-    static volatile int auras, outlines;
+    static volatile int auras, outlines, blooms;
     private static volatile Object drawing;
     private static boolean installed;
 
@@ -128,7 +167,8 @@ final class DraftPreview {
         installed = true;
         Function<EntityPlayer, DrawnForm> looks = Hooks.DRAWN_FORM.get();
         wrap(Hooks.DRAWN_FORM, (Function<EntityPlayer, DrawnForm>) player ->
-            player == drawing && current.form != null ? drawnForm(current.form) : looks.apply(player));
+            player == drawing && (current.form != null || !looked.equals(Base.OWN)) ? drawnForm(current.form)
+                : looks.apply(player));
         Function<EntityPlayer, FormSizing> sizes = Hooks.FORM_SIZING.get();
         wrap(Hooks.FORM_SIZING, (Function<EntityPlayer, FormSizing>) player -> {
             return player == drawing && current.form != null
@@ -141,14 +181,26 @@ final class DraftPreview {
         ReflectionHelper.setPrivateValue(Hook.class, hook, wrapper, "target");
     }
 
-    private static DrawnForm drawnForm(Form form) {
+    /** {@code form} is null where no form is shown, and then only the character's own look is drawn. */
+    private static DrawnForm drawnForm(Form drawn) {
+        Form form = drawn != null ? drawn : new Form("base", 0, 0, 0, 0, 0, 0, 0, 1, 1, true, false, false, false, 0);
         var body = new FormAppearance.Body(form.size, form.width, false, "", form.fur, form.furType, false);
         var face = new FormAppearance.Face(form.eyebrows, form.pupils, form.berserk,
             Collections.nCopies(FormAppearance.EYE_TYPES + 1, Collections.<String>emptySet()));
-        var colors = new FormAppearance.Colors(rgb(form.bodyColor), rgb(form.bodyC1), rgb(form.bodyC2),
-            rgb(form.bodyC3), rgb(form.hairColor), rgb(form.eyeColor), rgb(form.furColor), -1, -1);
+        var colors = new FormAppearance.Colors(color(form.bodyColor, looked.body, 2), color(form.bodyC1, looked.bodyC1, 3),
+            color(form.bodyC2, looked.bodyC2, 4), color(form.bodyC3, looked.bodyC3, 5),
+            color(form.hairColor, looked.hair, 0), color(form.eyeColor, looked.eye, 1), rgb(form.furColor), -1, -1);
         return new DrawnForm(new FormAppearance(body, new FormAppearance.Hair(form.hair, "", false), face, colors,
             new FormAppearance.Sounds("", ""), false, Collections.<String>emptySet(), null, null, null), false);
+    }
+
+    /** The form's, else the character's, else the stand-in of a race the player isn't. */
+    private static int color(int form, int own, int part) {
+        if (form != 0)
+            return rgb(form);
+        if (own != 0)
+            return rgb(own);
+        return otherRace && RACE_COLORS[looked.race][part] != 0 ? RACE_COLORS[looked.race][part] : -1;
     }
 
     private static OverlayDraft chainOf;
@@ -174,19 +226,24 @@ final class DraftPreview {
     private static int buffer, colors, depthStencil, bufferWidth, bufferHeight;
     private static int target;
     private static Shown current;
-    private static boolean bloom, inGui;
+    private static Base looked = Base.OWN;
+    private static boolean otherRace;
+    private static int raceAt = -1;
+    private static String raceWas;
+    private static byte dataRace;
+    private static boolean inGui, scissor;
     private static int view;
 
     private static void begin(EntityPlayer player) {
         var game = Minecraft.getMinecraft();
         current = shown;
-        bloom = ConfigDBCClient.EnableBloom;
-        ConfigDBCClient.EnableBloom = false;
         inGui = ClientConstants.renderingGUI;
         ClientConstants.renderingGUI = true;
         // The aura of the player's own first person view is drawn faint.
         view = game.gameSettings.thirdPersonView;
         game.gameSettings.thirdPersonView = 1;
+
+        looked = base;
 
         added = null;
         if (current.overlay != null) {
@@ -197,23 +254,121 @@ final class DraftPreview {
         target = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         VIEWPORT.clear();
         GL11.glGetInteger(GL11.GL_VIEWPORT, VIEWPORT);
-        int width = VIEWPORT.get(0) + VIEWPORT.get(2), height = VIEWPORT.get(1) + VIEWPORT.get(3);
-        if (width > bufferWidth || height > bufferHeight)
-            allocate(Math.max(width, bufferWidth), Math.max(height, bufferHeight));
-        copy(target, buffer);
+        // Crystal's picture can be a page bigger than the screen, and bloom works on the screen's size from the
+        // corner. So the picture is drawn at the corner of a buffer of that size.
+        int width = Math.max(VIEWPORT.get(2), game.displayWidth), height = Math.max(VIEWPORT.get(3), game.displayHeight);
+        if (width != bufferWidth || height != bufferHeight)
+            allocate(width, height);
+        scissor = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        // A new one clears itself, which moves the viewport.
+        if (stand == null)
+            stand = new net.minecraft.client.shader.Framebuffer(1, 1, false);
+        takeIn();
+        GL11.glViewport(0, 0, VIEWPORT.get(2), VIEWPORT.get(3));
+        aimBloom();
+        // Last, so that nothing that fails above leaves the race swapped.
+        swapRace(player);
+    }
+
+    private static void swapRace(EntityPlayer player) {
+        raceAt = -1;
+        otherRace = false;
+        ClientDBCLook look = looked.race < 0 ? null : ClientDBCLook.of(player);
+        if (look == null || look.race() == looked.race || !mayFakeRace(player))
+            return;
+        raceAt = look.index();
+        raceWas = JRMCoreH.data1[raceAt];
+        JRMCoreH.data1[raceAt] = looked.race + raceWas.substring(raceWas.indexOf(';'));
+        var data = DBCData.get(player);
+        dataRace = data.Race;
+        data.Race = (byte) looked.race;
+        otherRace = true;
+    }
+
+    /**
+     * The race is faked in what the server of a single player's game reads too, so not in a world open to others.
+     * Nor in a DBC form, which another race may not have.
+     */
+    private static boolean mayFakeRace(EntityPlayer player) {
+        return !(MinecraftServer.getServer() instanceof IntegratedServer server && server.getPublic())
+            && DBCData.get(player).State == 0;
+    }
+
+    private static void restoreRace(EntityPlayer player) {
+        if (raceAt < 0)
+            return;
+        JRMCoreH.data1[raceAt] = raceWas;
+        DBCData.get(player).Race = dataRace;
+        raceAt = -1;
+    }
+
+    private static net.minecraft.client.shader.Framebuffer screen, stand;
+    private static int bloomBuffer, bloomTexture, realBloomBuffer, realBloomTexture, previousBuffer;
+    private static boolean aimed, pending;
+
+    /** Points bloom at the preview's buffer, so that a glow lands in the picture and not on the screen. */
+    private static void aimBloom() {
+        aimed = PostProcessing.hasInitialized && PostProcessing.bloomSupported && ConfigDBCClient.EnableBloom
+            && bufferWidth == Minecraft.getMinecraft().displayWidth
+            && bufferHeight == Minecraft.getMinecraft().displayHeight;
+        if (!aimed) {
+            bloomWas = ConfigDBCClient.EnableBloom;
+            ConfigDBCClient.EnableBloom = false;
+            return;
+        }
+        screen = PostProcessing.MAIN;
+        realBloomBuffer = PostProcessing.MAIN_BLOOM_BUFFER;
+        realBloomTexture = PostProcessing.MAIN_BLOOM_TEXTURE;
+        previousBuffer = PostProcessing.PREVIOUS_BUFFER;
+        pending = PostProcessing.processBloom;
         GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, buffer);
-        clearDepthAndStencil();
+        stand.framebufferObject = buffer;
+        stand.framebufferTexture = colors;
+        PostProcessing.MAIN = stand;
+        PostProcessing.MAIN_BLOOM_BUFFER = bloomBuffer;
+        PostProcessing.MAIN_BLOOM_TEXTURE = bloomTexture;
+        PostProcessing.processBloom = false;
+    }
+
+    private static boolean bloomWas;
+
+    /** After everything that glows is drawn, as the mod does for a player in a GUI. */
+    private static void bloom() {
+        if (!aimed || !PostProcessing.processBloom)
+            return;
+        GL11.glDisable(GL11.GL_STENCIL_TEST);
+        GL11.glViewport(0, 0, bufferWidth, bufferHeight);
+        PostProcessing.bloom(1.5f, true);
+        GL11.glViewport(0, 0, VIEWPORT.get(2), VIEWPORT.get(3));
+        blooms++;
+    }
+
+    private static void restoreBloom() {
+        if (!aimed) {
+            ConfigDBCClient.EnableBloom = bloomWas;
+            return;
+        }
+        PostProcessing.MAIN = screen;
+        PostProcessing.MAIN_BLOOM_BUFFER = realBloomBuffer;
+        PostProcessing.MAIN_BLOOM_TEXTURE = realBloomTexture;
+        PostProcessing.PREVIOUS_BUFFER = previousBuffer;
+        PostProcessing.processBloom = pending;
     }
 
     private static void end() {
         GL11.glDisable(GL11.GL_STENCIL_TEST);
-        copy(buffer, target);
+        copy(buffer, 0, 0, target, VIEWPORT.get(0), VIEWPORT.get(1));
         GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, target);
+        GL11.glViewport(VIEWPORT.get(0), VIEWPORT.get(1), VIEWPORT.get(2), VIEWPORT.get(3));
+        if (scissor)
+            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        restoreBloom();
+        restoreRace((EntityPlayer) drawing);
         if (added != null)
             PlayerDataUtil.getClientDBCInfo().overlayManager.chains.remove(added);
         Minecraft.getMinecraft().gameSettings.thirdPersonView = view;
         ClientConstants.renderingGUI = inGui;
-        ConfigDBCClient.EnableBloom = bloom;
     }
 
     private static void allocate(int width, int height) {
@@ -221,6 +376,8 @@ final class DraftPreview {
             GL30.glDeleteFramebuffers(buffer);
             GL30.glDeleteRenderbuffers(depthStencil);
             GL11.glDeleteTextures(colors);
+            GL30.glDeleteFramebuffers(bloomBuffer);
+            GL11.glDeleteTextures(bloomTexture);
         }
         bufferWidth = width;
         bufferHeight = height;
@@ -241,14 +398,38 @@ final class DraftPreview {
         GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, colors, 0);
         GL30.glFramebufferRenderbuffer(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_STENCIL_ATTACHMENT, GL30.GL_RENDERBUFFER,
             depthStencil);
+
+        bloomTexture = GL11.glGenTextures();
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, bloomTexture);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+        GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGBA16F, width, height, 0, GL11.GL_RGBA,
+            GL11.GL_UNSIGNED_BYTE, (ByteBuffer) null);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
+        bloomBuffer = GL30.glGenFramebuffers();
+        GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, bloomBuffer);
+        GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, colors, 0);
+        GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT2, GL11.GL_TEXTURE_2D, bloomTexture, 0);
+        GL30.glFramebufferRenderbuffer(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_STENCIL_ATTACHMENT, GL30.GL_RENDERBUFFER,
+            depthStencil);
     }
 
-    /** The picture's own rectangle, as it is. */
-    private static void copy(int from, int to) {
-        int x = VIEWPORT.get(0), y = VIEWPORT.get(1), right = x + VIEWPORT.get(2), top = y + VIEWPORT.get(3);
+    /** The picture as it is before the player, with depth and stencil empty. */
+    private static void takeIn() {
+        copy(target, VIEWPORT.get(0), VIEWPORT.get(1), buffer, 0, 0);
+        GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, buffer);
+        clearDepthAndStencil();
+    }
+
+    /** A rectangle of the picture's size. */
+    private static void copy(int from, int fromX, int fromY, int to, int toX, int toY) {
+        int width = VIEWPORT.get(2), height = VIEWPORT.get(3);
         GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, from);
         GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, to);
-        GL30.glBlitFramebuffer(x, y, right, top, x, y, right, top, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+        GL30.glBlitFramebuffer(fromX, fromY, fromX + width, fromY + height, toX, toY, toX + width, toY + height,
+            GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
     }
 
     private static void clearDepthAndStencil() {
@@ -262,10 +443,8 @@ final class DraftPreview {
     private static AuraDraft auraOf;
     private static EntityPlayer auraOn;
 
-    /** The old aura entity, made for the draft and never added to the world. */
-    private static EntityAura aura(EntityPlayer player, AuraDraft draft) {
-        if (draft.equals(auraOf) && player == auraOn && aura.worldObj == player.worldObj)
-            return aura;
+    /** The old record the renderers read, filled from the draft. */
+    private static Aura record(AuraDraft draft) {
         var record = new Aura(-1000, "Preview");
         var display = record.display;
         display.type = EnumAuraTypes3D.values()[AURA_TYPES.indexOf(draft.type)];
@@ -278,17 +457,60 @@ final class DraftPreview {
         display.hasLightning = draft.lightning;
         display.lightningColor = rgb(draft.lightningColor);
         display.lightningAlpha = draft.lightningAlpha;
+        return record;
+    }
 
+    /** The revamp renderer's entity, made for the draft and never added to the world. */
+    private static EntityAura aura(EntityPlayer player, AuraDraft draft) {
+        if (draft.equals(auraOf) && player == auraOn && aura.worldObj == player.worldObj)
+            return aura;
         var data = DBCData.get(player);
         EntityAura real = data.auraEntity;
         int color = data.activeAuraColor;
-        aura = new EntityAura(player, record).load(true);
+        aura = new EntityAura(player, record(draft)).load(true);
         data.auraEntity = real;
         data.activeAuraColor = color;
         aura.alpha = aura.maxAlpha;
         auraOf = draft;
         auraOn = player;
         return aura;
+    }
+
+    /** DBC's renderer's entity, set up as the mod spawns one, but never added to the world. */
+    private static EntityAura2 dbcAura(EntityPlayer player, AuraDraft draft) {
+        var display = record(draft).display;
+        var data = DBCData.get(player);
+        var made = new EntityAura2(player.worldObj, player.getCommandSenderName(), 0, data.State, data.State2, 5, false);
+        var extra = (IEntityAura) made;
+        extra.setAuraData(data);
+        extra.setEntity(player);
+        made.setAlp(0.2F);
+        if (display.hasSize())
+            extra.setSize(extra.getSize() * display.size);
+        extra.setHasLightning(display.hasLightning);
+        extra.setLightningColor(display.lightningColor);
+        extra.setLightningAlpha(display.lightningAlpha);
+        int color = data.AuraColor > 0 ? data.AuraColor : JRMCoreH.Algnmnt_rc(data.Alignment);
+        int typeColor = EnumAuraTypes3D.getManualAuraColor(display.type, false);
+        if (typeColor != -1)
+            color = typeColor;
+        AuraPresets.apply(made, display.type.getName(), display.type2D.getName());
+        extra.setType2D(display.type2D);
+        if (display.type == EnumAuraTypes3D.None)
+            made.setRendPass(-1);
+        made.setCol(display.hasColor("color1") ? display.color1 : color);
+        if (display.hasColor("color2"))
+            made.setColL2(display.color2);
+        if (display.hasColor("color3"))
+            made.setColL3(display.color3);
+        if (display.hasAlpha("aura"))
+            made.setAlp(display.alpha / 255f);
+        if (display.hasSpeed())
+            made.setSpd(display.speed);
+        made.setPosition(0, 0, 0);
+        made.lastTickPosX = made.lastTickPosY = made.lastTickPosZ = 0;
+        made.ticksExisted = player.ticksExisted;
+        return made;
     }
 
     /** Registered once; does nothing for any draw but the preview's. */
@@ -324,12 +546,47 @@ final class DraftPreview {
             var player = (EntityPlayer) event.entity;
             if (!current.character) {
                 // Takes the player out again, leaving the picture as it was before.
-                copy(target, buffer);
-                GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, buffer);
-                clearDepthAndStencil();
+                takeIn();
             }
-            if (current.aura == null || AuraRenderer.Instance == null)
-                return;
+            if (current.aura != null) {
+                if (dbcAura)
+                    drawDbcAura(player);
+                else if (AuraRenderer.Instance != null)
+                    drawAura(player);
+            }
+            bloom();
+        }
+
+        private static void drawDbcAura(EntityPlayer player) {
+            var made = dbcAura(player, current.aura);
+            // Drawn as the old editor draws it: the mod's GUI flag, at full release and not as a first person's
+            // own aura, which DBC all but hides.
+            var data = DBCData.get(player);
+            var settings = Minecraft.getMinecraft().gameSettings;
+            byte release = data.Release;
+            int view = settings.thirdPersonView;
+            boolean guiAura = SubGuiAuraDisplay.useGUIAura;
+            Minecraft.getMinecraft().entityRenderer.disableLightmap(0);
+            GL11.glEnable(GL11.GL_STENCIL_TEST);
+            GL11.glStencilFunc(GL11.GL_GREATER, player.getEntityId() % 256, 0xFF);
+            GL11.glStencilMask(0x0);
+            GL11.glPushMatrix();
+            try {
+                SubGuiAuraDisplay.useGUIAura = true;
+                data.Release = 100;
+                settings.thirdPersonView = 1;
+                ((IRenderEntityAura2) RenderManager.instance.getEntityRenderObject(made)).renderParticle(made, 1);
+            } finally {
+                SubGuiAuraDisplay.useGUIAura = guiAura;
+                data.Release = release;
+                settings.thirdPersonView = view;
+                GL11.glPopMatrix();
+            }
+            Stencil.postStencilRendering();
+            auras++;
+        }
+
+        private static void drawAura(EntityPlayer player) {
             EntityAura drawn = aura(player, current.aura);
             drawn.ticksExisted = player.ticksExisted;
             var renderer = Minecraft.getMinecraft().entityRenderer;

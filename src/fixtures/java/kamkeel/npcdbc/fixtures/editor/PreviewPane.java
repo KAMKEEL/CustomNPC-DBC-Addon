@@ -4,16 +4,25 @@ import com.crystalgraphics.mc.entity.CgEntityRef;
 import com.crystalgraphics.mc.render.entity.CgEntityPicture;
 import com.crystalgraphics.mc.render.entity.CgEntityPose;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.core.config.ConfigDescriptor;
+import com.crystalgui.core.property.Property;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.service.Drag;
+import com.crystalgui.widget.config.Configurator;
+import com.crystalgui.widget.config.ConfiguratorGroup;
+import com.crystalgui.widget.config.ConfiguratorPanel;
+import com.crystalgui.widget.config.control.ColorControl;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.display.FrameStatsOverlay;
 import com.crystalgui.widget.game.EntityView;
 import com.crystalgui.widget.text.UIText;
+import kamkeel.npcdbc.config.ConfigDBCClient;
 
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * What the open record looks like: the player in the draft, or a card for a kind that has no picture. Left drag turns,
@@ -28,12 +37,16 @@ final class PreviewPane extends UIElement {
     private final UIElement card = new UIElement();
     private final UIElement buttons = new UIElement();
     private final Button toggle = new Button("");
+    private final Button renderer = new Button("");
+    private final UIElement look = new UIElement();
+    private final Popups popups;
     Runnable onToggle = () -> { };
     private boolean wide;
     float yaw = 20, tilt, zoom = 1, pan;
     private float fitted, size = 1;
 
-    PreviewPane() {
+    PreviewPane(Popups popups) {
+        this.popups = popups;
         addClass("preview");
         addClass("panel");
         view.addClass("preview-view");
@@ -67,11 +80,22 @@ final class PreviewPane extends UIElement {
         toggle.setId("preview-toggle");
         toggle.onPressed.connect(() -> onToggle.run());
         buttons.append(toggle);
+        // Which of the two renderers draws the aura, starting with the player's own setting.
+        renderer.setId("preview-renderer");
+        renderer.onPressed.connect(() -> {
+            DraftPreview.dbcAura = !DraftPreview.dbcAura;
+            showRenderer();
+        });
+        DraftPreview.dbcAura = !ConfigDBCClient.RevampAura;
+        showRenderer();
+        buttons.append(renderer);
         buttons.append(button("view-front", "Front", () -> look(0, 1, false)));
         buttons.append(button("view-back", "Back", () -> look(180, 1, false)));
         buttons.append(button("view-head", "Head", () -> look(20, 3, true)));
         buttons.append(button("view-fps", "FPS", () -> FrameStatsOverlay.toggleOn(document())));
-        append(title, view, card, state, buttons);
+        append(title, view, card, state, buttons, look);
+        DraftPreview.base = DraftPreview.Base.OWN;
+        showLook(true);
         // The picture's size follows the view's, which is known only after a layout.
         onConnected(() -> document().animation().every(this, dt -> {
             Box box = view.box();
@@ -93,6 +117,58 @@ final class PreviewPane extends UIElement {
             toggle.setText(label);
     }
 
+    void hasAura(boolean aura) {
+        renderer.setDisplayed(aura);
+    }
+
+    private void showRenderer() {
+        renderer.setText(DraftPreview.dbcAura ? "Renderer: DBC" : "Renderer: Revamp");
+    }
+
+    /** The character the preview draws on: what shows wherever a record leaves the look alone. No record has it. */
+    private void showLook(boolean collapsed) {
+        look.removeAll();
+        ConfiguratorPanel panel = new ConfiguratorPanel();
+        panel.addClass("look");
+        ConfiguratorGroup group = new ConfiguratorGroup("Your character (preview only)", collapsed);
+        group.setId("look");
+        panel.append(group);
+        Configurator race = panel.propTo(group.content(),
+            ConfigDescriptor.select("look-race", "Race", DraftPreview.RACES),
+            Property.derived(() -> DraftPreview.RACES.get(DraftPreview.base.race() + 1), value -> {
+                DraftPreview.base = DraftPreview.base.race(DraftPreview.RACES.indexOf(value) - 1);
+            }));
+        race.setId("field-look-race");
+        popups.dress(race);
+        color(panel, group, "hair", "Hair", () -> DraftPreview.base.hair(),
+            value -> DraftPreview.base = DraftPreview.base.color(0, value));
+        color(panel, group, "eye", "Eye", () -> DraftPreview.base.eye(),
+            value -> DraftPreview.base = DraftPreview.base.color(1, value));
+        color(panel, group, "body", "Body", () -> DraftPreview.base.body(),
+            value -> DraftPreview.base = DraftPreview.base.color(2, value));
+        color(panel, group, "c1", "Body C1", () -> DraftPreview.base.bodyC1(),
+            value -> DraftPreview.base = DraftPreview.base.color(3, value));
+        color(panel, group, "c2", "Body C2", () -> DraftPreview.base.bodyC2(),
+            value -> DraftPreview.base = DraftPreview.base.color(4, value));
+        color(panel, group, "c3", "Body C3", () -> DraftPreview.base.bodyC3(),
+            value -> DraftPreview.base = DraftPreview.base.color(5, value));
+        group.content().append(button("look-reset", "Back to my own", () -> {
+            DraftPreview.base = DraftPreview.Base.OWN;
+            showLook(false);
+        }));
+        look.append(panel);
+    }
+
+    private void color(ConfiguratorPanel panel, ConfiguratorGroup group, String id, String label,
+                       Supplier<Integer> get, Consumer<Integer> set) {
+        Configurator row = panel.propTo(group.content(), ConfigDescriptor.color("look-" + id, label),
+            Property.derived(get, set));
+        row.setId("field-look-" + id);
+        if (row.control() instanceof ColorControl color)
+            color.zeroLabel("my own");
+        popups.dress(row);
+    }
+
     /** An aura reaches far past the player, so the picture steps back for one. */
     void wide(boolean wide) {
         this.wide = wide;
@@ -109,6 +185,7 @@ final class PreviewPane extends UIElement {
         view.setDisplayed(lines == null);
         state.setDisplayed(lines == null);
         buttons.setDisplayed(lines == null);
+        look.setDisplayed(lines == null);
     }
 
     /** A bigger form grows from its feet, so the picture moves down by half of the growth. */

@@ -1,11 +1,16 @@
 package kamkeel.npcdbc.fixtures.editor;
 
+import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.Configurator;
+import com.crystalgui.widget.config.control.ColorControl;
+import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.overlay.Dialog;
+import com.crystalgui.widget.overlay.Dropdown;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
@@ -154,6 +159,8 @@ public class EditorTest {
         steps.add(() -> click(page -> element(page, "tab-Attributes")));
         steps.add(() -> click(page -> element(page, "group-Attributes").children().get(0)));
         shot("editor-p14-attributes");
+        popupsAndName();
+        previewChoices();
 
         steps.add(() -> press(page -> divider(page), 0.5f, 0.5f, 0));
         steps.add(() -> move(60, 0, true));
@@ -210,6 +217,100 @@ public class EditorTest {
         steps.add(() -> screenshot("editor-14-command"));
         steps.add(() -> click(page -> element(page, "close")));
         FMLCommonHandler.instance().bus().register(this);
+    }
+
+    /** A list, two color pickers one after the other, and a menu name rubbed out. */
+    private void popupsAndName() {
+        steps.add(() -> click(page -> element(page, "tab-Display")));
+        steps.add(() -> click(page -> inside(element(page, "field-eyeMode"), Dropdown.class)));
+        shot("editor-q1-list");
+        steps.add(() -> click(page -> page.status));
+        record("White glow", Kind.OUTLINE);
+        steps.add(() -> click(page -> inside(element(page, "field-outerColor"), ColorControl.class).swatch()));
+        shot("editor-q2-picker");
+        steps.add(() -> click(page -> inside(element(page, "field-innerColor"), ColorControl.class).swatch()));
+        steps.add(() -> check("a second swatch leaves one picker open", page -> openPickers(page) == 1));
+        shot("editor-q3-other-picker");
+        steps.add(() -> click(page -> page.status));
+        steps.add(() -> check("a click away closes the picker", page -> openPickers(page) == 0));
+
+        record("God aura", Kind.AURA);
+        steps.add(() -> click(page -> inside(element(page, "field-menuName"), TextField.class)));
+        steps.add(() -> key(CgKeyCodes.KEY_END, 1));
+        steps.add(() -> key(CgKeyCodes.KEY_BACK, 20));
+        shot("editor-q4-name-emptied");
+        steps.add(() -> click(page -> page.preview.children().get(0)));
+        steps.add(() -> { });
+        steps.add(() -> check("an empty menu name is not taken",
+            page -> "God aura".equals(page.inspector.entry.value(page.data.field(Kind.AURA, "menuName")))));
+        shot("editor-q5-name-back");
+    }
+
+    private void previewChoices() {
+        record("God aura", Kind.AURA);
+        steps.add(() -> click(page -> element(page, "preview-toggle")));
+        steps.add(() -> DraftPreview.dbcAura = false);
+        shot("editor-q6-revamp");
+        steps.add(() -> click(page -> element(page, "preview-renderer")));
+        steps.add(() -> DraftPreview.auras = 0);
+        shot("editor-q7-dbc");
+        steps.add(() -> check("DBC's renderer drew the aura", page -> DraftPreview.dbcAura && DraftPreview.auras > 0));
+        record("Super Saiyan", Kind.FORM);
+        steps.add(() -> click(page -> element(page, "preview-toggle")));
+        shot("editor-q8-dbc-form");
+        steps.add(() -> click(page -> element(page, "preview-renderer")));
+        shot("editor-q9-revamp-form");
+        steps.add(() -> click(page -> element(page, "preview-toggle")));
+        record("White glow", Kind.OUTLINE);
+        shot("editor-q10-outline-bloom");
+        steps.add(() -> check("the outline has bloom", page -> DraftPreview.blooms > 0));
+        record("Super Saiyan", Kind.FORM);
+        steps.add(() -> click(page -> element(page, "look").children().get(0)));
+        shot("editor-q11-look");
+        for (int race : new int[]{4, 5, 6, 2}) {
+            steps.add(() -> click(page -> inside(element(page, "field-look-race"), Dropdown.class)));
+            steps.add(() -> { });
+            steps.add(() -> click(page -> inside(element(page, "field-look-race"), Dropdown.class).getMenu()
+                .getItems().get(race)));
+            shot("editor-q12-race-" + race);
+        }
+        record("Black edge", Kind.OUTLINE);
+        steps.add(() -> DraftPreview.base = DraftPreview.base.color(0, 0xFFFF40FF).color(2, 0xFF60C060));
+        shot("editor-q13-own-colors");
+        steps.add(() -> click(page -> element(page, "look-reset")));
+        shot("editor-q14-own-again");
+    }
+
+    private static <T> T inside(UIElement element, Class<T> type) {
+        T found = search(element, type);
+        if (found == null)
+            throw new IllegalStateException("No " + type.getSimpleName() + " there");
+        return found;
+    }
+
+    private static <T> T search(UIElement element, Class<T> type) {
+        if (type.isInstance(element))
+            return type.cast(element);
+        for (UIElement child : element.children()) {
+            T found = search(child, type);
+            if (found != null)
+                return found;
+        }
+        return null;
+    }
+
+    private static int openPickers(UIElement element) {
+        int open = element instanceof Dialog dialog && dialog.isOpen() ? 1 : 0;
+        for (UIElement child : element.children())
+            open += openPickers(child);
+        return open;
+    }
+
+    private void key(int key, int times) {
+        for (int i = 0; i < times; i++) {
+            CgUiScreen.hostKey(key, true);
+            CgUiScreen.hostKey(key, false);
+        }
     }
 
     public boolean isDone() {

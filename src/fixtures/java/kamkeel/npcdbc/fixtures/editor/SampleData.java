@@ -54,7 +54,9 @@ final class SampleData {
 
         /** The record that has this value, this one or a parent. Null where nothing sets it. */
         Entry source(FieldDef field) {
-            for (Entry at = this; at != null; at = at.parent)
+            // As in RecordForm, a form's menu name is its own and no child takes it.
+            boolean ownOnly = kind == Kind.FORM && field.id().equals("menuName");
+            for (Entry at = this; at != null; at = ownOnly ? null : at.parent)
                 if (at.own.containsKey(field.id()))
                     return at;
             return null;
@@ -172,6 +174,8 @@ final class SampleData {
 
     private Entry add(Kind kind, String name, Entry parent, Object... values) {
         Entry entry = new Entry(kind, name, parent == null ? tops.get(kind) : parent);
+        if (fields.get(kind).stream().anyMatch(field -> field.id().equals("menuName")))
+            entry.own.put("menuName", name);
         for (int i = 0; i < values.length; i += 2)
             entry.own.put((String) values[i], values[i + 1]);
         return entry;
@@ -181,7 +185,7 @@ final class SampleData {
         f.in("General", "");
         f.select("race", "Race", "All Races", "All Races", "Human", "All Saiyans", "Pure Saiyan", "Half-Saiyan",
             "Namekian", "Arcosian", "Majin");
-        f.text("menuName", "Menu Name");
+        f.menuName();
         f.number("strength", "Strength", 1, -10000, 10000);
         f.number("dexterity", "Dexterity", 1, -10000, 10000);
         f.number("willpower", "Willpower", 1, -10000, 10000);
@@ -300,7 +304,7 @@ final class SampleData {
     }
 
     private static void auraFields(Fields f) {
-        f.text("menuName", "Menu Name");
+        f.menuName();
         f.flag("overrideDBCAura", "Overrides DBC forms");
         f.flag("copyDBCSuperformColors", "Copy DBC Aura colors");
         f.slot("secondaryAura", "Secondary Aura", Kind.AURA);
@@ -412,6 +416,11 @@ final class SampleData {
 
         void text(String id, String label) {
             add(id, label, Type.TEXT, "", 0, 0, List.of(), null);
+        }
+
+        /** A new record's, as in the records and the old editors. It is never empty. */
+        void menuName() {
+            add("menuName", "Menu Name", Type.TEXT, "&aNEW", 0, 0, List.of(), null);
         }
 
         void slot(String id, String label, Kind kind) {

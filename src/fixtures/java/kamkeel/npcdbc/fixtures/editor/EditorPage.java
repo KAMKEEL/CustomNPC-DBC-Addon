@@ -53,6 +53,8 @@ final class EditorPage extends UIElement {
         .editor .fields .marks .hint { color: #A0A0A0; }
         .editor .inherited-value .__inline__ { opacity: 0.5; }
         .editor .own-value { background-color: #3C852740; }
+        .editor .look { width: 100%; max-height: 330px; color: #E8E8E8; background-color: #202028E0; }
+        .editor .look .__configurator__ { flex-direction: row; width: 100%; padding: 2px 4px; }
         .editor .slot-row { width: 100%; padding: 4px; flex-shrink: 0; }
         .editor .slot-label { width: 150px; }
         .editor .slot { flex-grow: 1; height: 36px; justify-content: center; padding: 4px; outline: 2px #808080; }
@@ -62,7 +64,7 @@ final class EditorPage extends UIElement {
     final SampleData data = new SampleData();
     final Map<Kind, RecordTree> trees = new EnumMap<>(Kind.class);
     final Map<Kind, Tab> tabs = new EnumMap<>(Kind.class);
-    final PreviewPane preview = new PreviewPane();
+    final PreviewPane preview;
     final Inspector inspector;
     final TabView library = new TabView();
     final SplitView split = new SplitView();
@@ -83,7 +85,9 @@ final class EditorPage extends UIElement {
                 styles.removeStylesheet(ore);
             };
         });
-        inspector = new Inspector(data, this::showDraft);
+        Popups popups = new Popups(this);
+        preview = new PreviewPane(popups);
+        inspector = new Inspector(data, popups, this::showDraft);
         preview.onToggle = () -> {
             if (inspector.entry.kind == Kind.AURA)
                 auraCharacter = !auraCharacter;
@@ -185,6 +189,7 @@ final class EditorPage extends UIElement {
         preview.title(title);
         preview.toggle(toggle);
         preview.wide(shown.aura() != null);
+        preview.hasAura(shown.aura() != null);
         preview.size(size);
         DraftPreview.publish(shown);
     }

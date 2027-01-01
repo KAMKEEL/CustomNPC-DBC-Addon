@@ -5,6 +5,7 @@ import com.crystalgui.core.property.Property;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.DragEvent;
 import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.config.Configurator;
 import com.crystalgui.widget.config.ConfiguratorGroup;
 import com.crystalgui.widget.config.ConfiguratorPanel;
@@ -31,6 +32,7 @@ import java.util.Set;
 final class Inspector extends UIElement {
     private final SampleData data;
     private final Runnable edited;
+    private final Popups popups;
     private final List<Runnable> marks = new ArrayList<>();
     private final UIText name = new UIText("");
     private final UIText parent = new UIText("");
@@ -39,7 +41,8 @@ final class Inspector extends UIElement {
     private String openTab;
     Entry entry;
 
-    Inspector(SampleData data, Runnable edited) {
+    Inspector(SampleData data, Popups popups, Runnable edited) {
+        this.popups = popups;
         this.data = data;
         this.edited = edited;
         addClass("inspector");
@@ -134,13 +137,32 @@ final class Inspector extends UIElement {
             case SELECT -> panel.propTo(parent, ConfigDescriptor.select(field.id(), field.label(), field.options()),
                 property(shown, field, String.class));
             case TEXT -> panel.propTo(parent, ConfigDescriptor.text(field.id(), field.label()),
-                property(shown, field, String.class));
+                field.id().equals("menuName") ? menuName(shown, field) : property(shown, field, String.class));
             case SLOT -> throw new IllegalStateException("A slot is no row");
         };
         row.setId("field-" + field.id());
         if (row.control() instanceof ColorControl color)
             color.zeroLabel("player's own");
         row.append(marks(row, field));
+        popups.dress(row);
+        if (field.id().equals("menuName"))
+            showOnBlur(row.control(), shown, field);
+    }
+
+    /** As the old editor: an empty menu name is not taken, and the one before it stays. */
+    private Property<String> menuName(Entry shown, FieldDef field) {
+        return Property.derived(() -> (String) shown.value(field), value -> {
+            if (value.isBlank())
+                return;
+            shown.set(field, value);
+            changed();
+        });
+    }
+
+    private void showOnBlur(UIElement element, Entry shown, FieldDef field) {
+        if (element instanceof TextField text)
+            text.onBlur.attachListener((blurred, event) -> text.setText((String) shown.value(field)), false, true);
+        element.children().forEach(child -> showOnBlur(child, shown, field));
     }
 
     private static ConfigDescriptor number(FieldDef field) {
