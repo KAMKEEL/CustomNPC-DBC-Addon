@@ -56,6 +56,12 @@ One in-game editor that makes and edits forms, auras, outlines, overlays and cus
 - **Requests** are our own packets (DECISIONS.md: Crystal's networking waits for a release). The server checks the permission and the limits on every request.
 - **Open:** a command, and a button where the old editors are when CustomNPC+ is installed.
 
+## Owner's verdict on the trial, 2027-01-01
+A good starting point; the layout is fairly okay. To change:
+- The preview follows the kind being worked on. A form shows the character in the full form, with a toggle for its aura. An aura shows by itself, with a toggle for the character. Outlines and so on likewise show what they are.
+- Categories use the old editors' names (for forms: General, Display, Mastery, Stackable, Advanced, Attributes), not the trial's made-up ones.
+- Stats are split into subcategories, such as a tree that unfolds inside the tab, or something like it.
+
 ## Risks, why milestone 2 is first
 - Only four Crystal widgets have been tried on 1.7.10. Lists, trees, tabs, dragging and the 3D view have not.
 - Whether DBC's player drawing works inside Crystal's 3D view is unknown, and drawing an unsaved draft needs a new hook.
