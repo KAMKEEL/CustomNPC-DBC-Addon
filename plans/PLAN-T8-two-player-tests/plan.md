@@ -17,9 +17,18 @@ touches: [fixtures, tools/testing]
 The automated game tests run one client. The checks under "Needs two players or a dedicated server" in [`open-checks.md`](../../open-checks.md) need a server and two players with different names. This plan adds that run: one command through the test queue that ends with a clear pass or fail and leaves no process behind.
 
 ## Milestones
-1. ⬜ Design written and claimed
+1. ✅ Design written and claimed
 2. ⬜ One queued command runs a dedicated server and two clients and passes or fails
 3. ⬜ One player sees another's record form with its own colours, outline, aura and overlay; a late joiner gets them
 4. ⬜ `Content System` works on a dedicated server
 5. ⬜ Record files are read back after a server restart
 6. ⬜ `open-checks.md` updated with only what was checked; bugs reported
+
+## Design
+`tools/testing/twoplayers.sh <name>` takes a turn in the queue and runs, in a test checkout:
+
+- A dedicated server on a fresh copy of the base world, with `Content System=new` written into its config, in fixtures mode `multi`, and two clients in mode `multi:25577`: `FixturePlayer` (the one looked at, in `run/`) and `FixtureTwo` (the one looking, in `run/client2/`).
+- The server drives: it writes one command at a time for each client into a folder of `run/server/fixture-reports/`, and the client answers with its report lines. The clients decide nothing.
+- The looking client checks both what it was told (records, selections, colours) and pixels of a screenshot against one taken before.
+- Then the server stops, starts again on the same world (mode `multi-restart`), compares the records and player files with what it had, and the same clients join again.
+- The run passes only if both server reports end with no errors. The queue stops whatever the run left behind.
