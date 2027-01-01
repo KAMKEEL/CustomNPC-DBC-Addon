@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -107,7 +108,7 @@ public final class FileRecordStore extends RecordStore {
     }
 
     private void broken(Path file, Exception e) {
-        report.accept("Not loaded, the file is damaged: " + file + " (" + e.getMessage() + "). The version before it may be in " + JsonFiles.backup(file).getFileName());
+        report.accept("Not loaded, the file is damaged: " + file + " (" + e.getMessage() + "). The version before it may be in " + file.getFileName() + ".bak");
     }
 
     private Path home(ContentRecord record) {
@@ -146,6 +147,9 @@ public final class FileRecordStore extends RecordStore {
             JsonFiles.write(file, RecordCodec.write(record));
         } catch (IOException e) {
             throw new UncheckedIOException("Can't save " + record.key() + ": " + e.getMessage(), e);
+        } catch (InvalidPathException e) {
+            throw new UncheckedIOException("Can't save " + record.key() + ": Java can't use the file's name, start it with a UTF-8 locale",
+                new IOException(e));
         } catch (IllegalArgumentException e) {
             throw new UncheckedIOException("Can't save " + record.key(), new IOException("Damaged since it was loaded: " + file, e));
         }
