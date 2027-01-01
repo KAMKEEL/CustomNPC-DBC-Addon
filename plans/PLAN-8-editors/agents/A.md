@@ -28,6 +28,11 @@ A full screen of this layout works on 1.7.10 with Crystal's widgets, and DBC dra
 - Slider knobs are half size (the color picker's own were already small).
 - Design skill (`cgui-design`, the owner's checkout; not in the pinned source), followed as a tool after Unreal's Details panel: one line per property with Reset inline, "From X" only under inherited values, one label column, no game showing through. Its studio (`tools/studio`) wasn't used: the skill's checkout is another version, so the looks were judged from editortest screenshots. Icons, a command search and undo, which it asks of a tool, are not in the trial.
 
+## Colors (59850a73)
+- "x" beside a form or aura color sets it to none, so DBC's or the player's own shows, also in a child whose parent has one; Reset takes the parent's. Outlines and overlays always have a color, so they have no "x".
+- The pickers have no alpha row or strip, and picked colors are opaque. No color's alpha is read, in 1.2.1 or the records: opacity is always a field of its own.
+- Black can't be picked straight over none (the picker already holds black with no alpha): pick another color first.
+
 ## Seen in the game (editortest, 1600x900, GUI scales 2 and 3, 0 errors)
 Asserted: drag and drop, reset, delete, Cancel, turning, zoom, opening, and that an aura and an outline were drawn. Judged from screenshots: the auras (alone, with the character, on a form), both outlines, both overlays, the skill card, the unfolded groups.
 
@@ -54,6 +59,8 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - Wheel: positive is down, one per notch.
 
 ## For the editor itself
+- Records store colors as RGB with -1 for none and 0 as black (the trial: ARGB with 0 for none). "x" must write an own -1, and a picked color must lose its alpha byte before saving: an opaque one is negative, which reads as unset.
+- Worth asking Crystal for: a color picker without alpha, and one that can hold no color.
 - A per-level array control with a label and an origin for each entry would be worth asking Crystal for.
 - DBC's aura renderer needs the old editor's `SubGuiAuraDisplay.useGUIAura`, a release of 100 and third person for the length of the draw, or it draws next to nothing.
 - Previewing another race needs a way that doesn't write DBC's shared arrays.
