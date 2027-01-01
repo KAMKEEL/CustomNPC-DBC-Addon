@@ -31,15 +31,15 @@ public class NBTHelper {
      * {Slot: {@link Integer}, Content: {@link NBTTagCompound}}
      */
     public static <T> NBTTagList nbtIntegerObjectMap(Map<Integer, T> map, Function<T, NBTTagCompound> toNBT, KeepConditionCallback<Integer, T> keepCondition) {
-        NBTTagList nbttaglist = new NBTTagList();
+        var nbttaglist = new NBTTagList();
         if (map != null) {
-            for (Map.Entry<Integer, T> entry : map.entrySet()) {
+            for (var entry : map.entrySet()) {
                 T value = entry.getValue();
                 if (value == null)
                     continue;
                 if (!keepCondition.check(entry.getKey(), value))
                     continue;
-                NBTTagCompound nbttagcompound = new NBTTagCompound();
+                var nbttagcompound = new NBTTagCompound();
                 nbttagcompound.setInteger("Slot", entry.getKey());
                 nbttagcompound.setTag("Content", toNBT.apply(value));
                 nbttaglist.appendTag(nbttagcompound);
