@@ -37,7 +37,7 @@ public final class RecordId {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof RecordId && uuid.equals(((RecordId) other).uuid);
+        return other instanceof RecordId id && uuid.equals(id.uuid);
     }
 
     @Override

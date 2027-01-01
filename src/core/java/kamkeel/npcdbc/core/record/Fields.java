@@ -20,7 +20,7 @@ public final class Fields {
     private Fields(Builder builder) {
         values = Collections.unmodifiableMap(new LinkedHashMap<>(builder.values));
         Map<String, List<EntryChange>> copy = new LinkedHashMap<>();
-        for (Map.Entry<String, List<EntryChange>> list : builder.lists.entrySet())
+        for (var list : builder.lists.entrySet())
             copy.put(list.getKey(), Collections.unmodifiableList(new ArrayList<>(list.getValue())));
         lists = Collections.unmodifiableMap(copy);
         embeds = Collections.unmodifiableMap(new LinkedHashMap<>(builder.embeds));
@@ -45,15 +45,15 @@ public final class Fields {
 
     /** One set of changes that does what these and then {@code later} do. */
     public Fields then(Fields later) {
-        Builder builder = new Builder();
+        var builder = new Builder();
         builder.values.putAll(values);
         builder.values.putAll(later.values);
-        for (Map.Entry<String, List<EntryChange>> list : lists.entrySet())
+        for (var list : lists.entrySet())
             builder.lists.put(list.getKey(), new ArrayList<>(list.getValue()));
-        for (Map.Entry<String, List<EntryChange>> list : later.lists.entrySet())
+        for (var list : later.lists.entrySet())
             builder.lists.computeIfAbsent(list.getKey(), name -> new ArrayList<>()).addAll(list.getValue());
         builder.embeds.putAll(embeds);
-        for (Map.Entry<String, Embed> embed : later.embeds.entrySet())
+        for (var embed : later.embeds.entrySet())
             builder.embeds.merge(embed.getKey(), embed.getValue(), Embed::then);
         return builder.build();
     }

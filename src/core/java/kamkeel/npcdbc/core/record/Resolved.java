@@ -76,23 +76,8 @@ public final class Resolved {
         }
     }
 
-    public static final class Property {
-        private final Value value;
-        private final RecordId from;
-
-        public Property(Value value, RecordId from) {
-            this.value = value;
-            this.from = from;
-        }
-
-        public Value value() {
-            return value;
-        }
-
-        /** The record that set it: the resolved one, one it inherits from, or an embedded one. */
-        public RecordId from() {
-            return from;
-        }
+    /** @param from the record that set it: the resolved one, one it inherits from, or an embedded one */
+    public record Property(Value value, RecordId from) {
     }
 
     public static final class Entry {
@@ -119,25 +104,9 @@ public final class Resolved {
         }
     }
 
-    public static final class Embedded {
-        private final ContentRecord record;
-        private final Node node;
-
-        public Embedded(ContentRecord record, Node node) {
-            this.record = record;
-            this.node = node;
-        }
-
-        public ContentRecord record() {
-            return record;
-        }
-
+    public record Embedded(ContentRecord record, Node node) {
         public RecordId target() {
             return record.id();
-        }
-
-        public Node node() {
-            return node;
         }
     }
 }
