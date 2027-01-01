@@ -33,6 +33,11 @@ A full screen of this layout works on 1.7.10 with Crystal's widgets, and DBC dra
 - The pickers have no alpha row or strip, and picked colors are opaque. No color's alpha is read, in 1.2.1 or the records: opacity is always a field of its own.
 - Black can't be picked straight over none (the picker already holds black with no alpha): pick another color first.
 
+## Rows and whole numbers (f8879452)
+- Every row keeps room for "x" and Reset, so controls start and end at the same place. Slot rows are built like Crystal's `Configurator` rows (same classes), so its sheet lines them up.
+- Integer fields of the records (aura alpha, speed, lightning and kaioken alphas; the mastery timers, times, threshold, power point cost and growth; stat bonuses; skill max level and costs) take and show whole numbers. Form max level and instant transform level are decimals in the records and stay so.
+- `ConfigDescriptor.integral` rounds what is shown and dragged but hands on a typed fraction, so the editor rounds it itself.
+
 ## Seen in the game (editortest, 1600x900, GUI scales 2 and 3, 0 errors)
 Asserted: drag and drop, reset, delete, Cancel, turning, zoom, opening, and that an aura and an outline were drawn. Judged from screenshots: the auras (alone, with the character, on a form), both outlines, both overlays, the skill card, the unfolded groups.
 
@@ -59,6 +64,8 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - Wheel: positive is down, one per notch.
 
 ## For the editor itself
+- The trial's ranges and defaults are the old editors' and differ from core's in places: lightning alpha (trial 255, 0 to 255; core -1, -1 to 255), kaioken size (max 5; core 10), outline size (max 10; core 5). Take limits from the record fields.
+- Worth asking Crystal for: `integral` refusing a typed fraction, as its docs say it does.
 - Records store colors as RGB with -1 for none and 0 as black (the trial: ARGB with 0 for none). "x" must write an own -1, and a picked color must lose its alpha byte before saving: an opaque one is negative, which reads as unset.
 - Worth asking Crystal for: a color picker without alpha, and one that can hold no color.
 - A per-level array control with a label and an origin for each entry would be worth asking Crystal for.
