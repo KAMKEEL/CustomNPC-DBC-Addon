@@ -21,6 +21,13 @@ A full screen of this layout works on 1.7.10 with Crystal's widgets, and DBC dra
 - "Renderer: DBC / Revamp" for a shown aura, starting at the player's "Revamp Aura" setting. Revamp is CustomNPC+ code.
 - Outlines and auras bloom in the preview.
 
+## Fourth round (47d2c6d4)
+- Skill costs are a table, a row for each level up to the max level, TP and mind. Each cell says "from parent", "as lv N", "not set" or has Reset. It reads as `Field.perLevel` does over the parent merge. Forms have nothing per level: their mastery is curves.
+- `ArrayControl` has no per-entry labels or origins and `MatrixControl` is square, so the rows are `NumberControl`s (`CostTable`).
+- The DBC aura animates. One lives `speed` ticks (20) and the mod spawns one every five, so the preview draws one never-spawned entity at ages `ticks % 5 + 5k`, setting its private `Age`. Both renderers changed between screenshots some ticks apart.
+- Slider knobs are half size (the color picker's own were already small).
+- Design skill (`cgui-design`, the owner's checkout; not in the pinned source), followed as a tool after Unreal's Details panel: one line per property with Reset inline, "From X" only under inherited values, one label column, no game showing through. Its studio (`tools/studio`) wasn't used: the skill's checkout is another version, so the looks were judged from editortest screenshots. Icons, a command search and undo, which it asks of a tool, are not in the trial.
+
 ## Seen in the game (editortest, 1600x900, GUI scales 2 and 3, 0 errors)
 Asserted: drag and drop, reset, delete, Cancel, turning, zoom, opening, and that an aura and an outline were drawn. Judged from screenshots: the auras (alone, with the character, on a form), both outlines, both overlays, the skill card, the unfolded groups.
 
@@ -47,6 +54,7 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - Wheel: positive is down, one per notch.
 
 ## For the editor itself
+- A per-level array control with a label and an origin for each entry would be worth asking Crystal for.
 - DBC's aura renderer needs the old editor's `SubGuiAuraDisplay.useGUIAura`, a release of 100 and third person for the length of the draw, or it draws next to nothing.
 - Previewing another race needs a way that doesn't write DBC's shared arrays.
 - A draft needs a hook of its own. The trial replaces the target of `Hooks.DRAWN_FORM` and `FORM_SIZING` by reflection and answers with the draft only for the object the preview is drawing (`DraftPreview`). Auras and outlines it draws itself from Forge's render events, before CustomNPC+'s side would draw the real ones.
