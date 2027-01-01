@@ -53,11 +53,11 @@ As the owner described it on 2027-01-01; the details get their own plan.
 
 ## Must stay or move before deleting
 - The converter (`core/migration`, `core/legacy`, `NumberTable`, `CarriedState`) reads the old files itself and needs no old class.
+- Effects (potara, fusion, fruit of might) run on CustomNPC+ and stay. Only the fruit of might aura uses an old class (searched 2027-01-01), which step 5 moves, so deleting doesn't wait for a new effect system.
 - Old player files still hold bonuses, flight settings and DBC values, so the code reading those stays or moves (`PlayerDBCInfo`, `DBCData`).
 - Fixtures that check against the old classes (`ConvertSteps`, `CombatSteps` and others) need recorded expected values first.
 - Categories and tags of old content are kept in records, but nothing reads them yet.
 
 ## Open for the owner
-- Effects (potara, fusion, fruit) wait for the effect system of CustomNPC+ or Scribe; does deleting wait for it too?
 - The order of steps 2 to 6. Editors are first so that records can be tried by hand.
 - The screen redo (finishing phase) covers old screens that step 2 and 3 replace; they could be built in their final form at once.
