@@ -3,14 +3,14 @@ id: PLAN-T7
 title: Write modern Java, ship Java 8
 status: started
 owner: somehussar
-agent: unrecorded
+agent: PLAN-T7-SWEEP
 created: 2026-12-30
 started: 2026-12-30
 finished:
 superseded-by:
 parent: PLAN-5
 depends-on: [PLAN-5.0]
-touches: [build]
+touches: [build, core]
 ---
 # T7: write modern Java, ship Java 8
 
@@ -29,7 +29,7 @@ touches: [build]
 4. ✅ release.sh on a real Java 8 game
 5. ⬜ Release jar starts on Java 17 with lwjgl3ify
 6. ⬜ Javadoc workflow checked
-7. ⬜ Sweep: port core, later main
+7. ⬜ Sweep: port core, later main (`core` claimed by PLAN-T7-SWEEP on 2027-01-01, on `p5/t7-sweep` off `phase-6`)
 
 ## Picks
 | Question | Pick | Why |
