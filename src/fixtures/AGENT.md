@@ -24,6 +24,7 @@ bash tools/testing/run.sh <who> mode:world,mode:world
 | `convertold` | The same player under the old system, not converted: compare its `STATE`, `MEASURE` lines and screenshots with `convertplay`'s. Changes the world, so use a copy |
 | `screen` | Tries CrystalGUI, see [`crystal/AGENT.md`](java/kamkeel/npcdbc/fixtures/crystal/AGENT.md) |
 | `start` | Alone in the list. Checks that the game starts, see below. Takes `-PwithoutCNPC` |
+| `multi` | A dedicated server and two clients, see below |
 | `join` | Joins a server on this computer, given its port instead of a world: `join:25577` |
 
 ## Stalls
@@ -70,6 +71,16 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 - Three runs hung on "Connecting to the server": the connection was open, but the server saw no login. The cause is unknown. After 15 seconds the client now closes the connection, notes it in the report and tries again.
 - **A 1.2.1 bug, fixed here and in 1.2.2:** stacked forms held `Form` objects, so a link to a form that loaded later was lost, and saved as -1. In 2.0, store the key and look it up on each use. Mode `stack` tests this.
 
+## Two players
+`bash tools/testing/twoplayers.sh <name>` runs a dedicated server with `Content System` at `new` and two clients: `FixturePlayer`, who takes a record form with an aura, an outline and an overlay, and `FixtureTwo`, who looks. It ends with `PASS` or `FAIL`.
+
+- `MultiServerRunner` drives; the clients (`MultiClientRunner`) only do what it asks and report back, through files in `run/server/fixture-reports/multi/` (`MultiFiles`).
+- A look checks what the client was told and counts the pixels of each of the scene's colours in a screenshot, against one from before the form. The pictures are in the report folder: look at them when a count fails.
+- The aura tints what is behind it, so each look is taken twice, without and with it. The scene's colours (`MultiScene`) need different hues from each other and from the sky.
+- After the first server stops, a second one on the same world compares records and player files and the same clients join again.
+- The second client starts in `run/client2/`.
+- The viewer joins again once both stand in place: one moved far as they joined twice never saw the other player (vanilla's entity tracker, we think; not looked into).
+
 ## Notes
 - A client with fixtures starts at 5% master volume, set in `GameClient`.
 - Reports land in `run/fixture-reports/<world>-<mode>.txt` and end with `DONE` and the number of errors. Without that line the game stopped early. Read the report: Gradle can say `BUILD SUCCESSFUL` even when a step failed.
@@ -80,7 +91,7 @@ Run `combat` on a copy of the base world before and after a change to `DBCData`,
 ## Traps
 - In single-player the client's HUD works out attributes on its own thread, and DBC's multiplier arrays and `FM_Enabled` are changed for a moment each time. A step that calls them many times gets results that differ between runs; run it inside `GameClient.whileClientWaits`.
 - The first `runServer -Pfixtures=...` after a clean build can start without the fixtures mod on its classpath: no report, and the script waits for its timeout. Run it again.
-- Only `ClientRunner`, `StartRunner`, `GameClient` and `ScreenTrial` may use client classes. `FormKeysPage` uses only Crystal, and the server never runs it. Everything else here also loads on a dedicated server.
+- Only `ClientRunner`, `MultiClientRunner`, `StartRunner`, `GameClient` and `ScreenTrial` may use client classes. `FormKeysPage` uses only Crystal, and the server never runs it. Everything else here also loads on a dedicated server.
 - In single-player the client and server share the controllers. When the login data arrives, seconds after joining, the client replaces every form, aura and outline object, and a record made in between is lost. Look records up again instead of keeping them.
 - Minecraft closes every screen while the player stands in a portal.
 - CustomNPC+ saves player files on another thread. Restore a config you changed one step later, or the save sees the restored value.

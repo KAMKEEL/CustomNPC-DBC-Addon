@@ -16,6 +16,8 @@ import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldType;
 
 import java.io.File;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 /** Enters and leaves worlds and servers. */
@@ -87,9 +89,15 @@ final class GameClient {
         mc.displayGuiScreen(new GuiMainMenu());
     }
 
+    /** Where the server in run/server reports. The second client of a run doesn't start in run/. */
+    static Path serverReports() {
+        String shared = System.getProperty("npcdbc.fixtures.shared");
+        return shared != null ? Paths.get(shared) : new File(Minecraft.getMinecraft().mcDataDir, "server/fixture-reports").toPath();
+    }
+
     /** Whether the server in run/server has started. Until then, joining it would be refused. */
     boolean serverIsReady() {
-        File server = new File(Minecraft.getMinecraft().mcDataDir, "server/fixture-reports");
+        File server = serverReports().toFile();
         if (new File(server, "ready.txt").exists())
             return true;
         // Written by the test scripts
