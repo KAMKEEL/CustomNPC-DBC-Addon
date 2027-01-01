@@ -30,6 +30,7 @@ Every world saved by 1.2.1 loads in 2.0 with the same values. What must be moved
 11. ✅ Record forms draw each player's own form colours
 12. ✅ Record forms resize the player's hitbox as the old forms do (asked by the owner 2027-01-01; C)
 13. ✅ Record forms link mastery when a player's data is loaded, as 1.2.1 does (asked by the owner 2027-01-01; C)
+14. ✅ The converter tried on a 1.2.1 world of the owner's, one it did not grow up with (asked by the owner 2027-01-01; C)
 14. ⬜ The owner's own 1.2.1 world converted and checked (reopened 2027-01-01; C)
 
 ## Result, 2027-01-01
