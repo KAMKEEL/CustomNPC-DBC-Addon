@@ -102,6 +102,7 @@ Rough edges carried over: drawing a draft needs its own hook (with records live 
 6. Slider knobs 2px taller.
 7. Records with unsaved changes are marked: a star and a yellow row.
 8. Search is very important: by name, tag, ID and kind.
+9. The preview's DBC aura sits at head height; it belongs at the player's.
 
 ## Saving with several items and several people (agreed by the owner 2027-01-01)
 - Every open item has its own draft, marked on its tab while unsaved. Save saves that item; Save all saves every draft.
