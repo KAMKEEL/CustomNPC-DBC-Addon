@@ -86,4 +86,12 @@ A test artefact, fixed on `p6/mastery` (off `f2a1a42d`), reviewed, not pushed or
 
 - DBC's `JRMCoreComTickH` has a `private static int tick` that survives world changes and times the passive mastery gain. After `looks` it fell 8 ticks after joining: `fx_full` 13.5 + 2.77, and the link raised `fx_default` from 10.54. 1.2.1 links the same way on that gain.
 - `ConvertSteps.prepare` now resets it. That only buys DBC's 100-tick window: a later comparison could still meet a gain.
-- **A real difference, not changed:** 1.2.1 applies a mastery link on login as well (`updateClient` calls `handleLinkedFormMastery`). Records apply it only on a gain, transform or descend, so a player who joins already in a linked form gets it within about 5 s, and one not in a form only on entering it.
+- The difference on login noted here at first was wrong in part; see milestone 13.
+
+## Mastery links on load (milestone 13)
+`c6bdc480` on `p6/linklogin` (rebased onto `48b2c54b`), reviewed, not pushed or merged. Server side only.
+
+- **What 1.2.1 did:** `handleLinkedFormMastery` runs inside `PlayerDBCInfo.updateClient`, for the form the player is in and no other. Login itself calls none: it came with the next 20-tick sync of a timed form, or the next gain. A profile load calls it at once (`DBCProfileData.save`). A player in no form got nothing until entering one.
+- So `PlayerForms.linkLoadedMastery` links the active form at login (`DBCServerEvents`) and in `PlayerProfiles.activate`, and saves at once so the client is told. Nothing happens in no form.
+- Checked: `test`, `build`, `suite.sh` (215 unit tests, 0 errors); `convertplay` (at join `fx_default` reads 13.5, without the fix 10.54; after a profile change the levels are equal, without that part 1.0 and 18.97); `convertold` shows 13.5 and 13.5; `formplay:s_combat` with and without CustomNPC+ (before the rebase).
+
