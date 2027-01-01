@@ -1,6 +1,6 @@
 # PLAN-8-A: the trial screen (milestone 2)
 
-Branch `claude/editor-trial-afbd03` off `phase-6`, commits `be5ed2ae` (first round) and `76a22ceb` (after the owner's verdict). Not pushed or merged. The owner's checkout `../npcdbc-p8-trial` is at `76a22ceb`. All of it is in `src/fixtures`, so none reaches the release jar. The screen sends no request or packet and saves nothing; only the fixture runner changes the test player, on the server, and syncs them.
+Branch `claude/editor-trial-afbd03` off `phase-6`, up to `1c9e0374`. Not pushed or merged. The owner's checkout `../npcdbc-p8-trial` is at `1c9e0374`. The screen is in `src/fixtures`, so none of it reaches the release jar; `7c849d3a` moves the Crystal version for the whole mod. The screen sends no request or packet and saves nothing; only the fixture runner changes the test player, on the server, and syncs them.
 
 ## Open it
 `bash tools/testing/run.sh <who> editor:s_base` in a test checkout: a fixture world, the screen opens by itself, `/editor` opens it again, and the run ends after 15 minutes (run.sh's limit). `editortest:s_base` uses it by itself with real input events. The player's inventory is emptied and they are made a Saiyan with DBC's own skin, or body and eye colors don't show.
@@ -59,7 +59,7 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - `ColorControl`'s picker is a modeless `Dialog` with no light dismiss. `Popups` closes it.
 - A picture is drawn into a page that can be larger than the screen. The mod's bloom composites screen-sized at the origin, so the preview draws at the corner of its own screen-sized buffer and points `PostProcessing` there.
 - An entity picture is drawn into a framebuffer without a stencil buffer. Anything cut out by stencil needs its own (`DraftPreview` blits into one and back).
-- The screen ignores Minecraft's GUI scale (no `gameScale()`): 2 and 3 look the same. With `gameScale()` Ore's 20px text would be far too big, not tried.
+- The screen ignores Minecraft's GUI scale (no `gameScale()`): 2 and 3 look the same. The owner tried it following the scale and refused it; small windows are handled by `@media` instead.
 - The game's hotbar shows through the dimmed background under the status line.
 - Wheel: positive is down, one per notch.
 
@@ -76,3 +76,18 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - With records live the overlay loop reads records past the hooks (`PlayerOverlays.shown`), so a draft overlay isn't drawn. The trial only covers games without them; the editor needs a way in there.
 - A form the player is really in still lends the preview its overlays and aura color.
 - `EntityView`'s own fit is the bare player's; DBC's hair is cut off, and an aura is far bigger. The trial sets the scale itself from the view's height.
+
+## Aura, unsaved marks, search (44345e9d, a24a9962)
+- DBC's preview aura is drawn from the player's feet. Checked in the preview and in DBC's code, not beside an aura in the world.
+- An unsaved record has a star and yellow, also on its kind tab and the inspector's heading, until Save, undo or Reset. Selected and unsaved is the green fill with the yellow bar.
+- Search matches name, tag and ID; parents of matches stay, dimmed, and a line counts matches in other kinds.
+- A record's ID line is the number 1.2.1's scripts use (overlays have none) and the key `custom/<name>`. Tags are CustomNPC+ tag UUIDs, whose names need CustomNPC+; the trial inherits them.
+- Filtering the library by race looks worth offering later. Not built.
+
+## Crystal update and small windows (7c849d3a, 1c9e0374)
+- CrystalGUI `799d1169a` with CrystalGraphics `28a08aff9`, the pair in the owner's own checkout. The tip `1f6b2ad49` didn't compile (`CgUiViewport.java`) and needed unrecorded newer CrystalGraphics and natives.
+- Every checkout on a computer shares the build; another computer runs `./gradlew buildCrystal` once.
+- Crystal renamed `__name__` classes to tags, plain classes and states. A selector with an old name matches nothing and says nothing.
+- `@media` is against the window's size in pixels: up to 1300 wide labels get their own line, up to 900 also the buttons, and panes and text tighten. 640x480 works but is cramped.
+- `SplitView.setPaneSizeLimits` did not reliably hold the first layout: a CSS `min-width` on the pane did.
+- Still needed after the update: own skill cost rows (`ArrayControl` has no per-entry labels), hiding "Show in a window", `Popups` for list item size and closing the picker, adding the Ore sheet by hand.
