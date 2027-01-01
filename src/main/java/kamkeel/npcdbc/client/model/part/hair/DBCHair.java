@@ -464,12 +464,16 @@ public class DBCHair extends ModelHairRenderer {
     }
 
     public int dnsHair2(String s, int n) {
+        // A hair code typed or set by a script may be cut short: throwing here leaves GL matrices pushed, which breaks
+        // every screen drawn afterwards
+        if (n + 1 >= s.length())
+            return 0;
         int a = 0;
         try {
             a = Integer.parseInt(s.charAt(n) + "" + s.charAt(n + 1) + "");
         } catch (NumberFormatException ignored) {
         }
-        return s.length() > n ? a : 0;
+        return a;
     }
 
     public void renderSSJ3Hair(boolean renderBang) {

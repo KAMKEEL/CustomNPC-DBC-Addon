@@ -40,7 +40,6 @@ final class FormPlayKeys {
     private boolean tapped;
     private boolean sheetShown;
     private boolean advanced;
-    private String racial;
     /** Run once on the client's thread. */
     volatile Runnable clientTask;
 
@@ -95,10 +94,6 @@ final class FormPlayKeys {
                 check("selected by the client", id("fixture_first").equals(PlayerForms.records(player).selected(FormBook.SHELF.slot())));
                 check("but not transformed", PlayerForms.active(player) == null);
                 report.add("STEP  holding the ascend key");
-                // DBC transforms only with its racial skill, which the fixtures' character lacks; without it DBC's
-                // staying out of the way below would prove nothing
-                racial = JRMCoreH.getString(player, "jrmcSSltX");
-                JRMCoreH.setString("TR3", player, "jrmcSSltX");
                 refill(player);
                 clientTask = () -> {
                     press(JRMCoreKeyHandler.KiAscend, true);
@@ -222,7 +217,6 @@ final class FormPlayKeys {
                 check("DBC transformed: " + data.State, data.State > 0);
                 check("and the record form is left", PlayerForms.active(player) == null);
                 JRMCoreH.setByte(0, player, "jrmcState");
-                JRMCoreH.setString(racial, player, "jrmcSSltX");
                 return 40;
             default:
                 return null;

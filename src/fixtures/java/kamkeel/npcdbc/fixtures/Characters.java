@@ -36,7 +36,8 @@ final class Characters {
         nbt.setByte("jrmcRelease", (byte) 50);
         nbt.setByte("jrmcAlign", (byte) 80);
         nbt.setString("jrmcDNS", FixtureSteps.DNS);
-        nbt.setString("jrmcSSltX", "SS5");
+        // DBC knows the racial skill only as TR and a level: anything else shows ERROR and cannot be descended from
+        nbt.setString("jrmcSSltX", "TR5");
         // Without fly and jump, which take away fall damage
         nbt.setString("jrmcSSlts", "EN3,KP4,KF3,KK5,FZ5,DF3,KB2,");
         nbt.setByte("jrmcAccept", (byte) 1);

@@ -135,7 +135,7 @@ final class FormPlayRules {
                     }
                     JRMCoreH.setByte(1, player, "jrmcRace");
                     JRMCoreH.setByte(0, player, "jrmcState");
-                    JRMCoreH.setString("SS5", player, "jrmcSSltX");
+                    JRMCoreH.setString("TR5", player, "jrmcSSltX");
                     FormPlay.refill(player);
                     return 5;
                 }
