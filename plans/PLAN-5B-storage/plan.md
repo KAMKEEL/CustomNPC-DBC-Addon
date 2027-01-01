@@ -66,4 +66,15 @@ Player data goes into our own file, behind an interface Scribe can take over.
 ## Left for later
 - `WorldStorage.reload` has no command yet (5E1).
 - `PlayerStore.save` can throw (damaged file, full disk): whoever saves for a player handles it.
-- Not tested: Linux. 5C's dedicated server run saves, changes and deletes records in the file store, but reads nothing back after a restart.
+- 5C's dedicated server run saves, changes and deletes records in the file store, but reads nothing back after a restart.
+
+## Linux and old files, checked 2027-01-01
+Ubuntu 26.04 in WSL (ext4), Temurin 8u514, as an ordinary user. The classes were built on Windows by `./gradlew test` from `phase-6` (26a222b0) and copied into the Linux filesystem; nothing was compiled there except the throwaway check programs, which are not in the repository.
+
+- All 214 unit tests pass, the same as on Windows.
+- **Old files:** storage alone (no game) ran on the 1.2.1 `base` world: records of every kind saved, changed and deleted, player slots, number table, then damaged files and a restart. The 53 files outside `npcdbc/` kept their SHA-256, and every file and folder outside it kept its inode, size, mode, mtime and ctime. `strace` showed one call naming a path in the world outside `npcdbc/`: a check that the world folder exists.
+- **Atomic replace:** writes go to `.tmp`, are synced and moved with `rename`. A reader during saving saw only whole files (about a million reads), and after 40 `kill -9` the file and its `.bak` were whole each time.
+- `.bak`, left over `.tmp`, unreadable files, a read-only folder and names differing only in case behave as on Windows would lead one to expect: reported or refused, nothing overwritten.
+- **Found and fixed** (branch `p6/storage-names`, a874dcdb, not yet merged): without a UTF-8 locale (`LANG=C`), a damaged record with a non-ASCII file name made `reload` throw, so storage did not start; a record in a non-ASCII folder could not be saved. A record with a non-ASCII file name still can't be saved there, and now says why.
+- Linux behaviour left as it is: saving replaces a file made read-only (`chmod 444`) and gives it the default mode; saving a symlinked record replaces the link with a file and leaves the target. Neither the `.bak` nor the folder is synced, so after a power cut the `.bak` may be incomplete.
+- Not checked: the game on Linux, Java 17 or newer there, other filesystems.

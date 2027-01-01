@@ -34,7 +34,6 @@ What merged work has not been tried. Delete a line once someone has checked it, 
 ## Needs another setup
 | What | From |
 | --- | --- |
-| Storage on Linux, and byte for byte that it leaves old game and CustomNPC+ files alone | [5B](plans/PLAN-5B-storage/plan.md) |
 | Whether CustomNPC+'s logout `NullPointerException`s on a server-only install happen without T7 too | [T7](plans/PLAN-T7-modern-java/plan.md) |
 | The release jar on Java 17 with lwjgl3ify, `runClient17`, `21` and `25` | [T7](plans/PLAN-T7-modern-java/plan.md#not-checked) |
 | The Javadoc workflow, the TypeScript generator on records, an addon or script using a record from `api` | [T7](plans/PLAN-T7-modern-java/plan.md#not-checked) |
