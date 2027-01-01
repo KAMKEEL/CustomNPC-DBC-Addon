@@ -1,12 +1,12 @@
 ---
 id: PLAN-6
 title: Migration of 1.2.1 data
-status: finished
+status: started
 owner: somehussar
 agent: PLAN-6-MAIN
 created: 2026-12-31
 started: 2026-12-31
-finished: 2027-01-01
+finished:
 superseded-by:
 parent:
 depends-on: []
@@ -30,6 +30,7 @@ Every world saved by 1.2.1 loads in 2.0 with the same values. What must be moved
 11. ✅ Record forms draw each player's own form colours
 12. ✅ Record forms resize the player's hitbox as the old forms do (asked by the owner 2027-01-01; C)
 13. ✅ Record forms link mastery when a player's data is loaded, as 1.2.1 does (asked by the owner 2027-01-01; C)
+14. ⬜ The owner's own 1.2.1 world converted and checked (reopened 2027-01-01; C)
 
 ## Result, 2027-01-01
 All of it is on `phase-6` (last merge `4c9860d3`, pushed). Nothing converts a real world by itself yet: only the fixtures call the conversion, on the 1.2.1 test worlds.
