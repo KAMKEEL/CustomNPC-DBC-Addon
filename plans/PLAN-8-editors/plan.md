@@ -70,6 +70,12 @@ A good starting point; the layout is fairly okay. To change:
 5. A switch between the aura renderers, revamp and DBC.
 6. Outlines in the preview lack their bloom.
 
+## Owner's feedback on round three, 2027-01-01
+1. Costs have a value of their own for each level, not one number. Crystal has an array or matrix field.
+2. The aura under the DBC renderer doesn't animate; the old editor's preview did.
+3. Slider knobs about half their size.
+4. Design work on these screens uses Crystal's `cgui-design` skill (`.claude/skills/cgui-design` in the owner's CrystalGUI checkout).
+
 ## Risks, why milestone 2 is first
 - Only four Crystal widgets have been tried on 1.7.10. Lists, trees, tabs, dragging and the 3D view have not.
 - Whether DBC's player drawing works inside Crystal's 3D view is unknown, and drawing an unsaved draft needs a new hook.
