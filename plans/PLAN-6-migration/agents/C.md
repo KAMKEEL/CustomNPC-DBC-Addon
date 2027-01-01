@@ -71,5 +71,12 @@ What to try:
 - **Not checked in the game:** how another player sees them. No mode has two clients; `PlayerSharingTest` covers what they are sent.
 - One `convertplay` run, after `looks` in the same call, ended with the mastery of forms 1 and 4 at 16.27 instead of 10.54 and 13.5; the rerun matched. Cause not found.
 
-## Open: record forms don't resize the hitbox
-The "body shape" difference in the screenshots. For `fx_full` the old system has a hitbox of 0.84 x 1.69, records 0.45 x 1.35; the figure is drawn the same size, and the camera sits lower. `main`'s `MixinJRMCoreHDBC` (`setCustomFormWidth`, `setCustomFormSize`) reads only the old `Form`, on both sides; records only scale the drawing (`MixinRenderPlayerJBRAFormSize`). Not changed here.
+## Record forms resize the hitbox (milestone 12)
+`d8afd43a` on `p6/hitbox` (off `26a222b0`), reviewed, not pushed or merged. Both systems now size through `MixinFormSize` in `dbc` and `Hooks.FORM_SIZING`; no packet or permission change.
+
+- For `fx_full` converted and old: 0.84 x 1.69 on server and client, and the screenshots match.
+- Two changes besides the gap: record forms get the old 1.35 cap on screens (DBC's own sizes keep none without CustomNPC+), and on the server the Oozaru condition asks the form in effect, not the base form under fusion (`DBCData.getForm`).
+- Checked: `test`, `build`, `suite.sh` (215 unit tests, 0 errors); `formplay:s_combat` with and without CustomNPC+ (own size, multiplied, revert, Nether and back, death); `convertplay` also after profile changes; joining into a form covers a relog; `looks` `large` draws as before.
+- **Not checked in the game:** Oozaru states, and another player's client.
+- The dedicated fixtures server loads the step classes: a client class in one of them crashes it (`suite.sh` caught it).
+- `convertplay` after `looks` in one `run.sh` call fails the mastery of forms 1 and 4 (16.27 for 10.54 and 13.5), twice out of twice; alone it passes. Seen before this change. Cause not found.
