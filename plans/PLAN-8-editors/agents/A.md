@@ -14,16 +14,22 @@ A full screen of this layout works on 1.7.10 with Crystal's widgets, and DBC dra
 - Stats unfold: the old Mastery editor's own groups, one group per stat under Advanced, and two under Attributes. Strength, Dexterity and Willpower stay in General, where the old editor had them.
 - Left out: the sub-screens (DBC parents, linked mastery, tags, face parts, Kaioken and stack configs) and the old editors' hiding of rows by race or switch. Every row always shows. The attribute names are samples.
 
+## Third round (d3ec5ef4)
+- Dropdown lists are as wide as their field, with text the size of the rest. A color picker closes on a press outside it.
+- A menu name can't be emptied: an empty entry is ignored, as in the old editor. A record without one starts as its own name; RecordForm's default is "§aNEW".
+- "Your character (preview only)" under the preview: race, hair, eye and body colors. The record is untouched. A color left empty on a race that isn't the player's is made up (`RACE_COLORS`). Hair shape and gender stay the player's. The race isn't faked in a world open to LAN, or while the player is in a DBC form, because the fake goes into `JRMCoreH.data1`, which a single player's server reads too.
+- "Renderer: DBC / Revamp" for a shown aura, starting at the player's "Revamp Aura" setting. Revamp is CustomNPC+ code.
+- Outlines and auras bloom in the preview.
+
 ## Seen in the game (editortest, 1600x900, GUI scales 2 and 3, 0 errors)
 Asserted: drag and drop, reset, delete, Cancel, turning, zoom, opening, and that an aura and an outline were drawn. Judged from screenshots: the auras (alone, with the character, on a form), both outlines, both overlays, the skill card, the unfolded groups.
 
 - The auras and outlines are the mod's own drawing (`AuraRenderer`, `PlayerOutlines`), not a look-alike.
-- Outlines look hard-edged and blocky: bloom, which gives them their glow in the world, draws into the main screen and is off in the preview.
 - Lightning draws, but only as a small flicker (1 of 60 shots caught it). Not compared with the world.
 - The aura's 2D particles, Kettle Mode, Kaioken and Secondary Aura are not previewed.
 
 ## Not checked by any test
-Renaming, copy and paste, right-drag, typing into a field, dragging a slider, choosing in the list or the picker, Save (it only prints a line), fields other than hair, colors, size and the sample ones. Berserk, Pupils, fur and eyebrows are passed to the draw but no screenshot was made to judge them.
+Renaming, copy and paste, right-drag, typing into a field, dragging a slider, choosing a color in the picker, Save (it only prints a line), fields other than hair, colors, size and the sample ones. Berserk, Pupils, fur and eyebrows are passed to the draw but no screenshot was made to judge them.
 
 ## Frame rate
 Fixture world, 1600x900, vsync off, one computer, one run each: world without a screen 68 to 78 fps, the editor 57 to 64, GUI scale 3 64 to 69.
@@ -32,13 +38,17 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - `ApplicationKind.sheet(...)` does nothing for a `content(...)` screen. The page adds `StyleSheetRegistry.of("crystalgui:ore")` to its document itself.
 - A kind must be listed by a `CrystalGuiPlugin` or `install`ed, or `open()` only logs an error on the UI thread and nothing shows.
 - Every application screen gets a "Show in a window" button on the shell's layer. The trial hides it with a sheet on the desktop's document. Ask Crystal for an option.
-- Ore doesn't reach the popups: the list's text is tiny, the picker's close button barely shows, the drag ghost has another font. The list's menu is in the dropdown's shadow tree. Adding Ore to the desktop's document changed nothing, and neither did a `dropdown::part(menu)` rule. Left as it was; ask Crystal.
+- A dropdown's menu and items are in its shadow tree, which a sheet without a scope never reaches, and the UA sheet sets item labels to 14px. A sheet scoped to `dropdown.shadowRoot()` fixes it (`Popups`). The picker's close button still barely shows under Ore.
+- `ColorControl`'s picker is a modeless `Dialog` with no light dismiss. `Popups` closes it.
+- A picture is drawn into a page that can be larger than the screen. The mod's bloom composites screen-sized at the origin, so the preview draws at the corner of its own screen-sized buffer and points `PostProcessing` there.
 - An entity picture is drawn into a framebuffer without a stencil buffer. Anything cut out by stencil needs its own (`DraftPreview` blits into one and back).
 - The screen ignores Minecraft's GUI scale (no `gameScale()`): 2 and 3 look the same. With `gameScale()` Ore's 20px text would be far too big, not tried.
 - The game's hotbar shows through the dimmed background under the status line.
 - Wheel: positive is down, one per notch.
 
 ## For the editor itself
+- DBC's aura renderer needs the old editor's `SubGuiAuraDisplay.useGUIAura`, a release of 100 and third person for the length of the draw, or it draws next to nothing.
+- Previewing another race needs a way that doesn't write DBC's shared arrays.
 - A draft needs a hook of its own. The trial replaces the target of `Hooks.DRAWN_FORM` and `FORM_SIZING` by reflection and answers with the draft only for the object the preview is drawing (`DraftPreview`). Auras and outlines it draws itself from Forge's render events, before CustomNPC+'s side would draw the real ones.
 - `AuraRenderer` asks the player's data for the current aura entity, so the draft's has to be set there for the length of the draw.
 - With records live the overlay loop reads records past the hooks (`PlayerOverlays.shown`), so a draft overlay isn't drawn. The trial only covers games without them; the editor needs a way in there.
