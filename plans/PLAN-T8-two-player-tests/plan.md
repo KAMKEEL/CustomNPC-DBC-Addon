@@ -1,12 +1,12 @@
 ---
 id: PLAN-T8
 title: Two-player tests on a dedicated server
-status: started
+status: finished
 owner: somehussar
 agent: PLAN-T8-MAIN
 created: 2027-01-01
 started: 2027-01-01
-finished:
+finished: 2027-01-01
 superseded-by:
 parent:
 depends-on: []
@@ -34,7 +34,7 @@ The automated game tests run one client. The checks under "Needs two players or 
 - The run passes only if both server reports end with no errors. The queue stops whatever the run left behind.
 
 ## Result, 2027-01-01
-`tools/testing/twoplayers.sh` passes on code commit `98bdcc3f`, branch `t8/two-players`, based on `phase-6` at `26a222b0` (before the hitbox merge). Reviewed, not merged, not pushed.
+`tools/testing/twoplayers.sh` passes on code commit `98bdcc3f`, branch `t8/two-players`, based on `phase-6` at `26a222b0` (before the hitbox merge). Reviewed, then merged into `phase-6` and pushed (`48b2c54b`); the session that merged reports that `twoplayers.sh`, `suite.sh` and `worldtest.sh` passed on the merged result.
 
 Checked with CustomNPC+ on the server and both clients, with records live: the second client sees the first player's record form with their own hair colour, its aura, outline and overlay, as a later joiner, on a live revert and transform, after `/npcdbcform reload` read changed files, and after a server restart, which read the records and player files back unchanged. Rows for these are gone from `open-checks.md`.
 
