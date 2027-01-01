@@ -82,6 +82,8 @@ public class FixtureSteps {
             return new CombatSteps(player, report).all();
         if (mode.equals("guis"))
             return new GuiSteps(player, report).all();
+        if (mode.equals("descend"))
+            return new DescendSteps(player, report).all();
         if (mode.equals("looks"))
             return new LooksSteps(player, report).all();
         if (ConvertSteps.handles(mode))
@@ -375,7 +377,7 @@ public class FixtureSteps {
         nbt.setByte("jrmcAlign", (byte) 80);
         nbt.setByte("jrmcTlmd", (byte) 0);
         nbt.setString("jrmcDNS", slot == 0 ? DNS : "00" + DNS.substring(2));
-        nbt.setString("jrmcSSltX", "SS5");
+        nbt.setString("jrmcSSltX", "TR5");
         nbt.setString("jrmcSSlts", "FL5,JP3,");
         nbt.setByte("jrmcAccept", (byte) 1);
 

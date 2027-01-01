@@ -19,6 +19,7 @@ bash tools/testing/run.sh <who> mode:world,mode:world
 | `formnumbers` | Records what the old form code computes, see below. Changes the world, so use a copy |
 | `looks` | Screenshots of the player in one form after another, to `run/screenshots/looks_*.png` (with old forms also our stat sheet): compare before and after a change to how forms are drawn, or old forms with form records (`Content System` at `new`). Changes the world, so use a copy |
 | `guis` | Opens the old editors and the player's screens on `fx_full`, whose hair code is too short to draw, and checks the GL stacks. Use a copy of the base world |
+| `descend` | Holds DBC's descend key in two DBC forms. Use a copy. The committed 1.2.1 base world's character still has the racial skill `SS5`, which DBC shows as ERROR and cannot descend with, until that world is made again |
 | `formplay` | Plays with record forms and leaves the world once; with CustomNPC+ it also compares a record with the same old form. Changes the world, so use a copy. Takes `-PwithoutCNPC` |
 | `convert` | Converts a copy of the 1.2.1 base world, opens it with records live and checks what arrived against what 1.2.1's classes read from the old files. The world can be played by hand afterwards, with `Content System` at `new`: the mode sets that only in memory |
 | `convertplay` | The same with the player put into the timed form with heat first, then plays: screenshots, leaving and entering, both profile slots. Changes the world, so use a copy |
