@@ -85,6 +85,7 @@ A good starting point; the layout is fairly okay. To change:
 6. Setting the preview to your own race still shows the default colours, not your player's.
 7. The preview's colours can be cleared.
 8. The inspector's text is cramped: bigger gaps between rows, or more room for labels.
+9. Tags take one line unless being edited, with a drop-down for editing them.
 
 ## Race-specific display (asked by the owner 2027-01-02)
 One form used by several races needs its own look per race. It lives inside the form and is no content kind of its own. A race's look either inherits the general display or replaces it completely. Custom races are planned, so it must stay modular.
