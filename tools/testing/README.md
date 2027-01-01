@@ -33,6 +33,7 @@ bash tools/testing/queue.sh status
 | `suite.sh <name>` | Unit tests, 1.2.1 worlds, Crystal screen, dedicated server | 16 min |
 | `worldtest.sh <name>` | A world with, without and again with CustomNPC+ | 4 min |
 | `servertest.sh <name>` | Dedicated server and client without CustomNPC+ | 3 min |
+| `twoplayers.sh <name>` | Dedicated server and two clients: one player's record form as the other sees it, and a restart | 7 min |
 | `release.sh <name>` | The release jar in the obfuscated game, every client and server mix, and a server without our mod | 10 min |
 
 Reports go to `build/test-reports/<name>/`, which `./gradlew clean` deletes.

@@ -18,6 +18,7 @@ prepare_server() {
     grep -qs '^eula=true' $d/eula.txt || { echo "Accept Minecraft's EULA yourself: put eula=true into $ROOT/$d/eula.txt"; exit 1; }
     printf 'online-mode=false\nserver-port=25577\nlevel-name=world\nmax-tick-time=-1\n' > $d/server.properties
     rm -rf $d/world $d/w $d/fixture-reports
+    rm -f $d/config/CustomNpcPlus/dbc/general.cfg
     "$PYTHON" -I "$TOOLS/preparedserver.py" src/test/resources/fixtures/1.2.1/base.zip $d $OFFLINE $SERVER > /dev/null || exit 1
     mv $d/world $d/w && mv $d/w/base $d/world && rmdir $d/w
     sed -i "s/$OFFLINE/$SERVER/g" $d/world/customnpcs/playerdata/*.json
