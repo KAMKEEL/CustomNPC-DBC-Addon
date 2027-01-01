@@ -11,6 +11,7 @@ import kamkeel.npcdbc.core.Content;
 import kamkeel.npcdbc.core.form.FormBook;
 import kamkeel.npcdbc.core.form.FormTransitions;
 import kamkeel.npcdbc.core.form.FormUpkeep;
+import kamkeel.npcdbc.core.form.FormSizing;
 import kamkeel.npcdbc.core.form.RecordForm;
 import kamkeel.npcdbc.core.player.PlayerRecords;
 import kamkeel.npcdbc.core.record.RecordId;
@@ -80,6 +81,12 @@ public final class PlayerForms {
         if (!ContentSystem.usesRecords() || !player.worldObj.isRemote && Content.players() == null)
             return null;
         return book(player).active(records(player));
+    }
+
+    /** How the active form sizes the player. Null if in none. */
+    public static FormSizing sizing(EntityPlayer player) {
+        RecordForm form = active(player);
+        return form == null ? null : FormSizing.of(form);
     }
 
     /** The form whose numbers count: {@link #active}, or the one fusion or a status swaps in. Null if in none. */

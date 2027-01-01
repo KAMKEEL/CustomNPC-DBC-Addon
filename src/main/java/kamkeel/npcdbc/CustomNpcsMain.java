@@ -1,5 +1,6 @@
 package kamkeel.npcdbc;
 
+import kamkeel.npcdbc.core.form.FormSizing;
 import kamkeel.npcdbc.hook.DbcCalculation;
 import kamkeel.npcdbc.util.DBCUtils;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -54,6 +55,7 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
         Hooks.MAY_REQUEST.set(DBCAddonPermissions::mayRequest);
         Hooks.MAY_EDIT.set(DBCAddonPermissions::mayEdit);
         Hooks.PLAYER_DATA.set(DBCData::get);
+        Hooks.FORM_SIZING.set(CustomNpcsMain::formSizing);
         Hooks.PROFILES.set(new CustomNpcProfiles());
         Hooks.PLAYER_EVENTS.set(new ScriptPlayerEvents());
         Hooks.PLAYER_EFFECTS.set(DBCEffectController::getInstance);
@@ -198,5 +200,13 @@ public final class CustomNpcsMain implements CustomNpcsEntry {
     @Override
     public void registerProfile() {
         ProfileController.registerProfileType(new DBCProfileData());
+    }
+
+    private static FormSizing formSizing(EntityPlayer player) {
+        if (ContentSystem.usesRecords())
+            return PlayerForms.sizing(player);
+        Form form = DBCData.get(player).getForm();
+        return form == null ? null : new FormSizing(form.display.formSize, form.display.formWidth,
+            form.display.keepOriginalSize, form.stackable.vanillaStackable);
     }
 }
