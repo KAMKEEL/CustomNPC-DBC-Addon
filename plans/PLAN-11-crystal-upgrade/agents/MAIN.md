@@ -28,6 +28,7 @@ Design and order approved (milestone 1). Milestones 2-9 not started and none des
 Where `PLAN-8-editors/agents/` differs from this page, this page is newer. In `B.md`, "REVIEW has not answered" is replaced by the verdict added below it. The patch folders `B.md` and `C.md` name are side-session folders that may be gone: use the backup below.
 
 ### B: `p8/fields`
+- **Pushed** to `origin/p8/fields` as one unfinished commit (2027-01-02): on another computer check that branch out instead of restoring the backup. C is **not** pushed and travels with the private folder.
 - Worktree `C:\Users\somehussar\Desktop\Java\Minecraft\CustomNPC-DBC-Addon\.claude\worktrees\p8-fields-009cb7`, base `6f272a9b`. 13 changed files and 11 new ones under `core` and its tests.
 - Three commits planned: reset/edit/remove/reorder of a record's own changes; race list and race looks; field descriptions and `RecordCheck`.
 - `./gradlew build` passed with all three together (their report). Commits 1 and 2 were **never built alone**. Nothing tried in the game.
