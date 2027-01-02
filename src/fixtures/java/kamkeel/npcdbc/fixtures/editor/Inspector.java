@@ -12,6 +12,7 @@ import com.crystalgui.widget.config.ConfiguratorPanel;
 import com.crystalgui.widget.config.ConfigControl;
 import com.crystalgui.widget.config.control.ColorControl;
 import com.crystalgui.widget.config.control.MaskControl;
+import com.crystalgui.widget.config.control.SliderControl;
 import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.layout.Tab;
@@ -57,6 +58,8 @@ final class Inspector extends UIElement {
     private final Consumer<Races.Race> onRace;
     private final UIElement body = new UIElement();
     private final Set<String> unfolded = new HashSet<>();
+    private static final int NARROW_SLIDER = 228;
+
     private String openTab;
     /** The override whose rows are being built; null for the general look. */
     private SampleData.RaceOverride building;
@@ -378,6 +381,23 @@ final class Inspector extends UIElement {
         overrideMarks.forEach(Runnable::run);
     }
 
+    /**
+     * Where a slider has no room for a track, only its number box shows. Not by a container query: Crystal keeps every
+     * element one asked about until it is laid out with another size, so the rows of closed records were never freed.
+     */
+    private static void dropNarrowSliders(UIElement element) {
+        if (element instanceof SliderControl slider)
+            slider.whileConnected(() -> slider.document().scheduler().afterLayout(slider, delta -> {
+                if (slider.box() == null)
+                    return;
+                if (slider.box().width() > NARROW_SLIDER)
+                    slider.removeClass("narrow");
+                else
+                    slider.addClass("narrow");
+            })::disconnect);
+        element.children().forEach(Inspector::dropNarrowSliders);
+    }
+
     private void row(ConfiguratorPanel panel, UIElement parent, FieldDef field) {
         Entry shown = entry;
         SampleData.RaceOverride look = building;
@@ -405,6 +425,7 @@ final class Inspector extends UIElement {
         boolean mayBeNone = look == null && field.type() == SampleData.Type.COLOR && (Integer) field.fallback() == 0;
         marks(row, field, mayBeNone ? none(shown, field) : null);
         popups.dress(row);
+        dropNarrowSliders(row);
         if (field.id().equals("menuName"))
             showOnBlur(row.control(), shown, field);
     }

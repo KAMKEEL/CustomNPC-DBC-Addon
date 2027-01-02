@@ -76,11 +76,9 @@ final class EditorPage extends UIElement {
         /* Room for "-100.000"; the slider takes what is left. */
         .editor .fields slidercontrol numbercontrol { width: 120px; }
         /* Beside that box a track under 80px is only a knob: the number takes it all, and the label still drags it. */
-        .editor .fields slidercontrol { width: 100%; container-type: inline-size; }
-        @container (max-width: 228px) {
-            .editor .fields slidercontrol slider { display: none; }
-            .editor .fields slidercontrol numbercontrol { width: 100%; }
-        }
+        .editor .fields slidercontrol { width: 100%; }
+        .editor .fields slidercontrol.narrow slider { display: none; }
+        .editor .fields slidercontrol.narrow numbercontrol { width: 100%; }
         .editor .fields .long-choice .config-label { flex-basis: 100%; }
         .editor .fields slider::part(thumb) {
             width: 20px; height: 22px; margin-left: -10px; margin-right: -10px; }

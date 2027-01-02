@@ -34,6 +34,7 @@ import org.lwjgl.opengl.DisplayMode;
 
 import java.io.File;
 import java.lang.reflect.Method;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -72,6 +73,7 @@ public class EditorTest {
         open(2);
         steps.add(() -> screenshot("editor-1-scale2"));
         measureFrames("screen");
+        forgetsClosedRecords();
 
         steps.add(() -> click(page -> element(page, "tab-Display")));
         drag("God aura onto the aura slot", Kind.AURA, "God aura", page -> element(page, "slot-aura"), 0.5f);
@@ -866,6 +868,21 @@ public class EditorTest {
             report.add("      editor open at GUI scale " + guiScale);
         });
         steps.add(() -> { });
+    }
+
+    /** Crystal keeps an element a container query asked about until it is drawn at another size, so undrawn for good. */
+    private void forgetsClosedRecords() {
+        var old = new ArrayList<WeakReference<UIElement>>();
+        record("Super Saiyan", Kind.FORM);
+        // A slider on a tab that is not shown.
+        steps.add(() -> on(page -> old.add(new WeakReference<>(inside(element(page, "field-health.requirement"),
+            Slider.class)))));
+        // The test goes on with this one open, as it was before.
+        record("Super Saiyan 2", Kind.FORM);
+        steps.add(() -> {
+            System.gc();
+            report.add((old.get(0).get() == null ? "OK    " : "ERROR ") + "a closed record's rows are freed");
+        });
     }
 
     private void opened(String what) {
