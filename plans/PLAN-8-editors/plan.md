@@ -118,6 +118,10 @@ Checked in the code, 2027-01-02. CrystalGUI's newest work is on `worktree-rhi` (
 - The crash is fixed there by `3cdea2136`, made just after our pin. The owner would rather not patch CrystalGUI for now (2027-01-02): both faults are to be avoided in our editor, and the patch is kept only if they later want it.
 - The leak is not: `StyleEngine.containers` keeps an element a container query asked about if it is removed before being laid out. The editor works around it; a Crystal fix only if the owner asks.
 
+## Keeping what is built (owner, 2027-01-02)
+- The inspector keeps its rows and gives them the next record's values, and attaches a tab when it is first shown, as Crystal's inspector does.
+- Closing the editor tucks it away instead of destroying it: reopening is instant and unsaved changes are still there, until the world is left.
+
 ## Building the editor (2027-01-01)
 After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
 
