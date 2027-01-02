@@ -118,3 +118,9 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - The close crash needs an editor already ended as not responding; every ordinary way of closing works with a field focused. It is not covered from our side: by then the editor has no thread, and removing it disconnects signals bound to that thread (a record list's, not only focus). Upstream 3cdea2136 fixes it; the owner does not want a Crystal patch for now.
 - A record open still costs about 220 ms in one style pass over 2700 elements (every tab is built at once). Building tabs when first shown is the obvious next step. The stylesheet Popups adds per dropdown is about a fifth of it.
 - The `fx_auraSound` warnings come from an NPC of the `s_base` world, whose aura has a placeholder sound name (`NbtFiller`), not from the editor.
+
+## Reused rows and a kept editor (44f985d7)
+- The inspector keeps one page per record kind, builds a tab's panel when first shown, and binds the same rows to the next record (`ValueControl.bind`, as `ConfiguratorPanel.refill` does inside). Row closures must read the open record when they run, never capture it; only override blocks and cost rows are built per record. Leave focused fields before changing the record, or typed text lands on the next one.
+- Record open, same kind and tab: 353 ms and 332 ms before (2328 elements), 2 ms and 1 ms after. The first showing of a tab still builds it; not timed.
+- Closing hides the editor (Crystal retention, `neverTimesOut`); it is ended when the connection changes. Tested with a box focused: no crash, since the application is alive and its document runs the removal. A reopened editor keeps record, tab and drafts.
+- A Forge event handler must be a public class.
