@@ -64,6 +64,7 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - Wheel: positive is down, one per notch.
 
 ## For the editor itself
+- Seen by the lead, not raised by the owner and not fixed: the "Name" and "Key" labels in the new-record pop-up are centred instead of left-aligned.
 - The trial's ranges and defaults are the old editors' and differ from core's in places: lightning alpha (trial 255, 0 to 255; core -1, -1 to 255), kaioken size (max 5; core 10), outline size (max 10; core 5). Take limits from the record fields.
 - Worth asking Crystal for: `integral` refusing a typed fraction, as its docs say it does.
 - Records store colors as RGB with -1 for none and 0 as black (the trial: ARGB with 0 for none). "x" must write an own -1, and a picked color must lose its alpha byte before saving: an opaque one is negative, which reads as unset.

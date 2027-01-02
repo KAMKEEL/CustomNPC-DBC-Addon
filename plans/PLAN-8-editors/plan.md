@@ -136,6 +136,7 @@ A pop-up asks for the key, which can never be changed, and the name, which can.
 B, C and REVIEW stopped before anything was merged. A CrystalGraphics developer offered to implement what we need, so a separate session lists it first. `agents/B.md` and `C.md` say where each stopped. Resume on the owner's word.
 
 ## Building the editor (2027-01-01)
+- The owner, on what to model the editor on: "DO LOOK at CG's ScreenExample, as it is a screen app., but it obviously works in screen mode, not CG desktop". This holds for the real editor too.
 After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
 
 The code branch is `phase-8`, off `phase-6` with the trial merged in. Each letter works on its own branch; merges are MAIN's. A was the trial.

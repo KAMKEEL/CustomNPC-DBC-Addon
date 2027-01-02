@@ -183,4 +183,4 @@ Paths: `CG` = `core/src/main/java/com/crystalgraphics` of CrystalGraphics, `UI` 
 - Which goes first when work resumes: PLAN-8's editor or this upgrade?
 - Move records onto their system (D) once checked?
 - Add the possible further items to the list?
-- Put the consumer side of the merged skill into the code repository? It was being prepared and was interrupted (2027-01-02).
+- The owner asked that the project follow CrystalGraphics' consumer feedback skill and approved the steps, then stopped the work; nothing was done. Ask again before doing it. Steps: `consumer-skill-steps.md` in the private folder.
