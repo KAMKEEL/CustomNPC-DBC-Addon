@@ -1,6 +1,6 @@
 # PLAN-8-A: the trial screen (milestone 2)
 
-Branch `claude/editor-trial-afbd03` off `phase-6`, up to `1c9e0374`. Not pushed or merged. The owner's checkout `../npcdbc-p8-trial` is at `1c9e0374`. The screen is in `src/fixtures`, so none of it reaches the release jar; `7c849d3a` moves the Crystal version for the whole mod. The screen sends no request or packet and saves nothing; only the fixture runner changes the test player, on the server, and syncs them.
+Branch `claude/editor-trial-afbd03` off `phase-6`, up to `86378d53`. Not pushed or merged. The owner's checkout `../npcdbc-p8-trial` is at `86378d53`. The screen is in `src/fixtures`, so none of it reaches the release jar; `7c849d3a` moves the Crystal version for the whole mod. The screen sends no request or packet and saves nothing; only the fixture runner changes the test player, on the server, and syncs them.
 
 ## Open it
 `bash tools/testing/run.sh <who> editor:s_base` in a test checkout: a fixture world, the screen opens by itself, `/editor` opens it again, and the run ends after 15 minutes (run.sh's limit). `editortest:s_base` uses it by itself with real input events. The player's inventory is emptied and they are made a Saiyan with DBC's own skin, or body and eye colors don't show.
@@ -91,3 +91,15 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - `@media` is against the window's size in pixels: up to 1300 wide labels get their own line, up to 900 also the buttons, and panes and text tighten. 640x480 works but is cramped.
 - `SplitView.setPaneSizeLimits` did not reliably hold the first layout: a CSS `min-width` on the pane did.
 - Still needed after the update: own skill cost rows (`ArrayControl` has no per-entry labels), hiding "Show in a window", `Popups` for list item size and closing the picker, adding the Ore sheet by hand.
+
+## Fifth round (86378d53), sample data only
+- Forms have race overrides: under the Display tab, blocks that each list races and repeat the Display fields. A value is from general, set, or removed (the race keeps its normal look), and Reset goes back to inheriting. A race is in one block; ones taken elsewhere are greyed out. A child inherits its parent's blocks and overrides them with its own. Core records are unchanged, so the editor still needs a design for this there, keyed by race name.
+- A form's races are a multiselect with an "Any race" tick (MAIN's choice; an empty list is no race). Races are a list (`Races`), not six slots, for custom races.
+- Tags are one line that opens a list. Where real tags are stored is on hold by the owner.
+- Right-click creates and deletes records (delete asks). Menu names show in the tree.
+- Preview: another race shows DBC's default colors, and colors can be cleared.
+- The owner has not tried this round. 112 checks in `editortest:s_base`, 0 errors. Not asserted: linking across parent and child blocks, and the race list's label after a Reset that ticks every race.
+- A block's row shows what its first race gets, where the block has no value of its own.
+- `MaskControl` says "Everything" when all are ticked; setting the toggle's text only holds after `property().refresh()`.
+- A popup's list needs its own background and text color, or names are dark on dark.
+- Rebuilding rows as a list closes swallows the click that closed it; change them in place.
