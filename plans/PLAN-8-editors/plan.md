@@ -122,6 +122,9 @@ Checked in the code, 2027-01-02. CrystalGUI's newest work is on `worktree-rhi` (
 - The inspector keeps its rows and gives them the next record's values, and attaches a tab when it is first shown, as Crystal's inspector does.
 - Closing the editor tucks it away instead of destroying it: reopening is instant and unsaved changes are still there, until the world is left.
 
+## Creating a record (owner, 2027-01-02)
+A pop-up asks for the key, which can never be changed, and the name, which can.
+
 ## Building the editor (2027-01-01)
 After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
 
