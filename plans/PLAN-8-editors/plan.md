@@ -97,6 +97,8 @@ Proposed, not yet agreed:
 - Agreed (owner, 2027-01-02): a form's races are picked from a multiselect list, not one race, both Saiyan races or any. 1.2.1's values convert without loss. Proposed with it: a separate "Any race" that also covers races added later, so an empty list means no race.
 - Record part: session B (milestone 3). Editor part: a race choice in the Display tab that the preview follows, session D. Drawing it in game needs a work item too.
 
+In the editor (owner, 2027-01-02): no "Look of ..." switch. The Display tab shows the general look, with a "Race overrides" section of collapsible blocks at its bottom. Open: linking races to one override, such as both Saiyan races. Proposed: each block has its own race multiselect, and a race is in at most one block.
+
 ## Tags (open, on hold: the owner wants to wait, 2027-01-02)
 Records keep 1.2.1's CustomNPC+ tag UUIDs (`Filing`), whose names only CustomNPC+ knows. To add tags without it, the editor needs names. Proposed: 2.0's own text tags, with the old ones converted by name.
 
