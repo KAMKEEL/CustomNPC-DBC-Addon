@@ -41,3 +41,12 @@ None of my code calls Crystal. I did not search Crystal's current source for thi
 | Costs per level as `name.1` to `name.10` | `FieldDef.Control.COSTS` | Array control with a label and an origin per entry (in `agents/A.md`) |
 
 What `crystal-assets.md` found missing, which Crystal would have to add before it could replace the record side: a record's permanent ID apart from its path, one record embedded in another with overrides, deleting a parent, moving an inherited entry, and a lost inherited entry reported rather than failing or turning into a new one. `DECISIONS.md` has us resolving records ourselves.
+
+## REVIEW's verdict, arrived while paused (2027-01-02): to fix on resume
+This replaces "REVIEW has not answered" above. Nothing was fixed or rebuilt.
+1. **Fix before commit 1,** `Fields.Builder.collapse`: a REMOVE followed by an ADD of the same ID folds into the ADD and loses the removal. IDs are reused by attributes and tags. With a parent entry `a`: remove, add, edit gives "already has the entry a" and loses the value; remove, add, remove brings the inherited one back. Keep the REMOVE when an ADD follows (`resetEntry` drops both, `removeEntry` of the re-added one keeps the REMOVE; `orderEntries` collapses too), and let the random test re-add removed IDs.
+2. **Fix before commit 2:** `FormUpkeepHandler` (about line 114) and `PlayerForms.tailCutChance` (about 262) still ask the general look for the tail while `FormBook` asks the race's. Use `appearance(data.Race)`, or call it a known bug in `core/AGENT.md`. Both files are in `dbc`: ask MAIN.
+3. Minor, commit 2: a child's own `race` under a parent with `races` is ignored without a problem, and "a parent has the same race or none" is checked only on `race`. Say so in `core/AGENT.md`.
+4. Minor, commit 3: `RecordCheck` also refuses a child's EDIT of an inherited race entry that only overrides its embed, which resolves fine. Flag ADD only, or document it.
+
+Not mine: in C's `RecordMerge`, about 1% of merges without a conflict end with "no longer has the entry X to place Y behind" (the entry only lands elsewhere).
