@@ -6,7 +6,9 @@ set -e
 main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 dir="$(dirname "$main")/npcdbc-$1"
 if git show-ref -q --verify "refs/heads/$2"; then git worktree add "$dir" "$2"; else git worktree add -b "$2" "$dir" "${3:?the branch is new, give a base}"; fi
-git -C "$dir" submodule update --init --recursive
+git -C "$dir" submodule update --init --recursive CustomNPC-Plus
+# Older branches have no reference/.
+[ -z "$(git -C "$dir" ls-files reference)" ] || git -C "$dir" submodule update --init reference/CrystalGUI reference/CrystalGraphics
 touch "$dir/.test-checkout"
 # The dedicated server tests need Minecraft's EULA. Only a file its owner already accepted on this computer is copied.
 git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r other; do

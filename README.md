@@ -366,11 +366,12 @@ Full scripting support for all DBC Addon systems:
 
 This project uses the [GTNH Gradle Convention](https://github.com/GTNewHorizons/ExampleMod1.7.10) with [RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle).
 
-Gradle needs JDK 17 or newer to start, and downloads the JDKs it builds with on first use. The submodules are nested, so `--recursive` is required.
+Gradle needs JDK 17 or newer to start, and downloads the JDKs it builds with on first use. CustomNPC-Plus has submodules of its own, so it needs `--recursive`. The two in `reference/` are CrystalGUI and CrystalGraphics, to read only; the build doesn't use them.
 
 ```bash
 git clone <repo-url>
-git submodule update --init --recursive
+git submodule update --init --recursive CustomNPC-Plus
+git submodule update --init reference/CrystalGUI reference/CrystalGraphics
 ./gradlew buildCrystal
 ./gradlew build
 ```
