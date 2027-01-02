@@ -129,3 +129,8 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - Faking a race kept the character's DNS, so a Saiyan's eye type 3 asked for Namekian and Arcosian textures that don't exist. The preview now sets body type, nose, mouth and eyes the race lacks to the first one (`JRMCoreH.customSknLimits[race][0, 2, 3, 4]`, DNS offsets 14, 36, 38, 40). A preset skin stores none of them (offset 14 is a color there) and is left alone.
 - Anything else that fakes a race, the real editor included, needs the same. Checked all six races, male custom skin and a female preset-flag variant, by grepping the log for "Failed to load texture".
 - The ranges match 1.2.1's `GuiModelDBC`. The Namekian brow fix (body colour) still shows in the preview.
+
+## Creation pop-up (6f272a9b)
+- Every "New ..." opens `NewRecordDialog`: name, and key shown as custom/<key>, following the name until typed in. Refusals are in `SampleData.refusal`; key rules are core's `ResourceKey`. A pasted copy now gets a free key (it could repeat one before).
+- Crystal's `TextField` takes the first Escape to undo uncommitted text, so fields in a dialog need `UpdateMode.IMMEDIATE`.
+- Codes are stripped from names only for forms and auras (those with a menu name).
