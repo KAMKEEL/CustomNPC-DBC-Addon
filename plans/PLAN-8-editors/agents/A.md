@@ -124,3 +124,7 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - Record open, same kind and tab: 353 ms and 332 ms before (2328 elements), 2 ms and 1 ms after. The first showing of a tab still builds it; not timed.
 - Closing hides the editor (Crystal retention, `neverTimesOut`); it is ended when the connection changes. Tested with a box focused: no crash, since the application is alive and its document runs the removal. A reopened editor keeps record, tab and drafts.
 - A Forge event handler must be a public class.
+
+## Missing race textures in the preview (5a4ec4b4)
+- Faking a race kept the character's DNS, so a Saiyan's eye type 3 asked for Namekian and Arcosian textures that don't exist. The preview now sets body type, nose, mouth and eyes the race lacks to the first one (`JRMCoreH.customSknLimits[race][0, 2, 3, 4]`, DNS offsets 14, 36, 38, 40). A preset skin stores none of them (offset 14 is a color there) and is left alone.
+- Anything else that fakes a race, the real editor included, needs the same. Checked all six races, male custom skin and a female preset-flag variant, by grepping the log for "Failed to load texture".
