@@ -18,6 +18,8 @@ git fetch origin plans && git worktree add ../npcdbc-plans plans
 | `plans/<id>-<name>/agents/<ROLE>.md` | What that session learned and must hand over |
 | [`roles/`](roles/) | What a [MAIN](roles/MAIN.md), a [letter](roles/ITEM.md) and a [REVIEW](roles/REVIEW.md) session do |
 
+CrystalGUI and CrystalGraphics, with all their docs, are in `reference/` of the code checkout, to read and never to change; its `AGENT.md` says how.
+
 ## What gets a plan
 A medium or large feature that needs engineering design. Small fixes and decisions don't; a decision that binds later work goes into the code's `DECISIONS.md`.
 
