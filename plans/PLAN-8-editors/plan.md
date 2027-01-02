@@ -128,6 +128,10 @@ A pop-up asks for the key, which can never be changed, and the name, which can.
 ## Crystal's networking (owner, 2027-01-02)
 "We can even use CGUI's networking if it helps out as networking is fully finished (if we pulled to the worktree-rhi branch)". This allows it for the editor, ahead of DECISIONS.md's wait for a Crystal release. It needs no new pin: `com.crystalgraphics.net` and `application/state` (`Replica`, `Draft`) are the same at our pin as on `worktree-rhi` (compared 2027-01-02). Not yet tried in the game by us. C judges whether it helps before writing requests.
 
+## Edit permissions and requests (2027-01-02)
+- CustomNPC+ had edit permissions for forms, auras and outlines only. The owner approved two new ones ("Yes, add both"): `customnpcs.global.dbc.overlay` and `customnpcs.global.dbc.skill`.
+- Edit requests are our own packets, not Crystal's networking (C's judgement, agreed by MAIN).
+
 ## Building the editor (2027-01-01)
 After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
 
