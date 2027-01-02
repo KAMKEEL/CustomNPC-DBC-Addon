@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 /**
@@ -41,7 +41,8 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
     private final Entry top;
     private final FilteredTreeSource<Entry> filtered;
     private final Predicate<Entry> unsaved;
-    private final Function<Entry, Entry> create;
+    /** Asks for a record under the first, and hands on the one made, if any. */
+    private final BiConsumer<Entry, Consumer<Entry>> create;
     /** What the search box looks for; null while it is empty. */
     private Predicate<Entry> searched;
     private final TreeClipboard<Entry> clipboard = new TreeClipboard<>();
@@ -50,7 +51,7 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
     }
 
     RecordTree(Entry top, Consumer<Entry> opened, Consumer<String> told, Predicate<Entry> unsaved,
-               Function<Entry, Entry> create) {
+               BiConsumer<Entry, Consumer<Entry>> create) {
         super(new FilteredTreeSource<>(source(top)));
         this.top = top;
         filtered = (FilteredTreeSource<Entry>) getSource();
@@ -104,11 +105,12 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
     }
 
     private void add(Entry parent) {
-        Entry made = create.apply(parent);
-        told.accept("Made " + made.label() + (parent.isTop() ? "" : " under " + parent.label()));
-        setExpanded(parent, true);
-        refresh();
-        opened.accept(made);
+        create.accept(parent, made -> {
+            told.accept("Made " + made.label() + (parent.isTop() ? "" : " under " + parent.label()));
+            setExpanded(parent, true);
+            refresh();
+            opened.accept(made);
+        });
     }
 
     /** Shows only the matching records and their parents; null shows all. */
@@ -271,7 +273,8 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
     public void copy(List<Entry> items, Target<Entry> to) {
         int index = to.index() < 0 ? to.parent().children.size() : to.index();
         for (Entry item : items) {
-            Entry copy = new Entry(item.kind, item.label() + " copy", to.parent());
+            String name = item.label() + " copy";
+            Entry copy = new Entry(item.kind, name, SampleData.freeKey(top, name), to.parent());
             copy.own.putAll(item.own);
             if (copy.own.containsKey("menuName"))
                 copy.own.put("menuName", copy.name);

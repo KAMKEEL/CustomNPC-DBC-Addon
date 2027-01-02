@@ -98,6 +98,11 @@ final class EditorPage extends UIElement {
         menuitem { min-height: 32px; }
         menuitem::part(label) { font-size: 20px; }
         dialog .prompt-caption, dialog .prompt-detail, dialog button { font-size: 20px; }
+        dialog.new-record { width: 560px; font-size: 20px; }
+        dialog.new-record textfield { width: 100%; }
+        dialog.new-record .new-key-line { flex-direction: row; align-items: center; width: 100%; gap: 4px; }
+        dialog.new-record .new-key-line textfield { width: 0px; flex-grow: 1; }
+        dialog.new-record .new-reason { color: #FFB060; min-height: 24px; white-space: normal; }
         .editor .look .clearing { width: 28px; flex-shrink: 0; flex-direction: row; justify-content: center; }
         .editor .look button { font-size: 16px; min-height: 28px; }
         .editor .fields .overrides { width: 100%; flex-direction: column; flex-shrink: 0; padding-top: 12px; }
@@ -227,11 +232,12 @@ final class EditorPage extends UIElement {
         for (Kind kind : Kind.values()) {
             Tab tab = library.addTab(kind.tab);
             tab.setId("kind-" + kind.noun);
-            RecordTree tree = new RecordTree(data.top(kind), this::open, status::setText, data::unsaved, parent -> {
-                // A new record would not match what is searched for.
-                search.setText("");
-                return data.create(parent);
-            });
+            RecordTree tree = new RecordTree(data.top(kind), this::open, status::setText, data::unsaved,
+                (parent, made) -> NewRecordDialog.open(this, parent, (name, key) -> {
+                    // A new record would not match what is searched for.
+                    search.setText("");
+                    made.accept(data.create(parent, name, key));
+                }));
             tab.content().append(tree);
             trees.put(kind, tree);
             tabs.put(kind, tab);

@@ -1,6 +1,7 @@
 package kamkeel.npcdbc.fixtures.editor;
 
 import kamkeel.npcdbc.core.key.KeyNames;
+import kamkeel.npcdbc.core.key.ResourceKey;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.Set;
 
 /**
@@ -65,6 +67,16 @@ final class SampleData {
     record Source(Entry from, String race, Object value, boolean removed) {
     }
 
+    /** A name without its color codes. */
+    static String plain(String name) {
+        return name.replaceAll("(?i)[&\u00a7][0-9a-fk-or]", "").trim();
+    }
+
+    /** How a record of the kind shows a typed name: only forms and auras have a menu name, where codes color it. */
+    static String labelled(Kind kind, String name) {
+        return kind == Kind.FORM || kind == Kind.AURA ? plain(name) : name.trim();
+    }
+
     static final class Entry {
         String name;
         final Kind kind;
@@ -80,11 +92,11 @@ final class SampleData {
         /** Only forms have them. */
         final List<RaceOverride> overrides = new ArrayList<>();
 
-        Entry(Kind kind, String name, Entry parent) {
+        Entry(Kind kind, String name, String key, Entry parent) {
             this.kind = kind;
             this.name = name;
             this.parent = parent;
-            key = "custom/" + KeyNames.from(name, kind.noun);
+            this.key = key;
             if (parent != null)
                 parent.children.add(this);
         }
@@ -98,11 +110,8 @@ final class SampleData {
 
         /** What the editor calls it: its own menu name without the color codes, else the name it was made with. */
         String label() {
-            if (own.get("menuName") instanceof String menu) {
-                String plain = menu.replaceAll("(?i)[&\u00a7][0-9a-fk-or]", "").trim();
-                if (!plain.isEmpty())
-                    return plain;
-            }
+            if (own.get("menuName") instanceof String menu && !plain(menu).isEmpty())
+                return plain(menu);
             return name;
         }
 
@@ -237,7 +246,7 @@ final class SampleData {
 
     SampleData() {
         for (Kind kind : Kind.values()) {
-            tops.put(kind, new Entry(kind, "All " + kind.tab.toLowerCase(), null));
+            tops.put(kind, new Entry(kind, "All " + kind.tab.toLowerCase(), "", null));
             fields.put(kind, new ArrayList<>());
         }
         formFields(new Fields(fields.get(Kind.FORM)));
@@ -432,22 +441,45 @@ final class SampleData {
         return null;
     }
 
-    /** A new record under {@code parent}, named so that no other of its kind has the name. */
-    Entry create(Entry parent) {
-        String noun = parent.kind.noun, name = "New " + noun;
-        // A renamed record keeps its key.
-        for (int i = 2; taken(tops.get(parent.kind), name, "custom/" + KeyNames.from(name, noun)); i++)
-            name = "New " + noun + " " + i;
-        return add(parent.kind, name, parent);
+    /** A new record under {@code parent}, with a name and key that {@link #refusal} allows. */
+    Entry create(Entry parent, String name, String key) {
+        return add(parent.kind, name, "custom/" + key, parent);
     }
 
-    private static boolean taken(Entry at, String name, String key) {
-        return at.label().equals(name) || at.key.equals(key)
-            || at.children.stream().anyMatch(child -> taken(child, name, key));
+    /** Why no record of the kind under {@code top} may have this name and key after "custom/"; null if one may. */
+    static String refusal(Entry top, String name, String key) {
+        String noun = top.kind.noun, shown = labelled(top.kind, name);
+        if (shown.isEmpty())
+            return "Type a name.";
+        if (any(top, entry -> entry.label().equals(shown)))
+            return "Another " + noun + " has this name.";
+        if (key.isEmpty())
+            return "Type a key.";
+        if (!key.equals(key.toLowerCase(Locale.ROOT)))
+            return "A key is lower case.";
+        if (key.contains("/") || ResourceKey.parse(ResourceKey.NAMESPACE + ":" + ResourceKey.CUSTOM_PREFIX + key) == null)
+            return "Not a usable key: use a to z, 0 to 9, _ - and dots, not at the end.";
+        if (any(top, entry -> entry.key.equals(ResourceKey.CUSTOM_PREFIX + key)))
+            return "Another " + noun + " has this key.";
+        return null;
+    }
+
+    /** The key made from the name, numbered while a record under {@code top} has it. */
+    static String freeKey(Entry top, String name) {
+        return KeyNames.unique(KeyNames.from(labelled(top.kind, name), top.kind.noun),
+            key -> any(top, entry -> entry.key.equals(key.getPath()))).getPath();
+    }
+
+    private static boolean any(Entry at, Predicate<Entry> matches) {
+        return !at.isTop() && matches.test(at) || at.children.stream().anyMatch(child -> any(child, matches));
     }
 
     private Entry add(Kind kind, String name, Entry parent, Object... values) {
-        Entry entry = new Entry(kind, name, parent == null ? tops.get(kind) : parent);
+        return add(kind, name, "custom/" + KeyNames.from(name, kind.noun), parent, values);
+    }
+
+    private Entry add(Kind kind, String name, String key, Entry parent, Object... values) {
+        Entry entry = new Entry(kind, name, key, parent == null ? tops.get(kind) : parent);
         if (kind != Kind.OVERLAY)
             entry.number = ++numbered[kind.ordinal()];
         if (fields.get(kind).stream().anyMatch(field -> field.id().equals("menuName")))

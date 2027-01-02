@@ -409,8 +409,45 @@ public class EditorTest {
         shot("editor-v3-menu");
         steps.add(() -> click(page -> button(page, "New form under Super Saiyan God")));
         steps.add(() -> { });
-        steps.add(() -> check("the menu makes a child and opens it", page -> page.inspector.entry.name.equals("New form")
-            && page.inspector.entry.parent.name.equals("Super Saiyan God")));
+        refused("nothing is typed", "Type a name.");
+        steps.add(() -> type("Super Saiyan"));
+        refused("the name is taken", "Another form has this name.");
+        steps.add(() -> type(" Rose"));
+        steps.add(() -> check("the key follows the name", page -> keyBox(page).getText().equals("super_saiyan_rose")
+            && element(page, "new-create").isEnabled()));
+        shot("editor-v3b-new");
+        steps.add(() -> click(page -> element(page, "new-key")));
+        steps.add(() -> type("/x"));
+        refused("a key has a slash", "Not a usable key: use a to z, 0 to 9, _ - and dots, not at the end.");
+        steps.add(() -> key(CgKeyCodes.KEY_BACK, 2));
+        steps.add(() -> type("2"));
+        steps.add(() -> click(page -> element(page, "new-name")));
+        steps.add(() -> type(" Three"));
+        steps.add(() -> check("a typed key stays as typed",
+            page -> keyBox(page).getText().equals("super_saiyan_rose2")));
+        steps.add(() -> key(CgKeyCodes.KEY_ESCAPE, 1));
+        for (int i = 0; i < 4; i++)
+            steps.add(() -> { });
+        steps.add(() -> check("Escape makes nothing and leaves the editor open", page ->
+            page.document().getElementById("new-name") == null && find(page, "Super Saiyan Rose Three") == null));
+        rightClick(page -> page.trees.get(Kind.FORM).rowOf("Super Saiyan God"));
+        steps.add(() -> click(page -> button(page, "New form under Super Saiyan God")));
+        steps.add(() -> { });
+        steps.add(() -> type("Dropped"));
+        steps.add(() -> click(page -> element(page, "new-cancel")));
+        for (int i = 0; i < 4; i++)
+            steps.add(() -> { });
+        steps.add(() -> check("Cancel makes nothing", page -> find(page, "Dropped") == null));
+        rightClick(page -> page.trees.get(Kind.FORM).rowOf("Super Saiyan God"));
+        steps.add(() -> click(page -> button(page, "New form under Super Saiyan God")));
+        steps.add(() -> { });
+        steps.add(() -> type("New form"));
+        steps.add(() -> key(CgKeyCodes.KEY_RETURN, 1));
+        for (int i = 0; i < 4; i++)
+            steps.add(() -> { });
+        steps.add(() -> check("Enter makes a child and opens it", page -> page.inspector.entry.name.equals("New form")
+            && page.inspector.entry.parent.name.equals("Super Saiyan God")
+            && page.inspector.entry.key.equals("custom/new_form")));
         rightClick(page -> page.trees.get(Kind.FORM).rowOf("New form"));
         steps.add(() -> click(page -> button(page, "Delete New form...")));
         shot("editor-v4-confirm");
@@ -421,6 +458,10 @@ public class EditorTest {
         rightClick(page -> page.trees.get(Kind.FORM).rowOf("Super Saiyan God"));
         steps.add(() -> click(page -> button(page, "New form under Super Saiyan God")));
         steps.add(() -> { });
+        steps.add(() -> type("New form"));
+        steps.add(() -> click(page -> element(page, "new-create")));
+        for (int i = 0; i < 4; i++)
+            steps.add(() -> { });
         // Crystal reads the real keyboard again every frame, so Shift is held and the delete made in one step.
         steps.add(() -> on(page -> {
             shift(page, true);
@@ -431,6 +472,15 @@ public class EditorTest {
         steps.add(() -> { });
         steps.add(() -> check("Shift deletes without asking", page -> find(page, "New form") == null));
         steps.add(() -> click(page -> element(page, "cancel")));
+    }
+
+    private void refused(String when, String why) {
+        steps.add(() -> check("no record can be made when " + when, page -> !element(page, "new-create").isEnabled()
+            && ((UIText) element(page, "new-reason")).getText().equals(why)));
+    }
+
+    private static TextField keyBox(EditorPage page) {
+        return (TextField) element(page, "new-key");
     }
 
     /** Each race in the preview, long enough to be drawn. A texture it lacks shows in the log. */
