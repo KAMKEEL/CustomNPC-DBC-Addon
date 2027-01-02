@@ -132,6 +132,9 @@ A pop-up asks for the key, which can never be changed, and the name, which can.
 - CustomNPC+ had edit permissions for forms, auras and outlines only. The owner approved two new ones ("Yes, add both"): `customnpcs.global.dbc.overlay` and `customnpcs.global.dbc.skill`.
 - Edit requests use Crystal's plain `CgRequest` with our own merge and `RecordSync`, not `Draft`, `Replica` or net-object calls (C's second judgement, after the bank and machine examples and `docs/NETWORKING.md`; agreed by MAIN). `dbc` may now compile against Crystal.
 
+## Paused (owner, 2027-01-02)
+B, C and REVIEW stopped before anything was merged. A CrystalGraphics developer offered to implement what we need, so a separate session lists it first. `agents/B.md` and `C.md` say where each stopped. Resume on the owner's word.
+
 ## Building the editor (2027-01-01)
 After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
 
