@@ -91,13 +91,13 @@ A good starting point; the layout is fairly okay. To change:
 One form used by several races needs its own look per race. It lives inside the form and is no content kind of its own. A race's look is a child of the general display (agreed 2027-01-02; an earlier "replace completely" choice was dropped). Custom races are planned, so it must stay modular.
 
 Proposed, not yet agreed:
-- The form holds a list of race looks, each keyed by a race's name (such as `dbc:saiyan`), never by DBC's number or six fixed slots.
+- The form holds a list of race overrides, each naming its races (such as `dbc:saiyan`), never DBC's number or six fixed slots.
 - Agreed: the entry holds only what differs, laid over the general display. A value is taken from general, set by the race, or removed by the race, so that race keeps its normal look there (no skin tint for Saiyans, say).
 - A child form first inherits from its parent as usual, then the race's entry is laid on the general display. So a parent's race hair still wins over a child's change to the general hair.
 - Agreed (owner, 2027-01-02): a form's races are picked from a multiselect list, not one race, both Saiyan races or any. 1.2.1's values convert without loss. Proposed with it: a separate "Any race" that also covers races added later, so an empty list means no race.
 - Record part: session B (milestone 3). Editor part: a race choice in the Display tab that the preview follows, session D. Drawing it in game needs a work item too.
 
-In the editor (owner, 2027-01-02): no "Look of ..." switch. The Display tab shows the general look, with a "Race overrides" section of collapsible blocks at its bottom. Open: linking races to one override, such as both Saiyan races. Proposed: each block has its own race multiselect, and a race is in at most one block.
+In the editor (owner, 2027-01-02): no "Look of ..." switch. The Display tab shows the general look, with a "Race overrides" section of collapsible blocks at its bottom. Agreed: each block picks its races from a multiselect, so races share a look by being in one block; a race is in at most one.
 
 ## Tags (open, on hold: the owner wants to wait, 2027-01-02)
 Records keep 1.2.1's CustomNPC+ tag UUIDs (`Filing`), whose names only CustomNPC+ knows. To add tags without it, the editor needs names. Proposed: 2.0's own text tags, with the old ones converted by name.
