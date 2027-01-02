@@ -20,9 +20,8 @@ import com.crystalgui.widget.game.EntityView;
 import com.crystalgui.widget.text.UIText;
 import kamkeel.npcdbc.config.ConfigDBCClient;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
  * What the open record looks like: the player in the draft, or a card for a kind that has no picture. Left drag turns,
@@ -30,6 +29,7 @@ import java.util.function.Supplier;
  */
 final class PreviewPane extends UIElement {
     private static final float MAX_ZOOM = 4, PLAYER_HEIGHT = 1.9f;
+    private static final String OWN = "My own";
 
     private final EntityView view = new EntityView(CgEntityPicture.of(CgEntityRef.player()).hook(DraftPreview.HOOK));
     private final UIText title = new UIText("");
@@ -41,6 +41,9 @@ final class PreviewPane extends UIElement {
     private final UIElement look = new UIElement();
     private final Popups popups;
     Runnable onToggle = () -> { };
+    /** The preview's character changed. */
+    Runnable onLook = () -> { };
+    private boolean lookFolded = true;
     private boolean wide;
     float yaw = 20, tilt, zoom = 1, pan;
     private float fitted, size = 1;
@@ -95,7 +98,7 @@ final class PreviewPane extends UIElement {
         buttons.append(button("view-fps", "FPS", () -> FrameStatsOverlay.toggleOn(document())));
         append(title, view, card, state, buttons, look);
         DraftPreview.base = DraftPreview.Base.OWN;
-        showLook(true);
+        showLook();
         // The picture's size follows the view's, which is known only after a layout.
         onConnected(() -> document().scheduler().afterLayout(this, dt -> {
             Box box = view.box();
@@ -124,47 +127,72 @@ final class PreviewPane extends UIElement {
         renderer.setText(DraftPreview.dbcAura ? "Renderer: DBC" : "Renderer: Revamp");
     }
 
+    /** A null race is the player's own. */
+    void race(Races.Race race) {
+        DraftPreview.base = DraftPreview.base.race(race);
+        showLook();
+    }
+
     /** The character the preview draws on: what shows wherever a record leaves the look alone. No record has it. */
-    private void showLook(boolean collapsed) {
+    private void showLook() {
         look.removeAll();
         ConfiguratorPanel panel = new ConfiguratorPanel();
         panel.addClass("look");
-        ConfiguratorGroup group = new ConfiguratorGroup("Your character (preview only)", collapsed);
+        ConfiguratorGroup group = new ConfiguratorGroup("Your character (preview only)", lookFolded);
         group.setId("look");
+        group.collapsedChanged.connect(collapsed -> {
+            lookFolded = collapsed;
+        });
         panel.append(group);
+        var names = new ArrayList<String>();
+        names.add(OWN);
+        Races.ALL.forEach(race -> names.add(race.label()));
         Configurator race = panel.propTo(group.content(),
-            ConfigDescriptor.select("look-race", "Race", DraftPreview.RACES),
-            Property.derived(() -> DraftPreview.RACES.get(DraftPreview.base.race() + 1), value -> {
-                DraftPreview.base = DraftPreview.base.race(DraftPreview.RACES.indexOf(value) - 1);
+            ConfigDescriptor.select("look-race", "Race", names),
+            Property.derived(() -> DraftPreview.base.race() == null ? OWN : DraftPreview.base.race().label(), value -> {
+                DraftPreview.base = DraftPreview.base.race(
+                    Races.ALL.stream().filter(each -> each.label().equals(value)).findFirst().orElse(null));
+                onLook.run();
             }));
         race.setId("field-look-race");
         popups.dress(race);
-        color(panel, group, "hair", "Hair", () -> DraftPreview.base.hair(),
-            value -> DraftPreview.base = DraftPreview.base.color(0, value));
-        color(panel, group, "eye", "Eye", () -> DraftPreview.base.eye(),
-            value -> DraftPreview.base = DraftPreview.base.color(1, value));
-        color(panel, group, "body", "Body", () -> DraftPreview.base.body(),
-            value -> DraftPreview.base = DraftPreview.base.color(2, value));
-        color(panel, group, "c1", "Body C1", () -> DraftPreview.base.bodyC1(),
-            value -> DraftPreview.base = DraftPreview.base.color(3, value));
-        color(panel, group, "c2", "Body C2", () -> DraftPreview.base.bodyC2(),
-            value -> DraftPreview.base = DraftPreview.base.color(4, value));
-        color(panel, group, "c3", "Body C3", () -> DraftPreview.base.bodyC3(),
-            value -> DraftPreview.base = DraftPreview.base.color(5, value));
+        List<String> parts = List.of("hair", "eye", "body", "c1", "c2", "c3");
+        List<String> labels = List.of("Hair", "Eye", "Body", "Body C1", "Body C2", "Body C3");
+        for (int part = 0; part < parts.size(); part++)
+            color(panel, group, parts.get(part), labels.get(part), part);
+        group.content().append(button("look-clear", "Clear colors", () -> {
+            DraftPreview.base = DraftPreview.Base.OWN.race(DraftPreview.base.race());
+            showLook();
+            onLook.run();
+        }));
         group.content().append(button("look-reset", "Back to my own", () -> {
             DraftPreview.base = DraftPreview.Base.OWN;
-            showLook(false);
+            showLook();
+            onLook.run();
         }));
         look.append(panel);
     }
 
-    private void color(ConfiguratorPanel panel, ConfiguratorGroup group, String id, String label,
-                       Supplier<Integer> get, Consumer<Integer> set) {
+    private void color(ConfiguratorPanel panel, ConfiguratorGroup group, String id, String label, int part) {
+        Button clear = button("look-clear-" + id, "x", () -> {
+            DraftPreview.base = DraftPreview.base.color(part, 0);
+            showLook();
+            onLook.run();
+        });
         Configurator row = panel.propTo(group.content(), ConfigDescriptor.color("look-" + id, label),
-            Property.derived(get, value -> set.accept(Popups.opaque(value))));
+            Property.derived(() -> DraftPreview.base.color(part), value -> {
+                DraftPreview.base = DraftPreview.base.color(part, Popups.opaque(value));
+                clear.setDisplayed(value != 0);
+                onLook.run();
+            }));
         row.setId("field-look-" + id);
         if (row.control() instanceof ColorControl color)
-            color.zeroLabel("my own");
+            color.zeroLabel("default");
+        UIElement clearing = new UIElement();
+        clearing.addClass("clearing");
+        clearing.append(clear);
+        row.append(clearing);
+        clear.setDisplayed(DraftPreview.base.color(part) != 0);
         popups.dress(row);
     }
 

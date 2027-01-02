@@ -34,6 +34,13 @@ final class EditorPage extends UIElement {
         .editor .panel > * { flex-shrink: 0; }
         .editor .heading { font-size: 30px; }
         .editor .hint { font-size: 16px; color: #505050; }
+        .editor .tags { width: 100%; flex-shrink: 0; font-size: 16px; min-height: 28px; white-space: nowrap;
+            overflow: hidden; }
+        .editor .tag-panel { flex-direction: column; gap: 4px; padding: 8px; min-width: 300px; color: #E8E8E8;
+            background-color: #202028; outline: 2px solid #808080; }
+        .editor .tag-list { flex-direction: column; gap: 4px; }
+        .editor .tag-panel button { font-size: 16px; min-height: 28px; }
+        .editor .tag-panel .hint { color: #A0A0A0; }
         .editor .library-tabs, .editor .inspector-tabs { width: 100%; height: 0px; flex-grow: 1; }
         .editor .inspector-body { height: 0px; flex-grow: 1; }
         .editor tabview .tab-panes { height: 0px; flex-grow: 1; color: #E8E8E8; }
@@ -49,8 +56,14 @@ final class EditorPage extends UIElement {
         .editor .preview-card { width: 100%; height: 0px; flex-grow: 1; padding: 16px; gap: 6px; color: #E8E8E8;
             background-color: #202028E0; }
         .editor .fields { width: 100%; height: 100%; color: #E8E8E8; }
+        /* Rows stand apart, so that a label reads as its own control's and not the one's above. */
         .editor .fields configurator { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%;
-            padding: 2px 4px; }
+            padding: 9px 4px; row-gap: 2px; }
+        .editor .fields .mask-toggle { width: 100%; }
+        /* Without these the list's names are dark on dark. */
+        .editor .mask-panel { background-color: #202028; outline: 2px solid #808080; min-width: 200px; }
+        .editor .mask-panel checkbox { color: #E8E8E8; }
+        .editor .mask-panel checkbox:disabled { color: #707070; }
         .editor .fields .config-label { width: 40%; flex-shrink: 0; white-space: normal; }
         .editor .fields .config-value { width: 0px; flex-grow: 1; }
         .editor .fields .marks { width: 102px; flex-shrink: 0; flex-direction: row; justify-content: flex-end; }
@@ -62,16 +75,26 @@ final class EditorPage extends UIElement {
         .editor .fields slider { padding-left: 10px; padding-right: 10px; }
         .editor .fields slider::part(thumb) {
             width: 20px; height: 22px; margin-left: -10px; margin-right: -10px; }
+        /* A border is only drawn with its style named. */
         /* Unsaved is a yellow bar and tint; the selection keeps its green fill and only gets the bar. */
-        .editor .record-row { border-left: 6px #00000000; }
-        .editor .record-row.unsaved { border-left: 6px #ffd21f; background-color: #d9b52e59; }
+        .editor .record-row { border-left: 6px solid #00000000; }
+        .editor .record-row.unsaved { border-left: 6px solid #ffd21f; background-color: #d9b52e59; }
         .editor .record-row.unsaved:hover { background-color: #d9b52e80; }
         .editor .record-row.unsaved:state(selected) { background-color: #3c7a28; }
         .editor .heading.unsaved { background-color: #d9b52e59; }
-        .editor tabview tab.unsaved { border-bottom: 5px #ffd21f; }
+        .editor tabview tab.unsaved { border-bottom: 5px solid #ffd21f; }
         .editor .record-row.context { opacity: 0.5; }
         .editor #search { width: 100%; flex-shrink: 0; }
-        .editor #search { --field-placeholder: #b4b4b4; }
+        /* Without these Crystal's theme dims the hint to half of a grey. */
+        .editor textfield:blank { color: #C8C8C8; }
+        .editor textfield::placeholder { color: #C8C8C8; }
+        menuitem { min-height: 32px; }
+        menuitem::part(label) { font-size: 20px; }
+        dialog .prompt-caption, dialog .prompt-detail, dialog button { font-size: 20px; }
+        .editor .look .clearing { width: 28px; flex-shrink: 0; flex-direction: row; justify-content: center; }
+        .editor .look button { font-size: 16px; min-height: 28px; }
+        .editor .fields .overrides { width: 100%; flex-direction: column; flex-shrink: 0; padding-top: 12px; }
+        .editor .fields .section-heading { font-size: 20px; padding: 4px; }
         .editor #found { width: 100%; flex-shrink: 0; }
         .editor .costs { width: 100%; padding: 4px; gap: 2px; flex-shrink: 0; }
         .editor .cost-line { width: 100%; flex-direction: row; align-items: center; gap: 6px; }
@@ -84,10 +107,17 @@ final class EditorPage extends UIElement {
         .editor .cost-cell .dimmed { opacity: 0.5; }
         .editor .inherited-value .config-value { opacity: 0.5; }
         .editor .own-value { background-color: #3C852740; }
+        /* A race's rows say Remove in words, and a removed value looks like neither of the others. */
+        .editor .fields .race-row .config-label { width: 34%; }
+        .editor .fields .race-row .marks { width: 172px; }
+        .editor .fields .race-row .clearing { width: 98px; }
+        .editor .fields .race-row .origin-end { width: 0px; }
+        .editor .fields .removed-value { background-color: #B0383860; }
+        .editor .fields .removed-value .config-value { opacity: 0.35; }
         .editor .look { width: 100%; max-height: 330px; color: #E8E8E8; background-color: #202028E0; }
         .editor .look configurator { flex-direction: row; width: 100%; padding: 2px 4px; }
-        .editor .slot { width: 100%; height: 36px; justify-content: center; padding: 4px; outline: 2px #808080; }
-        .editor .slot.accepting { outline: 3px #6CC349; background-color: #3C852760; }
+        .editor .slot { width: 100%; min-height: 36px; justify-content: center; padding: 4px; outline: 2px solid #808080; }
+        .editor .slot.accepting { outline: 3px solid #6CC349; background-color: #3C852760; }
         .editor .preview .bar { flex-wrap: wrap; }
         /* The page's size is the window's, in pixels. A third of it is the inspector. */
         @media (max-width: 1300px) {
@@ -150,7 +180,11 @@ final class EditorPage extends UIElement {
         });
         Popups popups = new Popups(this);
         preview = new PreviewPane(popups);
-        inspector = new Inspector(data, popups, this::showDraft);
+        inspector = new Inspector(data, popups, this::showDraft, race -> {
+            preview.race(race);
+            showDraft();
+        });
+        preview.onLook = this::showDraft;
         preview.onToggle = () -> {
             if (inspector.entry.kind == Kind.AURA)
                 auraCharacter = !auraCharacter;
@@ -203,7 +237,11 @@ final class EditorPage extends UIElement {
         for (Kind kind : Kind.values()) {
             Tab tab = library.addTab(kind.tab);
             tab.setId("kind-" + kind.noun);
-            RecordTree tree = new RecordTree(data.top(kind), this::open, status::setText, data::unsaved);
+            RecordTree tree = new RecordTree(data.top(kind), this::open, status::setText, data::unsaved, parent -> {
+                // A new record would not match what is searched for.
+                search.setText("");
+                return data.create(parent);
+            });
             tab.content().append(tree);
             trees.put(kind, tree);
             tabs.put(kind, tab);
@@ -257,7 +295,9 @@ final class EditorPage extends UIElement {
             preview("Preview: nothing open", null, DraftPreview.Shown.PLAIN, 1);
             return;
         }
-        String title = "Preview: " + entry.name;
+        Races.Race race = DraftPreview.base.race();
+        String title = "Preview: " + entry.label()
+            + (race == null || entry.kind != Kind.FORM || !data.isFor(entry, race) ? "" : " (" + race.label() + ")");
         switch (entry.kind) {
             case FORM -> {
                 Entry aura = linked(entry, "aura");
@@ -335,7 +375,11 @@ final class EditorPage extends UIElement {
     }
 
     private Object value(Entry entry, String field) {
-        return entry.value(data.field(entry.kind, field));
+        Races.Race race = DraftPreview.base.race();
+        // A form is shown as the preview's race sees it.
+        String look = race != null && entry.kind == Kind.FORM && data.field(entry.kind, field).tab()
+            .equals(SampleData.DISPLAY) && data.isFor(entry, race) ? race.id() : null;
+        return entry.find(data.field(entry.kind, field), look).value();
     }
 
     private double number(Entry entry, String field) {

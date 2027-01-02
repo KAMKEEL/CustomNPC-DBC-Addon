@@ -95,25 +95,27 @@ final class DraftPreview {
         static final Shown PLAIN = new Shown(null, null, null, null, true);
     }
 
-    /** Of the race list, after "Own". DBC's numbers. */
-    static final List<String> RACES = List.of("My own", "Human", "Saiyan", "Half-Saiyan", "Namekian", "Arcosian",
-        "Majin");
-    /** Stand-ins for the races the player isn't: hair, eye, body, C1, C2, C3. */
-    private static final int[][] RACE_COLORS = {
-        {0, 0, 0xF2C48D, 0, 0, 0}, {0, 0, 0xF2C48D, 0, 0, 0}, {0, 0, 0xF2C48D, 0, 0, 0},
-        {0, 0, 0x7CC95A, 0xE8807A, 0xE8C070, 0}, {0, 0, 0xF2F2F2, 0x9B4FB0, 0xE8807A, 0xF2F2F2},
-        {0, 0, 0xF2A0C0, 0, 0, 0}};
+    /**
+     * The preview's character. A null race and colors 0 are the player's own; with a race chosen, a color 0 is what a
+     * new character of that race has.
+     */
+    record Base(Races.Race race, int hair, int eye, int body, int bodyC1, int bodyC2, int bodyC3) {
+        static final Base OWN = new Base(null, 0, 0, 0, 0, 0, 0);
 
-    /** The preview's character. Race -1 and colors 0 are the player's own. */
-    record Base(int race, int hair, int eye, int body, int bodyC1, int bodyC2, int bodyC3) {
-        static final Base OWN = new Base(-1, 0, 0, 0, 0, 0, 0);
-
-        Base race(int race) {
+        Base race(Races.Race race) {
             return new Base(race, hair, eye, body, bodyC1, bodyC2, bodyC3);
         }
 
+        int color(int part) {
+            return parts()[part];
+        }
+
+        private int[] parts() {
+            return new int[]{hair, eye, body, bodyC1, bodyC2, bodyC3};
+        }
+
         Base color(int part, int value) {
-            int[] parts = {hair, eye, body, bodyC1, bodyC2, bodyC3};
+            int[] parts = parts();
             parts[part] = value;
             return new Base(race, parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]);
         }
@@ -196,13 +198,24 @@ final class DraftPreview {
             new FormAppearance.Sounds("", ""), false, Collections.<String>emptySet(), null, null, null), false);
     }
 
-    /** The form's, else the character's, else the stand-in of a race the player isn't. */
+    /** The form's, else the character's, else the chosen race's. */
     private static int color(int form, int own, int part) {
         if (form != 0)
             return rgb(form);
         if (own != 0)
             return rgb(own);
-        return otherRace && RACE_COLORS[looked.race][part] != 0 ? RACE_COLORS[looked.race][part] : -1;
+        return looked.race == null || looked.race.dbc() < 0 ? -1 : raceColor(looked.race.dbc(), part);
+    }
+
+    /** DBC's colors for a new character, in the order hair, eye, body, C1, C2, C3; -1 where the race has none. */
+    private static int raceColor(int race, int part) {
+        int[] body = JRMCoreH.defbodycols[0][race];
+        if (part == 0)
+            // A Majin's "hair" is skin.
+            return race == 5 ? body[0] : 0;
+        if (part == 1)
+            return JRMCoreH.defeyecols[0][race];
+        return part - 2 < body.length ? body[part - 2] : -1;
     }
 
     private static OverlayDraft chainOf;
@@ -229,7 +242,6 @@ final class DraftPreview {
     private static int target;
     private static Shown current;
     private static Base looked = Base.OWN;
-    private static boolean otherRace;
     private static int raceAt = -1;
     private static String raceWas;
     private static byte dataRace;
@@ -275,17 +287,16 @@ final class DraftPreview {
 
     private static void swapRace(EntityPlayer player) {
         raceAt = -1;
-        otherRace = false;
-        ClientDBCLook look = looked.race < 0 ? null : ClientDBCLook.of(player);
-        if (look == null || look.race() == looked.race || !mayFakeRace(player))
+        int race = looked.race == null ? -1 : looked.race.dbc();
+        ClientDBCLook look = race < 0 ? null : ClientDBCLook.of(player);
+        if (look == null || look.race() == race || !mayFakeRace(player))
             return;
         raceAt = look.index();
         raceWas = JRMCoreH.data1[raceAt];
-        JRMCoreH.data1[raceAt] = looked.race + raceWas.substring(raceWas.indexOf(';'));
+        JRMCoreH.data1[raceAt] = race + raceWas.substring(raceWas.indexOf(';'));
         var data = DBCData.get(player);
         dataRace = data.Race;
-        data.Race = (byte) looked.race;
-        otherRace = true;
+        data.Race = (byte) race;
     }
 
     /**

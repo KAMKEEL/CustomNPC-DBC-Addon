@@ -27,7 +27,12 @@ final class SampleData {
         }
     }
 
-    enum Type { SELECT, COLOR, NUMBER, INTEGER, FLAG, TEXT, SLOT, COSTS }
+    /** The category of a form's fields that a race's look can change. */
+    static final String DISPLAY = "Display";
+    /** A form is for any race, or for those its list names. */
+    static final String ANY_RACE = "anyRace", RACES = "races";
+
+    enum Type { SELECT, MASK, COLOR, NUMBER, INTEGER, FLAG, TEXT, SLOT, COSTS }
 
     /**
      * A field under the category and name the old editor of its kind gives it. {@code group} unfolds inside the
@@ -39,6 +44,25 @@ final class SampleData {
 
     /** A level's cost, the record that sets it and the level it is set at; no record where none does. */
     record Cost(int value, Entry from, int level) {
+    }
+
+    /** A race's value that takes the general one away: the race keeps its normal look there. */
+    static final Object REMOVED = new Object();
+
+    /** What some races look different in, as a child of the form's general look. */
+    static final class RaceOverride {
+        /** By name. */
+        final Set<String> races = new LinkedHashSet<>();
+        final Map<String, Object> own = new LinkedHashMap<>();
+
+        RaceOverride(Set<String> races, Map<String, Object> own) {
+            this.races.addAll(races);
+            this.own.putAll(own);
+        }
+    }
+
+    /** Where a shown value comes from: the record, and the race if from its look. Neither where nothing sets it. */
+    record Source(Entry from, String race, Object value, boolean removed) {
     }
 
     static final class Entry {
@@ -53,6 +77,8 @@ final class SampleData {
         Entry parent;
         final List<Entry> children = new ArrayList<>();
         final Map<String, Object> own = new LinkedHashMap<>();
+        /** Only forms have them. */
+        final List<RaceOverride> overrides = new ArrayList<>();
 
         Entry(Kind kind, String name, Entry parent) {
             this.kind = kind;
@@ -70,13 +96,31 @@ final class SampleData {
             return all;
         }
 
+        /** What the editor calls it: its own menu name without the color codes, else the name it was made with. */
+        String label() {
+            if (own.get("menuName") instanceof String menu) {
+                String plain = menu.replaceAll("(?i)[&\u00a7][0-9a-fk-or]", "").trim();
+                if (!plain.isEmpty())
+                    return plain;
+            }
+            return name;
+        }
+
+        /** Renaming changes the menu name where the record has one. */
+        void rename(String text) {
+            if (own.containsKey("menuName"))
+                own.put("menuName", text);
+            else
+                name = text;
+        }
+
         /** Whether the text is part of its name, a tag or its key, or is its number. */
         boolean matches(String query) {
             if (isTop())
                 return false;
             String text = query.toLowerCase(Locale.ROOT);
-            return name.toLowerCase(Locale.ROOT).contains(text) || key.contains(text)
-                || allTags().stream().anyMatch(tag -> tag.contains(text))
+            return label().toLowerCase(Locale.ROOT).contains(text) || key.contains(text)
+                || allTags().stream().anyMatch(tag -> tag.toLowerCase(Locale.ROOT).contains(text))
                 || number != 0 && (text.equals("#" + number) || text.equals(Integer.toString(number)));
         }
 
@@ -96,8 +140,49 @@ final class SampleData {
         }
 
         Object value(FieldDef field) {
+            return find(field, null).value();
+        }
+
+        /** The record's override that has the race, or null. */
+        RaceOverride override(String race) {
+            return overrides.stream().filter(look -> look.races.contains(race)).findFirst().orElse(null);
+        }
+
+        /**
+         * What the race shows. Its look is a child of the general one: its own values, looked for up the parents, go
+         * before the general value. A null race is the general look.
+         */
+        Source find(FieldDef field, String race) {
+            if (race != null)
+                for (Entry at = this; at != null; at = at.parent) {
+                    RaceOverride look = at.override(race);
+                    if (look != null && look.own.containsKey(field.id())) {
+                        Object value = look.own.get(field.id());
+                        boolean removed = value == REMOVED;
+                        return new Source(at, race, removed ? field.fallback() : value, removed);
+                    }
+                }
             Entry source = source(field);
-            return source == null ? field.fallback() : source.own.get(field.id());
+            return source == null ? new Source(null, null, field.fallback(), false)
+                : new Source(source, null, source.own.get(field.id()), false);
+        }
+
+        /**
+         * What a row shows: with no override the general value, else the override's own, and without one what its
+         * first race gets from the parents and the general look.
+         */
+        Source shown(FieldDef field, RaceOverride block) {
+            String race = block == null || block.races.isEmpty() ? null : block.races.iterator().next();
+            if (block == null || !block.own.containsKey(field.id()))
+                return find(field, race);
+            Object value = block.own.get(field.id());
+            boolean removed = value == REMOVED;
+            return new Source(this, race, removed ? field.fallback() : value, removed);
+        }
+
+        /** Where an override's values, or with null the general ones, are written. */
+        Map<String, Object> layer(RaceOverride block) {
+            return block == null ? own : block.own;
         }
 
         /**
@@ -116,9 +201,16 @@ final class SampleData {
         }
 
         /** Setting what is already shown leaves an inherited value inherited. */
-        void set(FieldDef field, Object value) {
-            if (!Objects.equals(value(field), value))
-                own.put(field.id(), value);
+        void set(FieldDef field, RaceOverride block, Object value) {
+            // A row shows only its first race's value, and another race may get a different one.
+            boolean same = block == null || block.own.containsKey(field.id()) || block.races.isEmpty()
+                ? Objects.equals(shown(field, block).value(), value)
+                : block.races.stream().allMatch(race -> Objects.equals(find(field, race).value(), value));
+            if (same)
+                return;
+            // A race picking no color takes the general one away.
+            boolean none = block != null && Integer.valueOf(0).equals(value) && value.equals(field.fallback());
+            layer(block).put(field.id(), none ? REMOVED : value);
         }
     }
 
@@ -126,7 +218,16 @@ final class SampleData {
         "EnergyPool", "Speed", "RegenRateBody", "RegenRateStamina", "RegenRateEnergy", "FlySpeed");
 
     /** A record as it was last saved, its children in their order. */
-    private record Saved(String name, Entry parent, Map<String, Object> own, List<Entry> children) {
+    private record Saved(String name, Entry parent, Map<String, Object> own, List<Entry> children, Set<String> tags,
+                         List<SavedOverride> overrides) {
+    }
+
+    private record SavedOverride(Set<String> races, Map<String, Object> own) {
+    }
+
+    private static List<SavedOverride> overrides(Entry entry) {
+        return entry.overrides.stream()
+            .map(look -> new SavedOverride(new LinkedHashSet<>(look.races), new LinkedHashMap<>(look.own))).toList();
     }
 
     private final int[] numbered = new int[Kind.values().length];
@@ -155,7 +256,7 @@ final class SampleData {
 
     private void save(Entry entry) {
         saved.put(entry, new Saved(entry.name, entry.parent, new LinkedHashMap<>(entry.own),
-            List.copyOf(entry.children)));
+            List.copyOf(entry.children), new LinkedHashSet<>(entry.tags), overrides(entry)));
         entry.children.forEach(this::save);
     }
 
@@ -168,6 +269,10 @@ final class SampleData {
             entry.own.putAll(was.own());
             entry.children.clear();
             entry.children.addAll(was.children());
+            entry.tags.clear();
+            entry.tags.addAll(was.tags());
+            entry.overrides.clear();
+            was.overrides().forEach(look -> entry.overrides.add(new RaceOverride(look.races(), look.own())));
         });
     }
 
@@ -175,7 +280,17 @@ final class SampleData {
     boolean unsaved(Entry entry) {
         Saved was = saved.get(entry);
         return was == null || !entry.name.equals(was.name()) || entry.parent != was.parent()
-            || !same(entry.own, was.own()) || reordered(entry.children, was.children());
+            || !same(entry.own, was.own()) || reordered(entry.children, was.children())
+            || !entry.tags.equals(was.tags()) || !same(overrides(entry), was.overrides());
+    }
+
+    private static boolean same(List<SavedOverride> now, List<SavedOverride> was) {
+        if (now.size() != was.size())
+            return false;
+        for (int i = 0; i < now.size(); i++)
+            if (!now.get(i).races().equals(was.get(i).races()) || !same(now.get(i).own(), was.get(i).own()))
+                return false;
+        return true;
     }
 
     /** Only the order of those who were and still are children counts. */
@@ -245,6 +360,11 @@ final class SampleData {
         add(Kind.FORM, "Berserker", null, "hairType", "Raditz", "bodyColor", 0xFF7FB35A, "size", 1.4, "width", 1.3,
             "eyeMode", "Berserk", "hairColor", 0xFF2E7D32);
 
+        for (Entry saiyan : List.of(ssj, god)) {
+            saiyan.own.put(ANY_RACE, false);
+            saiyan.own.put(RACES, Set.of("dbc:saiyan", "dbc:half_saiyan"));
+        }
+
         tag("saiyan", ssj, find(Kind.AURA, "Golden aura"), wave);
         tag("god", god, find(Kind.AURA, "God aura"), find(Kind.AURA, "Blue aura"));
         tag("boss", find(Kind.FORM, "Berserker"));
@@ -262,7 +382,14 @@ final class SampleData {
 
     private static void forgetDeleted(Entry at) {
         at.own.values().removeIf(value -> value instanceof Entry linked && !holds(linked));
+        at.overrides.forEach(look ->
+            look.own.values().removeIf(value -> value instanceof Entry linked && !holds(linked)));
         at.children.forEach(SampleData::forgetDeleted);
+    }
+
+    boolean isFor(Entry form, Races.Race race) {
+        return (Boolean) form.value(field(Kind.FORM, ANY_RACE))
+            || ((Set<?>) form.value(field(Kind.FORM, RACES))).contains(race.id());
     }
 
     Entry top(Kind kind) {
@@ -305,6 +432,20 @@ final class SampleData {
         return null;
     }
 
+    /** A new record under {@code parent}, named so that no other of its kind has the name. */
+    Entry create(Entry parent) {
+        String noun = parent.kind.noun, name = "New " + noun;
+        // A renamed record keeps its key.
+        for (int i = 2; taken(tops.get(parent.kind), name, "custom/" + KeyNames.from(name, noun)); i++)
+            name = "New " + noun + " " + i;
+        return add(parent.kind, name, parent);
+    }
+
+    private static boolean taken(Entry at, String name, String key) {
+        return at.label().equals(name) || at.key.equals(key)
+            || at.children.stream().anyMatch(child -> taken(child, name, key));
+    }
+
     private Entry add(Kind kind, String name, Entry parent, Object... values) {
         Entry entry = new Entry(kind, name, parent == null ? tops.get(kind) : parent);
         if (kind != Kind.OVERLAY)
@@ -323,8 +464,9 @@ final class SampleData {
 
     private static void formFields(Fields f) {
         f.in("General", "");
-        f.select("race", "Race", "All Races", "All Races", "Human", "All Saiyans", "Pure Saiyan", "Half-Saiyan",
-            "Namekian", "Arcosian", "Majin");
+        // Any race also covers ones added later, so that an empty list means none.
+        f.flag(ANY_RACE, "Any race", true);
+        f.races();
         f.menuName();
         f.number("strength", "Strength", 1, -10000, 10000);
         f.number("dexterity", "Dexterity", 1, -10000, 10000);
@@ -335,7 +477,7 @@ final class SampleData {
         f.text("ascendSound", "Ascend Sound");
         f.text("descendSound", "Descend Sound");
 
-        f.in("Display", "");
+        f.in(DISPLAY, "");
         f.number("size", "Form Size", 1, 0.5f, 2);
         f.number("width", "Form Width", 1, 0.5f, 2);
         f.flag("customizable", "Player customization");
@@ -551,6 +693,11 @@ final class SampleData {
 
         void flag(String id, String label, boolean fallback) {
             add(id, label, Type.FLAG, fallback, 0, 0, List.of(), null);
+        }
+
+        /** The values are races' names; none chosen to start with. */
+        void races() {
+            add(RACES, "Races", Type.MASK, Set.of(), 0, 0, Races.ALL.stream().map(Races.Race::label).toList(), null);
         }
 
         /** The per level costs, which are one table. */

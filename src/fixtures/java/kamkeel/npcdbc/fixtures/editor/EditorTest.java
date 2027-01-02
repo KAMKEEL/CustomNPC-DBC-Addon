@@ -2,18 +2,22 @@ package kamkeel.npcdbc.fixtures.editor;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.Configurator;
+import com.crystalgui.widget.config.ConfiguratorGroup;
 import com.crystalgui.widget.config.control.ColorControl;
+import com.crystalgui.widget.config.control.MaskControl;
 import com.crystalgui.widget.config.control.NumberControl;
 import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.overlay.Dialog;
 import com.crystalgui.widget.overlay.Dropdown;
+import com.crystalgui.widget.text.UIText;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
@@ -191,6 +195,7 @@ public class EditorTest {
             page.trees.get(Kind.AURA).delete(List.of(page.data.find(Kind.AURA, "Golden aura")));
             return true;
         }));
+        steps.add(() -> click(page -> button(page, "Delete")));
         steps.add(() -> check("deleting an aura leaves no link to it",
             page -> name(find(page, "Super Saiyan"), page, "aura") == null));
         steps.add(() -> click(page -> element(page, "cancel")));
@@ -198,6 +203,10 @@ public class EditorTest {
             && "Golden aura".equals(name(find(page, "Super Saiyan"), page, "aura"))));
         steps.add(() -> screenshot("editor-10b-cancelled"));
         marksAndSearch();
+        namesAndTags();
+        raceList();
+        createAndDelete();
+        raceLooks();
 
         record("God aura", Kind.AURA);
         steps.add(() -> click(page -> element(page, "close")));
@@ -217,6 +226,7 @@ public class EditorTest {
         measureFrames("screen at scale 3");
         // The popups: a list and a color picker, each closed by a click beside it.
         record("God aura", Kind.AURA);
+        scrollTo("field-type3D");
         steps.add(() -> click(page -> ((Configurator) element(page, "field-type3D")).control()));
         steps.add(() -> { });
         steps.add(() -> screenshot("editor-13b-list"));
@@ -246,6 +256,7 @@ public class EditorTest {
     /** A list, two color pickers one after the other, and a menu name rubbed out. */
     private void popupsAndName() {
         steps.add(() -> click(page -> element(page, "tab-Display")));
+        scrollTo("field-eyeMode");
         steps.add(() -> click(page -> inside(element(page, "field-eyeMode"), Dropdown.class)));
         shot("editor-q1-list");
         steps.add(() -> click(page -> page.status));
@@ -275,12 +286,14 @@ public class EditorTest {
         record("God aura", Kind.AURA);
         steps.add(() -> click(page -> element(page, "save")));
         steps.add(() -> check("a saved record has no mark", page -> !page.data.unsaved(Kind.AURA)));
+        scrollTo("field-hasLightning");
         steps.add(() -> click(page -> inside(element(page, "field-hasLightning"), Checkbox.class)));
         steps.add(() -> check("an edit marks the record", page -> page.data.unsaved(page.inspector.entry)
             && page.tabs.get(Kind.AURA).getText().equals("Auras *")));
         shot("editor-u1-unsaved");
         // A second unsaved record: one is selected and one is not, beside saved ones.
         record("Blue aura", Kind.AURA);
+        scrollTo("field-hasLightning");
         steps.add(() -> click(page -> inside(element(page, "field-hasLightning"), Checkbox.class)));
         shot("editor-u1b-two-unsaved");
         record("Golden aura", Kind.AURA);
@@ -308,6 +321,213 @@ public class EditorTest {
         steps.add(() -> check("reordering siblings is unsaved", page -> page.data.unsaved(page.data.top(Kind.AURA))));
         steps.add(() -> click(page -> element(page, "cancel")));
         steps.add(() -> check("cancel puts the order back", page -> !page.data.unsaved(Kind.AURA)));
+    }
+
+    /** A typed menu name renames the row, and tags are added and removed. */
+    private void namesAndTags() {
+        record("Super Saiyan", Kind.FORM);
+        steps.add(() -> click(page -> element(page, "tab-General")));
+        steps.add(() -> click(page -> inside(element(page, "field-menuName"), TextField.class)));
+        steps.add(() -> key(CgKeyCodes.KEY_END, 1));
+        steps.add(() -> key(CgKeyCodes.KEY_BACK, 30));
+        steps.add(() -> type("goldy"));
+        steps.add(() -> click(page -> page.status));
+        steps.add(() -> { });
+        steps.add(() -> check("a typed menu name shows in the tree and the heading",
+            page -> page.inspector.entry.label().equals("goldy")
+                && search(page.trees.get(Kind.FORM).rowOf("Super Saiyan"), UIText.class) != null
+                && says(page.trees.get(Kind.FORM).rowOf("Super Saiyan"), "goldy *")));
+        shot("editor-v1-renamed");
+        steps.add(() -> click(page -> element(page, "tags")));
+        steps.add(() -> { });
+        steps.add(() -> click(page -> element(page, "add-tag")));
+        steps.add(() -> type("hero"));
+        steps.add(() -> key(CgKeyCodes.KEY_RETURN, 1));
+        steps.add(() -> { });
+        steps.add(() -> check("a tag is added and found", page -> page.inspector.entry.tags.contains("hero")
+            && page.data.matches(Kind.FORM, "hero") > 0));
+        shot("editor-v2-tag");
+        steps.add(() -> click(page -> element(page, "tag-hero")));
+        steps.add(() -> check("a tag is removed", page -> !page.inspector.entry.tags.contains("hero")));
+        steps.add(() -> click(page -> page.status));
+        steps.add(() -> click(page -> element(page, "cancel")));
+    }
+
+    /** A form's races: a list to tick, and race looks only for those. */
+    private void raceList() {
+        record("Super Saiyan", Kind.FORM);
+        steps.add(() -> click(page -> element(page, "tab-General")));
+        steps.add(() -> click(page -> inside(element(page, "field-races"), MaskControl.class).toggle()));
+        steps.add(() -> { });
+        shot("editor-v2b-races");
+        steps.add(() -> click(page -> inside(element(page, "field-races"), MaskControl.class).panel().children()
+            .stream().filter(box -> box instanceof Checkbox check && check.getLabel().equals("Namekian"))
+            .findFirst().orElseThrow()));
+        steps.add(() -> check("a ticked race is the form's",
+            page -> page.data.isFor(page.inspector.entry, Races.ALL.get(3))));
+        steps.add(() -> click(page -> page.status));
+        steps.add(() -> click(page -> element(page, "tab-Display")));
+        steps.add(() -> { });
+        scrollTo("add-override");
+        steps.add(() -> click(page -> element(page, "add-override")));
+        steps.add(() -> { });
+        // With rows below it, so that the list opens inside the window.
+        scrollTo("field-eyeColor-block1");
+        steps.add(() -> click(page -> inside(element(page, "field-races-block1"), MaskControl.class).toggle()));
+        steps.add(() -> { });
+        steps.add(() -> check("overrides are offered for the form's races only", page ->
+            inside(element(page, "field-races-block1"), MaskControl.class).panel().children().size() == 3));
+        shot("editor-v2c-race-choice");
+        steps.add(() -> click(page -> page.status));
+        steps.add(() -> click(page -> element(page, "cancel")));
+    }
+
+    private void createAndDelete() {
+        steps.add(() -> click(page -> page.tabs.get(Kind.FORM)));
+        rightClick(page -> page.trees.get(Kind.FORM).rowOf("Super Saiyan God"));
+        shot("editor-v3-menu");
+        steps.add(() -> click(page -> button(page, "New form under Super Saiyan God")));
+        steps.add(() -> { });
+        steps.add(() -> check("the menu makes a child and opens it", page -> page.inspector.entry.name.equals("New form")
+            && page.inspector.entry.parent.name.equals("Super Saiyan God")));
+        rightClick(page -> page.trees.get(Kind.FORM).rowOf("New form"));
+        steps.add(() -> click(page -> button(page, "Delete New form...")));
+        shot("editor-v4-confirm");
+        steps.add(() -> check("deleting asks first", page -> find(page, "New form") != null));
+        steps.add(() -> click(page -> button(page, "Delete")));
+        steps.add(() -> { });
+        steps.add(() -> check("the record is deleted", page -> find(page, "New form") == null));
+        steps.add(() -> click(page -> element(page, "cancel")));
+    }
+
+    private void raceLooks() {
+        record("Super Saiyan", Kind.FORM);
+        steps.add(() -> click(page -> element(page, "tab-Display")));
+        scrollTo("add-override");
+        steps.add(() -> click(page -> element(page, "add-override")));
+        steps.add(() -> { });
+        // With rows below it, so that the list opens inside the window.
+        scrollTo("field-eyeColor-block1");
+        steps.add(() -> click(page -> inside(element(page, "field-races-block1"), MaskControl.class).toggle()));
+        steps.add(() -> { });
+        tick("field-races-block1", "Saiyan");
+        tick("field-races-block1", "Half-Saiyan");
+        steps.add(() -> { });
+        steps.add(() -> check("the list names its races", page -> "Saiyan, Half-Saiyan".equals(
+            inside(element(page, "field-races-block1"), MaskControl.class).toggle().getText())
+            && says(element(page, "override-block1"), "Saiyan, Half-Saiyan")));
+        shot("editor-v5a-override-races");
+        steps.add(() -> click(page -> page.status));
+        steps.add(() -> { });
+        steps.add(() -> check("an override for two races switches the preview", page -> DraftPreview.base.race() != null
+            && DraftPreview.base.race().label().equals("Saiyan")
+            && page.inspector.entry.override("dbc:saiyan") == page.inspector.entry.override("dbc:half_saiyan")));
+        scrollTo("field-size-block1");
+        shot("editor-v5-override");
+        scrollTo("clear-hairColor-block1");
+        steps.add(() -> click(page -> element(page, "clear-hairColor-block1")));
+        steps.add(() -> check("a race removes a general value without changing it", page -> {
+            var entry = page.inspector.entry;
+            var hair = page.data.field(Kind.FORM, "hairColor");
+            var found = entry.find(hair, "dbc:saiyan");
+            return found.removed() && (Integer) found.value() == 0 && (Integer) entry.value(hair) != 0;
+        }));
+        shot("editor-v6-race-removed");
+        steps.add(() -> click(page -> element(page, "reset-hairColor-block1")));
+        steps.add(() -> check("reset takes the general value back",
+            page -> !page.inspector.entry.find(page.data.field(Kind.FORM, "hairColor"), "dbc:saiyan").removed()));
+        scrollTo("clear-aura-block1");
+        steps.add(() -> click(page -> element(page, "clear-aura-block1")));
+        steps.add(() -> check("a slot can be removed too",
+            page -> page.inspector.entry.find(page.data.field(Kind.FORM, "aura"), "dbc:saiyan").removed()));
+        shot("editor-v7-race-aura-removed");
+        scrollTo("race-remove-block1");
+        steps.add(() -> click(page -> element(page, "race-remove-block1")));
+        steps.add(() -> { });
+        steps.add(() -> check("removing the override gives the general look back",
+            page -> page.inspector.entry.overrides.isEmpty()));
+        steps.add(() -> on(page -> {
+            page.preview.race(Races.ALL.get(1));
+            DraftPreview.base = DraftPreview.base.color(0, 0xFFFF40FF);
+            page.preview.race(Races.ALL.get(1));
+            return null;
+        }));
+        steps.add(() -> {
+            if (on(page -> inside(element(page, "look"), ConfiguratorGroup.class).isCollapsed()))
+                click(page -> element(page, "look").children().get(0));
+        });
+        steps.add(() -> { });
+        shot("editor-v8-preview-colors");
+        scrollTo("look-clear");
+        steps.add(() -> click(page -> element(page, "look-clear")));
+        steps.add(() -> check("clearing keeps the race", page -> DraftPreview.base.color(0) == 0
+            && DraftPreview.base.race() == Races.ALL.get(1)));
+        shot("editor-v9-default-colors");
+        steps.add(() -> on(page -> {
+            page.preview.race(null);
+            return null;
+        }));
+    }
+
+    private void tick(String field, String race) {
+        steps.add(() -> click(page -> {
+            var boxes = inside(element(page, field), MaskControl.class).panel().children();
+            return boxes.stream().filter(box -> box instanceof Checkbox check && check.getLabel().equals(race))
+                .findFirst().orElseThrow(() -> new IllegalStateException("No " + race + " among " + boxes.stream()
+                    .map(box -> box instanceof Checkbox check ? check.getLabel() : box.toString()).toList()));
+        }));
+    }
+
+    /** Item {@code index} of the list in the field. */
+    private void pick(String field, int index) {
+        steps.add(() -> click(page -> inside(element(page, field), Dropdown.class)));
+        steps.add(() -> { });
+        steps.add(() -> click(page -> inside(element(page, field), Dropdown.class).getMenu().getItems().get(index)));
+        steps.add(() -> { });
+    }
+
+    private void scrollTo(String id) {
+        steps.add(() -> on(page -> {
+            element(page, id).box().scrollIntoView();
+            return null;
+        }));
+        steps.add(() -> { });
+    }
+
+    private void rightClick(Function<EditorPage, UIElement> which) {
+        steps.add(() -> {
+            press(which, 0.5f, 0.5f, 1);
+            pointer(1, false);
+        });
+        steps.add(() -> { });
+    }
+
+    /** A button or menu row anywhere in the window by what it says. */
+    private static Button button(EditorPage page, String text) {
+        UIElement root = page;
+        while (root.parentElement() != null)
+            root = root.parentElement();
+        Button found = button(root, text);
+        if (found == null)
+            throw new IllegalStateException("No button " + text);
+        return found;
+    }
+
+    private static Button button(UIElement element, String text) {
+        if (element instanceof Button button && text.equals(button.getText()))
+            return button;
+        for (UIElement child : element.children()) {
+            Button found = button(child, text);
+            if (found != null)
+                return found;
+        }
+        return null;
+    }
+
+    private static boolean says(UIElement element, String text) {
+        if (element instanceof UIText shown && text.equals(shown.getText()))
+            return true;
+        return element.children().stream().anyMatch(child -> says(child, text));
     }
 
     private void search(String text) {
@@ -356,6 +576,7 @@ public class EditorTest {
         record("Black edge", Kind.OUTLINE);
         steps.add(() -> DraftPreview.base = DraftPreview.base.color(0, 0xFFFF40FF).color(2, 0xFF60C060));
         shot("editor-q13-own-colors");
+        scrollTo("look-reset");
         steps.add(() -> click(page -> element(page, "look-reset")));
         shot("editor-q14-own-again");
     }
@@ -377,6 +598,7 @@ public class EditorTest {
     /** A whole number field takes no fraction, typed or dragged. */
     private void wholeNumbers() {
         record("God aura", Kind.AURA);
+        scrollTo("field-alpha");
         steps.add(() -> click(page -> inside(element(page, "field-alpha"), TextField.class)));
         steps.add(() -> key(CgKeyCodes.KEY_END, 1));
         steps.add(() -> key(CgKeyCodes.KEY_BACK, 12));
@@ -386,6 +608,7 @@ public class EditorTest {
         // 13 rather than 125, so the point did arrive.
         steps.add(() -> check("a typed fraction is rounded", page -> whole(page, "alpha")
             && (Double) page.inspector.entry.value(page.data.field(Kind.AURA, "alpha")) == 13));
+        scrollTo("field-speed");
         steps.add(() -> press(page -> inside(element(page, "field-speed"), Slider.class), 0.377f, 0.5f, 0));
         steps.add(() -> pointer(0, false));
         steps.add(() -> { });
@@ -455,8 +678,10 @@ public class EditorTest {
             send.setAccessible(true);
             for (char c : text.toCharArray())
                 for (boolean pressed : new boolean[]{true, false})
+                    // Only the character is read for letters; the code just has to be no command's.
                     send.invoke(keyboard, new CgSystemInput.Keyboard.Event(c, c == '0' ? CgKeyCodes.KEY_0
-                        : c - '1' + CgKeyCodes.KEY_1, pressed, false, System.currentTimeMillis()));
+                        : Character.isDigit(c) ? c - '1' + CgKeyCodes.KEY_1 : CgKeyCodes.KEY_A, pressed, false,
+                        System.currentTimeMillis()));
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -557,6 +782,7 @@ public class EditorTest {
         steps.add(() -> check(name + ": the picker opens", page -> openPickers(page) == 1));
         steps.add(() -> click(page -> page.status));
         record("God aura", Kind.AURA);
+        scrollTo("field-type3D");
         steps.add(() -> click(page -> inside(element(page, "field-type3D"), Dropdown.class)));
         shot("editor-s-" + name + "-4-list");
         steps.add(() -> click(page -> page.status));

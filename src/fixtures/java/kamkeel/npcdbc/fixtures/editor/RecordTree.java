@@ -1,5 +1,6 @@
 package kamkeel.npcdbc.fixtures.editor;
 
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.collection.tree.FilteredTreeSource;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
@@ -10,7 +11,10 @@ import com.crystalgui.widget.collection.tree.TreeEditModel;
 import com.crystalgui.widget.collection.tree.TreeEditing;
 import com.crystalgui.widget.collection.tree.TreeRenderer;
 import com.crystalgui.widget.collection.tree.TreeView;
+import com.crystalgui.core.command.Commands;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.overlay.ContextMenu;
+import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.widget.text.UIText;
 import kamkeel.npcdbc.fixtures.editor.SampleData.Entry;
 
@@ -18,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -34,6 +39,7 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
     private final Entry top;
     private final FilteredTreeSource<Entry> filtered;
     private final Predicate<Entry> unsaved;
+    private final Function<Entry, Entry> create;
     /** What the search box looks for; null while it is empty. */
     private Predicate<Entry> searched;
     private final TreeClipboard<Entry> clipboard = new TreeClipboard<>();
@@ -41,11 +47,13 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
     private record Row(UIText twisty, UIText label, TextField field, Entry[] item) {
     }
 
-    RecordTree(Entry top, Consumer<Entry> opened, Consumer<String> told, Predicate<Entry> unsaved) {
+    RecordTree(Entry top, Consumer<Entry> opened, Consumer<String> told, Predicate<Entry> unsaved,
+               Function<Entry, Entry> create) {
         super(new FilteredTreeSource<>(source(top)));
         this.top = top;
         filtered = (FilteredTreeSource<Entry>) getSource();
         this.unsaved = unsaved;
+        this.create = create;
         this.opened = opened;
         this.told = told;
         editing = new TreeEditing<>(this, element -> rows.containsKey(element) ? rows.get(element).item()[0] : null,
@@ -73,6 +81,32 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
             if (row != null && !row.item().isTop())
                 opened.accept(row.item());
         });
+        suppressDefaultContextMenu();
+        ContextMenu.attach(this, Commands.process(), this::menu);
+    }
+
+    /** What a right-click offers on the record under it, or beside the records. */
+    private ContextMenu menu(UIElement pressed) {
+        Row row = null;
+        for (UIElement at = pressed; at != null && row == null; at = at.parentElement())
+            row = rows.get(at);
+        Entry clicked = row == null ? top : row.item()[0];
+        String noun = top.kind.noun;
+        return ContextMenu.builder().rows(menu -> {
+            if (!clicked.isTop())
+                menu.addItem("New " + noun + " under " + clicked.label()).onPressed.connect(() -> add(clicked));
+            menu.addItem("New " + noun).onPressed.connect(() -> add(top));
+            if (!clicked.isTop())
+                menu.addItem("Delete " + clicked.label() + "...").onPressed.connect(() -> delete(List.of(clicked)));
+        });
+    }
+
+    private void add(Entry parent) {
+        Entry made = create.apply(parent);
+        told.accept("Made " + made.label() + (parent.isTop() ? "" : " under " + parent.label()));
+        setExpanded(parent, true);
+        refresh();
+        opened.accept(made);
     }
 
     /** Shows only the matching records and their parents; null shows all. */
@@ -100,7 +134,7 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
     private void name(UIElement element, Row row, Entry entry) {
         // The top stands for the order of the records right under it.
         boolean changed = unsaved.test(entry);
-        row.label().setText(changed ? entry.name + " *" : entry.name);
+        row.label().setText(changed ? entry.label() + " *" : entry.label());
         Inspector.mark(element, "unsaved", changed);
         // A parent that is only there to show where a match is.
         Inspector.mark(element, "context", searched != null && !searched.test(entry));
@@ -132,7 +166,8 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
         // Opening on the press would swap the inspector away from the slot a drag is meant for.
         row.events.getGroup(MouseEvent.Up.class).attachListener((element, event) -> {
             float x = event.getPosition().x() - pressed[0], y = event.getPosition().y() - pressed[1];
-            if (item[0] != null && !item[0].isTop() && x * x + y * y < CLICK_PIXELS * CLICK_PIXELS)
+            if (event.getButtonId() == CgMouseCodes.LEFT_BUTTON && item[0] != null && !item[0].isTop()
+                && x * x + y * y < CLICK_PIXELS * CLICK_PIXELS)
                 opened.accept(item[0]);
         }, false, true);
         return row;
@@ -201,7 +236,7 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
 
     @Override
     public String nameOf(Entry entry) {
-        return entry.name;
+        return entry.label();
     }
 
     @Override
@@ -221,11 +256,11 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
             parent.children.add(index++, item);
             item.parent = parent;
             if (old == parent)
-                told.accept("Moved " + item.name + " within " + parent.name);
+                told.accept("Moved " + item.label() + " within " + parent.label());
             else if (parent.isTop())
-                told.accept(item.name + " has no parent now: it keeps only its own values");
+                told.accept(item.label() + " has no parent now: it keeps only its own values");
             else
-                told.accept(item.name + " is now under " + parent.name + ": what it doesn't set follows that");
+                told.accept(item.label() + " is now under " + parent.label() + ": what it doesn't set follows that");
         }
         changed(parent);
     }
@@ -234,8 +269,12 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
     public void copy(List<Entry> items, Target<Entry> to) {
         int index = to.index() < 0 ? to.parent().children.size() : to.index();
         for (Entry item : items) {
-            Entry copy = new Entry(item.kind, item.name + " copy", to.parent());
+            Entry copy = new Entry(item.kind, item.label() + " copy", to.parent());
             copy.own.putAll(item.own);
+            if (copy.own.containsKey("menuName"))
+                copy.own.put("menuName", copy.name);
+            item.overrides.forEach(look ->
+                copy.overrides.add(new SampleData.RaceOverride(look.races, look.own)));
             copy.tags.addAll(item.tags);
             to.parent().children.remove(copy);
             to.parent().children.add(index++, copy);
@@ -245,6 +284,16 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
 
     @Override
     public void delete(List<Entry> items) {
+        if (items.isEmpty())
+            return;
+        Entry first = items.get(0);
+        String message = items.size() == 1 ? "Delete " + first.label() + "?" : "Delete " + items.size() + " records?";
+        boolean parents = items.stream().anyMatch(item -> !item.children.isEmpty());
+        InputDialog.confirm(this, "Delete", message, parents ? "Their children move up a level." : null, "Delete",
+            () -> remove(items));
+    }
+
+    private void remove(List<Entry> items) {
         for (Entry item : items) {
             for (Entry child : item.children) {
                 child.parent = item.parent;
@@ -260,7 +309,7 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
 
     @Override
     public void rename(Entry entry, String name) {
-        entry.name = name;
+        entry.rename(name);
         changed(entry.parent);
     }
 
