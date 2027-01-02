@@ -93,6 +93,8 @@ public class EditorRunner {
         Arrays.fill(player.inventory.mainInventory, null);
         player.inventoryContainer.detectAndSendChanges();
         DBCData data = DBCData.get(player);
+        // The highest face choices a Saiyan has, which most races don't: the preview must not ask for their textures.
+        data.DNS = data.DNS.substring(0, 36) + "040505" + data.DNS.substring(42);
         data.setOutline(-1);
         data.loadNBTData(true);
         dressed = true;

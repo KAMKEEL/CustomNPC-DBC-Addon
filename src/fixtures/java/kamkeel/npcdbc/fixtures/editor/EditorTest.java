@@ -227,6 +227,7 @@ public class EditorTest {
         raceList();
         createAndDelete();
         raceLooks();
+        everyRace();
 
         record("God aura", Kind.AURA);
         steps.add(() -> click(page -> element(page, "close")));
@@ -430,6 +431,18 @@ public class EditorTest {
         steps.add(() -> { });
         steps.add(() -> check("Shift deletes without asking", page -> find(page, "New form") == null));
         steps.add(() -> click(page -> element(page, "cancel")));
+    }
+
+    /** Each race in the preview, long enough to be drawn. A texture it lacks shows in the log. */
+    private void everyRace() {
+        record("Super Saiyan", Kind.FORM);
+        for (Races.Race race : Races.ALL) {
+            steps.add(() -> DraftPreview.base = DraftPreview.base.race(race));
+            for (int i = 0; i < 4; i++)
+                steps.add(() -> { });
+            steps.add(() -> screenshot("editor-race-" + race.label()));
+        }
+        steps.add(() -> DraftPreview.base = DraftPreview.Base.OWN);
     }
 
     private void raceLooks() {

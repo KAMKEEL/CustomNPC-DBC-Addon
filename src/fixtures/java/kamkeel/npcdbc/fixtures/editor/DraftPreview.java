@@ -293,10 +293,32 @@ final class DraftPreview {
             return;
         raceAt = look.index();
         raceWas = JRMCoreH.data1[raceAt];
-        JRMCoreH.data1[raceAt] = race + raceWas.substring(raceWas.indexOf(';'));
+        String[] parts = raceWas.split(";", -1);
+        parts[0] = String.valueOf(race);
+        parts[1] = fitted(parts[1], race);
+        JRMCoreH.data1[raceAt] = String.join(";", parts);
         var data = DBCData.get(player);
         dataRace = data.Race;
         data.Race = (byte) race;
+    }
+
+    /**
+     * The character's choices that the race doesn't have are its first ones, or DBC asks for textures that don't
+     * exist. The numbers stand at fixed places in the DNS.
+     */
+    private static String fitted(String dns, int race) {
+        // A preset skin has none of these, and a color where a custom one has its body type.
+        if (JRMCoreH.dnsSkinT(dns) == 0)
+            return dns;
+        int[] has = JRMCoreH.customSknLimits[race];
+        dns = first(dns, 14, JRMCoreH.dnsBodyT(dns), has[0]);
+        dns = first(dns, 36, JRMCoreH.dnsFaceN(dns), has[2]);
+        dns = first(dns, 38, JRMCoreH.dnsFaceM(dns), has[3]);
+        return first(dns, 40, JRMCoreH.dnsEyes(dns), has[4]);
+    }
+
+    private static String first(String dns, int at, int choice, int choices) {
+        return choice < choices ? dns : dns.substring(0, at) + "00" + dns.substring(at + 2);
     }
 
     /**
