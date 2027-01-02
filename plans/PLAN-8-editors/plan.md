@@ -109,6 +109,9 @@ Records keep 1.2.1's CustomNPC+ tag UUIDs (`Filing`), whose names only CustomNPC
 4. In a narrow inspector a slider is only its knob. It is hidden there and the number box stays; dragging the row's label changes the value. Keyed to the inspector's width, not the window's.
 5. The screen is unusable in Minecraft's default window. A window that is too small gets a smaller UI scale, as Minecraft does. This replaces round four's "no scaling" in that one respect: the scale follows the window's size, still not Minecraft's GUI Scale setting, and is never above 1.
 
+## Crash on closing (owner, 2027-01-02)
+Closing the editor crashed the game: Crystal removes a disposed screen's elements on the client thread, and the focused element's blur reaches a signal that belongs to the app's sequence. Sent to A to reproduce and fix; whether the fault is ours or Crystal's is not yet settled.
+
 ## Building the editor (2027-01-01)
 After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
 
