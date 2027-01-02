@@ -115,7 +115,7 @@ Closing the editor crashed the game: Crystal removes a disposed screen's element
 The owner also saw random lag in that run. The log shows the server falling about 3 s behind eight times in two minutes; the cause is not known. A measures it after the crash.
 
 Checked in the code, 2027-01-02. CrystalGUI's newest work is on `worktree-rhi` (`2f8aca0f9`), not `master`.
-- The crash is fixed there by `3cdea2136`, made just after our pin: take that one commit.
+- The crash is fixed there by `3cdea2136`, made just after our pin. The owner would rather not patch CrystalGUI for now (2027-01-02): both faults are to be avoided in our editor, and the patch is kept only if they later want it.
 - The leak is not: `StyleEngine.containers` keeps an element a container query asked about if it is removed before being laid out. The editor works around it; a Crystal fix only if the owner asks.
 
 ## Building the editor (2027-01-01)
