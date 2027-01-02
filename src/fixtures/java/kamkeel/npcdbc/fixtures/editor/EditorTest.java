@@ -169,6 +169,9 @@ public class EditorTest {
         steps.add(() -> click(page -> element(page, "tab-Mastery")));
         steps.add(() -> click(page -> element(page, "group-Ki-Drain-Settings").children().get(0)));
         shot("editor-p11-mastery");
+        steps.add(() -> click(page -> element(page, "group-Health-Requirement-Settings").children().get(0)));
+        scrollTo("field-health.requirement");
+        shot("editor-p11b-health");
         steps.add(() -> click(page -> element(page, "tab-Stackable")));
         shot("editor-p12-stackable");
         steps.add(() -> click(page -> element(page, "tab-Advanced")));
@@ -177,6 +180,14 @@ public class EditorTest {
         steps.add(() -> click(page -> element(page, "tab-Attributes")));
         steps.add(() -> click(page -> element(page, "group-Attributes").children().get(0)));
         shot("editor-p14-attributes");
+        steps.add(() -> click(page -> element(page, "tab-Display")));
+        scrollTo("field-furType");
+        pick("field-furType", 3);
+        shot("editor-p15-fur");
+        steps.add(() -> check("one list sets the fur", page -> "Saviour From Heaven".equals(page.inspector.entry.value(
+            page.data.field(Kind.FORM, "furType")))));
+        scrollTo("reset-furType");
+        steps.add(() -> click(page -> element(page, "reset-furType")));
         popupsAndName();
         previewChoices();
         ticking();

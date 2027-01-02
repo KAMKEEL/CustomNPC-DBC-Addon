@@ -73,6 +73,8 @@ final class EditorPage extends UIElement {
         .editor .fields .origin { width: 100%; flex-direction: row; justify-content: flex-end; }
         .editor .fields .origin-end { width: 120px; flex-shrink: 0; }
         .editor .fields slider { padding-left: 10px; padding-right: 10px; }
+        /* Room for "-100.000"; the slider takes what is left. */
+        .editor .fields slidercontrol numbercontrol { width: 120px; }
         .editor .fields slider::part(thumb) {
             width: 20px; height: 22px; margin-left: -10px; margin-right: -10px; }
         /* A border is only drawn with its style named. */
@@ -339,8 +341,9 @@ final class EditorPage extends UIElement {
             color(entry, "eyeColor"), color(entry, "bodyColor"), color(entry, "bodyC1"), color(entry, "bodyC2"),
             color(entry, "bodyC3"), color(entry, "furColor"), (float) number(entry, "size"),
             (float) number(entry, "width"), flag(entry, "eyebrows"), text(entry, "eyeMode").equals("Pupils"),
-            text(entry, "eyeMode").equals("Berserk"), flag(entry, "hasFur"),
-            List.of("GT", "Daima", "Legend").indexOf(text(entry, "furType")));
+            text(entry, "eyeMode").equals("Berserk"),
+            !text(entry, "furType").equals("None"),
+            Math.max(0, List.of("GT", "Daima", "Saviour From Heaven").indexOf(text(entry, "furType"))));
     }
 
     /** {@code formColor} is the form's own aura color, which goes before the aura's. */

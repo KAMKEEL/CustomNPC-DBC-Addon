@@ -491,9 +491,8 @@ final class SampleData {
         f.color("bodyC1", "Body C1");
         f.color("bodyC2", "Body C2");
         f.color("bodyC3", "Body C3");
-        f.color("furColor", "Fur");
-        f.flag("hasFur", "Has fur");
-        f.select("furType", "Type", "GT", "GT", "Daima", "Legend");
+        f.color("furColor", "Fur color");
+        f.select("furType", "Fur", "None", "None", "GT", "Daima", "Saviour From Heaven");
         f.color("hairColor", "Hair");
         f.select("hairType", "Hair Type", "Base", "Base", "SSJ", "SSJ2", "SSJ3", "SSJ4", "Oozaru", "Raditz");
         f.slot("overlay", "Overlays", Kind.OVERLAY);
