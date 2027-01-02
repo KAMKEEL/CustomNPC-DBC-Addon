@@ -16,12 +16,12 @@ touches: [core, dbc, main]
 
 Lists what still uses the old forms, auras, outlines, overlays and custom skills, in the order to move it to records, so the old code can be deleted before release. Asked by the owner on 2027-01-01; races are left out (they are in no public release and can wait).
 
-Read from `phase-6` at `4c9860d3` by searching names; nothing was run, and indirect uses may be missing. Each milestone gets its own plan before code. Nothing here is designed or approved yet.
+Read from `phase-6` at `4c9860d3` by searching names; nothing was run, and indirect uses may be missing. Each milestone gets its own plan before code. The owner approved the order on 2027-01-02. No step is designed yet.
 
 Today the old system is still the live one with CustomNPC+ (`Content System` at `auto`), and nothing in the game runs the conversion. `main` can't be deleted whole: effects, abilities and bonuses in it stay.
 
 ## Milestones
-1. ⬜ Design approved by the owner
+1. ✅ Design approved by the owner
 2. ⬜ In-game editors that write records (phase 8)
 3. ⬜ Players can choose everything for records on screen
 4. ⬜ NPC looks from records, with NPC data converted
@@ -59,5 +59,4 @@ As the owner described it on 2027-01-01; the details get their own plan.
 - Categories and tags of old content are kept in records, but nothing reads them yet.
 
 ## Open for the owner
-- The order of steps 2 to 6. Editors are first so that records can be tried by hand.
 - The screen redo (finishing phase) covers old screens that step 2 and 3 replace; they could be built in their final form at once.
