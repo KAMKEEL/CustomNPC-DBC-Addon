@@ -105,6 +105,7 @@ Records keep 1.2.1's CustomNPC+ tag UUIDs (`Filing`), whose names only CustomNPC
 ## Owner's feedback on round six, 2027-01-02
 1. Number boxes beside sliders are too short for their values, and the sliders longer than needed.
 2. Fur is one dropdown: None, GT, Daima, Saviour From Heaven. The old editor's "Legend" is a wrong name for the last. Records keep `hasBodyFur` and `furType`.
+3. Shift-click on a delete option deletes without asking.
 
 ## Building the editor (2027-01-01)
 After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
