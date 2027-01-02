@@ -67,8 +67,11 @@ jobs:
       - name: Checkout source branch
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
+
+      # Not `submodules: recursive`, which would also fetch reference/.
+      - name: Check out CustomNPC+
+        run: git submodule update --init --recursive CustomNPC-Plus
 
       - name: Setup JDK 8 (compile)
         uses: actions/setup-java@v4

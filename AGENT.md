@@ -20,6 +20,22 @@ If you have no context: read this file, then the `README.md` of the plan library
 
 A medium or large feature gets a plan in the library before code. Its sessions are a `PLAN-X-MAIN` that leads, letter sessions (`PLAN-X-A`, `-B`) that each complete independent items, and a `PLAN-X-REVIEW`; see `roles/` there. MAIN has about 3 of them unless the owner allows more; the others use at most 2 subagents at once, and no subagent is solely responsible for implementing something. Small fixes need no plan, but every commit is still reviewed. Several people and AI clients work here: what one needs to know goes into the repository, not a chat.
 
+## CrystalGUI and CrystalGraphics
+Our screens and more are built on these two libraries. Their sources and docs are in this repository, as submodules to read:
+
+| Folder | Start at | Networking |
+| --- | --- | --- |
+| `reference/CrystalGUI` (the UI, "CGUI") | `AGENTS.md`, then `dev-docs/` (developers) and `docs/` (guides) | `dev-docs/CGUI_NETWORKING_PRIMER.md` |
+| `reference/CrystalGraphics` (the engine under it, "CG") | `AGENTS.md`, then `docs/` | `docs/NETWORKING.md` |
+
+- A folder is empty, as in a new clone or worktree: `git submodule update --init reference/CrystalGUI reference/CrystalGraphics`.
+- Paths starting `CrystalGraphics/` in CGUI's docs mean `reference/CrystalGraphics/`; leave the empty folder of that name inside CGUI.
+- CGUI's `docs/` is a submodule of its own. If it is empty: `git -C reference/CrystalGUI submodule update --init --checkout docs`.
+- Before using, judging or reviewing anything of either library, read its `AGENTS.md` and the `CLAUDE.md` of each package concerned. Put this, with the two folders, in the brief of every session or agent that will.
+- **Never change anything in `reference/`,** and add or change no patch in `crystal-patches`. A missing feature or a bug is for their developer: write down what we want, what exists and what is missing, and give it to the owner. Security findings never go into this public repository.
+- The folders hold the commits we build, without `crystal-patches`. Move each only together with its pin, `crystalCommit` or `crystalGraphicsCommit`. Before asking for a feature, check their newest branches on GitHub (on 2027-01-02 `worktree-rhi` for CGUI and `rhi` for CG).
+- Their rules for building, testing and committing are for work in their own repositories.
+
 ## Where notes go
 - This file: rules and routing for the whole repository.
 - An `AGENT.md` in a package: what that package is for, its rules and its traps. Change it in the same commit as the code it describes.
@@ -88,4 +104,3 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - That build includes our changes from `crystal-patches`, so the mod needs exactly these jars and refuses the released ones.
 - To move to another commit, set `crystalCommit`, `crystalGraphicsCommit` and `crystalVersion` in `gradle.properties` and the two versions in `@Mod`.
 - `-PcrystalLanguage` adds Crystal's optional scripting module.
-- Before using, judging or reviewing anything of CrystalGUI or CrystalGraphics, read their `AGENTS.md` and the `CLAUDE.md` of each package concerned, and say so in the brief of any session or agent that will. The sources we build are in the Gradle user home, `crystal/<version>/source`, with CrystalGraphics inside. Their nested guides don't load by themselves from there, so read each one.

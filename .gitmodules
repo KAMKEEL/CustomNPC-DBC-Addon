@@ -2,3 +2,11 @@
 	path = CustomNPC-Plus
 	url = https://github.com/KAMKEEL/CustomNPC-Plus.git
 	branch = dev
+[submodule "reference/CrystalGUI"]
+	path = reference/CrystalGUI
+	url = https://github.com/CrystalGraphics/CrystalGUI.git
+	shallow = true
+[submodule "reference/CrystalGraphics"]
+	path = reference/CrystalGraphics
+	url = https://github.com/CrystalGraphics/CrystalGraphics.git
+	shallow = true
