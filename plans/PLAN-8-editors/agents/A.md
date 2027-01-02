@@ -112,3 +112,9 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - 854x480 at 0.5 is the full desktop layout; 2/3 has larger text but wraps tabs and shows about 5 fields. The owner has not tried either.
 - `editortest:s_base`: 0 errors, with scaling and label dragging checked at 1280x720, 1024x700, 854x480 and 640x480.
 - Crystal reads modifier keys from the keyboard again every host frame, so a test can't hold Shift across steps.
+
+## Hang and close crash (51ac5498)
+- Cause: the sixth round's `@container` rule. CrystalGUI 799d1169a (and 2f8aca0f9) never forgets a container-query element that left the tree without being laid out (a slider on an unopened tab), so each closed record stayed in memory, about 100 MB. Full collections then stalled the whole game and the editor stopped responding. Don't use `@container` or `scroll-state()` on anything that is removed undrawn. Narrow sliders now get a class from an after-layout hook.
+- The close crash needs an editor already ended as not responding; every ordinary way of closing works with a field focused. It is not covered from our side: by then the editor has no thread, and removing it disconnects signals bound to that thread (a record list's, not only focus). Upstream 3cdea2136 fixes it; the owner does not want a Crystal patch for now.
+- A record open still costs about 220 ms in one style pass over 2700 elements (every tab is built at once). Building tabs when first shown is the obvious next step. The stylesheet Popups adds per dropdown is about a fifth of it.
+- The `fx_auraSound` warnings come from an NPC of the `s_base` world, whose aura has a placeholder sound name (`NbtFiller`), not from the editor.
