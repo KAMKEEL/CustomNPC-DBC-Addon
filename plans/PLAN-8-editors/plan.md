@@ -112,6 +112,8 @@ Records keep 1.2.1's CustomNPC+ tag UUIDs (`Filing`), whose names only CustomNPC
 ## Crash on closing (owner, 2027-01-02)
 Closing the editor crashed the game: Crystal removes a disposed screen's elements on the client thread, and the focused element's blur reaches a signal that belongs to the app's sequence. Sent to A to reproduce and fix; whether the fault is ours or Crystal's is not yet settled.
 
+The owner also saw random lag in that run. The log shows the server falling about 3 s behind eight times in two minutes; the cause is not known. A measures it after the crash.
+
 ## Building the editor (2027-01-01)
 After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
 
