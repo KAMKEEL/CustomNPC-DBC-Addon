@@ -1,6 +1,6 @@
 # PLAN-8-A: the trial screen (milestone 2)
 
-Branch `claude/editor-trial-afbd03` off `phase-6`, up to `86378d53`. Not pushed or merged. The owner's checkout `../npcdbc-p8-trial` is at `86378d53`. The screen is in `src/fixtures`, so none of it reaches the release jar; `7c849d3a` moves the Crystal version for the whole mod. The screen sends no request or packet and saves nothing; only the fixture runner changes the test player, on the server, and syncs them.
+Branch `claude/editor-trial-afbd03` off `phase-6`, up to `b1d55069`. Not pushed or merged. The owner's checkout `../npcdbc-p8-trial` is at `b1d55069`. The screen is in `src/fixtures`, so none of it reaches the release jar; `7c849d3a` moves the Crystal version for the whole mod. The screen sends no request or packet and saves nothing; only the fixture runner changes the test player, on the server, and syncs them.
 
 ## Open it
 `bash tools/testing/run.sh <who> editor:s_base` in a test checkout: a fixture world, the screen opens by itself, `/editor` opens it again, and the run ends after 15 minutes (run.sh's limit). `editortest:s_base` uses it by itself with real input events. The player's inventory is emptied and they are made a Saiyan with DBC's own skin, or body and eye colors don't show.
@@ -103,3 +103,12 @@ Fixture world, 1600x900, vsync off, one computer, one run each: world without a 
 - `MaskControl` says "Everything" when all are ticked; setting the toggle's text only holds after `property().refresh()`.
 - A popup's list needs its own background and text color, or names are dark on dark.
 - Rebuilding rows as a list closes swallows the click that closed it; change them in place.
+
+## Sixth round (0eac9ea0 to b1d55069)
+- One "Fur" list (None, GT, Daima, Saviour From Heaven) replaces "Has fur" and "Type". Records keep `hasBodyFur` and `furType`.
+- Shift-click on a delete deletes without asking. The keyboard's Shift+Delete is not bound.
+- A slider whose control is under 228px is hidden by a `@container` query (it works on 1.7.10); the number box takes the room and the row label drags it within the limits. At 1600x900 with labels beside controls, no slider has room.
+- The screen now scales down in small windows, by window size alone (the owner asked; replaces "ignores GUI scale" above). Design size 1600x900, steps 1, 0.75, 2/3, 0.5, never above the usual scale: 854x480 draws at 0.5, 1280x720 at 0.75. `EditorTrial.fit` gives `Screen.designedFor` the size that yields the step. Popups, dropdowns, the picker and the 3D preview scale with it. The 900px and 700px media rules could no longer apply and are gone.
+- 854x480 at 0.5 is the full desktop layout; 2/3 has larger text but wraps tabs and shows about 5 fields. The owner has not tried either.
+- `editortest:s_base`: 0 errors, with scaling and label dragging checked at 1280x720, 1024x700, 854x480 and 640x480.
+- Crystal reads modifier keys from the keyboard again every host frame, so a test can't hold Shift across steps.
