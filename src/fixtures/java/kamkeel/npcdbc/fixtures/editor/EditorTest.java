@@ -810,6 +810,7 @@ public class EditorTest {
         record("Super Saiyan 2", Kind.FORM);
         steps.add(() -> check(name + ": the three panes fit the window",
             page -> rightEdge(element(page, "close")) <= width && rightEdge(page.inspector) <= width));
+        steps.add(() -> check(name + ": a small window is scaled down", page -> page.box().width() >= width * 1.3f));
         shot("editor-s-" + name + "-1-general");
         steps.add(() -> click(page -> element(page, "tab-Display")));
         // In a small window the slot starts below the fold.
@@ -822,6 +823,14 @@ public class EditorTest {
         steps.add(() -> { });
         steps.add(() -> check(name + ": a record can be dragged onto a slot",
             page -> "God aura".equals(name(page.inspector.entry, page, "aura"))));
+        scrollTo("field-size");
+        steps.add(() -> press(page -> ((Configurator) element(page, "field-size")).label(), 0.5f, 0.5f, 0));
+        steps.add(() -> move(40, 0, true));
+        steps.add(() -> move(0, 0, true));
+        steps.add(() -> pointer(0, false));
+        steps.add(() -> { });
+        steps.add(() -> check(name + ": dragging a label still changes its number", page -> (Double) page.inspector.entry
+            .value(page.data.field(Kind.FORM, "size")) > 1));
         shot("editor-s-" + name + "-2-display");
         record("White glow", Kind.OUTLINE);
         steps.add(() -> click(page -> inside(element(page, "field-innerColor"), ColorControl.class).swatch()));

@@ -128,7 +128,7 @@ final class EditorPage extends UIElement {
         .editor .slot { width: 100%; min-height: 36px; justify-content: center; padding: 4px; outline: 2px solid #808080; }
         .editor .slot.accepting { outline: 3px solid #6CC349; background-color: #3C852760; }
         .editor .preview .bar { flex-wrap: wrap; }
-        /* The page's size is the window's, in pixels. A third of it is the inspector. */
+        /* For windows too small even at the smallest scale (EditorTrial.fit). A third of the width is the inspector. */
         @media (max-width: 1300px) {
             .editor { padding: 6px; gap: 6px; }
             .editor .heading { font-size: 24px; }
@@ -136,23 +136,6 @@ final class EditorPage extends UIElement {
             /* A label takes its own line, and its control and buttons the next. */
             .editor .fields .config-label { flex-basis: 100%; }
             .editor .preview .bar { gap: 4px; }
-        }
-        @media (max-width: 900px) {
-            .editor .hint { font-size: 14px; }
-            .editor tabview tab { font-size: 14px; padding-left: 3px; padding-right: 3px; }
-            /* And the buttons the line after the control. */
-            .editor .fields .config-value, .editor .fields .marks { width: 100%; }
-            .editor .fields .origin-end { width: 0px; }
-            .editor .look text { white-space: normal; }
-            .editor .cost-level { width: 56px; }
-            .editor .cost-cell { flex-direction: column; align-items: stretch; }
-            .editor .cost-cell numbercontrol, .editor .cost-cell .hint, .editor .cost-cell button { width: 100%; }
-            .editor .cost-cell numbercontrol { flex-grow: 0; }
-        }
-        @media (max-width: 700px) {
-            /* Panes give up their content's width, so that the inspector keeps enough for a row. */
-            .editor .split-pane { min-width: 0px; }
-            .editor .inspector-pane { min-width: 270px; }
         }
         @media (max-height: 600px) {
             .editor { padding: 4px; gap: 4px; }
