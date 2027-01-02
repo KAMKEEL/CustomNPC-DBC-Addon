@@ -408,6 +408,18 @@ public class EditorTest {
         steps.add(() -> click(page -> button(page, "Delete")));
         steps.add(() -> { });
         steps.add(() -> check("the record is deleted", page -> find(page, "New form") == null));
+        rightClick(page -> page.trees.get(Kind.FORM).rowOf("Super Saiyan God"));
+        steps.add(() -> click(page -> button(page, "New form under Super Saiyan God")));
+        steps.add(() -> { });
+        // Crystal reads the real keyboard again every frame, so Shift is held and the delete made in one step.
+        steps.add(() -> on(page -> {
+            shift(page, true);
+            page.trees.get(Kind.FORM).delete(List.of(find(page, "New form")));
+            shift(page, false);
+            return null;
+        }));
+        steps.add(() -> { });
+        steps.add(() -> check("Shift deletes without asking", page -> find(page, "New form") == null));
         steps.add(() -> click(page -> element(page, "cancel")));
     }
 
@@ -677,6 +689,11 @@ public class EditorTest {
         steps.add(() -> click(page -> element(page, "reset-tpCost.4")));
         steps.add(() -> check("reset inherits the level's cost again",
             page -> page.inspector.entry.cost("tpCost", 4).value() == 500));
+    }
+
+    private static void shift(EditorPage page, boolean pressed) {
+        page.document().input().consumeKeyboardEvent(
+            new CgSystemInput.Keyboard.Event('\0', CgKeyCodes.KEY_LSHIFT, pressed, false, System.currentTimeMillis()));
     }
 
     /** Typed characters, which the screen's public key method doesn't carry. */

@@ -1,11 +1,13 @@
 package kamkeel.npcdbc.fixtures.editor;
 
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgui.core.collection.tree.FilteredTreeSource;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.ui.service.Input;
 import com.crystalgui.widget.collection.tree.TreeClipboard;
 import com.crystalgui.widget.collection.tree.TreeEditModel;
 import com.crystalgui.widget.collection.tree.TreeEditing;
@@ -286,6 +288,11 @@ final class RecordTree extends TreeView<Entry> implements TreeEditModel<Entry> {
     public void delete(List<Entry> items) {
         if (items.isEmpty())
             return;
+        // Holding Shift is the confirmation.
+        if (CgModifiers.hasShift(Input.modifiersNow())) {
+            remove(items);
+            return;
+        }
         Entry first = items.get(0);
         String message = items.size() == 1 ? "Delete " + first.label() + "?" : "Delete " + items.size() + " records?";
         boolean parents = items.stream().anyMatch(item -> !item.children.isEmpty());
