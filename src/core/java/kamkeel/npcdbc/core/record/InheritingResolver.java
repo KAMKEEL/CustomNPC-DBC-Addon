@@ -147,10 +147,12 @@ public final class InheritingResolver implements Resolver, RecordListener {
         private void embed(Resolved.Node node, String slot, Embed embed, ContentRecord by) {
             if (embed.isNone()) {
                 node.embeds().remove(slot);
+                node.removed().add(slot);
                 return;
             }
             if (embed.target() != null) {
                 node.embeds().remove(slot);
+                node.removed().remove(slot);
                 Resolved.Embedded embedded = embedded(slot, embed.target(), by);
                 if (embedded == null)
                     return;

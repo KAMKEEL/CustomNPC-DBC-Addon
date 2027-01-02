@@ -39,7 +39,7 @@ public class RecordFormTest {
         RecordForm form = form(record("plain", null, Fields.EMPTY));
 
         assertEquals("§aNEW", form.menuName());
-        assertEquals(-1, form.race());
+        assertTrue(form.races().any());
         assertEquals(-1, form.timer());
         assertTrue(form.links().fromPreviousOnly());
         assertNull(form.links().previous());

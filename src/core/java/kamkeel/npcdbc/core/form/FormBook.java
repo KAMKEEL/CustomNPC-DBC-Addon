@@ -26,7 +26,6 @@ public final class FormBook {
     public static final int WHEEL_SLOTS = 6;
     private static final String WHEEL = PlayerRecords.PRIVATE + "formWheel";
 
-    private static final int SAIYAN = 1, HALF_SAIYAN = 2, ALL_SAIYANS = 12;
 
     /** What 1.2.1 reads of a player to decide whether a form may be taken. {@code healthPercent} is current body. */
     public record Body(int race, int state, float healthPercent, int release, int ki, int pain, boolean spectator,
@@ -267,9 +266,9 @@ public final class FormBook {
     }
 
     private static Refusal bodyRefusal(PlayerRecords player, RecordForm form, Body body, PlayerRecords partner) {
-        if (!eligible(form.race(), body.race()))
+        if (!form.races().includes(body.race()))
             return Refusal.WRONG_RACE;
-        if (body.tailless() && form.appearance().needsTail())
+        if (body.tailless() && form.appearance(body.race()).needsTail())
             return Refusal.NO_TAIL;
         if (body.spectator())
             return Refusal.SPECTATOR;
@@ -307,12 +306,6 @@ public final class FormBook {
     public void drop(PlayerRecords player) {
         player.select(STACKED_FROM, null);
         player.select(ACTIVE, null);
-    }
-
-    public static boolean eligible(int formRace, int race) {
-        if (formRace == ALL_SAIYANS)
-            return race == SAIYAN || race == HALF_SAIYAN;
-        return formRace == -1 || formRace == race;
     }
 
     /** Whether one of the DBC states the player has on can't be kept with the form. */

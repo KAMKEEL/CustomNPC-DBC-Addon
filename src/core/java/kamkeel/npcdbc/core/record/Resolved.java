@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** A record with everything it inherits, as everything that uses records reads it. */
 public final class Resolved {
@@ -56,6 +58,7 @@ public final class Resolved {
         private final Map<String, Property> values = new LinkedHashMap<>();
         private final Map<String, List<Entry>> lists = new LinkedHashMap<>();
         private final Map<String, Embedded> embeds = new LinkedHashMap<>();
+        private final Set<String> removed = new LinkedHashSet<>();
 
         public Map<String, Property> values() {
             return values;
@@ -67,6 +70,24 @@ public final class Resolved {
 
         public Map<String, Embedded> embeds() {
             return embeds;
+        }
+
+        /** The slots whose embed was taken away, for a node that is laid over another. */
+        public Set<String> removed() {
+            return removed;
+        }
+
+        /** A copy of this node with what {@code over} sets in place of its own. */
+        Node under(Node over) {
+            var node = new Node();
+            node.values.putAll(values);
+            node.values.putAll(over.values);
+            node.lists.putAll(lists);
+            node.lists.putAll(over.lists);
+            node.embeds.putAll(embeds);
+            node.embeds.keySet().removeAll(over.removed);
+            node.embeds.putAll(over.embeds);
+            return node;
         }
 
         /** Null if nothing sets it. */

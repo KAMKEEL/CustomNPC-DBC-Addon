@@ -50,11 +50,11 @@ public record RecordOverlay(RecordId id, ResourceKey key, String name, boolean e
     static final Field<String> TEXTURE = Field.text("texture", "");
     static final Field<Boolean> GLOW = Field.flag("glow", false);
     static final Field<String> SCRIPT = Field.text("script", "");
-    private static final Field<String> FILE = Field.text("name", "");
+    static final Field<String> FILE = Field.text("name", "");
     /** Names of script files, in order. */
     static final Field<List<String>> EXTERNAL_SCRIPTS = Field.list("externalScripts", entry -> entry.get(FILE));
-    private static final Field<Long> TIME = Field.whole("time", 0);
-    private static final Field<String> MESSAGE = Field.text("text", "");
+    static final Field<Long> TIME = Field.whole("time", 0);
+    static final Field<String> MESSAGE = Field.text("text", "");
     static final Field<List<LayerScript.Line>> CONSOLE = Field.list("console",
         entry -> new LayerScript.Line(entry.get(TIME), entry.get(MESSAGE)));
     static final Field<List<OverlayLayer>> LAYERS = Field.list("layers", layer -> new OverlayLayer(layer.id(),

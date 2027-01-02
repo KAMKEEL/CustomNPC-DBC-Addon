@@ -18,6 +18,10 @@ public record Filing(String category, Set<UUID> tags) {
     private static final Field<List<String>> TAGS = Field.list("tags", Field.Entry::id);
     public static final List<Field<?>> FIELDS = Collections.unmodifiableList(Arrays.asList(CATEGORY, TAGS));
 
+    /** No editor shows them while tags wait for a design. */
+    public static final List<FieldDef> DEFS = Collections.unmodifiableList(Arrays.asList(FieldDef.hidden(CATEGORY),
+        FieldDef.list("Tags", TAGS).hide()));
+
     public static Filing read(RecordValues values) {
         Set<UUID> tags = new LinkedHashSet<>();
         for (String tag : values.get(TAGS)) {

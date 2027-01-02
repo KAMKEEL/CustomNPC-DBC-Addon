@@ -12,20 +12,30 @@ import java.util.function.Function;
  * default, or the closest limit, and adds a problem.
  */
 public final class Field<T> {
+    /** What a field holds. */
+    public enum Type {
+        INTEGER, WHOLE, DECIMAL, TEXT, FLAG, COLOR, REFERENCE, CHOICE, PER_LEVEL, LIST, EMBED
+    }
+
     private interface Reader<T> {
         T read(Resolved.Node node, List<String> problems);
     }
 
     private final String name;
+    private final Type type;
+    /** The value of an unset field as a record would hold it; null without one. */
+    private final Value fallback;
     private final Reader<T> reader;
 
-    private Field(String name, Reader<T> reader) {
+    private Field(String name, Type type, Value fallback, Reader<T> reader) {
         this.name = name;
+        this.type = type;
+        this.fallback = fallback;
         this.reader = reader;
     }
 
     public static Field<Integer> integer(String name, int fallback, int min, int max) {
-        return new Field<>(name, (node, problems) -> {
+        return new Field<>(name, Type.INTEGER, Value.constant(fallback), (node, problems) -> {
             Number number = constant(node, name, Number.class, "a number", problems);
             if (number == null)
                 return fallback;
@@ -37,7 +47,7 @@ public final class Field<T> {
     }
 
     public static Field<Long> whole(String name, long fallback) {
-        return new Field<>(name, (node, problems) -> {
+        return new Field<>(name, Type.WHOLE, Value.constant(fallback), (node, problems) -> {
             Number number = constant(node, name, Number.class, "a number", problems);
             return number == null ? fallback : number.longValue();
         });
@@ -45,7 +55,8 @@ public final class Field<T> {
 
     /** A value outside the limits gives the closest one. */
     public static Field<Float> decimal(String name, float fallback, float min, float max) {
-        return new Field<>(name, (node, problems) -> {
+        Value unset = Float.isNaN(fallback) ? null : Value.constant(Double.parseDouble(Float.toString(fallback)));
+        return new Field<>(name, Type.DECIMAL, unset, (node, problems) -> {
             Number number = constant(node, name, Number.class, "a number", problems);
             if (number == null)
                 return fallback;
@@ -58,18 +69,18 @@ public final class Field<T> {
 
     /** Null if unset. */
     public static Field<String> text(String name) {
-        return new Field<>(name, (node, problems) -> constant(node, name, String.class, "text", problems));
+        return new Field<>(name, Type.TEXT, null, (node, problems) -> constant(node, name, String.class, "text", problems));
     }
 
     public static Field<String> text(String name, String fallback) {
-        return new Field<>(name, (node, problems) -> {
+        return new Field<>(name, Type.TEXT, Value.constant(fallback), (node, problems) -> {
             String text = constant(node, name, String.class, "text", problems);
             return text == null ? fallback : text;
         });
     }
 
     public static Field<Boolean> flag(String name, boolean fallback) {
-        return new Field<>(name, (node, problems) -> {
+        return new Field<>(name, Type.FLAG, Value.constant(fallback), (node, problems) -> {
             Boolean flag = constant(node, name, Boolean.class, "true or false", problems);
             return flag == null ? fallback : flag;
         });
@@ -77,7 +88,7 @@ public final class Field<T> {
 
     /** The record embedded in the slot {@code name}, with its overrides. Null without one of the wanted kind. */
     public static <E> Field<E> embed(String name, ContentKind kind, RecordType<E> type) {
-        return new Field<>(name, (node, problems) -> {
+        return new Field<>(name, Type.EMBED, null, (node, problems) -> {
             Resolved.Embedded embedded = node.embeds().get(name);
             if (embedded == null)
                 return null;
@@ -91,7 +102,7 @@ public final class Field<T> {
 
     /** The constant of {@code fallback}'s enum with the written name, in any case. */
     public static <E extends Enum<E>> Field<E> choice(String name, E fallback) {
-        return new Field<>(name, (node, problems) -> {
+        return new Field<>(name, Type.CHOICE, Value.constant(fallback.name()), (node, problems) -> {
             String text = constant(node, name, String.class, "text", problems);
             if (text == null)
                 return fallback;
@@ -113,7 +124,7 @@ public final class Field<T> {
 
     /** A list's entries in order, empty without any. */
     public static <E> Field<List<E>> list(String name, Function<Entry, E> factory) {
-        return new Field<>(name, (node, problems) -> {
+        return new Field<>(name, Type.LIST, null, (node, problems) -> {
             List<E> list = new ArrayList<>();
             for (Resolved.Entry entry : node.lists().getOrDefault(name, Collections.<Resolved.Entry>emptyList()))
                 list.add(factory.apply(entry(name, entry, problems)));
@@ -140,7 +151,7 @@ public final class Field<T> {
     }
 
     public static Field<Integer> color(String name, int fallback) {
-        return new Field<>(name, (node, problems) -> {
+        return new Field<>(name, Type.COLOR, Value.color(fallback), (node, problems) -> {
             Long rgb = of(node, name, Value.Kind.COLOR, "a color", Long.class::cast, problems);
             return rgb == null ? fallback : rgb.intValue();
         });
@@ -148,7 +159,7 @@ public final class Field<T> {
 
     /** Null if unset. Whether the target still exists is for whoever follows it. */
     public static Field<RecordId> reference(String name) {
-        return new Field<>(name, (node, problems) ->
+        return new Field<>(name, Type.REFERENCE, null, (node, problems) ->
             of(node, name, Value.Kind.REFERENCE, "a reference", RecordId.class::cast, problems));
     }
 
@@ -157,7 +168,7 @@ public final class Field<T> {
      * one, and {@code fallback} without any.
      */
     public static Field<int[]> perLevel(String name, int levels, int fallback) {
-        return new Field<>(name, (node, problems) -> {
+        return new Field<>(name, Type.PER_LEVEL, Value.constant(fallback), (node, problems) -> {
             int[] values = new int[levels];
             int last = fallback;
             for (int level = 1; level <= levels; level++) {
@@ -175,6 +186,15 @@ public final class Field<T> {
 
     public String name() {
         return name;
+    }
+
+    public Type type() {
+        return type;
+    }
+
+    /** What an unset field reads as, written as a value. Null where that is no single value. */
+    public Value fallback() {
+        return fallback;
     }
 
     T read(Resolved.Node node, List<String> problems) {

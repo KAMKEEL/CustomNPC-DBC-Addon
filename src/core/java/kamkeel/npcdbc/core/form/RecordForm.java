@@ -8,6 +8,7 @@ import kamkeel.npcdbc.core.record.InheritingResolver;
 import kamkeel.npcdbc.core.record.RecordId;
 import kamkeel.npcdbc.core.record.RecordType;
 import kamkeel.npcdbc.core.record.RecordValues;
+import kamkeel.npcdbc.core.record.Resolved;
 
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -17,16 +18,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
  * A form record, with the values of a new form in 1.2.1. Per race lists have DBC's
  * six races in order. A record's parent is inheritance; the form before this one is {@code previous}.
  */
-public record RecordForm(RecordId id, ResourceKey key, String name, String menuName, Filing filing, int race, int timer, Links links,
+public record RecordForm(RecordId id, ResourceKey key, String name, String menuName, Filing filing, FormRaces races, int timer, Links links,
                          Multipliers multipliers, Mastery mastery, Stacking stacking, Kaioken kaioken,
                          Map<String, Stat> stats, Map<String, Float> attributes, Map<String, Map<Integer, Float>> magic,
-                         MagicData magicData, FormAppearance appearance) implements Identified {
+                         MagicData magicData, FormAppearance appearance, Map<String, FormAppearance> raceLooks) implements Identified {
     public static final int RACES = 6;
     /** A required state that isn't set. 1.2.1 holds any byte, also negative ones, which no state matches. */
     public static final int NO_STATE = Integer.MIN_VALUE;
@@ -138,7 +140,13 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
 
     static final Field<String> NAME = own(Field.text("name"));
     static final Field<String> MENU_NAME = own(Field.text("menuName", "§aNEW"));
+    /** 1.2.1's one race, which counts while neither of the next two is set. See {@link FormRaces}. */
     static final Field<Integer> RACE = integer(InheritingResolver.RACE, -1);
+    static final Field<Boolean> ANY_RACE = flag("anyRace", true);
+    /** Race names separated by commas. */
+    static final Field<String> RACE_NAMES = own(Field.text("races", ""));
+    /** What some races look different in: entries with {@link #RACE_NAMES} and any fields of {@link FormAppearance}. */
+    static final Field<List<String>> RACE_LOOKS = own(Field.list("raceLooks", entry -> entry.get(RACE_NAMES)));
     static final Field<Integer> TIMER = integer("timer", -1);
 
     static final Field<RecordId> PREVIOUS = own(Field.reference("previous"));
@@ -153,9 +161,10 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
     static final Field<Boolean> CUSTOM_STACKABLE = flag("customStackable", false);
     static final Field<List<Stack>> STACKS;
 
+    static final Field<RecordId> STACK_FROM = Field.reference("from"), STACK_TO = Field.reference("to");
+
     static {
-        Field<RecordId> from = Field.reference("from"), to = Field.reference("to");
-        STACKS = own(Field.list("stacks", entry -> new Stack(entry.get(from), entry.get(to))));
+        STACKS = own(Field.list("stacks", entry -> new Stack(entry.get(STACK_FROM), entry.get(STACK_TO))));
     }
 
     static final Field<Float> STRENGTH = decimal("strMulti", 1);
@@ -218,7 +227,7 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
     static final Field<Float> KAIOKEN_SCALAR = decimal("kaiokenAttributeScalar", 1);
     static final List<Field<Float>> KAIOKEN_MULTIS = perKaioken("kaiokenMultis", Float.NaN);
 
-    private static final Map<String, StatFields> STAT_FIELDS = new LinkedHashMap<>();
+    static final Map<String, StatFields> STAT_FIELDS = new LinkedHashMap<>();
 
     static {
         for (String stat : STATS)
@@ -226,40 +235,30 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
                 integer("stat." + stat + ".bonus", 0), decimal("stat." + stat + ".multiplier", 1)));
     }
 
-    static final Field<List<Map.Entry<String, Float>>> ATTRIBUTES;
-
-    static {
-        Field<Float> value = Field.decimal("value", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
-        ATTRIBUTES = own(Field.list("attributes", entry -> new AbstractMap.SimpleImmutableEntry<>(entry.id(), entry.get(value))));
-    }
+    static final Field<Float> ATTRIBUTE_VALUE = Field.decimal("value", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
+    static final Field<List<Map.Entry<String, Float>>> ATTRIBUTES = own(Field.list("attributes",
+        entry -> new AbstractMap.SimpleImmutableEntry<>(entry.id(), entry.get(ATTRIBUTE_VALUE))));
 
     /** CustomNPC+'s magic attributes: its key for the attribute, such as {@code magic_damage}, and the magic's ID. */
     private record Magic(String attribute, int magic, float value) {
     }
 
-    static final Field<List<Magic>> MAGIC;
-
-    static {
-        Field<String> attribute = Field.text("attribute");
-        Field<Integer> magic = Field.integer("magic", -1, 0, Integer.MAX_VALUE);
-        Field<Float> value = Field.decimal("value", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
-        MAGIC = own(Field.list("magic", entry -> new Magic(entry.get(attribute), entry.get(magic), entry.get(value))));
-    }
+    static final Field<String> MAGIC_ATTRIBUTE = Field.text("attribute");
+    static final Field<Integer> MAGIC_ID = Field.integer("magic", -1, 0, Integer.MAX_VALUE);
+    static final Field<Float> MAGIC_VALUE = Field.decimal("value", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
+    static final Field<List<Magic>> MAGIC = own(Field.list("magic",
+        entry -> new Magic(entry.get(MAGIC_ATTRIBUTE), entry.get(MAGIC_ID), entry.get(MAGIC_VALUE))));
 
     static final Field<Boolean> MAGIC_OVERRIDE = flag("magicDataOverride", true);
 
     private record MagicDataEntry(int magic, MagicShare share) {
     }
 
-    static final Field<List<MagicDataEntry>> MAGIC_DATA;
-
-    static {
-        Field<Integer> magic = Field.integer("magic", -1, 0, Integer.MAX_VALUE);
-        Field<Float> damage = Field.decimal("damage", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
-        Field<Float> split = Field.decimal("split", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
-        MAGIC_DATA = own(Field.list("magicData",
-            entry -> new MagicDataEntry(entry.get(magic), new MagicShare(entry.get(damage), entry.get(split)))));
-    }
+    static final Field<Integer> DATA_ID = Field.integer("magic", -1, 0, Integer.MAX_VALUE);
+    static final Field<Float> DATA_DAMAGE = Field.decimal("damage", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
+    static final Field<Float> DATA_SPLIT = Field.decimal("split", 0, -Float.MAX_VALUE, Float.MAX_VALUE);
+    static final Field<List<MagicDataEntry>> MAGIC_DATA = own(Field.list("magicData",
+        entry -> new MagicDataEntry(entry.get(DATA_ID), new MagicShare(entry.get(DATA_DAMAGE), entry.get(DATA_SPLIT)))));
 
     static {
         FIELDS.addAll(Filing.FIELDS);
@@ -268,12 +267,38 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
 
     public static final RecordType<RecordForm> TYPE = RecordType.of(RecordForm::new, FIELDS.toArray(new Field<?>[0]));
 
+    /** How the form looks on a player of DBC's race {@code race}. */
+    public FormAppearance appearance(int race) {
+        return raceLooks.getOrDefault(FormRaces.name(race), appearance);
+    }
+
     private RecordForm(RecordValues values) {
         this(values.id(), values.key(), Objects.toString(values.get(NAME), values.key().toString()), values.get(MENU_NAME),
-            Filing.read(values), values.get(RACE), values.get(TIMER), links(values),
+            Filing.read(values), races(values), values.get(TIMER), links(values),
             new Multipliers(values.get(STRENGTH), values.get(DEXTERITY), values.get(WILLPOWER)), mastery(values),
             stacking(values), kaioken(values), stats(values), attributes(values), magic(values),
-            magicData(values), FormAppearance.read(values));
+            magicData(values), FormAppearance.read(values), raceLooks(values));
+    }
+
+    private static FormRaces races(RecordValues values) {
+        FormRaces legacy = FormRaces.legacy(values.get(RACE));
+        Set<String> names = values.isSet(RACE_NAMES) ? FormAppearance.names(values.get(RACE_NAMES)) : legacy.names();
+        boolean any = values.isSet(ANY_RACE) ? values.get(ANY_RACE) : !values.isSet(RACE_NAMES) && legacy.any();
+        return new FormRaces(any, names);
+    }
+
+    /** By race name. A race in several entries, such as a parent's and a child's, gets all of them, later over earlier. */
+    private static Map<String, FormAppearance> raceLooks(RecordValues values) {
+        List<String> listed = values.get(RACE_LOOKS);
+        Map<String, List<Resolved.Entry>> byRace = new LinkedHashMap<>();
+        List<Resolved.Entry> entries = values.entries(RACE_LOOKS.name());
+        for (int i = 0; i < entries.size(); i++) {
+            for (String race : FormAppearance.names(listed.get(i)))
+                byRace.computeIfAbsent(race, name -> new ArrayList<>()).add(entries.get(i));
+        }
+        Map<String, FormAppearance> looks = new LinkedHashMap<>();
+        byRace.forEach((race, own) -> looks.put(race, FormAppearance.read(values.over(own))));
+        return Collections.unmodifiableMap(looks);
     }
 
     private static Links links(RecordValues values) {
@@ -344,26 +369,26 @@ public record RecordForm(RecordId id, ResourceKey key, String name, String menuN
         return new MagicData(values.get(MAGIC_OVERRIDE), Collections.unmodifiableMap(magics));
     }
 
-    private record ScalingFields(Field<Float> flat, Field<Float> perLevel, Field<Float> minOrMax) {
+    record ScalingFields(Field<Float> flat, Field<Float> perLevel, Field<Float> minOrMax) {
         Scaling read(RecordValues values) {
             return new Scaling(values.get(flat), values.get(perLevel), values.get(minOrMax));
         }
     }
 
-    private record ScaledFields(Field<Float> value, ScalingFields scaling) {
+    record ScaledFields(Field<Float> value, ScalingFields scaling) {
         Scaled read(RecordValues values) {
             return new Scaled(values.get(value), scaling.read(values));
         }
     }
 
-    private record GainFields(Field<Float> gain, Field<Float> multiDivPlus, Field<Float> flat, Field<Float> perMind,
+    record GainFields(Field<Float> gain, Field<Float> multiDivPlus, Field<Float> flat, Field<Float> perMind,
                               Field<Float> max) {
         Gain read(RecordValues values) {
             return new Gain(values.get(gain), values.get(multiDivPlus), values.get(flat), values.get(perMind), values.get(max));
         }
     }
 
-    private record StatFields(Field<Boolean> enabled, Field<Integer> bonus, Field<Float> multiplier) {
+    record StatFields(Field<Boolean> enabled, Field<Integer> bonus, Field<Float> multiplier) {
     }
 
     private static <T> Field<T> own(Field<T> field) {

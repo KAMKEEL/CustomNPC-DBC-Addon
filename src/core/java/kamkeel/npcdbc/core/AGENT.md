@@ -44,6 +44,13 @@ A player's records are kept per profile slot (`PlayerSlots`). `load` and `save` 
 
 A `PlayerStore` tells its listeners after each write and reload. `PlayerSharing` listens and decides what clients are told (`PlayerMessages`); a client keeps it in a `PlayerMirror`.
 
+## What an editor uses
+- `record/FieldDef`: one row of an editor (label, the old editor's category and group, control, limits, options), over the `Field`s it changes. Each kind lists its rows in `<Kind>Defs`, reached by `RecordCheck.defs(kind)`. A new `Field` needs a row, hidden if no editor shows it; `RecordCheckTest` fails without one.
+- A row's limits are 1.2.1's editors', within what reading keeps. Reading stays wider, because old worlds hold other values.
+- `RecordCheck.problems(record)` checks only what that record says, against the rows. A converted record can have problems already, so whoever refuses a save refuses only the new ones.
+- An editor changes a record through `Fields.toBuilder()`: `reset`, `resetEmbed`, `editEmbed`, `editEntry`, `removeEntry`, `resetEntry` and `orderEntries`. Don't append `EntryChange`s to one that may already change the entry (adding a new one is fine).
+- What a value is while unset comes from the resolved parent; `Field.fallback()` where nothing sets it. A form's races are the exception: read `RecordForm.races()`.
+
 ## Numbers
 `record/NumberTable` (`Content.numbers()`) holds the numbers scripts name content by (`docs/record-rules.md`), per kind; overlays have none. No script method reads it yet.
 
@@ -104,6 +111,12 @@ Form records (kind `FORM`): `RecordForm` holds a 1.2.1 form, with the values of 
 - `FormBook` decides who is in which form, with what 1.2.1 checked on the client as well as on the server: nothing else checks it here. The selection slots `form` and `activeForm` reach every client, and with them the player's colours of the form in `activeForm`, which `FormAppearance.customized` puts on it. `PlayerRecords.set` also grants the record, so what only remembers a form, like the one a custom stack came from, is a selection slot instead.
 - `FormMasteryRules`, `FormStats`, `FormUpkeep` and `FormTransitions` are the maths, taking plain values. They keep 1.2.1's casts and order of operations: `FormRulesTest` compares them with numbers recorded from 1.2.1 in the game (`src/test/resources/formnumbers`). Don't tidy the arithmetic.
 - 1.2.1 loses some changes of DBC's own state: after an ascend, and after a descend that keeps a custom form, the update to the client reads the saved state again. The functions return what the code computes, and the tables hold what is kept.
+
+### Races
+- `RecordForm.races()` is who may take the form: `anyRace` and `races` (names such as `dbc:saiyan`, by commas). While a record sets neither, 1.2.1's `race` counts. The converter writes only `race`; editors write the other two, both together.
+- `raceLooks` is a list whose entries name their `races` and hold any fields of the Display rows. `RecordForm.appearance(race)` lays the entries of a race over the resolved general look, later over earlier, so a child's entry beats its parent's. Within one record a race belongs in one entry.
+- A value is taken away for a race by writing what an unset one reads as (`Field.fallback()`, -1 for a colour), an embedded aura, outline or overlay by `Embed.none()`. An embed in an entry names its record: it can't override the general one.
+- Only `FormBook` asks for a race's look so far (the tail). Drawing, sizing and the upkeep's tail rule still take `appearance()`.
 
 ## legacy
 `LegacyKeys` gives the 1.2.1 entries of one kind their keys and says which entry each old int ID meant. It works on names and IDs only; reading the files is the caller's job.

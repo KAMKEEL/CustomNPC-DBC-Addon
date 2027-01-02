@@ -54,6 +54,19 @@ public final class EntryChange {
         return type;
     }
 
+    EntryChange withFields(Fields fields) {
+        return new EntryChange(type, id, after, first, fields);
+    }
+
+    /** The same change at the place of {@code other}'s. */
+    EntryChange placedAs(EntryChange other) {
+        return new EntryChange(type, id, other.after, other.first, fields);
+    }
+
+    boolean isPlaced() {
+        return first || after != null;
+    }
+
     public Type type() {
         return type;
     }

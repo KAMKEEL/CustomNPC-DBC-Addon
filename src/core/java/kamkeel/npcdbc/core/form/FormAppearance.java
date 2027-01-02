@@ -132,7 +132,7 @@ public record FormAppearance(Body body, Hair hair, Face face, Colors colors, Sou
     }
 
     /** Names separated by commas. */
-    private static Set<String> names(String text) {
+    static Set<String> names(String text) {
         Set<String> names = new LinkedHashSet<>();
         for (String name : text.split(",")) {
             if (!name.trim().isEmpty())
