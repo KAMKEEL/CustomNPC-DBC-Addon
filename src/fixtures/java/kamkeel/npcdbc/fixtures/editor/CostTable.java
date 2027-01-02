@@ -17,7 +17,7 @@ import java.util.List;
 final class CostTable extends UIElement {
     private static final String[] IDS = {"tpCost", "mindCost"};
 
-    private final Entry entry;
+    private Entry entry;
     private final SampleData data;
     private final Runnable edited;
     private final List<Runnable> cells = new ArrayList<>();
@@ -29,6 +29,11 @@ final class CostTable extends UIElement {
         this.edited = edited;
         addClass("costs");
         setId("costs");
+    }
+
+    /** The same rows for another skill; {@link #refresh} then fills them. */
+    void show(Entry shown) {
+        entry = shown;
     }
 
     void refresh() {

@@ -10,6 +10,7 @@ import com.crystalgui.widget.config.Configurator;
 import com.crystalgui.widget.config.ConfiguratorGroup;
 import com.crystalgui.widget.config.ConfiguratorPanel;
 import com.crystalgui.widget.config.ConfigControl;
+import com.crystalgui.widget.config.ValueControl;
 import com.crystalgui.widget.config.control.ColorControl;
 import com.crystalgui.widget.config.control.MaskControl;
 import com.crystalgui.widget.config.control.SliderControl;
@@ -23,6 +24,7 @@ import kamkeel.npcdbc.fixtures.editor.SampleData.Entry;
 import kamkeel.npcdbc.fixtures.editor.SampleData.FieldDef;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.HashMap;
@@ -43,11 +45,11 @@ final class Inspector extends UIElement {
     private final SampleData data;
     private final Runnable edited;
     private final Popups popups;
-    private final List<Runnable> marks = new ArrayList<>(), overrideMarks = new ArrayList<>();
+    private final Map<SampleData.Kind, Page> pages = new EnumMap<>(SampleData.Kind.class);
+    /** The section whose widgets are being built. */
+    private Section making;
     /** Where a row being built puts its marks: an override's rows go with their blocks. */
-    private List<Runnable> adding = marks;
-    /** Builds the open form's race overrides anew, without moving the rest of the tab. */
-    private Runnable refillOverrides;
+    private List<Runnable> adding;
     private final UIText name = new UIText("");
     private final UIText parent = new UIText("");
     /** One line naming the tags, which drops down to change them. */
@@ -106,68 +108,149 @@ final class Inspector extends UIElement {
         append(name, parent, tags, tagPanel, body);
     }
 
+    /** The widgets for one kind of record, built once and bound to each record of that kind as it is opened. */
+    private static final class Page {
+        final UIElement root;
+        /** By category; in tabs when there is more than one. */
+        final Map<String, Section> sections = new LinkedHashMap<>();
+        final Map<String, Tab> tabs = new LinkedHashMap<>();
+
+        Page(UIElement root) {
+            this.root = root;
+        }
+    }
+
+    /** A tab's fields, whose panel is built the first time the tab is shown. */
+    private static final class Section {
+        final String category;
+        final List<FieldDef> fields;
+        final UIElement holder;
+        final List<Runnable> binds = new ArrayList<>(), marks = new ArrayList<>(), overrideMarks = new ArrayList<>();
+        ConfiguratorPanel panel;
+        /** Builds the race overrides of the record shown, which differ in number from record to record. */
+        Runnable overrides;
+        /** The record its widgets are bound to; null when they have to be bound again. */
+        Entry shown;
+
+        Section(String category, List<FieldDef> fields, UIElement holder) {
+            this.category = category;
+            this.fields = fields;
+            this.holder = holder;
+        }
+    }
+
     void open(Entry opened) {
+        if (opened != entry) {
+            leaveFields();
+            popups.close();
+            tagPanel.hide();
+            newTag.setText("");
+        }
         entry = opened;
-        marks.clear();
-        overrideMarks.clear();
-        body.removeAll();
         name.setText(entry.label());
-        tagPanel.hide();
-        newTag.setText("");
         tags.setDisplayed(true);
         parent.setText((entry.parent.isTop() ? "No parent" : "Child of " + entry.parent.label())
             + (entry.number == 0 ? "" : ", ID " + entry.number) + ", " + entry.key);
         showTags();
 
+        String wanted = openTab;
+        Page page = pages.computeIfAbsent(entry.kind, this::page);
+        // Values may have changed under the same record, so what is bound is no longer trusted.
+        pages.values().forEach(each -> each.sections.values().forEach(section -> section.shown = null));
+        if (!body.children().contains(page.root)) {
+            body.removeAll();
+            body.append(page.root);
+        }
+        if (page.tabs.isEmpty()) {
+            fill(page.sections.values().iterator().next());
+            return;
+        }
+        TabView tabs = (TabView) page.root;
+        Tab tab = page.tabs.get(wanted);
+        if (tab == null)
+            tab = tabs.getSelectedTab();
+        else
+            tabs.selectTab(tab);
+        fill(page.sections.get(tab.getText()));
+    }
+
+    /** A box being typed in writes to its record when it loses the focus, so it does before the record changes. */
+    private void leaveFields() {
+        if (document() == null)
+            return;
+        for (UIElement at = document().focus().focused(); at != null; at = at.parentElement())
+            if (at == this) {
+                document().focus().clear();
+                return;
+            }
+    }
+
+    private Page page(SampleData.Kind kind) {
         Map<String, List<FieldDef>> categories = new LinkedHashMap<>();
-        for (FieldDef field : data.fields(entry.kind))
+        for (FieldDef field : data.fields(kind))
             categories.computeIfAbsent(field.tab(), tab -> new ArrayList<>()).add(field);
         if (categories.size() == 1) {
-            body.append(panel("", categories.values().iterator().next()));
-            refreshMarks();
-            return;
+            Page page = new Page(new UIElement());
+            page.root.addClass("inspector-body");
+            page.sections.put("", new Section("", categories.values().iterator().next(), page.root));
+            return page;
         }
         TabView tabs = new TabView();
         tabs.setTabOverflow(TabView.TabOverflow.WRAP);
         tabs.addClass("inspector-tabs");
-        String wanted = openTab;
-        Tab reopen = null;
-        for (var category : categories.entrySet()) {
-            Tab tab = tabs.addTab(category.getKey());
-            tab.setId("tab-" + category.getKey());
-            tab.content().append(panel(category.getKey(), category.getValue()));
-            if (category.getKey().equals(wanted))
-                reopen = tab;
-        }
-        tabs.onTabSelected.connect(tab -> {
-            openTab = tab == null ? null : tab.getText();
-            // The form's races are chosen in another tab.
-            if (entry.kind == SampleData.Kind.FORM && SampleData.DISPLAY.equals(openTab) && !offered.equals(races()))
-                refillOverrides.run();
+        Page page = new Page(tabs);
+        categories.forEach((category, fields) -> {
+            Tab tab = tabs.addTab(category);
+            tab.setId("tab-" + category);
+            page.tabs.put(category, tab);
+            page.sections.put(category, new Section(category, fields, tab.content()));
         });
-        if (reopen != null)
-            tabs.selectTab(reopen);
-        body.append(tabs);
+        tabs.onTabSelected.connect(tab -> {
+            if (tab == null || entry == null || entry.kind != kind)
+                return;
+            openTab = tab.getText();
+            Section section = page.sections.get(openTab);
+            // The form's races are chosen in another tab.
+            if (section.shown == entry && section.overrides != null && !offered.equals(races()))
+                section.overrides.run();
+            fill(section);
+        });
+        return page;
+    }
+
+    private void fill(Section section) {
+        if (section.shown == entry)
+            return;
+        section.shown = entry;
+        if (section.panel == null) {
+            section.panel = panel(section);
+            section.holder.append(section.panel);
+        } else {
+            section.binds.forEach(Runnable::run);
+        }
+        if (section.overrides != null)
+            section.overrides.run();
         refreshMarks();
     }
 
-    private ConfiguratorPanel panel(String category, List<FieldDef> fields) {
+    private ConfiguratorPanel panel(Section section) {
+        making = section;
+        adding = section.marks;
         ConfiguratorPanel panel = new ConfiguratorPanel();
         panel.addClass("fields");
         Map<String, ConfiguratorGroup> groups = new HashMap<>();
-        for (FieldDef field : fields)
+        for (FieldDef field : section.fields)
             add(panel, field.group().isEmpty() ? panel
                 : groups.computeIfAbsent(field.group(), title -> group(panel, panel, title)).content(), field);
-        if (entry.kind == SampleData.Kind.FORM && category.equals(SampleData.DISPLAY)) {
-            UIElement section = new UIElement();
-            section.addClass("overrides");
-            panel.append(section);
-            refillOverrides = () -> {
-                section.removeAll();
-                overrides(panel, section, fields);
+        if (entry.kind == SampleData.Kind.FORM && section.category.equals(SampleData.DISPLAY)) {
+            UIElement overrides = new UIElement();
+            overrides.addClass("overrides");
+            panel.append(overrides);
+            section.overrides = () -> {
+                overrides.removeAll();
+                overrides(section, overrides);
                 refreshMarks();
             };
-            overrides(panel, section, fields);
         }
         return panel;
     }
@@ -191,10 +274,10 @@ final class Inspector extends UIElement {
      * Blocks with the Display rows again, each for the races it names, as children of the general ones. Opening one
      * previews its first race.
      */
-    private void overrides(ConfiguratorPanel panel, UIElement section, List<FieldDef> fields) {
+    private void overrides(Section tab, UIElement section) {
         Entry shown = entry;
         offered = races();
-        overrideMarks.clear();
+        tab.overrideMarks.clear();
         UIText heading = new UIText("Race overrides");
         heading.addClass("section-heading");
         section.append(heading);
@@ -203,17 +286,17 @@ final class Inspector extends UIElement {
             inherited.addClass("hint");
             section.append(inherited);
         });
-        adding = overrideMarks;
+        making = tab;
+        adding = tab.overrideMarks;
         for (int i = 0; i < shown.overrides.size(); i++)
-            override(panel, section, fields, shown, shown.overrides.get(i), "block" + (i + 1));
-        adding = marks;
+            override(tab, section, shown, shown.overrides.get(i), "block" + (i + 1));
         Button add = new Button("Add override");
         add.setId("add-override");
         add.onPressed.connect(() -> {
             var block = new SampleData.RaceOverride(Set.of(), Map.of());
             shown.overrides.add(block);
             openOverrides.add(block);
-            refillOverrides.run();
+            tab.overrides.run();
             edited.run();
         });
         section.append(add);
@@ -232,8 +315,8 @@ final class Inspector extends UIElement {
         return block.races.isEmpty() ? "No races yet" : String.join(", ", labels(block.races));
     }
 
-    private void override(ConfiguratorPanel panel, UIElement section, List<FieldDef> fields, Entry shown,
-                          SampleData.RaceOverride block, String id) {
+    private void override(Section tab, UIElement section, Entry shown, SampleData.RaceOverride block, String id) {
+        ConfiguratorPanel panel = tab.panel;
         ConfiguratorGroup group = new ConfiguratorGroup(names(block), !openOverrides.contains(block));
         group.setId("override-" + id);
         group.collapsedChanged.connect(collapsed -> {
@@ -285,7 +368,7 @@ final class Inspector extends UIElement {
         });
 
         building = block;
-        for (FieldDef field : fields)
+        for (FieldDef field : tab.fields)
             add(panel, group.content(), field);
         building = null;
 
@@ -296,7 +379,7 @@ final class Inspector extends UIElement {
                 onRace.accept(null);
             openOverrides.remove(block);
             shown.overrides.remove(block);
-            refillOverrides.run();
+            tab.overrides.run();
             edited.run();
         });
         group.content().append(remove);
@@ -361,9 +444,9 @@ final class Inspector extends UIElement {
     }
 
     void clear() {
+        leaveFields();
+        popups.close();
         entry = null;
-        marks.clear();
-        overrideMarks.clear();
         body.removeAll();
         tagPanel.hide();
         tags.setDisplayed(false);
@@ -377,8 +460,13 @@ final class Inspector extends UIElement {
     }
 
     void refreshMarks() {
-        marks.forEach(Runnable::run);
-        overrideMarks.forEach(Runnable::run);
+        if (entry == null)
+            return;
+        for (Section section : pages.get(entry.kind).sections.values())
+            if (section.shown == entry) {
+                section.marks.forEach(Runnable::run);
+                section.overrideMarks.forEach(Runnable::run);
+            }
     }
 
     /**
@@ -399,20 +487,20 @@ final class Inspector extends UIElement {
     }
 
     private void row(ConfiguratorPanel panel, UIElement parent, FieldDef field) {
-        Entry shown = entry;
         SampleData.RaceOverride look = building;
         Configurator row = switch (field.type()) {
-            case NUMBER -> panel.propTo(parent, number(field), property(shown, field, look, Double.class));
-            case INTEGER -> panel.propTo(parent, number(field), whole(shown, field, look));
-            case COLOR -> panel.propTo(parent, ConfigDescriptor.color(field.id(), field.label()),
-                color(shown, field, look));
-            case FLAG -> panel.propTo(parent, ConfigDescriptor.bool(field.id(), field.label()),
-                property(shown, field, look, Boolean.class));
-            case SELECT -> panel.propTo(parent, ConfigDescriptor.select(field.id(), field.label(), field.options()),
-                property(shown, field, look, String.class));
-            case TEXT -> panel.propTo(parent, ConfigDescriptor.text(field.id(), field.label()),
-                field.id().equals("menuName") ? menuName(shown, field)
-                    : property(shown, field, look, String.class));
+            case NUMBER -> bound(panel, parent, number(field), () -> property(entry, field, look, Double.class));
+            case INTEGER -> bound(panel, parent, number(field), () -> whole(entry, field, look));
+            case COLOR -> bound(panel, parent, ConfigDescriptor.color(field.id(), field.label()),
+                () -> color(entry, field, look));
+            case FLAG -> bound(panel, parent, ConfigDescriptor.bool(field.id(), field.label()),
+                () -> property(entry, field, look, Boolean.class));
+            case SELECT -> bound(panel, parent,
+                ConfigDescriptor.select(field.id(), field.label(), field.options()),
+                () -> property(entry, field, look, String.class));
+            case TEXT -> bound(panel, parent, ConfigDescriptor.text(field.id(), field.label()),
+                () -> field.id().equals("menuName") ? menuName(entry, field)
+                    : property(entry, field, look, String.class));
             case SLOT, COSTS, MASK -> throw new IllegalStateException("Not a row of one value");
         };
         row.setId("field-" + field.id() + suffix());
@@ -423,26 +511,42 @@ final class Inspector extends UIElement {
             color.zeroLabel("player's own");
         // A color whose fallback is 0 may be none; outlines and overlays always have one.
         boolean mayBeNone = look == null && field.type() == SampleData.Type.COLOR && (Integer) field.fallback() == 0;
-        marks(row, field, mayBeNone ? none(shown, field) : null);
+        marks(row, field, mayBeNone ? none(field) : null);
         popups.dress(row);
         dropNarrowSliders(row);
         if (field.id().equals("menuName"))
-            showOnBlur(row.control(), shown, field);
+            showOnBlur(row.control(), field);
+    }
+
+    /** A row bound to the open record, and bound again to the next one; an override's rows are built for theirs. */
+    @SuppressWarnings("unchecked")
+    private <T> Configurator bound(ConfiguratorPanel panel, UIElement parent, ConfigDescriptor descriptor,
+                                   Supplier<Property<T>> value) {
+        Configurator row = panel.propTo(parent, descriptor, value.get());
+        if (building == null) {
+            var control = (ValueControl<T>) row.control();
+            making.binds.add(() -> control.bind(value.get()));
+        }
+        return row;
     }
 
     /** A list to tick races in, shown unless the form is for any. */
     private void races(ConfiguratorPanel panel, UIElement parent, FieldDef field) {
-        Entry shown = entry;
-        Configurator row = panel.propTo(parent, ConfigDescriptor.mask(field.id(), field.label(), field.options())
-            .emptyText("No race"), Property.derived(() -> labels((Set<?>) shown.value(field)), value -> {
-                shown.set(field, null, Races.ALL.stream().filter(each -> value.contains(each.label()))
-                    .map(Races.Race::id).collect(Collectors.toUnmodifiableSet()));
-                changed();
-            }));
+        Configurator row = bound(panel, parent,
+            ConfigDescriptor.mask(field.id(), field.label(), field.options()).emptyText("No race"),
+            () -> raceList(entry, field));
         row.setId("field-" + field.id());
-        named(row, () -> (Set<?>) shown.value(field));
+        named(row, () -> (Set<?>) entry.value(field));
         marks(row, field, null);
-        adding.add(() -> row.setDisplayed(!(Boolean) shown.value(data.field(shown.kind, SampleData.ANY_RACE))));
+        adding.add(() -> row.setDisplayed(!(Boolean) entry.value(data.field(entry.kind, SampleData.ANY_RACE))));
+    }
+
+    private Property<Set<String>> raceList(Entry shown, FieldDef field) {
+        return Property.derived(() -> labels((Set<?>) shown.value(field)), value -> {
+            shown.set(field, null, Races.ALL.stream().filter(each -> value.contains(each.label()))
+                .map(Races.Race::id).collect(Collectors.toUnmodifiableSet()));
+            changed();
+        });
     }
 
     /** Crystal's list says "Everything" when all are ticked, which does not say which races those are. */
@@ -473,10 +577,10 @@ final class Inspector extends UIElement {
         });
     }
 
-    private void showOnBlur(UIElement element, Entry shown, FieldDef field) {
+    private void showOnBlur(UIElement element, FieldDef field) {
         if (element instanceof TextField text)
-            text.onBlur.attachListener((blurred, event) -> text.setText((String) shown.value(field)), false, true);
-        element.children().forEach(child -> showOnBlur(child, shown, field));
+            text.onBlur.attachListener((blurred, event) -> text.setText((String) entry.value(field)), false, true);
+        element.children().forEach(child -> showOnBlur(child, field));
     }
 
     private static ConfigDescriptor number(FieldDef field) {
@@ -502,14 +606,14 @@ final class Inspector extends UIElement {
     }
 
     /** No color, so DBC's or the player's own shows. Reset takes the parent's instead. */
-    private Button none(Entry shown, FieldDef field) {
+    private Button none(FieldDef field) {
         Button clear = new Button("x");
         clear.setId("clear-" + field.id());
         clear.onPressed.connect(() -> {
-            shown.own.put(field.id(), 0);
+            entry.own.put(field.id(), 0);
             changed();
         });
-        adding.add(() -> clear.setDisplayed((Integer) shown.value(field) != 0));
+        adding.add(() -> clear.setDisplayed((Integer) entry.value(field) != 0));
         return clear;
     }
 
@@ -523,20 +627,21 @@ final class Inspector extends UIElement {
 
     private UIElement costs() {
         CostTable table = new CostTable(data, entry, this::changed);
+        making.binds.add(() -> table.show(entry));
         adding.add(table::refresh);
         return table;
     }
 
     /** For a race: takes the general value away, so that the race keeps its normal look there. */
-    private Button removal(Entry shown, FieldDef field, SampleData.RaceOverride look) {
+    private Button removal(FieldDef field, SampleData.RaceOverride look) {
         Button remove = new Button("Remove");
         remove.setId("clear-" + field.id() + suffix());
         remove.onPressed.connect(() -> {
-            shown.layer(look).put(field.id(), SampleData.REMOVED);
+            entry.layer(look).put(field.id(), SampleData.REMOVED);
             changed();
         });
         adding.add(() -> {
-            SampleData.Source source = shown.shown(field, look);
+            SampleData.Source source = entry.shown(field, look);
             remove.setDisplayed(!source.removed() && !Objects.equals(source.value(), field.fallback()));
         });
         return remove;
@@ -544,7 +649,6 @@ final class Inspector extends UIElement {
 
     /** Reset beside an own value, and under an inherited one where it comes from. */
     private void marks(UIElement row, FieldDef field, Button clear) {
-        Entry shown = entry;
         SampleData.RaceOverride look = building;
         UIElement line = new UIElement();
         line.addClass("marks");
@@ -559,7 +663,7 @@ final class Inspector extends UIElement {
         Button reset = new Button("Reset");
         reset.setId("reset-" + field.id() + suffix());
         reset.onPressed.connect(() -> {
-            shown.layer(look).remove(field.id());
+            entry.layer(look).remove(field.id());
             changed();
         });
         // Every row keeps room for both buttons, shown or not, so all controls end at the same place.
@@ -567,7 +671,7 @@ final class Inspector extends UIElement {
         clearing.addClass("clearing");
         if (look != null) {
             row.addClass("race-row");
-            clear = removal(shown, field, look);
+            clear = removal(field, look);
         }
         if (clear != null)
             clearing.append(clear);
@@ -575,8 +679,8 @@ final class Inspector extends UIElement {
         row.append(line);
         row.append(originLine);
         adding.add(() -> {
-            SampleData.Source source = shown.shown(field, look);
-            boolean own = source.from() == shown
+            SampleData.Source source = entry.shown(field, look);
+            boolean own = source.from() == entry
                 && (look == null ? source.race() == null : look.own.containsKey(field.id()));
             String raceName = Races.ALL.stream().filter(race -> race.id().equals(source.race()))
                 .map(Races.Race::label).findFirst().orElse("");
@@ -585,7 +689,7 @@ final class Inspector extends UIElement {
             mark(row, "inherited-value", inherited);
             mark(row, "removed-value", source.removed());
             originLine.setDisplayed(inherited || source.removed());
-            String from = !inherited ? "" : source.from() == shown ? "General"
+            String from = !inherited ? "" : source.from() == entry ? "General"
                 : source.from().label() + (source.race() == null ? "" : ", " + raceName);
             String by = inherited ? " by " + source.from().label() : "";
             origin.setText(source.removed() ? "Removed for this race" + by : inherited ? "From " + from : "");
@@ -594,7 +698,6 @@ final class Inspector extends UIElement {
     }
 
     private UIElement slot(FieldDef field) {
-        Entry shown = entry;
         SampleData.RaceOverride look = building;
         // Shaped like Crystal's own rows, so that its sheet lines this one up with them.
         UIElement row = new UIElement(Configurator.NAME);
@@ -609,7 +712,7 @@ final class Inspector extends UIElement {
         Button clear = new Button("x");
         clear.setId("clear-" + field.id() + suffix());
         clear.onPressed.connect(() -> {
-            shown.layer(look).put(field.id(), null);
+            entry.layer(look).put(field.id(), null);
             changed();
         });
         UIElement control = new UIElement();
@@ -622,7 +725,7 @@ final class Inspector extends UIElement {
         marks(row, field, clear);
         slot.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
             Entry dragged = TransferData.find(event.getPayload(), Entry.class);
-            if (dragged != null && dragged.kind == field.slot() && dragged != shown) {
+            if (dragged != null && dragged.kind == field.slot() && dragged != entry) {
                 slot.addClass("accepting");
                 event.preventDefault();
             }
@@ -632,13 +735,13 @@ final class Inspector extends UIElement {
         slot.events.getGroup(DragEvent.Drop.class).attachListener((element, event) -> {
             slot.removeClass("accepting");
             Entry dragged = TransferData.find(event.getPayload(), Entry.class);
-            if (dragged == null || dragged.kind != field.slot() || dragged == shown)
+            if (dragged == null || dragged.kind != field.slot() || dragged == entry)
                 return;
-            shown.layer(look).put(field.id(), dragged);
+            entry.layer(look).put(field.id(), dragged);
             changed();
         }, false, true);
         adding.add(() -> {
-            Entry value = (Entry) shown.shown(field, look).value();
+            Entry value = (Entry) entry.shown(field, look).value();
             held.setText(value == null ? "Drop " + article(field.slot().noun) : value.label());
             clear.setDisplayed(value != null);
         });

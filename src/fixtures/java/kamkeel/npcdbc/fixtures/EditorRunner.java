@@ -58,7 +58,8 @@ public class EditorRunner {
             return;
         }
         client.retryOpening(world, mc.thePlayer != null, report);
-        if (mc.thePlayer == null || !dressed || ++joinedTicks < SETTLE)
+        // The test leaves the world itself at its end.
+        if ((test == null || !test.isDone()) && (mc.thePlayer == null || !dressed || ++joinedTicks < SETTLE))
             return;
         if (mode.equals("editor")) {
             new EditorHands();
@@ -74,7 +75,8 @@ public class EditorRunner {
         if (test.isDone()) {
             finish();
             menuTicks = 0;
-            GameClient.leave();
+            if (mc.theWorld != null)
+                GameClient.leave();
         }
     }
 

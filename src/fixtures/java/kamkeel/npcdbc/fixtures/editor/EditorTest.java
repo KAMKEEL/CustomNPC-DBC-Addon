@@ -25,7 +25,9 @@ import cpw.mods.fml.relauncher.ReflectionHelper;
 import kamkeel.npcdbc.fixtures.Watchdog;
 import kamkeel.npcdbc.fixtures.editor.SampleData.Entry;
 import kamkeel.npcdbc.fixtures.editor.SampleData.Kind;
+import com.crystalgui.application.ApplicationRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.util.ScreenShotHelper;
 import net.minecraftforge.client.ClientCommandHandler;
 import org.joml.Vector3f;
@@ -34,7 +36,6 @@ import org.lwjgl.opengl.DisplayMode;
 
 import java.io.File;
 import java.lang.reflect.Method;
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -73,7 +74,7 @@ public class EditorTest {
         open(2);
         steps.add(() -> screenshot("editor-1-scale2"));
         measureFrames("screen");
-        forgetsClosedRecords();
+        reusesRows();
 
         steps.add(() -> click(page -> element(page, "tab-Display")));
         drag("God aura onto the aura slot", Kind.AURA, "God aura", page -> element(page, "slot-aura"), 0.5f);
@@ -268,7 +269,7 @@ public class EditorTest {
         steps.add(() -> ClientCommandHandler.instance.executeCommand(mc.thePlayer, "/editor"));
         opened("/editor opens it again");
         steps.add(() -> screenshot("editor-14-command"));
-        steps.add(() -> click(page -> element(page, "close")));
+        keptUntilTheWorldIsLeft();
         FMLCommonHandler.instance().bus().register(this);
     }
 
@@ -870,25 +871,67 @@ public class EditorTest {
         steps.add(() -> { });
     }
 
-    /** Crystal keeps an element a container query asked about until it is drawn at another size, so undrawn for good. */
-    private void forgetsClosedRecords() {
-        var old = new ArrayList<WeakReference<UIElement>>();
+    /** The next record of a kind is shown in the rows of the one before. */
+    private void reusesRows() {
+        var kept = new ArrayList<Object>();
         record("Super Saiyan", Kind.FORM);
-        // A slider on a tab that is not shown.
-        steps.add(() -> on(page -> old.add(new WeakReference<>(inside(element(page, "field-health.requirement"),
-            Slider.class)))));
-        // The test goes on with this one open, as it was before.
+        steps.add(() -> check("a tab is built when first shown",
+            page -> page.document().getElementById("field-health.requirement") == null));
+        steps.add(() -> on(page -> kept.add(element(page, "field-menuName"))));
+        // Typed and not submitted: opening another record must not carry it there.
+        steps.add(() -> click(page -> inside(element(page, "field-menuName"), TextField.class)));
+        steps.add(() -> type("1"));
         record("Super Saiyan 2", Kind.FORM);
+        steps.add(() -> check("the next record has the same row, and not what was typed for the one before", page ->
+            element(page, "field-menuName") == kept.get(0) && !menuName(page, page.inspector.entry).contains("1")
+                && menuName(page, page.inspector.entry.parent).contains("1")
+                && menuName(page, page.inspector.entry)
+                    .equals(inside(element(page, "field-menuName"), TextField.class).getText())));
+        steps.add(() -> click(page -> element(page, "cancel")));
+        steps.add(() -> { });
+    }
+
+    private static String menuName(EditorPage page, SampleData.Entry entry) {
+        return (String) entry.value(page.data.field(Kind.FORM, "menuName"));
+    }
+
+    /** Closing hides the editor; leaving the world ends it, here with a box still focused. */
+    private void keptUntilTheWorldIsLeft() {
+        var kept = new ArrayList<Object>();
+        record("God aura", Kind.AURA);
+        steps.add(() -> on(kept::add));
+        steps.add(() -> click(page -> element(page, "close")));
+        for (int i = 0; i < 3; i++)
+            steps.add(() -> { });
+        steps.add(() -> ClientCommandHandler.instance.executeCommand(mc.thePlayer, "/editor"));
+        for (int i = 0; i < 5; i++)
+            steps.add(() -> { });
+        steps.add(() -> check("the editor comes back as it was left",
+            page -> page == kept.get(0) && page.inspector.entry.name.equals("God aura")));
+        steps.add(() -> click(page -> element(page, "search")));
+        steps.add(EditorTrial::hide);
+        for (int i = 0; i < 3; i++)
+            steps.add(() -> { });
+        steps.add(() -> report.add((running() == 1 ? "OK    " : "ERROR ") + "a hidden editor is still running"));
         steps.add(() -> {
-            System.gc();
-            report.add((old.get(0).get() == null ? "OK    " : "ERROR ") + "a closed record's rows are freed");
+            mc.theWorld.sendQuittingDisconnectingPacket();
+            mc.loadWorld(null);
+            mc.displayGuiScreen(new GuiMainMenu());
         });
+        for (int i = 0; i < 5; i++)
+            steps.add(() -> { });
+        steps.add(() -> report.add((running() == 0 ? "OK    " : "ERROR ") + "leaving the world ends the editor"));
+    }
+
+    private static int running() {
+        return ApplicationRuntime.client().applications().running(EditorTrial.KIND).size();
     }
 
     private void opened(String what) {
         for (int i = 0; i < 5; i++)
             steps.add(() -> { });
-        steps.add(() -> check(what, page -> page.inspector.entry.name.equals("Super Saiyan 2")));
+        // Closed before, so it comes back as it was left.
+        steps.add(() -> check(what, page -> page.inspector.entry != null));
     }
 
     private void drag(String what, Kind kind, String source, Function<EditorPage, UIElement> target, float down) {

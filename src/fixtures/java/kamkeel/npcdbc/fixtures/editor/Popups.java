@@ -38,6 +38,14 @@ final class Popups {
         }, true, false);
     }
 
+    /** Closes every open picker, as when the record under it changes. */
+    void close() {
+        for (ColorControl color : colors)
+            for (UIElement child : color.swatch().children())
+                if (child instanceof Dialog dialog && dialog.isOpen())
+                    dialog.close();
+    }
+
     /** The pickers show no alpha, and give 0 alpha to a color picked over none. */
     static int opaque(int argb) {
         return argb == 0 ? 0 : argb | 0xFF000000;

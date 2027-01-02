@@ -7,6 +7,11 @@ import com.crystalgui.application.Presentation;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.UiScale;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgraphics.job.CgHostThread;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+import net.minecraft.client.Minecraft;
 
 /**
  * The editor trial as a game screen. It holds no server state, so opening it asks the server nothing.
@@ -14,7 +19,8 @@ import com.crystalgui.style.sheet.StyleSheet;
 final class EditorTrial {
     static final ApplicationKind KIND = ApplicationKind.define("npcdbcfixtures:editor-trial").title("Record editor (trial)")
         .presents(Presentation.SCREEN)
-        .screen(screen -> screen.fills().destroyOnClose())
+        // Closing hides it, drafts and all, until the world is left.
+        .screen(screen -> screen.fills().neverTimesOut())
         .content(EditorPage::new)
         .build();
 
@@ -22,6 +28,8 @@ final class EditorTrial {
     private static final StyleSheet NO_WINDOW = StyleSheet.parse(
         ".app-screen.app-npcdbcfixtures-editor-trial > .app-screen-bar { display: none; }");
     private static boolean prepared;
+    /** The connection the editor was last opened on; null once it has been ended. */
+    private static Object connection;
     /** The size in CSS pixels that a smaller window is scaled down to keep. */
     private static final float DESIGN_WIDTH = 1600, DESIGN_HEIGHT = 900;
     /** Factors at which the game's pixel font stays even enough. */
@@ -50,6 +58,23 @@ final class EditorTrial {
         KIND.screen().designedFor(width / scale, height / scale);
     }
 
+    /** Takes the screen away and keeps the editor. Any thread. */
+    static void hide() {
+        CgHostThread.CLIENT.run(() -> Minecraft.getMinecraft().displayGuiScreen(null));
+    }
+
+    /** The world the editor was opened in is gone, so its drafts are too. */
+    public static final class Leaving {
+        @SubscribeEvent
+        public void clientTick(TickEvent.ClientTickEvent event) {
+            if (connection == null || Minecraft.getMinecraft().getNetHandler() == connection)
+                return;
+            connection = null;
+            ApplicationRuntime runtime = ApplicationRuntime.client();
+            runtime.host().execute(() -> runtime.applications().running(KIND).forEach(runtime.host()::close));
+        }
+    }
+
     /** Client thread. */
     static void open() {
         if (!prepared) {
@@ -59,7 +84,9 @@ final class EditorTrial {
             ApplicationRuntime.client().applications().install(KIND);
             CgUiScreen.execute(() -> CgUiScreen.desktop().document().styles().addStylesheet(NO_WINDOW));
             CgUiScreen.onHostFrame(EditorTrial::fit);
+            FMLCommonHandler.instance().bus().register(new Leaving());
         }
+        connection = Minecraft.getMinecraft().getNetHandler();
         fit();
         KIND.open().show();
     }

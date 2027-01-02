@@ -190,7 +190,7 @@ final class EditorPage extends UIElement {
         UIElement top = new UIElement();
         top.addClass("bar");
         top.append(title, space, button("save", "Save", this::save),
-            button("cancel", "Cancel", this::reset), button("close", "Close", app::close));
+            button("cancel", "Cancel", this::reset), button("close", "Close", EditorTrial::hide));
 
         UIElement left = new UIElement();
         left.addClass("panel");
@@ -403,7 +403,7 @@ final class EditorPage extends UIElement {
     private void save() {
         data.save();
         markUnsaved();
-        status.setText("Trial: saved until the screen closes; nothing is sent to the server");
+        status.setText("Trial: saved until you leave the world; nothing is sent to the server");
     }
 
     /** Also after anything that may change what a search finds. */
