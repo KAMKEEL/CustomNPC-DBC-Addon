@@ -14,7 +14,7 @@ touches: [core, dbc, main]
 ---
 # PLAN-8: In-game editors for records
 
-One in-game editor that makes and edits forms, auras, outlines, overlays and custom skills as records, so nobody edits files by hand. Step 2 of PLAN-10. The owner said to build the trial on 2027-01-01; the editor itself waits for their verdict on it.
+One in-game editor that makes and edits forms, auras, outlines, overlays and custom skills as records, so nobody edits files by hand. Step 2 of PLAN-10. The owner said to build the trial on 2027-01-01, and on 2027-01-02 to build the editor itself ("trial feels mostly complete").
 
 ## Milestones
 1. ✅ Design approved by the owner, as it stands: "build it" for the trial
@@ -53,7 +53,7 @@ One in-game editor that makes and edits forms, auras, outlines, overlays and cus
 - **Inheritance:** inherited values are greyed and name their parent; changed ones are marked and have reset.
 - **Save:** see the saving rules below.
 - **Delete:** shows children and users first, and asks what happens to the children.
-- **Requests** are our own packets (DECISIONS.md: Crystal's networking waits for a release). The server checks the permission and the limits on every request.
+- **Requests** may use Crystal's networking if it helps (see below), else our own packets. The server checks the permission and the limits on every request.
 - **Open:** a command, and a button where the old editors are when CustomNPC+ is installed.
 
 ## Owner's verdict on the trial, 2027-01-01
@@ -124,6 +124,9 @@ Checked in the code, 2027-01-02. CrystalGUI's newest work is on `worktree-rhi` (
 
 ## Creating a record (owner, 2027-01-02)
 A pop-up asks for the key, which can never be changed, and the name, which can.
+
+## Crystal's networking (owner, 2027-01-02)
+"We can even use CGUI's networking if it helps out as networking is fully finished (if we pulled to the worktree-rhi branch)". This allows it for the editor, ahead of DECISIONS.md's wait for a Crystal release. It needs no new pin: `com.crystalgraphics.net` and `application/state` (`Replica`, `Draft`) are the same at our pin as on `worktree-rhi` (compared 2027-01-02). Not yet tried in the game by us. C judges whether it helps before writing requests.
 
 ## Building the editor (2027-01-01)
 After round four the owner said to build on the trial; rough edges are fixed along the way. What the trial taught is in `agents/A.md`, "For the editor itself".
