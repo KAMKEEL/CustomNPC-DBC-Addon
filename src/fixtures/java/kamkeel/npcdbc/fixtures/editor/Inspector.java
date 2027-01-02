@@ -396,6 +396,9 @@ final class Inspector extends UIElement {
             case SLOT, COSTS, MASK -> throw new IllegalStateException("Not a row of one value");
         };
         row.setId("field-" + field.id() + suffix());
+        // A name that the control beside a label cuts off gets the label's line to itself.
+        if (field.type() == SampleData.Type.SELECT && field.options().stream().anyMatch(option -> option.length() > 14))
+            row.addClass("long-choice");
         if (row.control() instanceof ColorControl color)
             color.zeroLabel("player's own");
         // A color whose fallback is 0 may be none; outlines and overlays always have one.

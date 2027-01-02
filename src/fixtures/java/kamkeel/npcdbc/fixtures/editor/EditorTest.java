@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.DoublePredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -172,6 +173,11 @@ public class EditorTest {
         steps.add(() -> click(page -> element(page, "group-Health-Requirement-Settings").children().get(0)));
         scrollTo("field-health.requirement");
         shot("editor-p11b-health");
+        steps.add(() -> check("a slider with no room for a track is hidden",
+            page -> inside(element(page, "field-health.requirement"), Slider.class).box() == null));
+        scrubs("down", -60, value -> value > 0 && value < 100);
+        scrubs("to the slider's low end", -3000, value -> value == 0);
+        scrubs("to the slider's high end", 3000, value -> value == 100);
         steps.add(() -> click(page -> element(page, "tab-Stackable")));
         shot("editor-p12-stackable");
         steps.add(() -> click(page -> element(page, "tab-Advanced")));
@@ -501,6 +507,17 @@ public class EditorTest {
         }));
     }
 
+    private void scrubs(String what, int across, DoublePredicate reaches) {
+        steps.add(() -> press(page -> ((Configurator) element(page, "field-health.requirement")).label(), 0.5f, 0.5f,
+            0));
+        steps.add(() -> move(across, 0, true));
+        steps.add(() -> move(0, 0, true));
+        steps.add(() -> pointer(0, false));
+        steps.add(() -> { });
+        steps.add(() -> check("dragging the label goes " + what, page -> reaches.test((Double) page.inspector.entry
+            .value(page.data.field(Kind.FORM, "health.requirement")))));
+    }
+
     /** Item {@code index} of the list in the field. */
     private void pick(String field, int index) {
         steps.add(() -> click(page -> inside(element(page, field), Dropdown.class)));
@@ -632,10 +649,12 @@ public class EditorTest {
         steps.add(() -> check("a typed fraction is rounded", page -> whole(page, "alpha")
             && (Double) page.inspector.entry.value(page.data.field(Kind.AURA, "alpha")) == 13));
         scrollTo("field-speed");
-        steps.add(() -> press(page -> inside(element(page, "field-speed"), Slider.class), 0.377f, 0.5f, 0));
+        steps.add(() -> press(page -> ((Configurator) element(page, "field-speed")).label(), 0.5f, 0.5f, 0));
+        steps.add(() -> move(37, 0, true));
+        steps.add(() -> move(0, 0, true));
         steps.add(() -> pointer(0, false));
         steps.add(() -> { });
-        steps.add(() -> check("a slider stops on whole numbers", page -> whole(page, "speed")));
+        steps.add(() -> check("dragging the label stops on whole numbers", page -> whole(page, "speed")));
         shot("editor-r4-whole");
     }
 
