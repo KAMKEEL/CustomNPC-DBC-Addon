@@ -30,7 +30,7 @@ Our screens and more are built on these two libraries. Their sources and docs ar
 
 - A folder is empty, as in a new clone or worktree: `git submodule update --init reference/CrystalGUI reference/CrystalGraphics`.
 - Paths starting `CrystalGraphics/` in CGUI's docs mean `reference/CrystalGraphics/`; leave the empty folder of that name inside CGUI.
-- CGUI's `docs/` is a submodule of its own. If it is empty: `git -C reference/CrystalGUI submodule update --init --checkout docs`.
+- CGUI's `docs/` is a submodule of its own. If it is empty: `git -c core.longpaths=true -C reference/CrystalGUI submodule update --init --checkout docs` (some paths there are too long for Windows without that setting).
 - Before using, judging or reviewing anything of either library, read its `AGENTS.md` and the `CLAUDE.md` of each package concerned. Put this, with the two folders, in the brief of every session or agent that will.
 - **Never change anything in `reference/`,** and add or change no patch in `crystal-patches`. A missing feature or a bug is for their developer: write down what we want, what exists and what is missing, and give it to the owner. Security findings never go into this public repository.
 - The folders hold the commits we build, without `crystal-patches`. Move each only together with its pin, `crystalCommit` or `crystalGraphicsCommit`. Before asking for a feature, check their newest branches on GitHub (on 2027-01-02 `worktree-rhi` for CGUI and `rhi` for CG).
