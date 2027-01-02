@@ -3,7 +3,7 @@
 Written 2027-01-02 by the session that wrote the request list, from the repository, the worktrees and the transcripts of PLAN-8-MAIN, B, C, REVIEW and A. Nothing was built or run for it. "Their report" marks what only a session said.
 
 ## First tasks, in order
-1. Read `AGENT.md` on **`phase-8`**. All the work is there and PLAN-11 starts there. (`AGENT.md` on `phase-5` says to check out `phase-5`, and on `phase-8` says `phase-6`; both are out of date. It also says the plan library's `README.md` tells where work stands: use `INDEX.md` and each plan's `agents/` notes.) The editor, its pins and every cited line are on `phase-8`, checkout `C:\Users\somehussar\Desktop\Java\Minecraft\npcdbc-p8`. Then read this plan, `../../PLAN-8-editors/plan.md` and its `agents/`, and `DECISIONS.md`. Read the private folder (`plan.md`, "The request list"), **its security file first**.
+1. Read `AGENT.md` on **`phase-8`**. All the work is there and PLAN-11 starts there. (`AGENT.md` on `phase-5` still says to check out `phase-5`; that is out of date.) The editor, its pins and every cited line are on `phase-8`, checkout `C:\Users\somehussar\Desktop\Java\Minecraft\npcdbc-p8`. Then read this plan, `../../PLAN-8-editors/plan.md` and its `agents/`, and `DECISIONS.md`. Read the private folder (`plan.md`, "The request list"), **its security file first**.
 2. Ask the owner: has the CrystalGraphics developer replied, and with what; and may PLAN-8 resume.
 3. Check that B's and C's work still exists (below). Do not archive their sessions or remove their worktrees before it is committed.
 4. With a yes to resume: finish B, then C (below). This does not wait for the developer.
