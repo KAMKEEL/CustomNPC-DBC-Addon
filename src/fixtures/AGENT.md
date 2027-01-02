@@ -25,7 +25,7 @@ bash tools/testing/run.sh <who> mode:world,mode:world
 | `convertplay` | The same with the player put into the timed form with heat first, then plays: screenshots, leaving and entering, both profile slots. Changes the world, so use a copy |
 | `convertold` | The same player under the old system, not converted: compare its `STATE`, `MEASURE` lines and screenshots with `convertplay`'s. Changes the world, so use a copy |
 | `screen` | Tries CrystalGUI, see [`crystal/AGENT.md`](java/kamkeel/npcdbc/fixtures/crystal/AGENT.md) |
-| `editor` | Alone in the list. Opens the editor trial (PLAN-8) for a person, and again on `/editor`; sample data, and Save keeps nothing. Makes the player a Saiyan and empties the inventory, so use a copy. The run ends after 15 minutes |
+| `editor` | Alone in the list. Opens the editor trial (PLAN-8) for a person, and again on `/editor`; sample data, and Save keeps nothing. Makes the player a Saiyan and empties the inventory, so use a copy. The run ends after 15 minutes, unless started with `run.sh --no-limit` |
 | `editortest` | Alone in the list. Uses that screen by itself at GUI scales 2 and 3: checks, screenshots, frame rates |
 | `start` | Alone in the list. Checks that the game starts, see below. Takes `-PwithoutCNPC` |
 | `multi` | A dedicated server and two clients, see below |

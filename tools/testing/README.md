@@ -23,7 +23,7 @@ bash tools/testing/queue.sh status
 ```
 
 - Agents start these as background tasks. The task waits, runs, and its end wakes the session: don't poll. Set `NPCDBC_WHO` to your session's name, so `status` shows who has the queue.
-- Waiters whose process is gone are dropped. A run may take 45 minutes (`NPCDBC_MAXRUN`) and a wait 3 hours (`NPCDBC_MAXWAIT`).
+- Waiters whose process is gone are dropped. A run may take 45 minutes (`NPCDBC_MAXRUN`) and a wait 3 hours (`NPCDBC_MAXWAIT`). For a game you play yourself, `run.sh --no-limit owner editor:<world>` sets no limit on the run; it holds the queue until you close the game.
 - A game that a dead or timed-out run left behind is stopped by the next one. Only test games of that checkout are stopped.
 - Builds and unit tests don't queue. Run one build per checkout at a time.
 

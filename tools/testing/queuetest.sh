@@ -17,6 +17,7 @@ kill -9 "$(cat "$NPCDBC_LOCK/pid")"; wait
 check "a killed holder is taken over, and its run stopped" "$(steps)" "start a start b end b "
 
 NPCDBC_MAXRUN=2 run a 20; check "a run over its time is stopped" "$? $(steps)" "124 start a "
+NPCDBC_MAXRUN=0 run a 3; check "a run without a limit finishes" "$? $(steps)" "0 start a end a "
 run a 4 & sleep 1; NPCDBC_MAXWAIT=1 run b 1; check "a wait over its time gives up" "$?" 75; wait; : > "$log"
 bash "$T/withlock.sh" x bash -c '[ "$NPCDBC_LOCKED" = 1 ]'; check "a run knows it is in the queue" "$?" 0
 check "nothing is left in the queue" "$(bash "$T/queue.sh" status)" "running: nothing"
