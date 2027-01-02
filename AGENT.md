@@ -88,3 +88,4 @@ Each is a source set, `src/<module>/java`, and all four end up in one jar. The c
 - That build includes our changes from `crystal-patches`, so the mod needs exactly these jars and refuses the released ones.
 - To move to another commit, set `crystalCommit`, `crystalGraphicsCommit` and `crystalVersion` in `gradle.properties` and the two versions in `@Mod`.
 - `-PcrystalLanguage` adds Crystal's optional scripting module.
+- Before using, judging or reviewing anything of CrystalGUI or CrystalGraphics, read their `AGENTS.md` and the `CLAUDE.md` of each package concerned, and say so in the brief of any session or agent that will. The sources we build are in the Gradle user home, `crystal/<version>/source`, with CrystalGraphics inside. Their nested guides don't load by themselves from there, so read each one.
